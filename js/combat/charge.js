@@ -7,8 +7,9 @@
    武器發光與匯聚粒子隨蓄力變亮變密，滿階武器明顯閃光一下。 */
 var chargeState={active:false,t:0,tier:0,full:false,source:null,fxT:0,flash:0};
 var chargeFlashT=0;   /* 滿階釋放閃光計時（借用 ultFlash 覆蓋層淡出） */
-/* 蓄力光源：跟著角色，蓄越久照亮角色與腳邊地面越明顯（滿階閃一下） */
-var chargeLight=new THREE.PointLight(0xffffff,0,7.5,1.8);
+/* 戰鬥共用光源：蓄力/戰技/大招同時只亮一招，共用同一盞
+   （windLight/fireLight 為別名），少兩盞點光源的 shader 成本 */
+var chargeLight=new THREE.PointLight(0xffffff,0,34,1.6);
 scene.add(chargeLight);
 var holdAttack={active:false,source:null,pendingSince:0,pendingMoved:0};
 var btnPress=null;

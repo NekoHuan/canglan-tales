@@ -5,34 +5,56 @@
 /* ================= 區域 Boss 絕招 =================
    每隻 Boss 兩招輪替，都有前搖預警：地面紅圈／扇形／直線＋招式名稱提示，
    預警結束才判定傷害，離開範圍或跳起即可閃避（不是碰到就扣血）。 */
+/* 極座標格幾何：多圈頂點讓貼地形 shader 能跟著坡面彎，
+   取代只有圓心+邊緣頂點的 CircleGeometry（坡地必被切）。
+   局部座標：x 右、z 前（扇形以 +z 為中心方向）。 */
+function telegraphPolarGeo(rIn,rOut,arc){
+  var rings=6,segs=Math.max(10,Math.round((arc||TAU)/TAU*44));
+  var a0=arc?(-arc/2):0,pos=[],idx=[];
+  for(var i=0;i<=rings;i++){
+    var r=rIn+(rOut-rIn)*i/rings;
+    for(var j=0;j<=segs;j++){
+      var a=a0+(arc||TAU)*j/segs;
+      pos.push(Math.sin(a)*r,0,Math.cos(a)*r);
+    }
+  }
+  for(var i2=0;i2<rings;i2++)for(var j2=0;j2<segs;j2++){
+    var b=i2*(segs+1)+j2;
+    idx.push(b,b+segs+1,b+1,b+1,b+segs+1,b+segs+2);
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  geo.setIndex(idx);
+  return geo;
+}
 function telegraphMesh(kind,r,arc,width,length){
   var g=new THREE.Group();
-  var fill=new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:0.34,
-    side:THREE.DoubleSide,depthWrite:false});
-  var edge=new THREE.MeshBasicMaterial({color:0xff6b6b,transparent:true,opacity:0.95,
-    side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+  /* 貼地形高度圖材質＋polygonOffset：坡地完整顯示、不 z-fight 閃爍 */
+  var fill=fxConformMat(new THREE.MeshBasicMaterial({color:0xef4444,transparent:true,opacity:0.34,
+    side:THREE.DoubleSide,depthWrite:false}),0.16);
+  var edge=fxConformMat(new THREE.MeshBasicMaterial({color:0xff6b6b,transparent:true,opacity:0.95,
+    side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),0.21);
+  edge.polygonOffsetFactor=-6;edge.polygonOffsetUnits=-6;
+  function add(geo,mat,order){
+    var m=new THREE.Mesh(geo,mat);
+    m.renderOrder=order;m.frustumCulled=false;g.add(m);return m;
+  }
   if(kind==="circle"){
-    var disc=new THREE.Mesh(new THREE.CircleGeometry(r,40),fill);
-    disc.rotation.x=-Math.PI/2;g.add(disc);
-    var ring=new THREE.Mesh(new THREE.RingGeometry(r-0.32,r,44),edge);
-    ring.rotation.x=-Math.PI/2;ring.position.y=0.03;g.add(ring);
-    var inner=new THREE.Mesh(new THREE.RingGeometry(r*0.45,r*0.45+0.18,36),edge);
-    inner.rotation.x=-Math.PI/2;inner.position.y=0.03;g.add(inner);
+    add(telegraphPolarGeo(0,r),fill,12);
+    add(telegraphPolarGeo(r-0.32,r),edge,13);
+    add(telegraphPolarGeo(r*0.45,r*0.45+0.18),edge,13);
   }else if(kind==="sector"){
-    var sec=new THREE.Mesh(new THREE.CircleGeometry(r,30,-Math.PI/2-arc/2,arc),fill);
-    sec.rotation.x=-Math.PI/2;g.add(sec);
-    var sring=new THREE.Mesh(new THREE.RingGeometry(r-0.36,r,30,1,-Math.PI/2-arc/2,arc),edge);
-    sring.rotation.x=-Math.PI/2;sring.position.y=0.03;g.add(sring);
+    add(telegraphPolarGeo(0,r,arc),fill,12);
+    add(telegraphPolarGeo(r-0.36,r,arc),edge,13);
   }else if(kind==="line"){
-    var plane=new THREE.Mesh(new THREE.PlaneGeometry(width,length),fill);
-    plane.rotation.x=-Math.PI/2;plane.position.z=length/2;g.add(plane);
+    var plane=add(new THREE.PlaneGeometry(width,length,4,26),fill,12);
+    plane.rotation.x=-Math.PI/2;plane.position.z=length/2;
     [-1,1].forEach(function(sd){
-      var bar=new THREE.Mesh(new THREE.PlaneGeometry(0.3,length),edge);
-      bar.rotation.x=-Math.PI/2;bar.position.set(sd*(width/2-0.15),0.03,length/2);g.add(bar);
+      var bar=add(new THREE.PlaneGeometry(0.3,length,1,26),edge,13);
+      bar.rotation.x=-Math.PI/2;bar.position.set(sd*(width/2-0.15),0,length/2);
     });
   }
   g.renderOrder=12;
-  g.traverse(function(o){o.renderOrder=12;});
   g.userData.mats=[fill,edge];
   return g;
 }

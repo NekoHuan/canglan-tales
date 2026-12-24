@@ -117,7 +117,7 @@ function scatterIn(zone,maxD){
   for(i=0;i<42;i++){p=scatterIn(Z.lake);tree(p.x,p.z,rand(0.85,1.6),false,[0x2eaa7a,0x4dbb8a,0xf2c7d9]);}
   for(i=0;i<72;i++){p=scatterIn(Z.snow);tree(p.x,p.z,rand(0.95,1.85),true,[0x3d5a6e,0x2e4a5e,0x4a6b7a,0x35586b],true);}
   for(i=0;i<20;i++){p=scatterIn(Z.ruins);tree(p.x,p.z,rand(0.8,1.5),false,[0xc98a3a,0xb87333,0x8a9a5b]);}
-  instanced(new THREE.CylinderGeometry(0.15,0.27,1.9,7),lam(0xffffff),trunks,true);
+  instanced(new THREE.CylinderGeometry(0.15,0.27,1.9,6),lam(0xffffff),trunks,true);
   instanced(new THREE.CylinderGeometry(0.06,0.11,1.5,6),lam(0xffffff),branches,true);
   /* 遠樹剪影環：島嶼邊緣一圈深色樹影，霧裡形成景深 */
   var farTrees=[];
@@ -128,12 +128,12 @@ function scatterIn(zone,maxD){
       sx:fts,sy:fts*rand(1.1,1.5),sz:fts,ry:rand(0,TAU),
       color:[0x2c4a3e,0x35584a,0x274036][randi(0,2)]});
   }
-  instanced(new THREE.ConeGeometry(1.25,3.4,8),
+  instanced(new THREE.ConeGeometry(1.25,3.4,7),
     new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),farTrees,false);
-  instanced(new THREE.SphereGeometry(1.35,14,11),lam(0xffffff),roundCanopy,true);
-  instanced(new THREE.ConeGeometry(1.35,2.6,9),
+  instanced(new THREE.SphereGeometry(1.35,10,8),lam(0xffffff),roundCanopy,true);
+  instanced(new THREE.ConeGeometry(1.35,2.6,7),
     new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),pineCanopy,true);
-  instanced(new THREE.ConeGeometry(1.05,0.85,9),
+  instanced(new THREE.ConeGeometry(1.05,0.85,7),
     new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),snowBands,false);
   /* ---- 岩石 ---- */
   var rocks=[];
@@ -169,7 +169,7 @@ function scatterIn(zone,maxD){
   });
   window.__densityMeshes=window.__densityMeshes||[];
   [instanced(new THREE.ConeGeometry(0.13,0.5,5),lam(0xffffff),grassList,false),
-   instanced(new THREE.SphereGeometry(0.09,8,6),lam(0xffffff),flowerList,false)
+   instanced(new THREE.SphereGeometry(0.09,6,5),lam(0xffffff),flowerList,false)
   ].forEach(function(m){if(m){m.userData.fullCount=m.count;window.__densityMeshes.push(m);}});
   /* ---- 森林巨菇 ---- */
   var mushStem=[],mushCap=[];
@@ -180,7 +180,7 @@ function scatterIn(zone,maxD){
       color:[0x7c3aed,0xdc2626,0x0d9488][randi(0,2)]});
   }
   instanced(new THREE.CylinderGeometry(0.3,0.42,0.85,9),lam(0xffffff),mushStem,true);
-  instanced(new THREE.SphereGeometry(0.72,12,9),lam(0xffffff),mushCap,true);
+  instanced(new THREE.SphereGeometry(0.72,9,7),lam(0xffffff),mushCap,true);
   /* ---- 湖畔蘆葦 ---- */
   var reeds=[];
   for(i=0;i<150;i++){

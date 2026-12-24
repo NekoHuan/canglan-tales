@@ -48,10 +48,10 @@ function spawnEnemy(type,x,z,elite,opts){
     var marker=tierMarkerSprite(isBoss);
     marker.position.y=def.barY+1.28;
     group.add(marker);
-    var ring=new THREE.Mesh(new THREE.RingGeometry(def.radius*1.25,def.radius*1.5,36),
-      new THREE.MeshBasicMaterial({color:isBoss?0xa855f7:0xf59e0b,transparent:true,opacity:0.85,
-        side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
-    ring.rotation.x=-Math.PI/2;ring.position.y=0.14;ring.renderOrder=8;
+    var ring=new THREE.Mesh(telegraphPolarGeo(def.radius*1.25,def.radius*1.5),
+      fxConformMat(new THREE.MeshBasicMaterial({color:isBoss?0xa855f7:0xf59e0b,transparent:true,opacity:0.85,
+        side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),0.14));
+    ring.renderOrder=11;ring.frustumCulled=false;
     group.add(ring);
     group.userData.tierRing=ring;
   }

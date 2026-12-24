@@ -48,19 +48,21 @@ var CFG={
     radius:252,            /* 世界半徑 WORLD_R */
     lakeR:36,
     safeR:32,villageR:20,  /* 傳送門/神像安全圈、風鈴村半徑 */
-    grassCell:16,grassRad:2,grassCap:440,
-    ambN:1000              /* 環境粒子數 */
+    grassCell:16,grassRad:2,grassCap:300,
+    ambN:700              /* 環境粒子數 */
   },
   camera:{mouseYaw:0.0028,mousePitch:0.0022,arrowYaw:1.9,arrowPitch:1.15},
   /* 元素克制倍率（資料表在 data.js COUNTER，倍率在此） */
   counter:{strong:1.5,weak:0.7,strongTaken:0.8,weakTaken:1.3}
 };
+/* 像素比上限 1.5、陰影上限 2048：桌機發熱主因是 2x 全解析度+4096 陰影，
+   1.5x 與 2x 肉眼差異小、像素量少 44%；特效觀感不動。 */
 var QUALITY_TIERS=[
-  {pr:2,   shadow:4096,half:true, veg:1,   fx:1},
-  {pr:1.75,shadow:2048,half:false,veg:0.8, fx:0.85},
-  {pr:1.5, shadow:2048,half:true, veg:0.6, fx:0.7},
-  {pr:1.25,shadow:1024,half:true, veg:0.42,fx:0.5},
-  {pr:1,   shadow:1024,half:true, veg:0.28,fx:0.35}];
+  {pr:1.5, shadow:2048,half:true, veg:1,   fx:1},
+  {pr:1.35,shadow:2048,half:true, veg:0.85,fx:0.9},
+  {pr:1.25,shadow:1024,half:true, veg:0.65,fx:0.75},
+  {pr:1.1, shadow:1024,half:true, veg:0.45,fx:0.55},
+  {pr:1,   shadow:512, half:true, veg:0.3, fx:0.4}];
 
 var DIFFS=[
   {name:"簡單",hp:1.0,atk:1.0,reward:1.0},

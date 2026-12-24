@@ -2,8 +2,7 @@
 /* ================= 大招（每把武器專屬演出，見 ULT_DUR_BY / ULT_SCRIPTS） ================= */
 var ULT_DUR=2.35;   /* 舊預設值，實際時長依武器（G.ultDurCur） */
 var ultState=null;
-var fireLight=new THREE.PointLight(0xff7722,0,38,1.5);
-scene.add(fireLight);
+var fireLight=chargeLight; /* 共用戰鬥光源，見 charge.js */
 function fireMat(color,opacity){
   return new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:opacity==null?0.95:opacity,
     depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
@@ -267,7 +266,7 @@ function ultScorch(u,radius){
   scorch.rotation.x=-Math.PI/2;
   scorch.position.set(u.cx,u.cy+0.13,u.cz);
   scorch.scale.setScalar(radius);
-  scorch.renderOrder=6;scorch.frustumCulled=false;
+  scorch.renderOrder=11;scorch.frustumCulled=false;
   scorch.userData.sharedGeo=true;
   scene.add(scorch);
   effects.push({obj:scorch,t:0,life:3.2,kind:"scorch",maxR:radius*0.96,elem:u.elem});

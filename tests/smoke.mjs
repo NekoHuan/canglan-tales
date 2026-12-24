@@ -707,5 +707,23 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      readFileSync(join(root,"README.md"),"utf8").includes("DESIGN.md"),
      "設計系統 design-tokens.css 後載入對齊七介面＋DESIGN.md 規範＋README 連結");
 
+  const fxCore=readFileSync(join(root,"js/fx/core.js"),"utf8");
+  const enemyAi=readFileSync(join(root,"js/enemy-ai.js"),"utf8");
+  ok(fxCore.includes("function fxConformMat")&&fxCore.includes("polygonOffsetFactor=-4")&&
+     enemyAi.includes("telegraphPolarGeo")&&enemyAi.includes("fxConformMat")&&
+     !enemyAi.includes("CircleGeometry(r,40)"),
+     "敵人預警極座標格＋貼地形高度圖材質＋polygonOffset，坡地不破圖");
+  const cfgSrc=readFileSync(join(root,"js/config.js"),"utf8");
+  const coreSrc2=readFileSync(join(root,"js/core.js"),"utf8");
+  ok(cfgSrc.includes("{pr:1.5, shadow:2048")&&!cfgSrc.includes("shadow:4096")&&
+     coreSrc2.includes("devicePixelRatio||1,1.5")&&!coreSrc2.includes("new THREE.AmbientLight")&&
+     readFileSync(join(root,"js/combat/skill.js"),"utf8").includes("var windLight=chargeLight")&&
+     readFileSync(join(root,"js/combat/ult.js"),"utf8").includes("var fireLight=chargeLight"),
+     "效能：像素比 cap 1.5、陰影上限 2048、戰鬥光源共用一盞、無 AmbientLight");
+  ok(readFileSync(join(root,"js/player/move.js"),"utf8").includes("speedNow*2.2")&&
+     readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8").includes('["torso","spine",0.35]')&&
+     readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8").includes("relQuatT"),
+     "角色：步頻對齊步幅不滑步、retarget 軀幹頸部分攤＋零配置暫存");
+
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

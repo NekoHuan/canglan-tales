@@ -224,7 +224,10 @@ function buildVrmModel(data){
    對照以「世界側」為準：模型旋轉 PI 後，VRM left 在世界 +x，
    對應程序 armR/legR（+x 側）；VRM right 對應程序 armL/legL。 */
 var VRM_BONE_MAP=[
-  ["hips","hips"],["torso","chest"],["head","head"],
+  ["hips","hips"],
+  ["torso","spine",0.35],["torso","chest",0.65],   /* 軀幹扭轉分攤，不折在單一關節 */
+  ["head","neck",0.3],["head","head",0.7],          /* 頸部參與轉頭，肩頸不僵 */
+  ["armL","rightShoulder",0.18],["armR","leftShoulder",0.18],
   ["armL","rightUpperArm"],["foreL","rightLowerArm"],
   ["armR","leftUpperArm"],["foreR","leftLowerArm"],
   ["legL","rightUpperLeg"],["shinL","rightLowerLeg"],
@@ -300,7 +303,7 @@ function createVrmRetarget(model,proxy,heroGroup){
   setRest(proxy.shinR,0,0,0);setRest(proxy.shinL,0,0,0);
   heroGroup.updateMatrixWorld(true);
   var pairs=VRM_BONE_MAP.map(function(pair){
-    return {proxy:proxy[pair[0]],bone:b[pair[1]],
+    return {proxy:proxy[pair[0]],bone:b[pair[1]],w:pair[2]==null?1:pair[2],
       refVrm:b[pair[1]]?relQuat(b[pair[1]]):null,
       refProxy:proxy[pair[0]]?relQuat(proxy[pair[0]]):null};
   }).filter(function(p){return p.proxy&&p.bone;});
@@ -309,6 +312,16 @@ function createVrmRetarget(model,proxy,heroGroup){
   heroGroup.updateMatrixWorld(true);
   var restHipsPos=model.restHips?model.restHips.clone():null;
   var blinkT=0;
+  /* 每幀暫存物件：retarget 不再逐骨骼 new Quaternion/Vector3（GC 尖峰） */
+  var _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),
+      _q3=new THREE.Quaternion(),_q4=new THREE.Quaternion(),
+      _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),
+      _ident=new THREE.Quaternion();
+  var hipsSm=null,prevYaw=null,lagTilt=0;
+  function relQuatT(obj,out){
+    obj.getWorldQuaternion(out);
+    return out.premultiply(invGroup);
+  }
   return {
     /* 選角無武器時手指自然微彎（rest->fist 15%），進世界恢復握拳 */
     setFist:function(on){
@@ -319,25 +332,40 @@ function createVrmRetarget(model,proxy,heroGroup){
     /* attachments: [{obj,bone,proxy,offset(Vector3|null=貼骨),localQuat}] */
     update:function(dt,attachments){
       heroGroup.getWorldQuaternion(invGroup);invGroup.invert();
-      var groupPos=new THREE.Vector3();
-      heroGroup.getWorldPosition(groupPos);
-      var groupScale=heroGroup.getWorldScale(new THREE.Vector3()).x||1;
-      pairs.forEach(function(p){
-        var qp=relQuat(p.proxy);
-        var qd=qp.multiply(p.refProxy.clone().invert()).multiply(p.refVrm);
-        var parentQ=p.bone.parent?relQuat(p.bone.parent)
-          :new THREE.Quaternion();
-        p.bone.quaternion.copy(parentQ.invert().multiply(qd));
-      });
+      heroGroup.getWorldScale(_v3);
+      var groupScale=_v3.x||1;
+      for(var pi=0;pi<pairs.length;pi++){
+        var p=pairs[pi];
+        relQuatT(p.proxy,_q1);                       /* qp */
+        _q2.copy(p.refProxy).invert();
+        _q1.multiply(_q2);                           /* delta（相對旋轉） */
+        if(p.w<1){_q4.copy(_ident).slerp(_q1,p.w);_q1.copy(_q4);}
+        _q1.multiply(p.refVrm);                      /* qd */
+        if(p.bone.parent)relQuatT(p.bone.parent,_q3);else _q3.copy(_ident);
+        p.bone.quaternion.copy(_q3.invert().multiply(_q1));
+      }
       /* hips 位移：proxy hips 相對 (0,0.98,0) 的偏移 -> 模型局部
-         （模型旋轉 PI：x/z 鏡像；除以模型縮放回到公尺） */
+         （模型旋轉 PI：x/z 鏡像；除以模型縮放回到公尺）。
+         低通平滑：裙髮無 spring bone，靠髖部柔順避免整身剛性彈跳。 */
       if(b.hips&&restHipsPos&&proxy.hips){
         var dx=proxy.hips.position.x,dy=proxy.hips.position.y-0.98,
             dz=proxy.hips.position.z;
         var ms=model.group.scale.x||1;
-        b.hips.position.set(restHipsPos.x-dx/ms,
-          restHipsPos.y+dy/ms,restHipsPos.z-dz/ms);
+        _v1.set(restHipsPos.x-dx/ms,restHipsPos.y+dy/ms,restHipsPos.z-dz/ms);
+        if(!hipsSm)hipsSm=_v1.clone();
+        var hk=1-Math.exp(-Math.max(dt,0.001)*22);
+        hipsSm.lerp(_v1,hk);
+        b.hips.position.copy(hipsSm);
       }
+      /* 轉向次級滯後：模型內層反向微傾，裙髮剛性感緩和 */
+      var yaw=heroGroup.rotation.y;
+      if(prevYaw!=null&&dt>0){
+        var dyaw=((yaw-prevYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
+        var target=Math.max(-0.06,Math.min(0.06,-dyaw/Math.max(dt,0.001)*0.012));
+        lagTilt+=(target-lagTilt)*(1-Math.exp(-dt*7));
+        model.inner.rotation.z=lagTilt;
+      }
+      prevYaw=yaw;
       /* 眨眼 */
       blinkT+=dt;
       var cyc=blinkT%3.6;
@@ -345,34 +373,30 @@ function createVrmRetarget(model,proxy,heroGroup){
         Math.floor(blinkT/3.6)%3===2))?1:0;
       model.blinkMeshes.forEach(function(m){
         if(m.morphTargetInfluences)m.morphTargetInfluences[0]=closed;});
-      /* 附件（武器/飾品）世界變換同步 */
+      /* 附件（武器/飾品）世界變換同步（暫存物件，零配置） */
       if(attachments)attachments.forEach(function(at){
         if(!at.obj.parent)return;
-        var bonePos=new THREE.Vector3();
-        at.bone.getWorldPosition(bonePos);
-        var desiredPos;
+        at.bone.getWorldPosition(_v1);               /* desiredPos 暫存 */
         if(at.offset){
-          var pq=relQuat(at.proxy);
-          var pp=new THREE.Vector3();
-          at.proxy.getWorldPosition(pp);
-          desiredPos=pp.add(at.offset.clone()
-            .multiplyScalar(groupScale).applyQuaternion(
-              new THREE.Quaternion().copy(
-                heroGroup.getWorldQuaternion(new THREE.Quaternion()))
-                .multiply(pq)));
-        }else desiredPos=bonePos;
-        var desiredQ=heroGroup.getWorldQuaternion(new THREE.Quaternion())
-          .multiply(relQuat(at.proxy)).multiply(at.localQuat);
-        /* 轉入父骨骼局部 */
+          relQuatT(at.proxy,_q1);
+          at.proxy.getWorldPosition(_v1);
+          heroGroup.getWorldQuaternion(_q2);
+          _v2.copy(at.offset).multiplyScalar(groupScale)
+            .applyQuaternion(_q2.multiply(_q1));
+          _v1.add(_v2);
+        }
+        heroGroup.getWorldQuaternion(_q2);
+        relQuatT(at.proxy,_q1);
+        _q2.multiply(_q1).multiply(at.localQuat);    /* desiredQ */
         var parent=at.obj.parent;
-        var parentPos=new THREE.Vector3();
-        parent.getWorldPosition(parentPos);
-        var parentQ=parent.getWorldQuaternion(new THREE.Quaternion());
-        var parentScale=parent.getWorldScale(new THREE.Vector3()).x||1;
-        at.obj.position.copy(desiredPos.sub(parentPos)
-          .applyQuaternion(parentQ.clone().invert())
+        parent.getWorldPosition(_v2);
+        parent.getWorldQuaternion(_q3);
+        parent.getWorldScale(_v3);
+        var parentScale=_v3.x||1;
+        at.obj.position.copy(_v1.sub(_v2)
+          .applyQuaternion(_q4.copy(_q3).invert())
           .divideScalar(parentScale));
-        at.obj.quaternion.copy(parentQ.invert().multiply(desiredQ));
+        at.obj.quaternion.copy(_q3.invert().multiply(_q2));
         at.obj.scale.setScalar(groupScale/parentScale);
       });
     }

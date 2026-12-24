@@ -52,24 +52,24 @@ function animateHero(dt){
   G.landT=Math.max(0,G.landT-dt);
   var landSquash=G.landT>0?Math.sin(G.landT/0.24*Math.PI):0;
   var ph=walkPhase;
-  var swing=Math.sin(ph)*0.92*runAmp;
+  var swing=Math.sin(ph)*0.80*runAmp; /* 步幅與相位速率對齊，腳不滑 */
   /* 腿：髖部擺動 + 膝蓋在擺動期彎曲、支撐期伸直 */
   hero.legL.rotation.x=swing;
   hero.legR.rotation.x=-swing;
-  hero.shinL.rotation.x=(0.14+Math.max(0,-Math.cos(ph))*1.18)*runAmp+landSquash*0.85;
-  hero.shinR.rotation.x=(0.14+Math.max(0,Math.cos(ph))*1.18)*runAmp+landSquash*0.85;
+  hero.shinL.rotation.x=(0.10+Math.max(0,-Math.cos(ph))*0.95)*runAmp+landSquash*0.85;
+  hero.shinR.rotation.x=(0.10+Math.max(0,Math.cos(ph))*0.95)*runAmp+landSquash*0.85;
   hero.legL.rotation.z=0.045;hero.legR.rotation.z=-0.045;
   /* 髖部：上下彈跳、左右搖擺、與肩膀反向扭轉 */
-  var bob=Math.abs(Math.cos(ph))*0.085*runAmp;
+  var bob=Math.abs(Math.cos(ph))*0.055*runAmp;
   hero.hips.position.y=0.98+bob-landSquash*0.17+Math.sin(t*2.1)*0.013*(1-runAmp);
-  hero.hips.position.x=Math.sin(ph)*0.045*runAmp;
-  hero.hips.rotation.y=-Math.sin(ph)*0.15*runAmp;
+  hero.hips.position.x=Math.sin(ph)*0.03*runAmp;
+  hero.hips.rotation.y=-Math.sin(ph)*0.11*runAmp;
   hero.hips.rotation.z=Math.cos(ph)*0.055*runAmp+G.bank*0.3;
   hero.hips.rotation.x=G.lean*0.45+landSquash*0.3;
   /* 軀幹：前傾（加速度驅動）+ 反向扭轉 + 呼吸 */
   var breathe=Math.sin(t*2.3)*0.02*(1-runAmp);
   hero.torso.rotation.x=G.lean+(G.gliding?0.5:0)+breathe+landSquash*0.22;
-  hero.torso.rotation.y=Math.sin(ph)*0.17*runAmp;
+  hero.torso.rotation.y=Math.sin(ph)*0.12*runAmp;
   hero.torso.rotation.z=-Math.cos(ph)*0.045*runAmp-G.bank*0.35;
   /* 頭部穩定：抵銷軀幹俯仰，跑動時微微點頭 */
   hero.head.rotation.x=-G.lean*0.62+Math.sin(ph*2)*0.035*runAmp;
@@ -100,28 +100,29 @@ function animateHero(dt){
   var stowTarget=(hero.weaponsHidden&&hero.weaponsHidden())?1:0;
   hero._stowBlend=lerp(hero._stowBlend||0,stowTarget,1-Math.exp(-dt*7));
   var stowB=hero._stowBlend;
-  hero.armL.rotation.set(lerp(-swing*0.82,
+  hero.armL.rotation.set(lerp(-swing*0.62,
     lerp(0.14,0.04,stowB)+Math.sin(t*2.3+0.7)*0.035,idleW),0,
     lerp(0.17+run*0.1,lerp(0.34,0.13,stowB),idleW));
-  hero.armR.rotation.set(lerp(swing*0.82-0.22,
+  hero.armR.rotation.set(lerp(swing*0.62-0.16,
     lerp(-0.38,0.04,stowB)+Math.sin(t*2.3)*0.03,idleW),0,
     lerp(-0.17-run*0.1,lerp(-0.14,-0.13,stowB),idleW));
-  hero.foreL.rotation.x=lerp(-0.35-runAmp*0.75+Math.max(0,Math.sin(ph))*0.3*runAmp,
+  hero.foreL.rotation.x=lerp(-0.32-runAmp*0.55+Math.max(0,Math.sin(ph))*0.3*runAmp,
     lerp(-0.58,-0.18,stowB),idleW);
-  hero.foreR.rotation.x=lerp(-0.5-runAmp*0.42+Math.max(0,-Math.sin(ph))*0.25*runAmp,
+  hero.foreR.rotation.x=lerp(-0.42-runAmp*0.34+Math.max(0,-Math.sin(ph))*0.25*runAmp,
     lerp(-0.62,-0.18,stowB),idleW);
   hero.torso.rotation.y+=idleW*-0.2*(1-stowB);
   hero.hips.rotation.y+=idleW*0.13*(1-stowB);
-  hero.hips.position.y-=idleW*0.035;
-  hero.legL.rotation.x+=idleW*0.16;hero.shinL.rotation.x+=idleW*0.2;
-  hero.legR.rotation.x-=idleW*0.2;hero.shinR.rotation.x+=idleW*0.24;
+  hero.hips.position.y-=idleW*0.035*(1-stowB*0.6);
+  var stag=idleW*(1-stowB*0.75); /* 收納站姿雙腳近乎平行 */
+  hero.legL.rotation.x+=stag*0.16;hero.shinL.rotation.x+=stag*0.2;
+  hero.legR.rotation.x-=stag*0.2;hero.shinR.rotation.x+=stag*0.24;
   hero.head.rotation.z+=idleW*Math.sin(t*0.9)*0.045;
   /* 待機去僵硬：重心左右慢移、肩頸微傾、呼吸帶動軀幹與手臂 */
-  hero.hips.position.x+=idleW*Math.sin(t*0.85)*0.022;
-  hero.hips.rotation.z+=idleW*Math.sin(t*0.85)*0.035;
-  hero.torso.rotation.z+=idleW*(Math.sin(t*0.85+0.4)*0.03+0.02);
+  hero.hips.position.x+=idleW*Math.sin(t*0.55)*0.018;
+  hero.hips.rotation.z+=idleW*Math.sin(t*0.55)*0.025;
+  hero.torso.rotation.z+=idleW*(Math.sin(t*0.55+0.4)*0.022+0.02*(1-stowB));
   hero.torso.rotation.x+=idleW*Math.sin(t*2.3)*0.018;
-  hero.head.rotation.y+=idleW*Math.sin(t*0.45)*0.10;
+  hero.head.rotation.y+=idleW*Math.sin(t*0.4)*0.06;
   hero.head.rotation.x+=idleW*Math.sin(t*1.15)*0.03;
   hero.armL.rotation.x+=idleW*Math.sin(t*2.3+0.7)*0.03;
   hero.armR.rotation.x+=idleW*Math.sin(t*2.3)*0.03;

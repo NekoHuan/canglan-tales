@@ -1,8 +1,7 @@
 /* 《蒼嵐物語》js/combat/skill.js — 元素戰技（由 js/combat.js 純切分，載入順序見 index.html；classic script 共享全域） */
 var SKILL_DUR=1.18;
 var skillState=null;
-var windLight=new THREE.PointLight(0x2dd4bf,0,34,1.5);
-scene.add(windLight);
+var windLight=chargeLight; /* 共用戰鬥光源，見 charge.js */
 function skillDamage(cx,cz,radius,mult,knock,pull,elem,power){
   enemies.forEach(function(e){
     if(e.dead)return;

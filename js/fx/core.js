@@ -182,6 +182,31 @@ function fxGroundFadeMat(mat,gy){
   mat.needsUpdate=true;
   return mat;
 }
+/* 貼地形材質注入（預警圈/精英環等 MeshBasic 平面用）：
+   vertex 依高度圖把世界 y 貼到地形+lift，坡地不再被地形切掉/穿出；
+   幾何需有足夠分段（極座標格/分段平面）頂點才跟得上起伏。 */
+function fxConformMat(mat,lift){
+  if(!mat)return mat;
+  mat.polygonOffset=true;mat.polygonOffsetFactor=-4;mat.polygonOffsetUnits=-4;
+  if(mat.userData.uFxLift){mat.userData.uFxLift.value=lift;return mat;}
+  var uni={value:lift==null?0.16:lift};
+  mat.userData.uFxLift=uni;
+  var prevCompile=mat.onBeforeCompile,prevKey=mat.customProgramCacheKey;
+  mat.onBeforeCompile=function(sh){
+    if(prevCompile)prevCompile(sh);
+    sh.uniforms.uFxHeight={value:fxHeightTex()};
+    sh.uniforms.uFxLift=uni;
+    sh.vertexShader="uniform sampler2D uFxHeight;uniform float uFxLift;\n"+
+      sh.vertexShader.replace("#include <project_vertex>",
+      "vec4 fxWp=modelMatrix*vec4(transformed,1.0);"+
+      "fxWp.y=texture2D(uFxHeight,fxWp.xz/680.0+0.5).r+uFxLift;"+
+      "vec4 mvPosition=viewMatrix*fxWp;gl_Position=projectionMatrix*mvPosition;");
+  };
+  mat.customProgramCacheKey=function(){
+    return "fxConform+"+(prevKey?prevKey.call(mat):"");};
+  mat.needsUpdate=true;
+  return mat;
+}
 function fxSetGroundY(mat,gy){if(mat&&mat.userData.uFxGY)mat.userData.uFxGY.value=gy;}
 /* JS 版地面衰減（Sprite/Points 無法改 fragment 時用） */
 function fxGroundAlphaJS(y,gy,rad){

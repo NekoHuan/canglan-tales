@@ -232,7 +232,7 @@ function stageDelta(dx,dy){
 var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setClearColor(0x000000,0);
 window.__renderer=renderer;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 applyLayout();
 renderer.setSize(viewW,viewH);
 renderer.shadowMap.enabled=true;
@@ -294,16 +294,15 @@ var skyUniforms={
 /* 暖色低角度太陽 → 長而柔和的影子；半球光給天空/地面反光 */
 var sun=new THREE.DirectionalLight(0xffe3ae,1.7);
 sun.position.set(78,58,34);sun.castShadow=true;
-sun.shadow.mapSize.set(4096,4096);
-sun.shadow.camera.left=-72;sun.shadow.camera.right=72;
-sun.shadow.camera.top=72;sun.shadow.camera.bottom=-72;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-56;sun.shadow.camera.right=56;
+sun.shadow.camera.top=56;sun.shadow.camera.bottom=-56;
 sun.shadow.camera.near=10;sun.shadow.camera.far=340;
 sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.55;
 scene.add(sun);scene.add(sun.target);
-var hemiLight=new THREE.HemisphereLight(0xbfe3ff,0x6fae56,0.8);
+var hemiLight=new THREE.HemisphereLight(0xbfe3ff,0x6fae56,0.92);
 scene.add(hemiLight);
-var ambLight=new THREE.AmbientLight(0xffffff,0.14);
-scene.add(ambLight);
+/* 不另加 AmbientLight：半球光已涵蓋，少一盞燈少一份 shader 成本 */
 
 /* ===== 畫面品質（自動調節）=====
    卡頓主因：手機全解析度渲染＋2048 陰影每幀重繪＋特效物件只生不回收。

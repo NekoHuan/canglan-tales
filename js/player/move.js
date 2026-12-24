@@ -59,7 +59,7 @@ function updatePlayer(dt){
   /* 步頻與實際速度綁定，腳步不打滑 */
   if(G.grounded&&speedNow>0.4){
     var prevStep=Math.floor(walkPhase/Math.PI);
-    walkPhase+=dt*speedNow*1.62;
+    walkPhase+=dt*speedNow*2.2; /* 步頻=速度/步幅，支撐腳不滑 */
     if(Math.floor(walkPhase/Math.PI)!==prevStep&&speedNow>3.4){
       /* 落腳揚塵 */
       burst(new THREE.Vector3(G.px+rand(-0.22,0.22),G.py+0.1,G.pz+rand(-0.22,0.22)),
