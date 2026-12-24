@@ -5,7 +5,8 @@
    SkinnedMesh＋骨骼＋MToon 近似 toon 材質＋inverted hull 描邊。
    動畫：程序 rig 仍是姿勢來源（animate.js 不改），每幀把 proxy
    樞紐的世界旋轉 retarget 到 VRM humanoid 骨骼（A-pose 參考姿勢）。
-   失敗 fallback：載入/建模例外時回報錯誤，hero 保留程序模型不白屏。
+   失敗處理：載入/建模例外時回報錯誤，hero 自動重試正式模型；
+   程序人偶只作姿勢來源、永遠不可見，進世界前等待模型就緒。
    classic script：humanoid.js 之後、hero.js 之前；載入期不碰 THREE。 */
 var VRM_MODEL_IDS={lanyin:1,lanya:1};
 var _vrmCache={},_vrmLoading={};
@@ -37,7 +38,7 @@ function loadVrmData(id,onProgress,cb){
     cbs.forEach(function(f){f(new Error("model load failed"));});
   };
   document.head.appendChild(s);
-  setTimeout(function(){ /* 載入逾時也必須回呼，讓 fallback 露面不消失 */
+  setTimeout(function(){ /* 載入逾時也必須回呼，讓 hero 重試正式模型 */
     if(!_vrmLoading[id])return;
     var cbs=_vrmLoading[id];delete _vrmLoading[id];
     cbs.forEach(function(f){f(new Error("model load timeout"));});

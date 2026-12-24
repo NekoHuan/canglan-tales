@@ -1,6 +1,6 @@
 /* 嵐音 Lanyin — 女主角（白金洋裝，金髮琥珀瞳）
    模型：CC0 VRoid Shino，tools/slim_vrm.py 重映射白＋金黃旅行者色系。
-   build 為程序 fallback（模型載入失敗時），不綁屬性。 */
+   build 為程序骨骼姿勢來源（永遠不可見），不綁屬性。 */
 registerCharacter({
   id: "lanyin",
   name: "嵐音",

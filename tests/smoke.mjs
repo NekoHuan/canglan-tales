@@ -794,7 +794,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      readFileSync(join(root,"js/combat/ult-weapons.js"),"utf8").includes("G.dashCd=0.45"),
      "鏡頭距離/注視點平滑、衝刺冷卻防連續瞬移");
 
-  /* 養成原神武器介面（20261225m）：左預覽右資訊＋分頁籤＋底部格列 */
+  /* 養成原神武器介面（20261225n）：左預覽右資訊＋分頁籤＋底部格列 */
   const growSrc=readFileSync(join(root,"js/ui/grow.js"),"utf8");
   ok(growSrc.includes('var growTab="enhance"')&&growSrc.includes("data-grow-tab")&&
      growSrc.includes("growStage")&&growSrc.includes("growPanel")&&
@@ -804,13 +804,20 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(!uiSrc.includes(".growOps{")&&!growSrc.includes("growOps")&&
      uiSrc.includes(".growBtn.mini{min-width:0"),
      "養成一次只顯示一組操作、次要鈕小膠囊不變大黑圓");
-  /* 角色可見性保證（20261225m）：任何狀態看得到、不剩白點 */
+  /* 正式模型保證（20261225n）：程序人偶永遠不可見、進世界前等待就緒 */
   const heroSrc=readFileSync(join(root,"js/characters/hero.js"),"utf8");
   const vrmSrc=readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8");
-  ok(heroSrc.includes("可見性看門狗")&&heroSrc.includes("group.visible=true")&&
-     heroSrc.includes("vrmPendingSince")&&heroSrc.includes("performance.now()-vrmPendingSince>6000")&&
+  const charSrc=readFileSync(join(root,"js/main/charselect.js"),"utf8");
+  const startSrc=readFileSync(join(root,"js/main/start.js"),"utf8");
+  ok(!heroSrc.includes("setProxyVisible(true)")&&
+     heroSrc.includes("程序人偶永遠不可見")&&
+     heroSrc.includes("if(proxyShown)setProxyVisible(false)")&&
      heroSrc.includes("else m.opacity=1"),
-     "角色看門狗：強制可見、逾時/世界中露fallback、不透明材質opacity=1");
+     "程序人偶永遠不可見，世界中只顯示正式模型");
+  ok(heroSrc.includes("whenModelReady")&&heroSrc.includes("modelReady")&&
+     charSrc.includes("載入中…")&&charSrc.includes("refreshCharConfirmBtn")&&
+     startSrc.includes("正式模型未就緒不進世界"),
+     "進世界前等待正式模型就緒，進入按鈕顯示載入中");
   ok(heroSrc.includes("vrmFade=Math.min(1,vrmFade+fdt/0.28)")&&
      vrmSrc.includes("model load timeout")&&vrmSrc.includes("if(!isFinite(dx))dx=0"),
      "淡入保證完成opacity回原值、模型載入逾時回呼、hips位移NaN防護");

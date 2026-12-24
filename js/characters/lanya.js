@@ -1,6 +1,6 @@
 /* 嵐牙 Lanya — 男主角（白上衣金飾，金棕短髮琥珀瞳）
    模型：CC0 VRoid Sakurada Fumiriya，tools/slim_vrm.py 重映射白＋金黃。
-   build 為程序 fallback（模型載入失敗時），不綁屬性。 */
+   build 為程序骨骼姿勢來源（永遠不可見），不綁屬性。 */
 registerCharacter({
   id: "lanya",
   name: "嵐牙",

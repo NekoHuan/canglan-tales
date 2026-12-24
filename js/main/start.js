@@ -95,7 +95,19 @@ document.addEventListener("visibilitychange",function(){
 });
 
 /* ================= 開始 / 死亡復活 / 重置 ================= */
+var startWaitingModel=false;
 function startGame(){
+  /* 最後防線：正式模型未就緒不進世界，就緒後自動進入 */
+  if(!hero.modelReady(G.charId)){
+    if(!startWaitingModel){
+      startWaitingModel=true;
+      hero.whenModelReady(G.charId,function(){
+        startWaitingModel=false;
+        if(!G.playing&&!(typeof selectOpen!=="undefined"&&selectOpen))startGame();
+      });
+    }
+    return;
+  }
   audio();
   /* 進入世界＝使用者手勢：請求全螢幕（Android/桌機）並鎖橫屏；
      iOS 不支援全螢幕 API 則靜默略過，靠加入主畫面開啟 */

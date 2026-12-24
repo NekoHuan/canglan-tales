@@ -61,6 +61,16 @@ function buildCharRail(){
     rail.appendChild(btn);
   });
 }
+/* 進入按鈕等待正式模型：未就緒顯示「載入中…」並停用，
+   就緒自動還原；世界中永遠只顯示正式模型 */
+function refreshCharConfirmBtn(){
+  var btn=$("charConfirm");if(!btn)return;
+  var def=CHARACTERS[selectIdx];
+  var ready=hero.modelReady(def.id);
+  btn.disabled=!ready;
+  btn.textContent=ready?"進入世界":"載入中…";
+  if(!ready)hero.whenModelReady(def.id,refreshCharConfirmBtn);
+}
 function renderCharSelect(){
   var def=CHARACTERS[selectIdx];
   applyCharacter(def.id,true);       /* 預覽即時換外觀（被動同步） */
@@ -70,6 +80,7 @@ function renderCharSelect(){
   setCharBackdrop(def.id);   /* 每位角色專屬元素背景，平滑交叉淡入 */
   $("charName").textContent=def.name;
   $("charDesc").textContent=def.desc;
+  refreshCharConfirmBtn();
   var rail=$("charRail");
   Array.prototype.forEach.call(rail.children,function(btn,i){
     var on=i===selectIdx;
@@ -255,6 +266,15 @@ function updateCharNickCount(){
 /* 「進入世界」：選角＋暱稱一次確認，不再跳暱稱浮層 */
 function confirmCharacterAndNickname(){
   var def=CHARACTERS[selectIdx];
+  if(!hero.modelReady(def.id)){
+    /* 正式模型未就緒：按鈕顯示載入中，就緒後自動進入 */
+    refreshCharConfirmBtn();
+    hero.whenModelReady(def.id,function(){
+      if(selectOpen&&CHARACTERS[selectIdx].id===def.id)
+        confirmCharacterAndNickname();
+    });
+    return;
+  }
   var nick=sanitizeNickname($("charNickInput").value);
   pendingNickname=nick==="冒險者"?"":nick;
   var mode=selectMode;
@@ -322,7 +342,19 @@ function bindCharacterSelect(){
 function startButtonAction(){
   if(!warmDone)return;
   audio();
-  if(readSave())startGame();          /* 繼續冒險：存檔角色＋暱稱直接進 */
+  if(readSave()){
+    /* 繼續冒險：正式模型未就緒先等待，按鈕顯示載入中 */
+    if(!hero.modelReady(G.charId)){
+      var btn=$("startBtn");
+      btn.disabled=true;btn.textContent="載入中…";
+      hero.whenModelReady(G.charId,function(){
+        btn.disabled=false;refreshCardButtons();
+        if(!G.playing&&!selectOpen)startGame();
+      });
+      return;
+    }
+    startGame();
+  }
   else openCharacterSelect("new");    /* 開始冒險：先選角 */
 }
 

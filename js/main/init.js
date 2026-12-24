@@ -99,7 +99,7 @@ spawnInitial();
 applyLayout();
 updateCharacterLabels();updateHUD();updateQuest();drawMinimap();refreshCardButtons();
 initWarmup();
-/* 首頁停留預載兩位角色模型，選角切換不閃 fallback */
+/* 首頁停留預載兩位角色模型，選角切換零等待 */
 if(hero.preloadCharacters)hero.preloadCharacters();
 requestAnimationFrame(loop);
 

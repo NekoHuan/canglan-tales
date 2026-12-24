@@ -342,16 +342,17 @@ function buildHero(){
   var rig=null,currentId=null;
 
   /* ===== 現成模型（CC0 VRoid）切換 =====
-     程序 rig 保留為姿勢來源與 fallback；模型載入成功後隱藏程序
-     網格、顯示 VRM 並每幀 retarget。武器/飾品仍掛 proxy 樞紐
+     程序 rig 只作骨骼姿勢來源、永遠不可見；畫面永遠只顯示正式
+     VRM 模型並每幀 retarget。武器/飾品仍掛 proxy 樞紐
      （動畫邏輯不改），只把位置同步到對應骨骼錨點。 */
   var vrmModel=null,vrmRetarget=null,vrmForId=null,vrmToken=0;
-  var vrmBuiltCache={},vrmPending=false,vrmFade=1,vrmFadeMats=[],vrmPendingSince=0,proxyShown=true;
+  var vrmBuiltCache={},vrmPending=false,vrmFade=1,vrmFadeMats=[],vrmPendingSince=0,proxyShown=false;
+  var vrmReadyWaiters=[]; /* 等正式模型就緒才進世界 */
   function setModelLoading(on){
     var el=document.getElementById("modelLoading");
     if(el)el.classList.toggle("on",!!on);
   }
-  /* 載入中隱藏全部程序網格（含武器飾品），不露半成品 fallback */
+  /* 程序人偶永遠不可見：載入中隱藏全部程序網格（含武器飾品） */
   function setRigMeshesVisible(v){
     if(!v)proxyShown=false;
     if(!rig)return;
@@ -378,7 +379,12 @@ function buildHero(){
       vrmModel.group.parent.remove(vrmModel.group);
     vrmModel=null;vrmRetarget=null;vrmForId=null;
     applyWeaponScale();
-    if(!vrmPending)setProxyVisible(true);
+    setProxyVisible(false);
+    /* 載入期間隱藏過的武器/飾品網格還原（群組旗標再決定露不露） */
+    persistentRoots().forEach(function(r){
+      r.traverse(function(o){if(o.isMesh)o.visible=true;});
+    });
+    setWeaponType(curWeaponType); /* 程序人偶永遠不可見 */
   }
   function attachVrm(def,model){
     detachVrm();
@@ -411,21 +417,38 @@ function buildHero(){
         }
       });
     });
+    flushModelWaiters(def.id);
+  }
+  function flushModelWaiters(id){
+    var rest=[];
+    vrmReadyWaiters.forEach(function(w){
+      if(w.id===id)w.cb();else rest.push(w);
+    });
+    vrmReadyWaiters=rest;
+  }
+  function modelReady(id){
+    return !!vrmModel&&vrmForId===(id||currentId);
+  }
+  function whenModelReady(id,cb){
+    id=id||currentId;
+    if(modelReady(id)){cb();return;}
+    vrmReadyWaiters.push({id:id,cb:cb});
+    /* 所選角色尚未在載入就立刻啟動（快取已建好則直接掛載） */
+    if(currentId===id&&!vrmPending)tryLoadVrm({id:id,name:id});
   }
   function tryLoadVrm(def){
     var token=++vrmToken;
     if(typeof VRM_MODEL_IDS==="undefined"||!VRM_MODEL_IDS[def.id]){
-      vrmPending=false;setModelLoading(false);setProxyVisible(true);return;
+      vrmPending=false;setModelLoading(false);setProxyVisible(false);return;
     }
     if(vrmBuiltCache[def.id]){
       vrmPending=false;setModelLoading(false);
       attachVrm(def,vrmBuiltCache[def.id]);return;
     }
-    /* 未就緒：選角藏 fallback＋轉圈不露半成品；世界中顯示 fallback，
-       角色任何狀態都看得到，就緒再換模型淡入 */
+    /* 未就緒：程序人偶保持隱藏、顯示轉圈；進世界由按鈕等待
+       正式模型就緒，世界中永遠只顯示正式模型 */
     vrmPending=true;vrmPendingSince=performance.now();
-    if(typeof G!=="undefined"&&G.playing){setProxyVisible(true);setModelLoading(false);}
-    else{setRigMeshesVisible(false);setModelLoading(true);}
+    setRigMeshesVisible(false);setModelLoading(true);
     loadVrmData(def.id,null,function(err,data){
       var model=null;
       if(!err&&data){
@@ -435,9 +458,13 @@ function buildHero(){
       if(token!==vrmToken)return; /* 已切換角色，丟棄（快取保留） */
       vrmPending=false;setModelLoading(false);
       if(model&&currentId===def.id)attachVrm(def,model);
-      else{
-        setProxyVisible(true);
-        if(typeof toast==="function")toast("模型載入失敗，暫用原造型");
+      else if(currentId===def.id){
+        /* 載入失敗不露程序人偶：保持隱藏並自動重試正式模型 */
+        setProxyVisible(false);setModelLoading(true);
+        if(typeof toast==="function")toast("模型載入失敗，正在重試…");
+        setTimeout(function(){
+          if(currentId===def.id&&!vrmModel&&!vrmPending)tryLoadVrm(def);
+        },1500);
       }
     });
   }
@@ -578,8 +605,10 @@ function buildHero(){
     charId:function(){return currentId;},
     vrmActive:function(){return !!vrmModel;},
     preloadCharacters:preloadCharacters,
+    modelReady:modelReady,
+    whenModelReady:whenModelReady,
     updateVrm:function(dt){
-      /* 可見性看門狗（每幀）：角色任何狀態都看得到，不剩白點 */
+      /* 每幀保證：正式模型可見、程序人偶永遠不可見 */
       group.visible=true;
       if(!(group.scale.x>0.3&&group.scale.x<4)||!isFinite(group.scale.x))
         group.scale.setScalar(hero.baseScale||1.05);
@@ -588,12 +617,8 @@ function buildHero(){
         vrmModel.group.visible=true;
         if(!(vrmModel.group.scale.x>0.2&&vrmModel.group.scale.x<5))
           vrmModel.group.scale.setScalar(1);
-      }else if(!proxyShown&&(!vrmPending||
-               (typeof G!=="undefined"&&G.playing)||
-               performance.now()-vrmPendingSince>6000)){
-        setProxyVisible(true);setModelLoading(false);
-        /* 無模型/世界中/逾時：fallback 必須露面 */
       }
+      if(proxyShown)setProxyVisible(false); /* 程序人偶永遠不可見 */
       if(vrmFade<1){
         var fdt=(isFinite(dt)&&dt>0)?Math.min(dt,0.05):1/60;
         vrmFade=Math.min(1,vrmFade+fdt/0.28);
