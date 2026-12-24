@@ -977,6 +977,12 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
           <button data-cam="12.8" style="flex:1;border:0;background:transparent;color:#6b5518;font-family:inherit;font-size:12.5px;font-weight:800;padding:9px 2px;border-radius:10px;cursor:pointer">遠</button>
         </div>
         <div class="navHint">電腦也能用滑鼠滾輪即時拉近拉遠。</div>
+        <div class="oriLabel">滑鼠鎖定視角（電腦）</div>
+        <div id="mouseLockBar" role="group" aria-label="滑鼠鎖定視角" style="flex:none;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(20,83,45,.1);border:1.5px solid #d9b96a">
+          <button data-lock="1" class="on" style="flex:1;border:0;background:#14532d;color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;padding:9px 2px;border-radius:10px;cursor:pointer">開</button>
+          <button data-lock="0" style="flex:1;border:0;background:transparent;color:#6b5518;font-family:inherit;font-size:12.5px;font-weight:800;padding:9px 2px;border-radius:10px;cursor:pointer">關（拖曳）</button>
+        </div>
+        <div class="navHint">開：點遊戲畫面鎖定滑鼠，移動滑鼠直接轉視角，Esc 解除。關：回到按住拖曳轉視角。</div>
       </div>
       <div id="settingsContent"></div>
     </div>
@@ -2692,6 +2698,7 @@ NPC_DEFS.forEach(function(def,i){
 });
 function talkToNpc(npc){
   if(!npc||typeof G==="undefined"||!G.playing)return;
+  exitMouseLock();
   npcDialogNpc=npc;
   $("npcDialogName").innerHTML=npc.def.name+"<small>"+npc.def.title+"</small>";
   $("npcDialogText").textContent=npc.def.lines[npc.lineIdx%npc.def.lines.length];
@@ -6824,7 +6831,7 @@ function opsHtml(){
     '<div><b>拖曳畫面 / 方向鍵 ↑↓←→</b>轉動視角（按住方向鍵持續轉）</div>'+
     '<div><b>攻擊 / J / 左鍵</b>目前武器的專屬連擊；<b>左鍵或 J 按住不放</b>會自動接段循環，鬆開停止</div>'+
     '<div><b>蓄力攻擊</b>電腦<b>右鍵按住</b>、手機<b>長按攻擊鈕</b>蓄力，放開施放每把武器的專屬蓄力招（0.6 秒一階 ×2.6、1.2 秒滿階 ×4，蓄力時移速變慢）</div>'+
-    '<div><b>視角</b>拖曳畫面或方向鍵轉動；滑鼠滾輪拉近拉遠，設定裡可選視角距離</div>'+
+    '<div><b>滑鼠鎖定視角</b>電腦點一下遊戲畫面鎖定滑鼠，移動滑鼠直接轉視角（不用按住），左鍵普攻、右鍵蓄力照常；按 <b>Esc</b> 或開啟介面自動解除，關閉介面後再點畫面重新鎖定。設定裡可關閉改回拖曳；滑鼠滾輪拉近拉遠，設定裡可選視角距離</div>'+
     '<div><b>戰技 / E</b>武器專屬元素戰技</div>'+
     '<div><b>大招 / Q</b>武器專屬大招：每把都有自己的觸發特寫、鏡頭與演出</div>'+
     '<div><b>跳躍 / 空白</b>空中再按一次展開滑翔</div>'+
@@ -6877,6 +6884,7 @@ function renderSettings(){
     :settingsTab==="zones"?zonesHtml()
     :settingsTab==="grow"?growHtml():elemChartHtml();
   $("settingsContent").scrollTop=0;
+  refreshMouseLockUI();
 }
 /* ===== 意見回饋：直式浮層＋按鈕直接送出 =====
    為什麼獨立浮層：iOS App 是直式容器、遊戲舞台強制旋轉 90 度，
@@ -6917,6 +6925,7 @@ function fbSync(){
   $("btnFeedback").disabled=fbSending||!has;
 }
 function openFeedback(){
+  exitMouseLock();
   bindFeedback();
   var w=curWeapon();
   $("fbState").textContent="目前狀態："+sanitizeNickname(G.nickname)+"（"+
@@ -6995,6 +7004,51 @@ function sendFeedback(){
 /* ===== 地圖與傳送門（比照原神：點圖示→下方卡片→傳送） ===== */
 var mapSelZone=null;
 function anyMenuOpen(){return G.shopOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||fbOpen;}
+/* ===== 桌機滑鼠鎖定視角（Pointer Lock，類原神）=====
+   遊戲中點畫面鎖定滑鼠，移動滑鼠直接轉視角不用按住；
+   開任何介面自動解除，關閉後不自動重鎖（瀏覽器限制），
+   玩家再點畫面即可。Esc 由瀏覽器解除，拖曳轉視角保留。 */
+var mouseLockEnabled=true,mouseLocked=false,mouseLockHintShown=false;
+function lockUiOpen(){
+  return anyMenuOpen()||!!npcDialogNpc||
+    (typeof selectOpen!=="undefined"&&(selectOpen||nicknameOpen));
+}
+function exitMouseLock(){
+  if(document.pointerLockElement&&document.exitPointerLock)
+    document.exitPointerLock();
+}
+function tryMouseLock(){
+  if(!mouseLockEnabled||!G.playing||G.over||lockUiOpen())return;
+  if(document.pointerLockElement)return;
+  var el=renderer.domElement;
+  if(!el.requestPointerLock)return;
+  try{
+    var p=el.requestPointerLock({unadjustedMovement:true});
+    if(p&&p.catch)p.catch(function(){
+      try{var q=el.requestPointerLock();if(q&&q.catch)q.catch(function(){});}catch(e){}
+    });
+  }catch(e){
+    try{var r=el.requestPointerLock();if(r&&r.catch)r.catch(function(){});}catch(e2){}
+  }
+}
+document.addEventListener("pointerlockchange",function(){
+  mouseLocked=!!document.pointerLockElement;
+  if(mouseLocked&&lockUiOpen()){exitMouseLock();return;}
+  if(mouseLocked&&!mouseLockHintShown){
+    mouseLockHintShown=true;
+    toast("🖱️ 滑鼠已鎖定：移動滑鼠轉視角，Esc 解除");
+  }
+});
+document.addEventListener("pointerlockerror",function(){mouseLocked=false;});
+function refreshMouseLockUI(){
+  var bar=$("mouseLockBar");if(!bar)return;
+  Array.prototype.forEach.call(bar.children,function(b){
+    var on=(b.getAttribute("data-lock")==="1")===mouseLockEnabled;
+    b.classList.toggle("on",on);
+    b.style.background=on?"#14532d":"transparent";
+    b.style.color=on?"#fff":"#6b5518";
+  });
+}
 function mapProject(x,z,w,h){
   var scale=Math.min(w,h)/545;
   return [w/2+x*scale,h/2+z*scale,scale];
@@ -7239,6 +7293,7 @@ function selectMapPortal(zoneId){
 }
 function openMap(){
   if(G.mapOpen)return;
+  exitMouseLock();
   if(!G.playing){toast("開始冒險後才能使用地圖傳送");return;}
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
@@ -7323,6 +7378,7 @@ function updatePortals(dt){
 }
 function openSettings(){
   if(G.settingsOpen)return;
+  exitMouseLock();
   if(G.mapOpen)closeMap();
   if(G.shopOpen)closeShop();
   if(G.growOpen)closeGrow(false);
@@ -7371,6 +7427,7 @@ function uiMsg(msg){shopMsg(msg);growMsg(msg);bagMsg(msg);}
 /* 獨立背包介面：只從 HUD 入口／快捷鍵開啟，與商店、養成不連動 */
 function openBag(){
   if(G.bagOpen)return;
+  exitMouseLock();
   if(G.mapOpen)closeMap();
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
@@ -7395,6 +7452,7 @@ function closeBag(){
 function toggleBag(){if(G.bagOpen)closeBag();else openBag();}
 function openShop(){
   if(G.shopOpen)return;
+  exitMouseLock();
   if(G.mapOpen)closeMap();
   if(G.settingsOpen)closeSettings();
   if(G.growOpen)closeGrow(false);
@@ -7419,6 +7477,7 @@ function closeShop(){
 function toggleShop(){if(G.shopOpen)closeShop();else openShop();}
 /* 獨立武器養成介面：只從 HUD 入口開啟，與商店不連動 */
 function openGrow(itemId){
+  exitMouseLock();
   if(G.mapOpen)closeMap();
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
@@ -10956,20 +11015,30 @@ $("growList").addEventListener("click",function(e){
 })();
 /* 拖曳轉視角（畫面右半部 / 滑鼠） */
 (function(){
-  var dragging=false,lx=0,ly=0,pid=null,moved=0,btnDown=0;
+  var dragging=false,lx=0,ly=0,pid=null,moved=0,btnDown=0,lockingClick=false;
   var el=renderer.domElement;
   el.addEventListener("contextmenu",function(e){e.preventDefault();});
   el.addEventListener("pointerdown",function(e){
     audio();
     dragging=true;pid=e.pointerId;lx=e.clientX;ly=e.clientY;moved=0;
-    btnDown=e.button;
-    if(e.pointerType==="mouse"&&G.playing&&!anyMenuOpen()){
+    btnDown=e.button;lockingClick=false;
+    if(e.pointerType==="mouse"&&e.button===0&&mouseLockEnabled&&!mouseLocked&&
+       G.playing&&!G.over&&!lockUiOpen()){
+      lockingClick=true;              /* 這一下只負責鎖定，不觸發普攻 */
+      tryMouseLock();
+    }else if(e.pointerType==="mouse"&&G.playing&&!anyMenuOpen()){
       if(e.button===2)startCharge("mouse");            /* 右鍵按住蓄力 */
       else if(e.button===0){
         holdAttack.pendingSince=performance.now();     /* 左鍵按住連招 */
         holdAttack.pendingMoved=0;holdAttack.source="mouse";
       }
     }
+  });
+  /* 鎖定中：滑鼠移動直接轉視角（方向與拖曳一致：右移往右看、下移俯角變大） */
+  document.addEventListener("mousemove",function(e){
+    if(!mouseLocked||!G.playing||G.over||lockUiOpen())return;
+    G.camYaw-=(e.movementX||0)*0.0028;
+    G.camPitch=clamp(G.camPitch+(e.movementY||0)*0.0022,0.06,1.15);
   });
   el.addEventListener("pointermove",function(e){
     if(!dragging||e.pointerId!==pid)return;
@@ -10983,6 +11052,7 @@ $("growList").addEventListener("click",function(e){
   function end(e){
     if(e.pointerId!==pid)return;
     dragging=false;
+    if(lockingClick){lockingClick=false;btnDown=0;return;}
     if(e.pointerType==="mouse"){
       if(btnDown===2)releaseCharge();                  /* 右鍵放開施放蓄力 */
       else if(btnDown===0){
@@ -10997,7 +11067,7 @@ $("growList").addEventListener("click",function(e){
   el.addEventListener("pointerup",end);
   el.addEventListener("pointercancel",function(e){
     if(e.pointerId!==pid)return;
-    dragging=false;btnDown=0;
+    dragging=false;btnDown=0;lockingClick=false;
     if(holdAttack.source==="mouse"){holdAttack.active=false;holdAttack.source=null;}
     holdAttack.pendingSince=0;
     cancelCharge();
@@ -11024,6 +11094,14 @@ $("camBar").addEventListener("click",function(e){
     b.style.color=on?"#fff":"#6b5518";
   });
   SFX.equip();
+});
+$("mouseLockBar").addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("button[data-lock]"):null;
+  if(!btn)return;
+  mouseLockEnabled=btn.getAttribute("data-lock")==="1";
+  if(!mouseLockEnabled)exitMouseLock();
+  refreshMouseLockUI();saveGame();SFX.equip();
+  toast(mouseLockEnabled?"滑鼠鎖定視角：開（點畫面鎖定）":"滑鼠鎖定視角：關（拖曳轉視角）");
 });
 $("diffBar").addEventListener("click",function(e){
   var btn=e.target.closest?e.target.closest("button[data-diff]"):null;
@@ -13168,6 +13246,7 @@ function switchCharacterTo(idx){
   audio();SFX.equip();
 }
 function openCharacterSelect(mode){
+  exitMouseLock();
   buildCharRail();bindCharacterSelect();
   selectMode=mode||"new";
   selectOriginal={charId:G.charId,nickname:G.nickname,
@@ -13200,6 +13279,7 @@ function closeCharacterSelect(restore){
   updateNameTag();
 }
 function openNickname(){
+  exitMouseLock();
   var def=CHARACTERS[selectIdx];
   $("nickAvatar").textContent=def.icon;
   $("nickAvatar").style.background="linear-gradient(145deg,"+def.accent+","+def.accent2+")";
@@ -13318,7 +13398,7 @@ function collectSave(){
     questIdx:G.questIdx,questCount:G.questCount,golemDown:G.golemDown,
     zonesVisited:G.zonesVisited,
     px:Math.round(G.px*10)/10,pz:Math.round(G.pz*10)/10,face:G.face,
-    diffIdx:diffIdx,
+    diffIdx:diffIdx,mouseLock:mouseLockEnabled,
     inv:{owned:INV.owned,equip:INV.equip,potions:INV.potions,
       grow:INV.grow,dup:INV.dup,mats:INV.mats},
     chests:chests.filter(function(c){return c.opened;})
@@ -13380,6 +13460,7 @@ function applySave(s){
   hero.setCharacterVisual(charById(G.charId));
   updateCharacterLabels();
   diffIdx=clamp(s.diffIdx|0,0,DIFFS.length-1);refreshDiffUI();
+  mouseLockEnabled=s.mouseLock!==false;refreshMouseLockUI();
   recalcStats();
   G.hp=clamp(num(s.hp,G.maxHp),1,G.maxHp);
   applyEquipmentVisuals();
