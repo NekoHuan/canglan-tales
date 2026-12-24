@@ -697,5 +697,15 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      readFileSync(join(root,"js/main/start.js"),"utf8").includes('class=\\"startLv\\"'),
      "首頁底部中央襯線白字＋細金線呼吸光暈、Lv 小字旁註、無奶油膠囊");
 
+  const tok=readFileSync(join(root,"css/design-tokens.css"),"utf8");
+  ok(html.indexOf("css/style.css")<html.indexOf("css/design-tokens.css")&&
+     tok.includes("--g-bg:#ece5d8")&&tok.includes("--g-brown:#4b4237")&&
+     tok.includes(".g-btn{")&&tok.includes(".g-card{")&&tok.includes(".g-close{")&&
+     tok.includes("#shopTabs button.on")&&tok.includes("rgba(75,66,55,.88)")&&
+     tok.includes(".item:has(.tag.r-legend)::after")&&
+     readFileSync(join(root,"DESIGN.md"),"utf8").includes("色票 token")&&
+     readFileSync(join(root,"README.md"),"utf8").includes("DESIGN.md"),
+     "設計系統 design-tokens.css 後載入對齊七介面＋DESIGN.md 規範＋README 連結");
+
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

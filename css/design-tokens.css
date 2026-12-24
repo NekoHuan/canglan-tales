@@ -1,0 +1,258 @@
+/* ================================================================
+   《蒼嵐物語》設計系統（2026-12-25）：原神式介面語言，
+   只學版式與配色，不複製任何素材/logo。
+   規範全文見 DESIGN.md；新介面一律引用 --g-* token 與 .g-* 元件。
+   本檔在 style.css 之後載入，負責把既有介面選擇器對齊到 token。
+   ================================================================ */
+:root{
+  /* 色票 */
+  --g-bg:#ece5d8;            /* 面板底：米白 */
+  --g-bg-2:#e3dac7;          /* 次層底：淺卡其 */
+  --g-card:#f8f4ec;          /* 物品卡：近白 */
+  --g-card-2:#fffdf6;        /* 卡片 hover/選中 */
+  --g-ink:#453d31;           /* 主文字：深棕灰 */
+  --g-ink-2:#6f6455;         /* 次文字 */
+  --g-ink-3:#9a8d76;         /* 弱文字/提示 */
+  --g-brown:#4b4237;         /* 主按鈕/選中態：深棕 */
+  --g-brown-2:#5d5142;       /* 主按鈕 hover */
+  --g-cream:#f3ecdd;         /* 深底上的字 */
+  --g-gold:#c9a45c;          /* 強調金：選中描邊/飾線 */
+  --g-gold-2:#d3bc8e;        /* 淺金 */
+  --g-line:rgba(122,105,78,.28);   /* 分隔細線 */
+  --g-line-soft:rgba(122,105,78,.16);
+  --g-good:#5c8a3c; --g-bad:#b8433a; --g-warn:#b07d1e;
+  --g-r-common:#8a8f98; --g-r-rare:#4a7fb5; --g-r-epic:#8e6cc8; --g-r-legend:#d9a441;
+  --g-shadow:0 6px 20px rgba(84,68,40,.16);
+  --g-shadow-sm:0 2px 8px rgba(84,68,40,.12);
+  /* 形狀/字級 */
+  --g-r-card:8px; --g-r-chip:4px; --g-r-pill:999px;
+  --g-fs-title:clamp(21px,2.6cqw,30px);
+  --g-fs-h:17px; --g-fs-body:14.5px; --g-fs-sm:12.5px; --g-fs-xs:11px;
+  --g-font:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --g-font-serif:'Noto Serif TC','Songti TC',serif;
+}
+/* ---------- 共用元件（新介面直接套 class） ---------- */
+.g-panel{background:var(--g-bg);color:var(--g-ink);font-family:var(--g-font)}
+.g-title{font-size:var(--g-fs-title);font-weight:900;letter-spacing:.06em;color:var(--g-ink)}
+.g-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:0;border-radius:var(--g-r-pill);padding:9px 26px;cursor:pointer;
+  font-family:inherit;font-size:var(--g-fs-body);font-weight:800;letter-spacing:.08em;
+  background:var(--g-brown);color:var(--g-cream);box-shadow:var(--g-shadow-sm);
+  transition:background .15s,transform .1s;touch-action:manipulation}
+.g-btn:active{transform:scale(.96)}
+.g-btn--sub{background:#e6ddcb;color:var(--g-ink);box-shadow:none}
+.g-btn:disabled{background:#cfc6b4;color:#9a8f7a;box-shadow:none;cursor:default}
+.g-close{width:44px;height:44px;min-width:44px;border:0;border-radius:50%;cursor:pointer;
+  background:var(--g-brown);color:var(--g-cream);font-size:15px;font-weight:900;line-height:1;
+  display:flex;align-items:center;justify-content:center;font-family:inherit;
+  box-shadow:var(--g-shadow-sm);touch-action:manipulation}
+.g-close:active{transform:scale(.94)}
+.g-cur{display:inline-flex;align-items:center;gap:6px;border-radius:var(--g-r-pill);
+  padding:6px 14px;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;
+  background:rgba(75,66,55,.88);color:var(--g-cream);white-space:nowrap}
+.g-cur b{color:var(--g-gold-2)}
+.g-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:0;border-radius:var(--g-r-card);background:transparent;color:var(--g-ink-2);
+  font-family:inherit;font-weight:800;cursor:pointer;padding:8px 4px}
+.g-tab svg{stroke:currentColor}
+.g-tab.on{background:var(--g-brown);color:var(--g-cream)}
+.g-card{position:relative;overflow:hidden;background:var(--g-card);color:var(--g-ink);
+  border:1px solid var(--g-line-soft);border-radius:var(--g-r-card);box-shadow:var(--g-shadow-sm)}
+.g-card.sel{border-color:var(--g-gold);background:var(--g-card-2);
+  box-shadow:inset 0 0 0 1.5px var(--g-gold),var(--g-shadow-sm)}
+.g-chip{display:inline-block;border-radius:var(--g-r-chip);padding:1px 8px;
+  font-size:var(--g-fs-xs);font-weight:800;line-height:1.6;color:#fff;white-space:nowrap}
+.g-input{background:var(--g-card-2);border:1px solid var(--g-line);border-radius:var(--g-r-card);
+  color:var(--g-ink);font-family:inherit;font-size:16px;padding:10px 12px}
+.g-input:focus{outline:none;border-color:var(--g-gold);box-shadow:0 0 0 3px rgba(201,164,92,.25)}
+.g-toast{background:linear-gradient(90deg,transparent,rgba(40,34,26,.82) 18%,rgba(40,34,26,.82) 82%,transparent);
+  color:#fff;border:0;border-radius:0;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+@media(hover:hover){
+  .g-btn:hover:not(:disabled){background:var(--g-brown-2)}
+  .g-btn--sub:hover:not(:disabled){background:#ded2ba}
+  .g-close:hover{background:var(--g-brown-2)}
+  .g-tab:hover:not(.on){background:rgba(255,253,246,.7);color:var(--g-ink)}
+}
+/* ================================================================
+   既有介面對齊 token（地圖/商店/鍛造/背包/養成/委託/設定）
+   ================================================================ */
+/* 面板底與頂欄 */
+#shop,#forge,#grow,#bag,#map,#board,#settings{background:var(--g-bg)}
+#shopInner,#forgeInner,#growInner,#bagInner,#mapInner,#boardInner,#settingsInner{
+  background:radial-gradient(120% 90% at 50% 0%,#f2ecdf,var(--g-bg) 60%);color:var(--g-ink)}
+#shopHead,#forgeHead,#growHead,#bagHead,#mapHead,#boardHead,#settingsHead{
+  border-bottom:1px solid var(--g-line);background:transparent}
+#shopHead h2,#forgeHead h2,#growHead h2,#bagHead h2,#mapHead h2,#boardHead h2,#settingsHead h2{
+  color:var(--g-ink);letter-spacing:.06em;text-shadow:none}
+#boardHead .boardSub,#forgeHead .forgeSub,#growHead .growSub,#mapHead .mapHint{color:var(--g-ink-2)}
+/* 貨幣：深棕半透明小膠囊、白字 */
+#shopHead .cur span,#forgeHead .cur span,#growHead .cur span,#bagHead .cur span{
+  background:rgba(75,66,55,.88);border:0;color:var(--g-cream)}
+#shopHead .cur b,#forgeHead .cur b,#growHead .cur b,#bagHead .cur b{color:var(--g-gold-2)}
+#shopHead .cur .gems,#forgeHead .cur .gems,#growHead .cur .gems,#bagHead .cur .gems,
+#shopHead .cur .ore,#forgeHead .cur .ore,#growHead .cur .ore,#bagHead .cur .ore{
+  background:rgba(75,66,55,.88);border:0}
+/* 關閉鈕：深棕圓形白 X */
+#shopClose,#forgeClose,#growClose,#bagClose,#mapClose,#boardClose,#settingsClose,#fbClose{
+  background:var(--g-brown);border:0;color:var(--g-cream);box-shadow:var(--g-shadow-sm)}
+@media(hover:hover){
+  #shopClose:hover,#forgeClose:hover,#growClose:hover,#bagClose:hover,
+  #mapClose:hover,#boardClose:hover,#settingsClose:hover,#fbClose:hover{
+    background:var(--g-brown-2);box-shadow:var(--g-shadow-sm)}}
+#shopBar,#bagBar,#forgeBar{color:var(--g-ink-2)}
+#shopBar b,#bagBar b,#forgeBar b{color:var(--g-ink)}
+/* 左側分類欄：透明底、選中深棕底米白字 */
+#shopTabs,#bagTabs,#forgeTabs,#settingsNav,#growList{
+  background:transparent;border-right:1px solid var(--g-line)}
+#shopTabs button,#bagTabs button,#forgeTabs button,#settingsNav>button{
+  background:transparent;border:0;border-radius:var(--g-r-card);color:var(--g-ink-2);box-shadow:none}
+#shopTabs button svg,#bagTabs button svg,#forgeTabs button svg{stroke:currentColor}
+@media(hover:hover){
+  #shopTabs button:hover,#bagTabs button:hover,#forgeTabs button:hover,#settingsNav>button:hover{
+    background:rgba(255,253,246,.7);color:var(--g-ink)}}
+#shopTabs button.on,#bagTabs button.on,#forgeTabs button.on,#settingsNav>button.on{
+  background:var(--g-brown);border:0;color:var(--g-cream);box-shadow:var(--g-shadow-sm)}
+#settingsNav .navHint{color:var(--g-ink-3)}
+/* 分段選擇器：淺軌道＋深棕選中 */
+#qualityBar,#diffBar,.segBar{background:rgba(122,105,78,.14);border:0;border-radius:var(--g-r-pill)}
+#qualityBar button,#diffBar button,.segBar button{color:var(--g-ink-2);border-radius:var(--g-r-pill)}
+@media(hover:hover){#qualityBar button:hover,#diffBar button:hover,.segBar button:hover{
+  color:var(--g-ink);background:rgba(255,253,246,.6)}}
+#qualityBar button.on,#diffBar button.on,.segBar button.on{
+  background:var(--g-brown);color:var(--g-cream);box-shadow:var(--g-shadow-sm)}
+#diffBar button.on[data-diff="2"]{background:#8a6d2f;color:var(--g-cream)}
+#diffBar button.on[data-diff="3"]{background:#b06a28;color:#fff6e8}
+#diffBar button.on[data-diff="4"]{background:var(--g-bad);color:#fff6f0}
+/* 物品卡：白底小圓角、選中金描邊、底部稀有度色條 */
+.item,.growWeapon,.boardCard,.codexCard,.achCard,.opsGrid div,.growHero,.growOp{
+  background:var(--g-card);border:1px solid var(--g-line-soft);
+  border-radius:var(--g-r-card);color:var(--g-ink);box-shadow:var(--g-shadow-sm)}
+.item{padding-bottom:12px}
+.item::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+  background:var(--g-r-common)}
+.item:has(.tag.r-rare)::after{background:var(--g-r-rare)}
+.item:has(.tag.r-epic)::after{background:var(--g-r-epic)}
+.item:has(.tag.r-legend)::after{background:linear-gradient(90deg,#c98f2e,var(--g-r-legend))}
+@media(hover:hover){
+  .item:hover,.growWeapon:hover{background:var(--g-card-2);border-color:var(--g-line)}}
+.item.sel,.growWeapon.sel{border-color:var(--g-gold);background:var(--g-card-2);
+  box-shadow:inset 0 0 0 1.5px var(--g-gold),var(--g-shadow-sm)}
+.item.equipped{border-color:var(--g-line-soft);background:var(--g-card)}
+.boardCard.ready{border-color:var(--g-gold);box-shadow:inset 0 0 0 1.5px var(--g-gold)}
+.item .icon,.growWeapon .icon{border-radius:6px;border:0;background:#e9e1d0}
+.item .icon.matIcon{background:#efe6d2}
+.item .nm,.growWeapon .nm,.boardCardMain b,.codexCard b,.achCard b{color:var(--g-ink)}
+.item .stat{color:var(--g-ink-2)}
+.item .stat.grow,.growWeapon .meta{color:var(--g-ink-3)}
+.item .counter{color:var(--g-ink);background:rgba(122,105,78,.12);border:0}
+.tag{border:0;border-radius:var(--g-r-chip)}
+.tag.r-common{background:var(--g-r-common)}.tag.r-rare{background:var(--g-r-rare)}
+.tag.r-epic{background:var(--g-r-epic)}
+.tag.r-legend{background:linear-gradient(90deg,#c98f2e,var(--g-r-legend))}
+.tag.slotTag{background:rgba(122,105,78,.16);color:var(--g-ink-2)}
+.item .ownTick,#detailFoot .own,#bagDetailFoot .own,#forgeDetailFoot .own{color:var(--g-good)}
+.item .eqMark,.growWeapon .eqMark{background:var(--g-good);color:#fff;box-shadow:none}
+/* 詳情欄（右） */
+#shopDetail,#bagDetail,#forgeDetail{border-left:1px solid var(--g-line);
+  background:rgba(255,252,245,.5)}
+#detailScroll .dName,#bagDetailScroll .dName,#forgeDetailScroll .dName{color:var(--g-ink)}
+#detailScroll .dStat,#bagDetailScroll .dStat,#forgeDetailScroll .dStat{color:var(--g-ink)}
+#detailScroll .dSkill,#bagDetailScroll .dSkill,#forgeDetailScroll .dSkill{
+  background:rgba(201,164,92,.14);border:0;border-radius:6px;color:#5d4c2e}
+#detailScroll .dDesc,#bagDetailScroll .dDesc,#forgeDetailScroll .dDesc{color:var(--g-ink-2)}
+#detailScroll .dDesc b,#bagDetailScroll .dDesc b,#forgeDetailScroll .dDesc b{color:var(--g-ink)}
+#detailFoot,#bagDetailFoot,#forgeDetailFoot{border-top:1px solid var(--g-line)}
+#detailFoot .price,#bagDetailFoot .price,#forgeDetailFoot .price{color:var(--g-ink)}
+#detailFoot .price.gem,#bagDetailFoot .price.gem{color:#7c63b8}
+#detailFoot .price.lack,#bagDetailFoot .price.lack,#forgeDetailFoot .price.lack{color:var(--g-bad)}
+/* 主/次按鈕 */
+.buyBtn,.growBtn,.boardBtn,#btnTeleport,#btnFeedback,#fullscreenBtn{
+  background:var(--g-brown);color:var(--g-cream);border:0;
+  border-radius:var(--g-r-pill);box-shadow:var(--g-shadow-sm)}
+.buyBtn.equip,.buyBtn.use,.growBtn.bt,.growBtn.rf,.growBtn.mini.buy,.growBtn.mini.dup{
+  background:var(--g-brown);color:var(--g-cream);border:0}
+.buyBtn.unequip,.growBtn.mini{background:#e6ddcb;color:var(--g-ink);border:0;box-shadow:none}
+.boardBtn.claim{background:var(--g-brown);color:var(--g-cream)}
+@media(hover:hover){
+  .buyBtn:hover:not(:disabled),.growBtn:hover:not(:disabled),.boardBtn:hover:not(:disabled),
+  #btnTeleport:hover,#btnFeedback:hover:not(:disabled),#fullscreenBtn:hover{
+    background:var(--g-brown-2);filter:none;box-shadow:var(--g-shadow-sm)}
+  .buyBtn.unequip:hover:not(:disabled),.growBtn.mini:hover:not(:disabled){background:#ded2ba}}
+.buyBtn:disabled,.growBtn:disabled,.boardBtn:disabled,#btnFeedback:disabled{
+  background:#cfc6b4;color:#9a8f7a;border:0;box-shadow:none;filter:none}
+/* 養成 */
+.growWeapon .atk{color:var(--g-ink-3)}
+.growWeapon .atk b{color:var(--g-ink)}
+.weaponPreview{background:radial-gradient(circle at 50% 42%,#fffdf6,#e9e0cb 70%);
+  border:1px solid var(--g-line-soft);border-radius:var(--g-r-card)}
+.weaponPreview .wpBadge{background:rgba(75,66,55,.88);border:0;color:var(--g-cream);
+  border-radius:var(--g-r-pill)}
+.growHeroName{color:var(--g-ink)}
+.growPassive{color:var(--g-ink-2)}
+.growPassive b{color:var(--g-ink)}
+.eqBadgeBig{background:var(--g-good);color:#fff;border:0;border-radius:var(--g-r-chip)}
+.growStats{background:var(--g-card);border:1px solid var(--g-line-soft);border-radius:var(--g-r-card)}
+.growStat{border-bottom:1px solid var(--g-line-soft)}
+.growStat span{color:var(--g-ink-3)}
+.growStat b{color:var(--g-ink)}
+.growOpTitle{color:var(--g-ink)}
+.growOpTitle .state{background:rgba(122,105,78,.14);border:0;color:var(--g-ink-2);
+  border-radius:var(--g-r-chip)}
+.growOpDesc{color:var(--g-ink-2)}
+.growOpDesc b{color:var(--g-ink)}
+.growRow{border-bottom:1px solid var(--g-line-soft)}
+.growRow .lb{color:var(--g-ink-3)}
+.growRow .vl{color:var(--g-ink)}
+.growRow .vl .arr{color:var(--g-gold)}
+.growRow .vl .next{color:var(--g-good)}
+.matChip{background:rgba(122,105,78,.12);border:0;border-radius:6px;color:var(--g-ink)}
+.matChip.lack{background:rgba(184,67,58,.12);color:var(--g-bad)}
+/* 面板內訊息條：深棕羽化條 */
+#shopMsg,#growMsg,#bagMsg,#forgeMsg{
+  background:linear-gradient(90deg,transparent,rgba(40,34,26,.85) 16%,rgba(40,34,26,.85) 84%,transparent);
+  border:0;border-radius:0;color:#fff;box-shadow:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+/* 設定 */
+#settingsContent{color:var(--g-ink)}
+#settingsContent h3{color:var(--g-ink);letter-spacing:.06em}
+.opsGrid b{background:var(--g-brown);border:0;color:var(--g-cream);border-radius:var(--g-r-chip)}
+.volSlider{accent-color:var(--g-brown)}
+.volVal{color:var(--g-ink-2)}
+#fullscreenBtn{font-family:inherit;font-weight:800;cursor:pointer;padding:8px 22px;
+  font-size:var(--g-fs-body);letter-spacing:.08em;touch-action:manipulation}
+/* 委託/圖鑑/成就 */
+#boardTabs button{background:rgba(122,105,78,.12);border:0;border-radius:var(--g-r-pill);
+  color:var(--g-ink-2)}
+#boardTabs button.on{background:var(--g-brown);border:0;color:var(--g-cream)}
+#boardContent h3{color:var(--g-ink)}
+#boardContent h3 small{color:var(--g-ink-3)}
+.boardReward{color:var(--g-ink)}
+.boardProg,.boardZone{color:var(--g-ink-2)}
+.codexCard.boss{border-color:var(--g-gold)}
+.codexCard span,.achCard span{color:var(--g-ink-2)}
+.achCard .achProg{color:var(--g-ink)}
+.achCard.done{border-color:var(--g-good)}
+/* 地圖：外框米白、地圖本體羊皮紙保留 */
+#mapLegend{background:rgba(248,244,236,.92);border:0;border-radius:6px;
+  color:var(--g-ink);box-shadow:var(--g-shadow-sm)}
+#mapLegend h3{color:var(--g-ink-2)}
+#mapPop{background:var(--g-card-2);border:0;border-radius:var(--g-r-card);box-shadow:var(--g-shadow)}
+#mapPop::after,#mapPop.flip::after{border:0}
+#mapPopName{color:var(--g-ink)}
+#mapPopIcon{border-radius:6px;border:0;background:#e9e1d0}
+#mapEmpty{color:var(--g-ink-2);background:rgba(255,253,246,.6);border:1px dashed var(--g-line)}
+/* 意見回饋（設定內開啟）：同 token */
+#fbCard{background:var(--g-bg);border:0;border-radius:12px;color:var(--g-ink);box-shadow:var(--g-shadow)}
+#fbHead h2{color:var(--g-ink)}
+#fbCard label{color:var(--g-ink-2)}
+#fbCard input,#fbCard textarea{background:var(--g-card-2);border:1px solid var(--g-line);
+  border-radius:var(--g-r-card);color:var(--g-ink)}
+#fbCard input:focus,#fbCard textarea:focus{outline:none;border-color:var(--g-gold);
+  box-shadow:0 0 0 3px rgba(201,164,92,.25);background:var(--g-card-2)}
+/* 捲軸 */
+#shopList,#bagList,#growList,#growMain,#settingsContent,#forgeList,#boardContent{
+  scrollbar-color:#c4b28a transparent}
+#shopList::-webkit-scrollbar-thumb,#bagList::-webkit-scrollbar-thumb,
+#detailScroll::-webkit-scrollbar-thumb,#bagDetailScroll::-webkit-scrollbar-thumb,
+#settingsContent::-webkit-scrollbar-thumb,#growList::-webkit-scrollbar-thumb,
+#growMain::-webkit-scrollbar-thumb,#forgeList::-webkit-scrollbar-thumb,
+#forgeDetailScroll::-webkit-scrollbar-thumb{background:#c4b28a}

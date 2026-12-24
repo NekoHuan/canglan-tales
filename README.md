@@ -19,7 +19,8 @@ classic scripts，依 `index.html` 載入順序共享全域，勿任意改順序
 
 ```
 index.html          HTML 結構與載入標籤
-css/style.css       全部樣式
+css/style.css       版面/尺寸/安全區/HUD 樣式
+css/design-tokens.css 設計系統 token（--g-*）與共用元件（.g-*），規範見 DESIGN.md
 js/config.js        設定層：CFG 具名常數（特效/戰鬥倍率/敵人/世界/鏡頭/克制）、畫質檔、難度表
 js/bus.js           事件匯流排 Bus（事件清單與訂閱者見檔頭；cast/finale 接音效/統計/鏡頭）
 js/data.js          資料層：區域/傳送門、怪物、元素克制、武器裝備、連段、委託、特效配色（角色 registry 容器）
@@ -60,7 +61,7 @@ assets/key-visual.webp  開始畫面主視覺：八位角色合照（CSS 內嵌 
 - 改武器數值/連段/裝備：`js/data.js`（ITEMS/ELEM/COMBOS/WEAPON_GROW）
 - 改怪物血量/區域：`js/data.js`（MONSTER_TYPES/ZONES/ZONE_POOLS）；改怪物行為/招式：`js/enemy-behavior.js`（ENEMY_BEHAVIOR）
 - 改難度/畫質/手感：`js/config.js`
-- 改招式邏輯：`js/combat/` 對應子檔；改介面：`js/ui/` 對應模組＋`css/style.css`（設計系統 --ui-* 在檔尾）
+- 改招式邏輯：`js/combat/` 對應子檔；改介面：`js/ui/` 對應模組＋先讀 [DESIGN.md](DESIGN.md)，顏色/元件引用 `css/design-tokens.css` 的 `--g-*` token 與 `.g-*` class，版面改 `css/style.css`
 - 跨系統通知走 `Bus`（事件清單見 `js/bus.js` 檔頭），不要直接摸別系統內部變數
 - 全域狀態 `G` 由 state.js 建立、main/start.js 套用存檔；其他系統只讀寫欄位
 
