@@ -171,7 +171,7 @@ function detailFootHtml(item){
 function renderDetail(item,scrollId,footId,footHtml){
   scrollId=scrollId||"detailScroll";footId=footId||"detailFoot";
   if(!item){
-    $(scrollId).innerHTML='<div class="dDesc">點左邊的裝備卡片，這裡會顯示詳細說明。</div>';
+    $(scrollId).innerHTML='';
     $(footId).innerHTML="";
     return;
   }

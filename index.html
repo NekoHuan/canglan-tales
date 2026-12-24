@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>蒼嵐物語</title>
-<!-- 資源版本參數：全站統一 ?v=20261224g（每次更新改此字串，
+<!-- 資源版本參數：全站統一 ?v=20261224h（每次更新改此字串，
      所有 css/js 一起換版，朋友不會吃到舊快取；寫法保持一致） -->
-<link rel="stylesheet" href="css/key-visual.css?v=20261224g">
-<link rel="stylesheet" href="css/style.css?v=20261224g">
+<link rel="stylesheet" href="css/key-visual.css?v=20261224h">
+<link rel="stylesheet" href="css/style.css?v=20261224h">
 </head>
 <body>
 <div id="stage">
@@ -29,7 +29,6 @@
     <canvas id="minimap" width="208" height="208" aria-label="小地圖，點擊開啟地圖與傳送門" title="開啟地圖（M）"></canvas>
     <div id="quest" class="plate"><div id="zoneName">📍 風之原野</div><b>◆ 冒險委託</b><div id="questText">探索風之原野</div><div class="prog" id="questProg"></div></div>
   </div>
-  <div id="testModeBadge">🧪 測試期・技能無CD/無消耗</div>
   <div id="bossBar"><div class="name" id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div>
   <div id="bossRespawn" class="plate"></div>
   <div id="bossSkill"></div>
@@ -63,9 +62,7 @@
   <div id="deathOverlay" role="dialog" aria-label="倒下了">
     <div id="deathPanel">
       <div class="deathTitle">倒下了……</div>
-      <p class="deathText">風之神像的光芒包覆了你，進度全部保留。</p>
       <button type="button" id="btnRevive">🕊️ 在神像復活</button>
-      <div class="deathHint">稍候也會自動復活</div>
     </div>
   </div>
   <div id="status" aria-label="角色生命狀態">
@@ -95,7 +92,6 @@
   <div id="shopInner">
     <div id="shopHead">
       <h2 id="shopTitle">蒼嵐的裝備商店</h2>
-      <span id="testBadge">🧪 測試期・全開放</span>
       <div class="cur"><span>金幣 <b id="shopCoins">0</b></span><span class="gems">星石 <b id="shopGems">0</b></span><span class="ore">⛏️精鍛礦 <b id="shopOre">0</b></span></div>
       <button id="shopClose" aria-label="關閉商店" title="關閉">✕</button>
     </div>
@@ -169,8 +165,7 @@
         <button data-set="ops">🎮 說明・操作方式</button>
         <button data-set="zones">🗺️ 說明・區域與怪物</button>
         <button data-set="feedback">✉️ 意見回饋</button>
-        <div class="navHint">元素克制表與遊戲說明都收在這裡，商店只專心看裝備。開啟設定時遊戲暫停。</div>
-        <div class="oriLabel">怪物強度（即時生效）</div>
+        <div class="oriLabel">怪物強度</div>
         <div id="diffBar" role="group" aria-label="怪物強度">
           <button data-diff="0" aria-label="簡單">簡單</button>
           <button data-diff="1" aria-label="普通">普通</button>
@@ -178,27 +173,23 @@
           <button data-diff="3" aria-label="噩夢">噩夢</button>
           <button data-diff="4" aria-label="地獄">地獄</button>
         </div>
-        <div id="diffHint">血量×1.9・攻擊×1.55・獎勵×1.9</div>
         <div class="oriLabel">畫面品質</div>
         <div id="qualityBar" role="group" aria-label="畫面品質">
           <button id="qAuto" class="on" aria-label="自動畫質">✨ 自動</button>
           <button id="qSmooth" aria-label="流暢優先">🚀 流暢</button>
           <button id="qFine" aria-label="精緻優先">💎 精緻</button>
         </div>
-        <div class="navHint">覺得卡頓選「流暢」；「自動」會依幀率即時升降解析度與陰影。</div>
         <div class="oriLabel">視角距離</div>
         <div id="camBar" class="segBar" role="group" aria-label="視角距離">
           <button data-cam="8">近</button>
           <button data-cam="10.2" class="on">標準</button>
           <button data-cam="12.8">遠</button>
         </div>
-        <div class="navHint">電腦也能用滑鼠滾輪即時拉近拉遠。</div>
         <div class="oriLabel">滑鼠鎖定視角（電腦）</div>
         <div id="mouseLockBar" class="segBar" role="group" aria-label="滑鼠鎖定視角">
           <button data-lock="1" class="on">開</button>
           <button data-lock="0">關（拖曳）</button>
         </div>
-        <div class="navHint">開：點遊戲畫面鎖定滑鼠，移動滑鼠直接轉視角，Esc 解除。關：回到按住拖曳轉視角。</div>
         <div class="oriLabel">音樂音量 <span id="musicVolVal" class="volVal">65%</span></div>
         <input type="range" id="musicVol" class="volSlider" min="0" max="100" step="1" value="65" aria-label="音樂音量">
         <div class="oriLabel">音效音量 <span id="sfxVolVal" class="volVal">90%</span></div>
@@ -208,7 +199,6 @@
           <button data-mute="0" class="on">有聲</button>
           <button data-mute="1">靜音</button>
         </div>
-        <div class="navHint">背景音樂與環境音依區域、晝夜與戰鬥自動變化；首次點擊或按鍵後開始播放。</div>
       </div>
       <div id="settingsContent"></div>
     </div>
@@ -236,21 +226,19 @@
   <div id="mapInner">
     <div id="mapHead">
       <h2>蒼嵐物語</h2>
-      <span class="mapHint">點小漩渦徽章選傳送點，再按下方「傳送」</span>
       <button id="mapClose" aria-label="關閉地圖" title="關閉">✕</button>
     </div>
     <div id="mapWrap"><canvas id="mapCanvas" aria-label="六大區域分布圖"></canvas>
       <div id="mapLegend" aria-hidden="true"><h3>圖例</h3>
         <div><span class="lg">🌀</span>傳送門</div>
-        <div><span class="lg">⌂</span>風鈴村（安全區）</div>
+        <div><span class="lg">⌂</span>風鈴村</div>
         <div><span class="lg">✚</span>風之神像</div>
         <div><span class="lg lgYou">▲</span>你的位置</div>
       </div>
     </div>
-    <div id="mapEmpty">點地圖上的小漩渦徽章，選擇要前往的區域</div>
     <div id="mapCard">
       <div id="mapCardIcon">🌀</div>
-      <div id="mapCardInfo"><div id="mapCardName"></div><div id="mapCardDesc"></div></div>
+      <div id="mapCardInfo"><div id="mapCardName"></div></div>
       <button id="btnTeleport">傳送</button>
     </div>
   </div>
@@ -259,9 +247,9 @@
 <div id="card"><div id="cardInner">
   <div class="sub">OPEN WORLD ADVENTURE</div>
   <h1 id="cardTitle">蒼嵐物語</h1>
-  <p id="cardDesc">選擇你的角色，展開開放世界冒險</p>
   <div id="cardStats">
-    <div><b id="stKills">0</b><span>擊敗怪物</span></div>
+    <p id="cardDesc"></p>
+  <div><b id="stKills">0</b><span>擊敗怪物</span></div>
     <div><b id="stLv">1</b><span>等級</span></div>
     <div><b id="stGems">0</b><span>星石</span></div>
   </div>
@@ -269,7 +257,6 @@
   <button id="changeCharBtn" class="uHidden">更換角色</button>
   <button id="newGameBtn" class="uHidden">重新開始</button>
   <div id="warmWrap"><div id="warmTrack"><div id="warmFill"></div></div><div id="warmText">正在準備世界… 0%</div></div>
-  <div id="saveHint" class="uHidden">進度會自動存檔在這台裝置的瀏覽器裡</div>
 </div></div>
 
 <div id="charSelect" role="dialog" aria-modal="true" aria-label="選擇角色">
@@ -280,16 +267,13 @@
     <div class="species" id="charSpecies"></div>
     <h3 id="charName"></h3>
     <div id="charAffinity" class="charMeta"></div>
-    <div id="charPassive" class="charMeta"></div>
-    <div id="charStoryLabel">背景故事</div>
     <p id="charDesc"></p>
     <label id="charNickLabel" for="charNickInput">玩家暱稱</label>
     <input id="charNickInput" type="text" maxlength="8" placeholder="冒險者" autocomplete="nickname" enterkeyhint="done">
-    <div id="charNickMeta"><span>留空會使用「冒險者」</span><span id="charNickCount">0 / 8</span></div>
+    <div id="charNickMeta"><span id="charNickCount">0 / 8</span></div>
     <button type="button" id="charConfirm">進入世界</button>
   </section>
   <button type="button" id="charBack">← 返回</button>
-  <div id="charDragHint">拖曳可旋轉角色</div>
   <div id="charRailWrap"><div id="charRail" role="listbox" aria-label="角色列表"></div></div>
 </div>
 </div>
@@ -305,64 +289,62 @@
     <div id="fbActions">
       <button id="btnFeedback" disabled>✉️ 送出回饋</button>
     </div>
-    <div class="fbNote">按「送出回饋」就會直接寄到提拉米蘇的信箱，不用開新分頁（會一併附上你的等級、武器與怪物強度，方便了解狀況）。</div>
-    <div class="fbNote" id="fbState"></div>
   </div>
 </div>
 
-<script src="js/vendor/three.min.js?v=20261224g"></script>
-<script src="js/config.js?v=20261224g"></script>
-<script src="js/bus.js?v=20261224g"></script>
-<script src="js/data.js?v=20261224g"></script>
-<script src="js/core.js?v=20261224g"></script>
-<script src="js/world/terrain.js?v=20261224g"></script>
-<script src="js/world/decor.js?v=20261224g"></script>
-<script src="js/world/atmosphere.js?v=20261224g"></script>
-<script src="js/world/village.js?v=20261224g"></script>
-<script src="js/characters/humanoid.js?v=20261224g"></script>
-<script src="js/characters/lanyin.js?v=20261224g"></script>
-<script src="js/characters/feiying.js?v=20261224g"></script>
-<script src="js/characters/xueling.js?v=20261224g"></script>
-<script src="js/characters/leiyin.js?v=20261224g"></script>
-<script src="js/characters/chaoge.js?v=20261224g"></script>
-<script src="js/characters/senluo.js?v=20261224g"></script>
-<script src="js/characters/yanshou.js?v=20261224g"></script>
-<script src="js/characters/xingyao.js?v=20261224g"></script>
-<script src="js/characters/hero.js?v=20261224g"></script>
-<script src="js/characters/markers.js?v=20261224g"></script>
-<script src="js/characters/monster-detail.js?v=20261224g"></script>
-<script src="js/audio.js?v=20261224g"></script>
-<script src="js/fx/core.js?v=20261224g"></script>
-<script src="js/fx/particles.js?v=20261224g"></script>
-<script src="js/fx/ribbons.js?v=20261224g"></script>
-<script src="js/fx/signatures.js?v=20261224g"></script>
-<script src="js/fx/composite.js?v=20261224g"></script>
-<script src="js/fx/update.js?v=20261224g"></script>
-<script src="js/state.js?v=20261224g"></script>
-<script src="js/ui/core.js?v=20261224g"></script>
-<script src="js/ui/shop.js?v=20261224g"></script>
-<script src="js/ui/bag.js?v=20261224g"></script>
-<script src="js/ui/grow.js?v=20261224g"></script>
-<script src="js/ui/settings.js?v=20261224g"></script>
-<script src="js/ui/map.js?v=20261224g"></script>
-<script src="js/ui/hud.js?v=20261224g"></script>
-<script src="js/progression.js?v=20261224g"></script>
-<script src="js/enemies.js?v=20261224g"></script>
-<script src="js/combat/attack.js?v=20261224g"></script>
-<script src="js/combat/charge.js?v=20261224g"></script>
-<script src="js/combat/skill.js?v=20261224g"></script>
-<script src="js/combat/ult.js?v=20261224g"></script>
-<script src="js/combat/ult-weapons.js?v=20261224g"></script>
-<script src="js/input.js?v=20261224g"></script>
-<script src="js/player/move.js?v=20261224g"></script>
-<script src="js/player/animate.js?v=20261224g"></script>
-<script src="js/enemy-behavior.js?v=20261224g"></script>
-<script src="js/enemy-ai.js?v=20261224g"></script>
-<script src="js/minimap.js?v=20261224g"></script>
-<script src="js/save.js?v=20261224g"></script>
-<script src="js/main/loop.js?v=20261224g"></script>
-<script src="js/main/charselect.js?v=20261224g"></script>
-<script src="js/main/start.js?v=20261224g"></script>
-<script src="js/main/init.js?v=20261224g"></script>
+<script src="js/vendor/three.min.js?v=20261224h"></script>
+<script src="js/config.js?v=20261224h"></script>
+<script src="js/bus.js?v=20261224h"></script>
+<script src="js/data.js?v=20261224h"></script>
+<script src="js/core.js?v=20261224h"></script>
+<script src="js/world/terrain.js?v=20261224h"></script>
+<script src="js/world/decor.js?v=20261224h"></script>
+<script src="js/world/atmosphere.js?v=20261224h"></script>
+<script src="js/world/village.js?v=20261224h"></script>
+<script src="js/characters/humanoid.js?v=20261224h"></script>
+<script src="js/characters/lanyin.js?v=20261224h"></script>
+<script src="js/characters/feiying.js?v=20261224h"></script>
+<script src="js/characters/xueling.js?v=20261224h"></script>
+<script src="js/characters/leiyin.js?v=20261224h"></script>
+<script src="js/characters/chaoge.js?v=20261224h"></script>
+<script src="js/characters/senluo.js?v=20261224h"></script>
+<script src="js/characters/yanshou.js?v=20261224h"></script>
+<script src="js/characters/xingyao.js?v=20261224h"></script>
+<script src="js/characters/hero.js?v=20261224h"></script>
+<script src="js/characters/markers.js?v=20261224h"></script>
+<script src="js/characters/monster-detail.js?v=20261224h"></script>
+<script src="js/audio.js?v=20261224h"></script>
+<script src="js/fx/core.js?v=20261224h"></script>
+<script src="js/fx/particles.js?v=20261224h"></script>
+<script src="js/fx/ribbons.js?v=20261224h"></script>
+<script src="js/fx/signatures.js?v=20261224h"></script>
+<script src="js/fx/composite.js?v=20261224h"></script>
+<script src="js/fx/update.js?v=20261224h"></script>
+<script src="js/state.js?v=20261224h"></script>
+<script src="js/ui/core.js?v=20261224h"></script>
+<script src="js/ui/shop.js?v=20261224h"></script>
+<script src="js/ui/bag.js?v=20261224h"></script>
+<script src="js/ui/grow.js?v=20261224h"></script>
+<script src="js/ui/settings.js?v=20261224h"></script>
+<script src="js/ui/map.js?v=20261224h"></script>
+<script src="js/ui/hud.js?v=20261224h"></script>
+<script src="js/progression.js?v=20261224h"></script>
+<script src="js/enemies.js?v=20261224h"></script>
+<script src="js/combat/attack.js?v=20261224h"></script>
+<script src="js/combat/charge.js?v=20261224h"></script>
+<script src="js/combat/skill.js?v=20261224h"></script>
+<script src="js/combat/ult.js?v=20261224h"></script>
+<script src="js/combat/ult-weapons.js?v=20261224h"></script>
+<script src="js/input.js?v=20261224h"></script>
+<script src="js/player/move.js?v=20261224h"></script>
+<script src="js/player/animate.js?v=20261224h"></script>
+<script src="js/enemy-behavior.js?v=20261224h"></script>
+<script src="js/enemy-ai.js?v=20261224h"></script>
+<script src="js/minimap.js?v=20261224h"></script>
+<script src="js/save.js?v=20261224h"></script>
+<script src="js/main/loop.js?v=20261224h"></script>
+<script src="js/main/charselect.js?v=20261224h"></script>
+<script src="js/main/start.js?v=20261224h"></script>
+<script src="js/main/init.js?v=20261224h"></script>
 </body>
 </html>

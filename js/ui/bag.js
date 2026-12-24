@@ -26,17 +26,17 @@ function bagFootHtml(item){
 /* 材料總覽：精鍛礦＋八種元素核＋同名武器（精煉材料） */
 function bagMats(){
   var mats=[{id:"mat:ore",icon:"⛏️",name:"精鍛礦",tag:"強化材料",count:INV.mats.ore,
-    desc:"武器強化的基本材料。在武器養成介面消耗精鍛礦與金幣，就能提升武器等級與基礎攻擊力。打怪、開寶箱會掉落，也能在商店購買。"}];
+    desc:"武器強化材料。"}];
   ELEM_ORDER.forEach(function(e){
     mats.push({id:"mat:core:"+e,icon:ELEM_EMOJI[e],name:CORE_NAME[e],
       tag:"突破材料",count:INV.mats.cores[e]||0,
-      desc:ELEM[e].name+"屬性武器的突破材料。武器升到 Lv.10／Lv.20 時，消耗對應元素核與金幣突破，提升等級上限與基礎攻擊力。精英怪與 Boss 會掉落。"});
+      desc:ELEM[e].name+"屬性武器突破材料。"});
   });
   ITEMS.forEach(function(it){
     if(it.slot==="weapon"&&(INV.dup[it.id]||0)>0)
       mats.push({id:"mat:dup:"+it.id,icon:"⚔️",name:it.name,tag:"精煉材料",
         count:INV.dup[it.id],item:it,
-        desc:"「"+it.name+"」的同名武器，是精煉材料。在武器養成介面消耗一把同名武器，就能提升精煉階級（R1→R5），強化這把武器的專屬被動。"});
+        desc:"「"+it.name+"」精煉材料。"});
   });
   return mats;
 }

@@ -99,7 +99,7 @@ function updatePlayer(dt){
       if(typeof boardEvent==="function")boardEvent("swim",{});
       if(typeof checkAchievements==="function")checkAchievements();
     }
-    toast("🏊 游泳中：移動划水、Shift 加速、空白躍出水面，游到岸邊自動上岸");
+    toast("🏊 游泳中");
   }
   if(G.swimming){
     if(waterY===null||gy>=waterY-0.72){

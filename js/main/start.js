@@ -80,14 +80,12 @@ function refreshCardButtons(){
     $("startBtn").textContent="繼續冒險（Lv."+Math.max(1,s.level|0||1)+"）";
     $("changeCharBtn").style.display="block";
     $("newGameBtn").style.display="block";
-    $("saveHint").style.display="block";
-    $("cardDesc").textContent=nick+"・"+def.name+"（"+charTitle(def)+"）的開放世界冒險";
+    $("cardDesc").textContent=nick+"・"+def.name;
   }else{
     $("startBtn").textContent="開始冒險";
     $("changeCharBtn").style.display="none";
     $("newGameBtn").style.display="none";
-    $("saveHint").style.display="none";
-    $("cardDesc").textContent="選擇你的角色，展開開放世界冒險";
+    $("cardDesc").textContent="";
   }
 }
 /* 離開頁面時保存（切到背景／關閉分頁） */
@@ -125,14 +123,11 @@ function startGame(){
     var readyN=(typeof boardReadyCount==="function")?boardReadyCount():0;
     if(readyN>0)setTimeout(function(){
       if(G.playing&&!anyMenuOpen())
-        toast("📋 有 "+readyN+" 條委託可領獎勵（按 L 開委託板）");
+        toast("📋 "+readyN+" 條委託可領獎勵");
     },5200);
   }
   toast("委託："+QUESTS[G.questIdx].text);
   updateHUD();updateQuest();
-  setTimeout(function(){
-    if(G.playing&&!anyMenuOpen())toast("🧪 測試期：全裝備開放＋戰技大招無CD無消耗，自由換武器連放比較！");
-  },3400);
 }
 /* 死亡不再整場重置：倒下後直接在風之神像復活，
    生命全滿、等級／裝備／委託等進度全部保留。 */
@@ -173,7 +168,7 @@ function reviveAtStatue(){
   if(typeof lightBeamFx==="function")lightBeamFx(G.px,G.pz,8,1.4,1.4);
   SFX.reviveChime();
   Bus.emit("player:revive",{});
-  toast("🕊️ 在風之神像復活，生命全回復（進度保留）");
+  toast("🕊️ 已復活");
   updateHUD();saveGame();
 }
 function resetGame(){

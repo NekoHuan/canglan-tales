@@ -72,9 +72,7 @@ function renderCharSelect(){
   var affName={daggers:"雙短劍",greatsword:"雙手大劍",spear:"長槍",
     katana:"太刀",orb:"法器",bow:"長弓",hammer:"大錘",mace:"權杖"}
     [def.affinityWeapon]||def.affinityWeapon;
-  $("charAffinity").textContent="親和武器 "+affName+
-    "・同屬性傷害 +8%";
-  $("charPassive").textContent="被動・"+def.passive.name+"："+def.passive.text;
+  $("charAffinity").textContent="親和 "+affName+"・"+def.passive.text;
   $("charName").textContent=def.name;
   $("charDesc").textContent=def.desc;
   var rail=$("charRail");

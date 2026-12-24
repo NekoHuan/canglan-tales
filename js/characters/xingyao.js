@@ -8,7 +8,7 @@ registerCharacter({
   icon: "✨",
   accent: "#fbbf24",
   accent2: "#fff7d6",
-  desc: "星之神殿的年輕聖職者，祈禱時髮梢會亮起細碎星光。她相信每個人心裡都有一顆星，自己的工作就是陪它重新亮起來。",
+  desc: "星之神殿的聖職者，陪每顆星重新亮起來。",
   affinityWeapon: "mace",
   passive: { name: "星輝祈禱", text: "能量回復 +8%，治療效果 +5%。" },
   scale: 1.02,

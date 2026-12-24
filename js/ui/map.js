@@ -36,7 +36,7 @@ document.addEventListener("pointerlockchange",function(){
   if(mouseLocked&&lockUiOpen()){exitMouseLock();return;}
   if(mouseLocked&&!mouseLockHintShown){
     mouseLockHintShown=true;
-    toast("🖱️ 滑鼠已鎖定：移動滑鼠轉視角，Esc 解除");
+    toast("🖱️ 滑鼠已鎖定");
   }
 });
 document.addEventListener("pointerlockerror",function(){mouseLocked=false;});
@@ -279,12 +279,6 @@ function selectMapPortal(zoneId){
   $("mapCardIcon").textContent=zn.icon;
   $("mapCardIcon").style.background=portalOf(zoneId).css+"33";
   $("mapCardName").textContent="🌀 "+zn.name+"傳送門";
-  var here=G.zoneId===zoneId;
-  $("mapCardDesc").textContent=zn.desc+"｜怪物強度 ×"+zn.power+
-    (zn.power===1?"（最弱，適合新手）":zn.power>=2.5?"（非常強，小心！）":"")+
-    "｜🛡️ 傳送門周圍是安全區，沒有精英／Boss"+
-    (here?"｜你目前就在這個區域":"");
-  $("mapEmpty").style.display="none";
   $("mapCard").classList.add("show");
   drawMap();
   SFX.equip();
@@ -333,7 +327,7 @@ function teleportTo(zoneId){
   ringFx(new THREE.Vector3(G.px,G.py,G.pz),pt.color,4.5,0.9,G.py+0.15);
   SFX.chest();SFX.pickup();
   showRegionBanner(zn);
-  toast("🌀 傳送到【"+zn.name+"】— "+zn.desc+"（傳送門周圍是安全區）");
+  toast("🌀 "+zn.name);
   updateHUD();saveGame();
 }
 /* 靠近提示（snackbar）快捷鍵文字：觸控裝置顯示「點此…」，鍵盤顯示按鍵徽章 */

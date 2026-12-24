@@ -8,7 +8,7 @@ registerCharacter({
   icon: "💧",
   accent: "#38bdf8",
   accent2: "#2dd4bf",
-  desc: "星湖湖畔的歌姬，歌聲能引動潮汐、撫平傷口。她總說湖水記得每一位旅人的名字，所以從不讓任何人在她的歌聲裡倒下。",
+  desc: "星湖的歌姬，歌聲能引動潮汐、撫平傷口。",
   affinityWeapon: "orb",
   passive: { name: "潮汐歌謠", text: "治療效果 +10%。" },
   scale: 1.0,

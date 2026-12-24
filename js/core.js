@@ -294,8 +294,6 @@ function diff(){return DIFFS[diffIdx];}
 function refreshDiffUI(){
   var btns=$("diffBar").children;
   for(var i=0;i<btns.length;i++)btns[i].classList.toggle("on",i===diffIdx);
-  var d=diff();
-  $("diffHint").textContent="血量×"+d.hp+"・攻擊×"+d.atk+"・獎勵×"+d.reward;
 }
 function setDifficulty(idx,quiet){
   idx=clamp(idx,0,DIFFS.length-1);
@@ -312,7 +310,7 @@ function setDifficulty(idx,quiet){
   refreshDiffUI();
   if(!quiet){
     SFX.equip();
-    toast("怪物強度："+d.name+"（血量×"+d.hp+"・攻擊×"+d.atk+"・獎勵×"+d.reward+"）");
+    toast("怪物強度："+d.name);
     saveGame();
   }
 }

@@ -320,7 +320,7 @@ function ebBossPhase(e){
   if(e.hp>e.maxHp*0.5)return;
   eb.phase=2;
   e.skillCd=Math.min(e.skillCd,1.2);
-  toast("⚠️ "+e.def.name+" 狂暴了！招式變快、解鎖新絕招！");
+  toast("⚠️ "+e.def.name+" 狂暴了！");
   ringFx(e.group.position,0xef4444,9,1.1);
   elemBurst(new THREE.Vector3(e.x,e.y+2,e.z),e.elem,60,5.5,1.0,0.48,6);
   SFX.heavyBoom();

@@ -114,7 +114,7 @@ var statueState={prayCd:0,healTick:0,near:false};
 function prayAtStatue(){
   if(!G.playing||anyMenuOpen())return;
   var d=Math.hypot(G.px-STATUE_POS.x,G.pz-STATUE_POS.z);
-  if(d>7.5){toast("要靠近風之神像才能祈禱（出生點後方光圈）");return;}
+  if(d>7.5){toast("要靠近風之神像");return;}
   if(statueState.prayCd>0){
     toast("神像祝福冷卻中，還要 "+Math.ceil(statueState.prayCd)+" 秒");
     SFX.deny();return;
@@ -132,7 +132,7 @@ function prayAtStatue(){
   elemBurst(new THREE.Vector3(G.px,G.py+1.3,G.pz),"light",60,3.6,1.0,0.46,5);
   if(healed>=1)
     dmgNum(new THREE.Vector3(G.px,G.py+2.4,G.pz),"+"+Math.round(healed),"heal");
-  toast("🕊️ 風之神像祝福：生命全回復・攻擊 +30%（20 秒）");
+  toast("🕊️ 祝福：攻擊 +30%");;
   SFX.chest();SFX.levelup();
   if(typeof boardEvent==="function")boardEvent("pray",{});
   updateHUD();
@@ -236,7 +236,7 @@ function loop(now){
         if(avgMs>27.5&&qualityTier<QUALITY_TIERS.length-1&&fpsCool<=0){
           applyQuality(qualityTier+1);fpsCool=3;
           if(!qualityToastShown){qualityToastShown=true;
-            toast("✨ 已自動調整畫質保持流暢（設定可改）");}
+            toast("✨ 已自動調整畫質");}
         }else if(avgMs<13.5&&qualityTier>0&&fpsCool<=0&&playT>18){
           applyQuality(qualityTier-1);fpsCool=5;
         }

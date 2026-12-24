@@ -355,7 +355,7 @@ eq(CHARACTERS.map(c => c.id).join(),
    "八角色註冊順序");
 eq(new Set(CHARACTERS.map(c => c.elem)).size, 8, "八角色各一元素");
 for (const c of CHARACTERS) {
-  ok(c.name && c.role && c.desc && c.desc.length > 20, `${c.id} 名稱/定位/故事完整`);
+  ok(c.name && c.role && c.desc && c.desc.length > 10, `${c.id} 名稱/定位/故事完整`);
   ok(ELEM_ORDER.includes(c.elem), `${c.id} 元素合法`);
   ok(c.affinityWeapon, `${c.id} 有親和武器`);
   ok(c.passive && c.passive.name && c.passive.text, `${c.id} 有小被動文案`);
@@ -376,11 +376,13 @@ eq(ctx.charPassive("crit"), 0.04, "緋櫻被動暴擊率 +4%");
 ctx.G.charId = "yanshou";
 eq(ctx.charPassive("hp"), 0.06, "岩守被動生命上限 +6%");
 ctx.G.charId = "lanyin";
+ok(!html.includes("testModeBadge") && !html.includes("mapCardDesc"),
+   "玩家介面無測試期標籤/地圖長敘述");
 ok(html.indexOf("js/characters/humanoid.js") <
    html.indexOf("js/characters/lanyin.js"), "humanoid 先於角色模組載入");
 ok(html.indexOf("js/characters/xingyao.js") <
    html.indexOf("js/characters/hero.js"), "角色模組先於 hero 組裝載入");
-for (const id of ["charAffinity", "charPassive"])
+for (const id of ["charAffinity"])
   ok(html.includes(`id="${id}"`), `index 有 #${id}`);
 
 /* ===== 9. 載入順序：頂層執行不可引用後面檔案的宣告 =====

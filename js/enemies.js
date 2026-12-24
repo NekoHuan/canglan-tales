@@ -193,7 +193,7 @@ function updateRespawns(dt){
           q=clampWorld(q.x,q.z);
         }
         var we=spawnEnemy(pool[randi(0,pool.length-1)],q.x,q.z,true);
-        toast("👑 精英"+we.def.name+"出現！小地圖橘色菱形，掉落更豐富");
+        toast("👑 精英"+we.def.name+"出現！");
       }
       continue;
     }
@@ -202,7 +202,7 @@ function updateRespawns(dt){
     respawnQueue.splice(i,1);
     var spawned=spawnEnemy(r.type,r.x,r.z,!!r.elite,{boss:r.boss,camp:true});
     if(r.boss){
-      toast("⚠️ 區域 Boss「"+r.name+"」已重生！小地圖紫色菱形標記");
+      toast("⚠️ 「"+r.name+"」已重生！");
       SFX.slam();
     }else if(r.elite&&Math.hypot(G.px-r.x,G.pz-r.z)<70){
       toast("👑 精英"+spawned.def.name+"已重生（"+zoneAt(r.x,r.z).name+"）");
@@ -277,7 +277,7 @@ function killEnemy(e){
     var bossLoot=[grantOre(Math.round(8*rw)),grantCore(e.elem,1+Math.round(rw))];
     if(Math.random()<Math.min(0.95,0.6*rw))bossLoot.push(grantRandomCore());
     if(Math.random()<Math.min(0.7,0.25*rw))bossLoot.push(grantRandomDup());
-    toast("🏆 擊敗區域 Boss「"+e.def.name+"」！星石 +"+bossGems+"・"+bossLoot.join("・")+"，"+CFG.enemy.bossRespawn+" 秒後重生");
+    toast("🏆 擊敗「"+e.def.name+"」！星石 +"+bossGems+"・"+bossLoot.join("・"));
     SFX.chest();
     burst(pos,0xfbbf24,70,5,1.2,0.46,6);
     ringFx(e.group.position,0xfbbf24,8,1);
@@ -308,7 +308,7 @@ function killEnemy(e){
   }
   if(leveledTo){
     /* 升級演出：光柱＋螺旋＋金色橫幅＋音效（多級只演一次最終等級） */
-    toast("升級！Lv."+leveledTo+"　攻擊與生命提升");
+    toast("升級！Lv."+leveledTo);
     SFX.levelBanner();
     if(typeof lightBeamFx==="function")lightBeamFx(G.px,G.pz,9,1.5,1.5);
     if(typeof helixFx==="function")

@@ -8,7 +8,7 @@ registerCharacter({
   icon: "🪨",
   accent: "#d97706",
   accent2: "#92400e",
-  desc: "古代遺跡的年輕守衛，肩膀寬得能替所有人擋下落石。話不多，但只要他站在隊伍最前面，大家就知道這一仗穩了。",
+  desc: "古代遺跡的守衛，站在最前面替大家擋下落石。",
   affinityWeapon: "hammer",
   passive: { name: "磐岩守護", text: "生命上限 +6%。" },
   scale: 1.03,

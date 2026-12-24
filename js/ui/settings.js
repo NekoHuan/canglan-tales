@@ -9,24 +9,16 @@ function elemChartHtml(){
     return '<span class="elemChip" style="background:'+ELEM[e].css+'">'+
       ELEM_EMOJI[e]+' '+ELEM[e].name+'</span>';
   }
-  var zoneOf={wind:"🌿 風之原野",grass:"🌲 翠影森林",water:"💧 星湖湖畔",
-    ice:"❄️ 霜雪高原",fire:"🌋 熔火火山",rock:"🏛️ 古代遺跡",thunder:"（無專屬區域）",light:"（無專屬區域）"};
-  var html='<h3>📖 說明・元素克制</h3><div class="elemChart">'+
-    '<div class="rules"><b>元素克制規則</b>：用克制屬性打怪，傷害 <b>×1.5</b>（跳「克制！」），怪物打你只剩 <b>×0.8</b>；'+
-    '被克制時你的傷害只剩 <b>×0.7</b>（跳「被克制…」），怪物打你變 <b>×1.3</b>。同屬性與無克制關係都是 ×1.0。'+
-    '<br>怪物頭頂圖示就是它的屬性，依區域分配（精英與 Boss 同理：森羅古樹🌿草、星湖潮汐守衛💧水、霜雪女王❄️冰、熔火巨龍🔥火、石像魔像🪨岩）。'+
-    '<br>✨ 光屬性對所有 ×1.0、永不被克制。'+
-    '<br>換武器前先看怪物頭頂圖示，挑克制它的武器，傷害差很多！</div>';
+  var html='<h3>📖 說明・元素克制</h3><div class="elemChart">';
   ELEM_ORDER.forEach(function(e){
     var c=COUNTER[e];
     var isMine=(mine===e);
     html+='<div class="elemRow'+(isMine?" mine":"")+'">'+chip(e)+
       (isMine?'<span class="mineTag">目前武器</span>':"")+
       '<span class="arrow">克制 →</span>'+
-      (c.strong.length?c.strong.map(chip).join(" "):'<span>無（全 ×1.0）</span>')+
+      (c.strong.length?c.strong.map(chip).join(" "):'<span>無</span>')+
       '<span class="arrow">被克制 ←</span>'+
-      (c.weak.length?c.weak.map(chip).join(" "):'<span>無</span>')+
-      '<span class="zoneTag">'+zoneOf[e]+'</span></div>';
+      (c.weak.length?c.weak.map(chip).join(" "):'<span>無</span>')+'</div>';
   });
   return html+'</div>';
 }
@@ -41,7 +33,7 @@ function growHtml(){
     ["突破","外觀","★1 微光　★2 ✨ 發光"],
     ["精煉","材料","⚔️ 同名武器 ×1"],
     ["精煉","階級","R1 → R5"],
-    ["精煉","效果","被動提升（戰技與大招傷害＋每把專屬小效果：聚怪／燃燒／控制／連鎖／回血／綁住／護盾）"],
+    ["精煉","效果","被動提升"],
     ["材料","⛏️ 精鍛礦","打怪・寶箱・購買"],
     ["材料","元素核","精英怪・區域 Boss"],
     ["材料","⚔️ 同名武器","Boss・珍貴寶箱・購買"]
@@ -54,54 +46,37 @@ function growHtml(){
 }
 function opsHtml(){
   return '<h3>🎮 說明・操作方式</h3><div class="opsGrid">'+
-    '<div><b>左搖桿 / WASD</b>移動，推滿搖桿疾跑</div>'+
-    '<div><b>拖曳畫面 / 方向鍵 ↑↓←→</b>轉動視角（按住方向鍵持續轉）</div>'+
-    '<div><b>攻擊 / J / 左鍵</b>目前武器的專屬連擊；<b>左鍵或 J 按住不放</b>會自動接段循環，鬆開停止</div>'+
-    '<div><b>蓄力攻擊</b>電腦<b>右鍵按住</b>、手機<b>長按攻擊鈕</b>蓄力，放開施放每把武器的專屬蓄力招（0.6 秒一階 ×2.6、1.2 秒滿階 ×4，蓄力時移速變慢）</div>'+
-    '<div><b>滑鼠鎖定視角</b>電腦點一下遊戲畫面鎖定滑鼠，移動滑鼠直接轉視角（不用按住），左鍵普攻、右鍵蓄力照常；按 <b>Esc</b> 或開啟介面自動解除，關閉介面後再點畫面重新鎖定。設定裡可關閉改回拖曳；滑鼠滾輪拉近拉遠，設定裡可選視角距離</div>'+
-    '<div><b>戰技 / E</b>武器專屬元素戰技</div>'+
-    '<div><b>大招 / Q</b>武器專屬大招：每把都有自己的觸發特寫、鏡頭與演出</div>'+
-    '<div><b>跳躍 / 空白</b>空中再按一次展開滑翔</div>'+
-    '<div><b>衝刺 / Shift</b>閃避加速，消耗體力</div>'+
-    '<div><b>商店 / B</b>買武器、防具、飾品與藥水</div>'+
-    '<div><b>背包 / I</b>已擁有裝備、藥水與養成材料</div>'+
-    '<div><b>養成 / G</b>武器強化、突破、精煉</div>'+
-    '<div><b>設定 / P</b>元素克制表與本說明；左欄可調音樂／音效音量與靜音</div>'+
-    '<div><b>委託 / L</b>每日與區域委託板、怪物圖鑑、成就牆、星輝兌換；風鈴村村民對話也有功能選項（商店／委託／圖鑑）</div>'+
-    '<div><b>游泳</b>走進星湖深水自動游泳，Shift 加速、空白躍出，游到岸邊自動上岸</div>'+
-    '<div><b>地圖 / M</b>點小地圖或「地圖」展開全圖，點傳送門圖示再按「傳送」前往各區</div>'+
-    '<div><b>藥水 / R</b>戰鬥中回復生命</div>'+
-    '<div><b>神像 / F</b>靠近風之神像回復，按 F 或點底部小提示祈禱全回復＋攻擊祝福；死亡也會在神像復活</div>'+
-    '<div><b>💾 自動存檔</b>等級、裝備、養成、委託與位置自動保存，下次打開接著玩</div>'+
-    '<div><b>🧪 測試期</b>全裝備開放、戰技大招 0 秒 CD 無消耗，自由換武器比較</div>'+
+    '<div><b>左搖桿 / WASD</b>移動</div>'+
+    '<div><b>拖曳 / 方向鍵</b>轉動視角</div>'+
+    '<div><b>攻擊 / J / 左鍵</b>普攻連擊</div>'+
+    '<div><b>蓄力</b>右鍵按住（手機長按攻擊鈕），放開施放</div>'+
+    '<div><b>戰技 / E</b>元素戰技</div>'+
+    '<div><b>大招 / Q</b>元素爆發</div>'+
+    '<div><b>跳躍 / 空白</b>空中再按一次滑翔</div>'+
+    '<div><b>衝刺 / Shift</b>閃避加速</div>'+
+    '<div><b>商店 / B</b>裝備與藥水</div>'+
+    '<div><b>背包 / I</b>裝備與材料</div>'+
+    '<div><b>養成 / G</b>強化・突破・精煉</div>'+
+    '<div><b>委託 / L</b>委託・圖鑑・成就</div>'+
+    '<div><b>地圖 / M</b>傳送</div>'+
+    '<div><b>藥水 / R</b>回復生命</div>'+
+    '<div><b>神像 / F</b>祈禱回復</div>'+
     '</div>';
 }
 function zonesHtml(){
   var rows=[
-    ["🌿","風之原野","🌪️ 風","史萊姆、魔狼、面具獸與蕈獸的家園，出生點與風之神像在這裡。"],
-    ["🌲","翠影森林","🌿 草","野豬會衝鋒、毒蛛吐絲，區域 Boss 是森羅古樹。草屬性怕火與冰。"],
-    ["💧","星湖湖畔","💧 水","巨蟹與跳跳蛙在湖邊出沒，區域 Boss 是星湖潮汐守衛。水屬性怕草與雷。"],
-    ["❄️","霜雪高原","❄️ 冰","冰企鵝、雪球怪，區域 Boss 是霜雪女王。冰屬性怕火。"],
-    ["🌋","熔火火山","🔥 火","熔岩史萊姆與火小惡魔，區域 Boss 是熔火巨龍。火屬性怕水。"],
-    ["🏛️","古代遺跡","🪨 岩","骷髏劍士守衛，區域 Boss 是石像魔像。岩屬性怕水與草。"]
+    ["🌿","風之原野","🌪️ 風"],
+    ["🌲","翠影森林","🌿 草"],
+    ["💧","星湖湖畔","💧 水"],
+    ["❄️","霜雪高原","❄️ 冰"],
+    ["🌋","熔火火山","🔥 火"],
+    ["🏛️","古代遺跡","🪨 岩"]
   ];
   var html='<h3>🗺️ 說明・區域與怪物</h3>';
   rows.forEach(function(r){
     html+='<div class="zoneRow"><span class="zIcon">'+r[0]+'</span><span><b>'+r[1]+
-      '</b>　怪物屬性 '+r[2]+'<br>'+r[3]+'</span></div>';
+      '</b>　怪物屬性 '+r[2]+'</span></div>';
   });
-  html+='<div class="zoneRow"><span class="zIcon">⚔️</span><span><b>區域強度分級</b><br>'+
-    '風之原野（神像附近）怪物最弱，森林 ×1.35、湖畔 ×1.6、雪原 ×2、火山 ×2.5、遺跡 ×2.9 逐區變強，'+
-    '與設定裡的怪物強度疊乘；越強的區域獎勵也越多。等級與武器養成跟上再深入探索。</span></div>';
-  html+='<div class="zoneRow"><span class="zIcon">🌀</span><span><b>傳送門</b><br>'+
-    '每區都有一座發光傳送門（原野的在風之神像旁）。點小地圖或「地圖」按鈕（電腦按 M）展開地圖，'+
-    '點傳送門圖示，下方會出現區域卡片，再按「傳送」就抵達該區傳送門旁。'+
-    '傳送門與神像周圍是<b>安全區</b>：精英怪與 Boss 不會靠近或追進來，'+
-    '圈內只有少數小怪。<b>風鈴村</b>（地圖虛線圈）更安全：所有怪物都不會進村，'+
-    '在村裡不會被攻擊，安心逛村、找村民聊天。</span></div>';
-  html+='<div class="zoneRow"><span class="zIcon">👑</span><span><b>精英怪與 Boss</b><br>'+
-    '每區有常駐精英怪（金環＋皇冠標記），區域 Boss 血量厚、有紅色預警絕招，看紅圈閃開。'+
-    '牠們都在區域深處，不會守在傳送門旁。小怪約 19–27 秒重生、Boss 75 秒重生。</span></div>';
   return html;
 }
 function renderSettings(){
@@ -155,10 +130,6 @@ function openFeedback(){
   exitMouseLock();
   syncFormLayout(true); /* 表單永遠橫式，跟著舞台方向 */
   bindFeedback();
-  var w=curWeapon();
-  $("fbState").textContent="目前狀態："+sanitizeNickname(G.nickname)+"（"+
-    charById(G.charId).name+"・"+charById(G.charId).role+"）・Lv."+G.level+
-    "・武器 "+(w?w.name:"（無）")+"・怪物強度 "+diff().name;
   if(!fbDraft.name)fbDraft.name=sanitizeNickname(G.nickname);
   $("fbName").value=fbDraft.name;$("fbText").value=fbDraft.text;
   fbSync();
@@ -193,7 +164,7 @@ function sendFeedback(){
   fbSending=true;fbSync();
   var btn=$("btnFeedback");
   btn.textContent="送出中…";
-  fbSetStatus("✉️ 送出中，請稍候…（可能需要一點時間，請勿重複按）","");
+  fbSetStatus("✉️ 送出中…","");
   SFX.equip();
   var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
   /* sendm8 回應有時超過 20 秒：逾時設 45 秒，不要太早判定失敗；
@@ -224,7 +195,7 @@ function sendFeedback(){
     fbSending=false;
     if(timer)clearTimeout(timer);
     btn.textContent="✉️ 送出回饋";
-    fbSetStatus("❌ 送出失敗，你寫的文字已保留，請檢查網路後再按一次「送出回饋」重試。","err");
+    fbSetStatus("❌ 送出失敗，請再試一次。","err");
     SFX.deny();
     fbSync();
   });

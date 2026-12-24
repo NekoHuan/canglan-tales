@@ -137,7 +137,7 @@ function toggleGrow(){
   openGrow(INV.equip.weapon);
 }
 function buyItem(item){
-  if(!canAfford(item)){SFX.deny();shopMsg("金幣或星石不足，打怪、開寶箱、完成委託再來買！");return;}
+  if(!canAfford(item)){SFX.deny();shopMsg("金幣或星石不足");return;}
   var p=priceOf(item);
   if(p){G.coins-=(p.coins||0);G.gems-=(p.gems||0);}
   SFX.buy();
@@ -207,7 +207,7 @@ function refineWeapon(item){
 }
 function buyDup(item){
   var p=dupPrice(item);
-  if(!canAffordPrice(p)){SFX.deny();uiMsg("金幣或星石不足，買不了同名武器。");return;}
+  if(!canAffordPrice(p)){SFX.deny();uiMsg("金幣或星石不足");return;}
   G.coins-=(p.coins||0);G.gems-=(p.gems||0);
   SFX.buy();
   uiMsg(grantDup(item));
@@ -283,7 +283,7 @@ function useQuickPotion(){
   if(anyMenuOpen())return;
   if(INV.potions.p_heal>0)usePotion("p_heal");
   else if(INV.potions.p_heal2>0)usePotion("p_heal2");
-  else{SFX.deny();toast("回復藥水用完了，去商店買吧（右上角商店）");}
+  else{SFX.deny();toast("回復藥水用完了");}
 }
 
 /* ===== UI 對外 API ===== */

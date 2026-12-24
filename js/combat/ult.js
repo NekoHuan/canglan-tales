@@ -303,7 +303,7 @@ function doUlt(){
      （正式版恢復：能量滿 100 才能放、放完歸零） */
   if(!G.playing)return;
   if(!TEST_MODE&&G.energy<100){
-    toast("大招能量 "+Math.floor(G.energy)+" / 100，攻擊怪物累積能量");
+    toast("大招能量 "+Math.floor(G.energy)+" / 100");
     return;
   }
   if(G.ultAnim>1.0)return;   /* 演出前段不可打斷，尾段可連放下一發 */

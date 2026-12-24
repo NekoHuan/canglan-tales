@@ -319,13 +319,13 @@ var NPC_DEFS=[
    "熔火火山的熔晶最值錢，但巨龍可不好惹，量力而為啊。"]},
   {name:"竹翁",title:"村長",species:"panda",fur:0xf8fafc,outfit:0x166534,shoe:0x2b2b33,
    home:{x:26,z:16.5},lines:["歡迎來到風鈴村。風之神像就在村外西北方，累了就去祈禱回復。",
-   "六大區域都有傳送門，靠近時按 M 開地圖就能傳送。村裡是安全區，怪物進不來，安心休息吧。"]},
+   "累了就回村裡休息吧。"]},
   {name:"星野",title:"學者",species:"owl",fur:0x7c5cbf,outfit:0x4c1d95,shoe:0x2e1065,
-   home:{x:23,z:25},lines:["元素克制可是學問：克制對方傷害 ×1.5。設定裡有完整的克制表。",
+   home:{x:23,z:25},lines:["挑對屬性武器，打起來輕鬆很多。",
    "古代遺跡的石像魔像守著祭壇，牠的絕招都有紅色預警，記得閃開。"]},
   {name:"鈴音",title:"巡邏員",species:"deer",fur:0xb7793f,outfit:0x92400e,shoe:0x451a03,
-   home:{x:8,z:3},lines:["我負責巡邏神像到村莊這條路，這一帶怪物最弱，新手安心練等。",
-   "精英怪頭上有皇冠、腳下有金環，掉落特別豐富，準備好再挑戰。"]}
+   home:{x:8,z:3},lines:["我負責巡邏神像到村莊這條路。",
+   "精英怪頭上有皇冠，準備好再挑戰。"]}
 ];
 NPC_DEFS.forEach(function(def,i){
   var built=buildNpcBody(def);

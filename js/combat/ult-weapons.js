@@ -531,7 +531,7 @@ function doJump(){
     burst(new THREE.Vector3(G.px,G.py+0.15,G.pz),0xffffff,8,1.6,0.4,0.26,1.2);
   }else if(!G.gliding&&G.vy<2.5){
     G.gliding=true;hero.glider.visible=true;SFX.skill();
-    toast("滑翔中！拖曳視角、搖桿控制方向");
+    toast("滑翔中");
   }else if(G.gliding){
     G.gliding=false;hero.glider.visible=false;
   }

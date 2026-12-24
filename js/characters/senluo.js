@@ -8,7 +8,7 @@ registerCharacter({
   icon: "🌿",
   accent: "#22c55e",
   accent2: "#facc15",
-  desc: "在翠影森林長大的小小弓手，能聽懂藤蔓與小鳥的悄悄話。她的箭從不傷人性命，只會把搗蛋的怪物綁在樹上反省。",
+  desc: "翠影森林的小弓手，箭只綁住搗蛋的怪物。",
   affinityWeapon: "bow",
   passive: { name: "森之祝福", text: "經驗值獲得 +5%。" },
   scale: 0.90,

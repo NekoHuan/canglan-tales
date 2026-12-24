@@ -23,7 +23,7 @@ function boardSeed(str){
 var BOARD_DAILY_POOL=[
   {event:"kill",need:12,text:"擊敗任意怪物",coins:260,gems:20,ore:3},
   {event:"kill",need:20,text:"清剿原野上的怪物",coins:420,gems:30,ore:5},
-  {event:"elite",need:1,text:"擊敗任一精英怪（金環皇冠）",coins:380,gems:35,ore:6},
+  {event:"elite",need:1,text:"擊敗任一精英怪",coins:380,gems:35,ore:6},
   {event:"boss",need:1,text:"擊敗任一區域 Boss",coins:700,gems:60,ore:10},
   {event:"zoneKill",need:8,text:"在指定區域擊敗怪物",coins:340,gems:25,ore:4},
   {event:"zoneKill",need:10,text:"巡邏指定區域並擊敗怪物",coins:420,gems:30,ore:5},
@@ -117,7 +117,7 @@ function boardEvent(ev,ctx){
     if(q.count>=q.need){
       q.state="done";
       SFX.questDone();
-      toast("📋 委託完成：「"+q.text+"」到委託板領獎勵！");
+      toast("📋 委託完成：「"+q.text+"」");
     }
   });
   if(changed){if(G.boardOpen)renderBoard();saveGame();}
@@ -182,7 +182,7 @@ function recordKill(e){
   if(typeId&&MONSTER_TYPES[typeId]){
     var first=!G.codex[typeId];
     G.codex[typeId]=(G.codex[typeId]||0)+1;
-    if(first)toast("📖 圖鑑解鎖：「"+MONSTER_TYPES[typeId].name+"」（委託板→圖鑑）");
+    if(first)toast("📖 圖鑑解鎖：「"+MONSTER_TYPES[typeId].name+"」");
   }
   if(e.boss)G.stats.bossKills=(G.stats.bossKills||0)+1;
   if(e.elite&&!e.boss)G.stats.eliteKills=(G.stats.eliteKills||0)+1;
@@ -235,11 +235,11 @@ function exchangeStar(id){
 
 /* ================= 首次操作提示（snackbar，依序出現一次、不強制） ================= */
 var TUTORIAL_STEPS=[
-  {id:"move",text:"🧭 移動：WASD／左搖桿（推滿疾跑）"},
-  {id:"attack",text:"⚔️ 普攻：J／左鍵／攻擊鈕，連按接連段"},
-  {id:"charge",text:"💥 蓄力：右鍵按住（手機長按攻擊鈕），放開施放蓄力招"},
-  {id:"skillUlt",text:"✨ 戰技 E、大招 Q：每把武器都有專屬招式"},
-  {id:"mouseLock",text:"🖱️ 點一下畫面鎖定滑鼠轉視角（Esc 解除，設定可關）"}
+  {id:"move",text:"🧭 WASD／左搖桿移動"},
+  {id:"attack",text:"⚔️ J／左鍵攻擊"},
+  {id:"charge",text:"💥 右鍵按住蓄力"},
+  {id:"skillUlt",text:"✨ E 戰技・Q 大招"},
+  {id:"mouseLock",text:"🖱️ 點畫面鎖定滑鼠"}
 ];
 var tutorialState={idx:-1,showT:0,waitT:5,active:false};
 function tutorialDone(id){

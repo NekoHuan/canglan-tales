@@ -66,7 +66,7 @@ function humGradTex(){
   /* MToon 式兩階硬邊 cel shading：受光面全亮、陰影面固定一階，
      不用多階漸層（多階會讓臉部陰影斑駁、像塑膠球） */
   _humGradTex=new THREE.DataTexture(
-    new Uint8Array([168,255]),2,1,THREE.RedFormat);
+    new Uint8Array([148,255]),2,1,THREE.RedFormat);
   _humGradTex.minFilter=THREE.NearestFilter;
   _humGradTex.magFilter=THREE.NearestFilter;
   _humGradTex.needsUpdate=true;
@@ -377,6 +377,21 @@ var H={
     var cap=H.sph(0.218,color,0,0.275,-0.045,0.94,0.98,0.96);g.add(cap);
     var back=H.sph(0.208,dark,0,0.20,-0.085,0.92,1.02,0.88);g.add(back);
     var shine=H.sph(0.15,color,0,0.365,0.03,1.0,0.5,0.85);g.add(shine);
+    /* 分層髮束：頭頂扇形髮片（主色/亮色交錯），不再是扁平黑塊 */
+    for(var hi=-4;hi<=4;hi++){
+      var strand=H.panel(0.30,0.075,hi%2?humLighten(color,0.30):color,
+        dark,2.0);
+      strand.position.set(hi*0.040,0.465-Math.abs(hi)*0.012,-0.01);
+      strand.rotation.z=hi*0.30;strand.rotation.x=0.55;
+      strand.rotation.y=-hi*0.16;
+      g.add(strand);
+    }
+    [-1,1].forEach(function(sd){
+      var side=H.panel(0.34,0.085,humLighten(color,0.18),dark,1.8);
+      side.position.set(0.185*sd,0.40,-0.05);
+      side.rotation.z=sd*0.22;side.rotation.y=sd*0.55;
+      g.add(side);
+    });
     /* angel ring：頭頂一圈柔和髮光帶（動漫頭髮招牌高光） */
     var ringCol=new THREE.Color(color).lerp(new THREE.Color(0xffffff),0.55);
     var ring=new THREE.Mesh(humGeo("angelRing",function(){
@@ -394,15 +409,15 @@ var H={
     var n=style==="messy"?9:8;
     for(var i=0;i<n;i++){
       var f=n===1?0:(i/(n-1))*2-1;
-      var len=style==="hime"?0.17:(style==="side"?0.115+Math.max(0,f)*0.06
-        :0.125+((i%2)?0.03:0));
-      if(style==="messy")len=0.10+((i*37)%5)*0.016;
-      var p=H.panel(len,0.062,i%2?color:dark,color,2.6);
-      p.position.set(f*0.14,0.425-Math.abs(f)*0.04,0.165-Math.abs(f)*0.05);
+      var len=style==="hime"?0.155:(style==="side"?0.10+Math.max(0,f)*0.055
+        :0.105+((i%2)?0.028:0));
+      if(style==="messy")len=0.088+((i*37)%5)*0.015;
+      var p=H.panel(len,0.050,i%2?humLighten(color,0.26):color,dark,2.6);
+      p.position.set(f*0.148,0.435-Math.abs(f)*0.04,0.162-Math.abs(f)*0.05);
       p.rotation.z=f*0.28;p.rotation.x=-0.14;
       g.add(p);
     }
-    var top=H.sph(0.19,color,0,0.385,0.04,0.98,0.58,0.88);g.add(top);
+    var top=H.sph(0.185,color,0,0.395,0.03,0.98,0.52,0.88);g.add(top);
     if(style==="messy"){ /* 呆毛 */
       var ah=H.piping([[0,0.46,0.02],[0.02,0.58,0.0],[0.09,0.62,-0.03]],
         0.012,color);
@@ -416,7 +431,7 @@ var H={
       var p=H.panel(len||0.34,0.062,color,color,2.2);
       p.position.set(0.185*sd,0.34,0.085);
       p.rotation.z=sd*0.10;p.rotation.y=sd*0.35;g.add(p);
-      var p2=H.panel((len||0.34)*0.72,0.045,color,color,2.4);
+      var p2=H.panel((len||0.34)*0.72,0.042,humLighten(color,0.28),color,2.4);
       p2.position.set(0.20*sd,0.32,0.02);
       p2.rotation.z=sd*0.16;p2.rotation.y=sd*0.7;g.add(p2);
     });
@@ -428,7 +443,7 @@ var H={
     main.rotation.x=0.06;pivot.add(main);
     [-2,-1,0,1,2].forEach(function(k){
       var strand=H.panel((len||0.85)*(0.90+Math.abs(k)*0.04),0.075,
-        k===0?color:dark,color,1.6);
+        k%2?humLighten(color,0.24):color,dark,1.6);
       strand.position.set(k*0.065,0.01,-0.025-Math.abs(k)*0.008);
       strand.rotation.z=k*0.055;pivot.add(strand);
     });
@@ -441,7 +456,7 @@ var H={
     var main=H.panel(len||0.62,0.135,color,dark,1.1);
     main.position.set(0.03*side,-0.02,-0.02);
     main.rotation.z=side*0.18;pivot.add(main);
-    var sub=H.panel((len||0.62)*0.8,0.08,dark,color,1.5);
+    var sub=H.panel((len||0.62)*0.8,0.08,humLighten(color,0.26),dark,1.5);
     sub.position.set(0.07*side,-0.03,0.03);
     sub.rotation.z=side*0.30;pivot.add(sub);
     return pivot;
@@ -451,7 +466,7 @@ var H={
     pivot.add(H.sph(0.08,color,0,0,0));
     var main=H.panel(len||0.7,0.15,color,dark,1.0);
     main.position.z=-0.03;main.rotation.x=0.16;pivot.add(main);
-    var sub=H.panel((len||0.7)*0.82,0.085,dark,color,1.4);
+    var sub=H.panel((len||0.7)*0.82,0.085,humLighten(color,0.26),dark,1.4);
     sub.position.set(0.05,-0.02,0.01);sub.rotation.z=0.12;pivot.add(sub);
     return pivot;
   },
@@ -485,6 +500,9 @@ var H={
    座標以 head group 為原點（頭中心 y=0.20）。 */
 function humCssColor(v){
   return typeof v==="number"?"#"+("000000"+v.toString(16)).slice(-6):v;
+}
+function humLighten(color,f){
+  return new THREE.Color(color).lerp(new THREE.Color(0xffffff),f).getHex();
 }
 function humEllipseGeo(rx,ry,cTop,cBot,seg){
   seg=seg||28;
@@ -523,98 +541,167 @@ function humArcTube(points,r,color,opacity){
   m.userData.noShadow=true;m.userData.noOutline=true;m.castShadow=false;
   return m;
 }
+/* 高解析 canvas 眼部 decal：杏仁眼形、虹膜填滿眼眶下 2/3、
+   深飽和漸層＋放射紋＋瞳孔＋雙高光，貼合臉面曲面。
+   幾何拼眼會變圓形眼白＋小虹膜（娃娃感），改繪製式細節。 */
+var _humEyeTexCache={};
+function humEyeTexture(def){
+  var eye=def.eye||{dark:"#06145c",mid:"#1557e8",light:"#4fc4ff"};
+  var key=eye.dark+"|"+eye.mid+"|"+eye.light;
+  if(_humEyeTexCache[key])return _humEyeTexCache[key];
+  if(typeof document==="undefined"){ /* node 測試環境無 canvas */
+    var dt=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
+    dt.needsUpdate=true;_humEyeTexCache[key]=dt;return dt;}
+  var cv=document.createElement("canvas");cv.width=cv.height=512;
+  var g=cv.getContext("2d");
+  var cx=256,cy=262;
+  function almondPath(){
+    g.beginPath();
+    g.moveTo(52,cy+6);
+    g.bezierCurveTo(110,cy-118,300,cy-138,420,cy-58);
+    g.bezierCurveTo(448,cy-38,460,cy-14,462,cy+2);
+    g.bezierCurveTo(400,cy+104,180,cy+122,96,cy+66);
+    g.bezierCurveTo(68,cy+46,54,cy+26,52,cy+6);
+    g.closePath();
+  }
+  g.save();almondPath();g.clip();
+  /* 眼白：暖白＋上下柔影（不慘白） */
+  var wg=g.createLinearGradient(0,cy-140,0,cy+130);
+  wg.addColorStop(0,"#e8d9d4");wg.addColorStop(0.35,"#fff8f2");
+  wg.addColorStop(1,"#f3ddd2");
+  g.fillStyle=wg;g.fillRect(0,0,512,512);
+  /* 虹膜：大橢圓填滿，頂端被上瞼遮住 */
+  var ig=g.createLinearGradient(0,cy-150,0,cy+150);
+  ig.addColorStop(0,eye.dark);ig.addColorStop(0.38,eye.mid);
+  ig.addColorStop(0.78,eye.light);ig.addColorStop(1,eye.mid);
+  g.beginPath();g.ellipse(cx,cy+8,118,152,0,0,TAU);
+  g.fillStyle=ig;g.fill();
+  /* 放射紋 */
+  g.save();g.beginPath();g.ellipse(cx,cy+8,118,152,0,0,TAU);g.clip();
+  for(var i=0;i<72;i++){
+    var a=i/72*TAU;
+    g.strokeStyle=i%2?"rgba(255,255,255,.20)":"rgba(0,0,40,.22)";
+    g.lineWidth=i%3?2.2:4;
+    g.beginPath();
+    g.moveTo(cx+Math.cos(a)*34,cy+8+Math.sin(a)*46);
+    g.lineTo(cx+Math.cos(a)*118,cy+8+Math.sin(a)*152);
+    g.stroke();
+  }
+  /* 下半亮環 */
+  var rg=g.createRadialGradient(cx,cy+86,10,cx,cy+86,130);
+  rg.addColorStop(0,"rgba(255,255,255,.55)");
+  rg.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=rg;g.fillRect(0,0,512,512);
+  g.restore();
+  /* 虹膜外圈深邊 */
+  g.beginPath();g.ellipse(cx,cy+8,118,152,0,0,TAU);
+  g.strokeStyle=eye.dark;g.lineWidth=13;g.stroke();
+  /* 瞳孔 */
+  g.beginPath();g.ellipse(cx,cy+2,44,70,0,0,TAU);
+  g.fillStyle="#140a24";g.fill();
+  /* 上瞼陰影壓住虹膜上緣 */
+  var lg=g.createLinearGradient(0,cy-150,0,cy-10);
+  lg.addColorStop(0,"rgba(16,8,36,.72)");lg.addColorStop(1,"rgba(16,8,36,0)");
+  g.fillStyle=lg;g.fillRect(0,0,512,cy+30);
+  /* 高光：大＋小＋下緣反光 */
+  g.fillStyle="rgba(255,255,255,.96)";
+  g.beginPath();g.ellipse(cx-40,cy-58,27,36,-0.25,0,TAU);g.fill();
+  g.beginPath();g.ellipse(cx+46,cy+52,15,19,0.2,0,TAU);g.fill();
+  g.fillStyle="rgba(255,255,255,.75)";
+  g.beginPath();g.ellipse(cx+58,cy-24,9,12,0,0,TAU);g.fill();
+  g.restore();
+  /* 上眼線：粗而平滑，眼尾上揚（外側在 +x，左眼鏡像） */
+  g.strokeStyle="#241426";g.lineCap="round";
+  g.beginPath();
+  g.moveTo(50,cy+10);
+  g.bezierCurveTo(112,cy-122,306,cy-142,424,cy-60);
+  g.bezierCurveTo(452,cy-40,472,cy-30,492,cy-58);
+  g.lineWidth=25;g.stroke();
+  g.beginPath();
+  g.moveTo(424,cy-60);
+  g.bezierCurveTo(456,cy-42,478,cy-40,496,cy-66);
+  g.lineWidth=13;g.stroke();
+  /* 眼尾兩根睫毛 */
+  g.lineWidth=9;
+  g.beginPath();g.moveTo(438,cy-44);g.quadraticCurveTo(468,cy-30,488,cy-44);g.stroke();
+  /* 下眼線淡＋外側下睫毛 */
+  g.strokeStyle="rgba(150,80,90,.65)";g.lineWidth=7;
+  g.beginPath();
+  g.moveTo(96,cy+62);
+  g.bezierCurveTo(190,cy+118,370,cy+104,448,cy+8);
+  g.stroke();
+  g.strokeStyle="rgba(36,20,38,.8)";g.lineWidth=6;
+  [[392,cy+78,404,cy+104],[330,cy+100,334,cy+128]].forEach(function(l){
+    g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(l[2],l[3]);g.stroke();});
+  /* 雙眼皮褶 */
+  g.strokeStyle="rgba(176,110,105,.5)";g.lineWidth=6;
+  g.beginPath();
+  g.moveTo(104,cy-128);
+  g.bezierCurveTo(210,cy-176,340,cy-168,420,cy-104);
+  g.stroke();
+  var tex=new THREE.CanvasTexture(cv);
+  tex.anisotropy=4;tex.encoding=THREE.sRGBEncoding;
+  _humEyeTexCache[key]=tex;return tex;
+}
+/* 臉部柔和陰影 decal：腮紅、臉頰/鼻樑/下巴陰影，避免慘白平面 */
+var _humFaceShadeTex=null;
+function humFaceShadeTexture(){
+  if(_humFaceShadeTex)return _humFaceShadeTex;
+  if(typeof document==="undefined"){
+    _humFaceShadeTex=new THREE.DataTexture(
+      new Uint8Array([0,0,0,0]),1,1);_humFaceShadeTex.needsUpdate=true;
+    return _humFaceShadeTex;}
+  var cv=document.createElement("canvas");cv.width=cv.height=512;
+  var g=cv.getContext("2d");
+  function blob(x,y,rx,ry,color){
+    g.save();g.translate(x,y);g.scale(1,ry/rx);
+    var rg=g.createRadialGradient(0,0,4,0,0,rx);
+    rg.addColorStop(0,color);rg.addColorStop(1,"rgba(0,0,0,0)");
+    g.fillStyle=rg;g.beginPath();g.arc(0,0,rx,0,TAU);g.fill();g.restore();
+  }
+  blob(96,318,86,46,"rgba(255,130,150,.34)");   /* 腮紅 */
+  blob(416,318,86,46,"rgba(255,130,150,.34)");
+  blob(52,300,70,150,"rgba(214,140,110,.20)");  /* 臉頰側影 */
+  blob(460,300,70,150,"rgba(214,140,110,.20)");
+  blob(256,486,150,64,"rgba(206,128,100,.26)"); /* 下巴/下頷影 */
+  blob(256,330,26,74,"rgba(216,148,116,.20)");  /* 鼻樑側影 */
+  blob(256,120,190,80,"rgba(255,214,180,.16)"); /* 額頭暖光 */
+  var tex=new THREE.CanvasTexture(cv);
+  tex.anisotropy=4;tex.encoding=THREE.sRGBEncoding;
+  _humFaceShadeTex=tex;return tex;
+}
+function humCurvedPatch(w,h,bend){
+  var geo=new THREE.PlaneGeometry(w,h,14,10);
+  var pos=geo.attributes.position;
+  for(var i=0;i<pos.count;i++){
+    var x=pos.getX(i),y=pos.getY(i);
+    pos.setZ(i,-x*x*bend-y*y*bend*0.35);
+  }
+  geo.computeVertexNormals();return geo;
+}
 /* 單眼：dir=+1 右眼（外眼角朝 +x）、-1 左眼鏡像 */
 function humEye(def,dir){
-  var eye=def.eye||{dark:"#06145c",mid:"#1557e8",light:"#4fc4ff"};
-  var dark=humCssColor(eye.dark),mid=humCssColor(eye.mid),
-      light=humCssColor(eye.light);
   var g=new THREE.Group();
   var ball=new THREE.Group();g.add(ball); /* 眨眼時 ball 壓扁 */
-  /* 眼白杏仁形 */
-  var almond=new THREE.Shape();
-  almond.moveTo(-0.040*dir,-0.004);
-  almond.quadraticCurveTo(-0.030*dir,0.038,0.004*dir,0.046);
-  almond.quadraticCurveTo(0.034*dir,0.042,0.042*dir,0.002);
-  almond.quadraticCurveTo(0.028*dir,-0.034,-0.004*dir,-0.040);
-  almond.quadraticCurveTo(-0.032*dir,-0.034,-0.040*dir,-0.004);
-  var white=humShapeMesh(almond,0xffffff);ball.add(white);
-  /* 虹膜高橢圓：上深下亮漸層＋深色外圈 */
-  var iris=new THREE.Mesh(humEllipseGeo(0.027,0.044,dark,light),
-    new THREE.MeshBasicMaterial({vertexColors:true,depthWrite:false}));
-  iris.position.set(0.002*dir,0.002,0.0016);
-  iris.userData.noShadow=true;iris.userData.noOutline=true;
-  ball.add(iris);
-  var irisMid=new THREE.Mesh(humEllipseGeo(0.021,0.036,mid,light),
-    new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,
-      opacity:0.85,depthWrite:false}));
-  irisMid.position.set(0.002*dir,-0.002,0.0022);
-  irisMid.userData.noShadow=true;irisMid.userData.noOutline=true;
-  ball.add(irisMid);
-  /* 瞳孔 */
-  var pupil=humShapeMesh((function(){
-    var s2=new THREE.Shape();s2.absellipse(0,0,0.0105,0.021,0,TAU);
-    return s2;})(),0x120a24);
-  pupil.position.set(0.002*dir,0.004,0.003);ball.add(pupil);
-  /* 上瞼陰影（虹膜上半壓暗，眼神關鍵） */
-  var lidShade=humShapeMesh((function(){
-    var s3=new THREE.Shape();
-    s3.absellipse(0,0,0.027,0.044,0,Math.PI);return s3;})(),
-    0x0a0830,0.42);
-  lidShade.position.set(0.002*dir,0.012,0.0036);ball.add(lidShade);
-  /* 雙高光＋小星芒 */
-  [[-0.010,0.020,0.0085],[0.012,-0.018,0.0055],[-0.016,-0.006,0.0038]]
-  .forEach(function(h){
-    var hl=humShapeMesh((function(){
-      var s4=new THREE.Shape();s4.absellipse(0,0,h[2],h[2]*1.25,0,TAU);
-      return s4;})(),0xffffff);
-    hl.position.set(h[0]*dir,h[1],0.0045);ball.add(hl);
-  });
-  var spark=H.star(0.009,0xffffff);
-  spark.position.set(0.014*dir,0.016,0.0045);
-  spark.material=new THREE.MeshBasicMaterial({color:0xffffff,
-    depthWrite:false});
-  spark.userData.noShadow=true;spark.userData.noOutline=true;
-  ball.add(spark);
-  /* 粗上眼線＋飛揚眼尾（獨立 mesh，不隨眨眼壓扁） */
-  var lash=new THREE.Shape();
-  lash.moveTo(-0.044*dir,-0.002);
-  lash.quadraticCurveTo(-0.034*dir,0.046,0.004*dir,0.056);
-  lash.quadraticCurveTo(0.036*dir,0.052,0.046*dir,0.014);
-  lash.quadraticCurveTo(0.058*dir,0.026,0.066*dir,0.044); /* 眼尾飛揚 */
-  lash.quadraticCurveTo(0.050*dir,0.004,0.040*dir,-0.006);
-  lash.quadraticCurveTo(0.028*dir,0.034,-0.002*dir,0.040);
-  lash.quadraticCurveTo(-0.030*dir,0.032,-0.038*dir,0.004);
-  lash.closePath();
-  var lashMesh=humShapeMesh(lash,0x1d1428);
-  lashMesh.position.z=0.004;g.add(lashMesh);
-  /* 眼尾睫毛尖 */
-  [[0.046,0.030,0.070,0.052],[0.038,0.044,0.056,0.070]].forEach(function(l){
-    g.add(humArcTube([[l[0]*dir,l[1],0.004],[l[2]*dir,l[3],0.004]],
-      0.0032,0x1d1428));
-  });
-  /* 下眼線＋下睫毛 */
-  g.add(humArcTube([[-0.034*dir,-0.018,0.003],[-0.010*dir,-0.040,0.003],
-    [0.020*dir,-0.038,0.003],[0.038*dir,-0.014,0.003]],
-    0.0022,0x8a4a55,0.75));
-  [[0.026,-0.036,0.034,-0.050],[0.008,-0.041,0.010,-0.056],
-   [-0.012,-0.039,-0.016,-0.052]].forEach(function(l){
-    g.add(humArcTube([[l[0]*dir,l[1],0.003],[l[2]*dir,l[3],0.003]],
-      0.0018,0x2a1c30,0.9));
-  });
-  /* 雙眼皮褶 */
-  g.add(humArcTube([[-0.034*dir,0.052,0.002],[0,0.068,0.002],
-    [0.034*dir,0.056,0.002]],0.0018,0xa86a6a,0.55));
+  var patch=new THREE.Mesh(humCurvedPatch(0.128,0.128,2.6),
+    new THREE.MeshBasicMaterial({map:humEyeTexture(def),
+      transparent:true,depthWrite:false}));
+  patch.scale.x=dir;
+  patch.renderOrder=3;
+  patch.userData.noShadow=true;patch.userData.noOutline=true;
+  patch.castShadow=false;
+  ball.add(patch);
   g.userData.ball=ball;
   return g;
 }
 function humFaceParts(def){
   var g=new THREE.Group();
-  var eyeY=0.185,eyeX=0.073,eyeZ=0.158;
+  var eyeY=0.188,eyeX=0.072,eyeZ=0.166;
   var eyes=[];
   [-1,1].forEach(function(dir){
     var e=humEye(def,dir);
     e.position.set(eyeX*dir,eyeY,eyeZ);
-    e.rotation.y=dir*0.36;e.rotation.z=dir*-0.04;
+    e.rotation.y=dir*0.34;e.rotation.z=dir*-0.03;
     g.add(e);eyes.push(e);
     /* 眉毛獨立：弧形細管，外端下垂 */
     var browCol=def.browColor
@@ -627,33 +714,37 @@ function humFaceParts(def){
     var brow=humArcTube(
       [[-0.038*dir,0.004,0],[-0.010*dir,0.014,0.004],
        [0.024*dir,0.010,0.002],[0.042*dir,-0.002,0]],
-      0.0042,browCol.getHex(),0.92);
-    brow.position.set(eyeX*dir,0.288,0.152);
+      0.0032,browCol.getHex(),0.82);
+    brow.position.set(eyeX*dir,0.290,0.160);
     brow.rotation.y=dir*0.34;
     g.add(brow);
-    /* 腮紅柔邊 decal：扁球半透明粉 */
-    var blush=new THREE.Mesh(humGeo("blush",function(){
-      return new THREE.SphereGeometry(0.034,16,12);}),
-      new THREE.MeshBasicMaterial({color:0xff8fab,transparent:true,
-        opacity:0.34,depthWrite:false}));
-    blush.position.set(0.118*dir,0.118,0.128);
-    blush.scale.set(1.25,0.72,0.32);blush.rotation.y=dir*0.62;
-    blush.renderOrder=2;blush.userData.noShadow=true;
-    blush.userData.noOutline=true;blush.castShadow=false;
-    g.add(blush);
   });
   /* 鼻：小點陰影＋高光 */
   var nose=humArcTube([[0.004,0.128,0.176],[0.001,0.112,0.180],
     [0.006,0.104,0.176]],0.0022,0xc07864,0.8);
   g.add(nose);
-  /* 嘴：小巧微笑唇（弧線＋下唇高光） */
-  var lipCol=def.lipColor?new THREE.Color(def.lipColor).getHex():0xd94f6a;
-  g.add(humArcTube([[-0.021,0.066,0.168],[-0.007,0.057,0.174],
-    [0.007,0.057,0.174],[0.023,0.068,0.167]],0.0034,lipCol));
+  /* 嘴：粉色小唇（上唇弧＋下唇飽滿＋高光），不是紅點 */
+  var lipCol=def.lipColor?new THREE.Color(def.lipColor).getHex():0xe26a84;
+  var lip=new THREE.Mesh(humGeo("lip",function(){
+    return new THREE.SphereGeometry(0.020,18,12);}),
+    new THREE.MeshBasicMaterial({color:lipCol,transparent:true,
+      opacity:0.92,depthWrite:false}));
+  lip.position.set(0,0.060,0.168);lip.scale.set(1.15,0.52,0.36);
+  lip.renderOrder=3;lip.userData.noShadow=true;lip.userData.noOutline=true;
+  lip.castShadow=false;g.add(lip);
+  g.add(humArcTube([[-0.020,0.064,0.172],[-0.006,0.059,0.176],
+    [0.007,0.059,0.176],[0.021,0.066,0.171]],0.0022,0xb84a62,0.9));
   var lipHi=humShapeMesh((function(){
-    var s5=new THREE.Shape();s5.absellipse(0,0,0.011,0.0045,0,TAU);
-    return s5;})(),0xffb3c2,0.85);
-  lipHi.position.set(0,0.050,0.172);g.add(lipHi);
+    var s5=new THREE.Shape();s5.absellipse(0,0,0.009,0.0036,0,TAU);
+    return s5;})(),0xffc9d4,0.9);
+  lipHi.position.set(0.002,0.053,0.176);lipHi.renderOrder=3;g.add(lipHi);
+  /* 臉部陰影 decal（腮紅/臉頰/下巴） */
+  var shade=new THREE.Mesh(humCurvedPatch(0.335,0.40,3.4),
+    new THREE.MeshBasicMaterial({map:humFaceShadeTexture(),
+      transparent:true,depthWrite:false}));
+  shade.position.set(0,0.185,0.160);shade.renderOrder=2;
+  shade.userData.noShadow=true;shade.userData.noOutline=true;
+  shade.castShadow=false;g.add(shade);
   g.userData.eyes=eyes;
   return g;
 }
@@ -1003,13 +1094,13 @@ function buildHumanoid(def){
   head.material=humToon(skin).clone();
   /* 臉部 shadingShift：多半受光，陰影色暖粉（MToon 概念） */
   head.material.emissive=new THREE.Color(skin).lerp(
-    new THREE.Color(0xff9a8a),0.30).multiplyScalar(0.30);
+    new THREE.Color(0xff9a8a),0.30).multiplyScalar(0.17);
   head.receiveShadow=false; /* 臉不吃投影 */
   headG.add(head);
   humAddOutline(head,0.0016,0x3a2430); /* 臉細描邊 */
   [-1,1].forEach(function(sd){
     headG.add(H.sph(0.038,skin,0.178*sd,0.19,0,0.42,0.78,0.62)); /* 耳朵 */
-    headG.add(H.sph(0.019,0xffb3c6,0.188*sd,0.19,0.012,0.32,0.58,0.48));
+    headG.add(H.sph(0.015,0xf2a7b8,0.186*sd,0.19,0.010,0.30,0.52,0.44));
   });
   /* 五官獨立幾何 */
   var faceParts=humFaceParts(def);
