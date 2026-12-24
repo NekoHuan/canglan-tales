@@ -37,6 +37,11 @@ function loadVrmData(id,onProgress,cb){
     cbs.forEach(function(f){f(new Error("model load failed"));});
   };
   document.head.appendChild(s);
+  setTimeout(function(){ /* 載入逾時也必須回呼，讓 fallback 露面不消失 */
+    if(!_vrmLoading[id])return;
+    var cbs=_vrmLoading[id];delete _vrmLoading[id];
+    cbs.forEach(function(f){f(new Error("model load timeout"));});
+  },15000);
 }
 function _b64ToBytes(b64){
   var bin=atob(b64),out=new Uint8Array(bin.length);
@@ -350,6 +355,10 @@ function createVrmRetarget(model,proxy,heroGroup){
       if(b.hips&&restHipsPos&&proxy.hips){
         var dx=proxy.hips.position.x,dy=proxy.hips.position.y-0.98,
             dz=proxy.hips.position.z;
+        if(!isFinite(dx))dx=0;if(!isFinite(dy))dy=0;if(!isFinite(dz))dz=0;
+        dx=Math.max(-0.6,Math.min(0.6,dx));
+        dy=Math.max(-0.7,Math.min(0.7,dy));
+        dz=Math.max(-0.6,Math.min(0.6,dz));
         var ms=model.group.scale.x||1;
         _v1.set(restHipsPos.x-dx/ms,restHipsPos.y+dy/ms,restHipsPos.z-dz/ms);
         if(!hipsSm)hipsSm=_v1.clone();
@@ -363,7 +372,7 @@ function createVrmRetarget(model,proxy,heroGroup){
         var dyaw=((yaw-prevYaw+Math.PI*3)%(Math.PI*2))-Math.PI;
         var target=Math.max(-0.06,Math.min(0.06,-dyaw/Math.max(dt,0.001)*0.012));
         lagTilt+=(target-lagTilt)*(1-Math.exp(-dt*7));
-        model.inner.rotation.z=lagTilt;
+        model.inner.rotation.z=isFinite(lagTilt)?lagTilt:0;
       }
       prevYaw=yaw;
       /* 眨眼 */

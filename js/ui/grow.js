@@ -3,18 +3,18 @@
    對外介面見 hud.js 的 UI_API；設計系統在 css/style.css 檔尾 --ui-* 變數。 */
 /* ===== 獨立武器養成介面：左武器列表、右大圖數值＋三張操作卡 ===== */
 var growSelId=null;
+var growTab="enhance"; /* 強化/突破/精煉分頁籤，一次只顯示一組操作 */
 function ownedWeapons(){
   return ITEMS.filter(function(it){return it.slot==="weapon"&&INV.owned[it.id];});
 }
 function growWeaponCard(item){
   var g=growOf(item),equipped=INV.equip.weapon===item.id;
-  return '<button type="button" class="growWeapon'+(growSelId===item.id?" sel":"")+
+  return '<button type="button" class="growWeapon r-'+item.rarity+(growSelId===item.id?" sel":"")+
     '" data-grow-id="'+item.id+'" aria-label="養成 '+item.name+(equipped?'（裝備中）':'')+'">'+
     (equipped?'<span class="eqMark" aria-hidden="true">✓</span>':"")+
     itemIconHtml(item)+
-    '<span class="info"><span class="nm">'+item.name+'</span>'+
-    '<span class="meta">Lv.'+g.lv+' '+starText(g)+'・R'+g.rank+'</span></span>'+
-    '<span class="atk">攻擊<b>+'+weaponAtk(item)+'</b></span></button>';
+    '<span class="nm">'+item.name+'</span>'+
+    '<span class="meta">Lv.'+g.lv+'・R'+g.rank+'</span></button>';
 }
 /* 數據列／材料列（原神式：一行一數據，材料圖示＋有/需） */
 function growRow(lb,vl){return '<div class="growRow"><span class="lb">'+lb+
@@ -46,19 +46,22 @@ function weaponPreviewHtml(item){return itemPreviewHtml(item,false);}
 function growMainHtml(item){
   var g=growOf(item),wg=WEAPON_GROW[item.id],cap=lvCapOf(g);
   var equipped=INV.equip.weapon===item.id;
-  var hero='<div class="growHero">'+weaponPreviewHtml(item)+
-    '<div class="growHeroInfo"><div class="growHeroTop">'+
-    '<span class="growHeroName">'+item.name+'</span>'+
+  var hero='<div class="growStage">'+weaponPreviewHtml(item)+
+    '<div class="growStageMeta">'+starText(g)+'・精煉 R'+g.rank+'</div></div>'+
+    '<div class="growPanel"><div class="growPanelHead">'+
+    '<div class="growTitleWrap"><span class="growHeroName">'+item.name+'</span>'+
+    '<span class="growStars" aria-label="突破 '+starText(g)+'">'+starText(g)+'</span></div>'+
     (equipped?'<span class="eqBadgeBig" role="status">✓ 裝備中</span>'
-      :'<button type="button" class="buyBtn equip" data-act="equip" data-id="'+item.id+'">裝備</button>')+
+      :'<button type="button" class="buyBtn equip growEquipBtn" data-act="equip" data-id="'+item.id+'">裝備</button>')+
     '</div><div class="tags">'+itemTags(item)+'</div>'+
-    '<div class="growPassive">被動：戰技與大招傷害提升 <b>'+refineBonusPct(item)+'%</b>・'+refineSpecText(item)+'</div>'+
-    '<div class="growStats">'+
-    '<div class="growStat"><span>基礎攻擊力</span><b>'+weaponAtk(item)+'</b></div>'+
-    '<div class="growStat"><span>等級</span><b>Lv.'+g.lv+'/'+cap+'</b></div>'+
-    '<div class="growStat"><span>突破</span><b>'+starText(g)+'</b></div>'+
-    '<div class="growStat"><span>精煉</span><b>R'+g.rank+'</b></div>'+
-    '</div></div></div>';
+    '<div class="growStatRows">'+
+    growRow("基礎攻擊力",'<span class="growAtkBig">'+weaponAtk(item)+'</span>')+
+    growRow("等級","Lv."+g.lv+" / "+cap)+
+    growRow("突破",starText(g))+
+    growRow("精煉","R"+g.rank+" / R5")+
+    '</div>'+
+    '<div class="growPassive"><span class="growPassiveLb">被動</span>'+
+    '戰技與大招傷害提升 <b>'+refineBonusPct(item)+'%</b>・'+refineSpecText(item)+'</div>';
   /* 強化卡 */
   var ec=g.lv<cap?enhanceCost(g.lv):null;
   var canEnh=!!ec&&INV.mats.ore>=ec.ore&&G.coins>=ec.coins;
@@ -133,7 +136,13 @@ function growMainHtml(item){
     ((g.rank<5&&dup>0)?"":" disabled")+'>精煉</button>'+
     (g.rank<5?'<button type="button" class="growBtn mini dup" data-act="forge" data-id="'+item.id+'">鍛造同名</button>':"")+
     '</div></div>';
-  return hero+'<div class="growOps">'+enhCard+btCard+rfCard+'</div>';
+  var tabs=[["enhance","強化"],["break","突破"],["refine","精煉"]].map(function(t){
+    return '<button type="button" class="growTab'+(growTab===t[0]?" on":"")+
+      '" data-grow-tab="'+t[0]+'" aria-pressed="'+(growTab===t[0])+'">'+t[1]+'</button>';
+  }).join("");
+  var opCard=growTab==="break"?btCard:(growTab==="refine"?rfCard:enhCard);
+  return hero+'<div class="growTabs" role="tablist" aria-label="養成操作">'+tabs+'</div>'+
+    '<div class="growOpWrap">'+opCard+'</div></div>';
 }
 /* ===== 武器預覽：重用遊戲內 3D 模型，獨立小畫布緩慢旋轉 =====
    畫布節點常駐重用（renderGrow 重建版面時搬移），避免反覆建立 WebGL context。
@@ -414,8 +423,7 @@ function renderGrow(){
     '<div class="growWeapon"><span class="info"><span class="nm">還沒有武器</span>'+
     '<span class="meta">先去鐵匠鋪鍛造一把吧</span></span></div>';
   mainEl.innerHTML=sel?growMainHtml(sel):
-    '<div class="growHero"><div class="growHeroInfo">'+
-    '<span class="growHeroName">還沒有可養成的武器</span></div></div>';
+    '<div class="growEmpty">還沒有可養成的武器，先去鐵匠鋪鍛造一把吧</div>';
   if(sel)setupWeaponPreview(sel);
   listEl.scrollTop=keepListTop;
   mainEl.scrollTop=keepMainTop;

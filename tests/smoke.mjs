@@ -655,8 +655,9 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("--u-ink:#3c3a36") && uiSrc.includes("--u-deep:#e9e7e1"),
      "淺灰白底＋白面板＋深灰字（原神背包式）");
   ok(uiSrc.includes(".item.sel{box-shadow:inset 0 0 0 2.5px #f3d27a") &&
-     uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:1;width:100%"),
-     "格子選中金框、詳情主按鈕全寬");
+     uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:none;width:auto;min-width:148px") &&
+     !uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:1"),
+     "格子選中金框、按鈕正常膠囊尺寸不拉全寬");
   ok(uiSrc.includes(".item.r-legend{background:linear-gradient(180deg,#f2c96b,#d99a35 62%,#a96f1c)}") &&
      uiSrc.includes(".cntBadge{position:absolute;right:6px;bottom:4px"),
      "稀有度漸層格底、數量右下小字");
@@ -792,6 +793,27 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(loopSrc.includes("camDistSm")&&loopSrc.includes("camLook")&&
      readFileSync(join(root,"js/combat/ult-weapons.js"),"utf8").includes("G.dashCd=0.45"),
      "鏡頭距離/注視點平滑、衝刺冷卻防連續瞬移");
+
+  /* 養成原神武器介面（20261225m）：左預覽右資訊＋分頁籤＋底部格列 */
+  const growSrc=readFileSync(join(root,"js/ui/grow.js"),"utf8");
+  ok(growSrc.includes('var growTab="enhance"')&&growSrc.includes("data-grow-tab")&&
+     growSrc.includes("growStage")&&growSrc.includes("growPanel")&&
+     uiSrc.includes("#growMain{min-height:0;display:grid;grid-template-columns:minmax(280px,37%)")&&
+     uiSrc.includes(".growWeapon{position:relative;flex:none;width:92px"),
+     "養成左大預覽右資訊、強化/突破/精煉分頁籤、底部武器格列完整名稱");
+  ok(!uiSrc.includes(".growOps{")&&!growSrc.includes("growOps")&&
+     uiSrc.includes(".growBtn.mini{min-width:0"),
+     "養成一次只顯示一組操作、次要鈕小膠囊不變大黑圓");
+  /* 角色可見性保證（20261225m）：任何狀態看得到、不剩白點 */
+  const heroSrc=readFileSync(join(root,"js/characters/hero.js"),"utf8");
+  const vrmSrc=readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8");
+  ok(heroSrc.includes("可見性看門狗")&&heroSrc.includes("group.visible=true")&&
+     heroSrc.includes("vrmPendingSince")&&heroSrc.includes("performance.now()-vrmPendingSince>6000")&&
+     heroSrc.includes("else m.opacity=1"),
+     "角色看門狗：強制可見、逾時/世界中露fallback、不透明材質opacity=1");
+  ok(heroSrc.includes("vrmFade=Math.min(1,vrmFade+fdt/0.28)")&&
+     vrmSrc.includes("model load timeout")&&vrmSrc.includes("if(!isFinite(dx))dx=0"),
+     "淡入保證完成opacity回原值、模型載入逾時回呼、hips位移NaN防護");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

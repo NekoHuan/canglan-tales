@@ -333,7 +333,11 @@ $("bagList").addEventListener("click",function(e){
   }
 });
 $("bagDetailFoot").addEventListener("click",shopActionClick);
-$("growMain").addEventListener("click",shopActionClick);   /* 養成介面操作卡 */
+$("growMain").addEventListener("click",function(e){
+  var tab=e.target.closest?e.target.closest("button[data-grow-tab]"):null;
+  if(tab){growTab=tab.getAttribute("data-grow-tab");renderGrow();SFX.equip();return;}
+  shopActionClick(e);
+});   /* 養成介面：分頁籤切換＋操作卡 */
 $("growList").addEventListener("click",function(e){
   var card=e.target.closest?e.target.closest("button[data-grow-id]"):null;
   if(card&&card.getAttribute("data-grow-id")!==growSelId){

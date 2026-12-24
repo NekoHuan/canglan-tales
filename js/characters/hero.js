@@ -346,13 +346,14 @@ function buildHero(){
      網格、顯示 VRM 並每幀 retarget。武器/飾品仍掛 proxy 樞紐
      （動畫邏輯不改），只把位置同步到對應骨骼錨點。 */
   var vrmModel=null,vrmRetarget=null,vrmForId=null,vrmToken=0;
-  var vrmBuiltCache={},vrmPending=false,vrmFade=1,vrmFadeMats=[];
+  var vrmBuiltCache={},vrmPending=false,vrmFade=1,vrmFadeMats=[],vrmPendingSince=0,proxyShown=true;
   function setModelLoading(on){
     var el=document.getElementById("modelLoading");
     if(el)el.classList.toggle("on",!!on);
   }
   /* 載入中隱藏全部程序網格（含武器飾品），不露半成品 fallback */
   function setRigMeshesVisible(v){
+    if(!v)proxyShown=false;
     if(!rig)return;
     rig.group.traverse(function(o){if(o.isMesh)o.visible=v;});
   }
@@ -362,6 +363,7 @@ function buildHero(){
     return roots;
   }
   function setProxyVisible(v){
+    proxyShown=!!v;
     if(!rig)return;
     var roots=persistentRoots();
     rig.group.traverse(function(o){
@@ -381,6 +383,12 @@ function buildHero(){
   function attachVrm(def,model){
     detachVrm();
     vrmModel=model;vrmForId=def.id;
+    /* 可見性保證：掛載即強制可見、位置歸零、縮放合理，不留白點 */
+    model.group.visible=true;
+    model.group.position.set(0,0,0);
+    if(!(model.group.scale.x>0.2&&model.group.scale.x<5))
+      model.group.scale.setScalar(1);
+    model.group.traverse(function(o){o.visible=true;});
     group.add(model.group);
     /* proxy 樞紐世界旋轉需先以目前姿勢建立參考；retarget 內部
        以 A-pose 與 proxy 目前旋轉為參考，選角/待機姿勢接近中立 */
@@ -399,6 +407,7 @@ function buildHero(){
           m.userData._fadeOpacity=m.opacity;
           /* 不透明材質不開 transparent：開了會深度排序破圖變白色幽靈斑點 */
           if(m.transparent){m.opacity=0;vrmFadeMats.push(m);}
+          else m.opacity=1; /* 不透明材質永遠全不透明 */
         }
       });
     });
@@ -412,8 +421,11 @@ function buildHero(){
       vrmPending=false;setModelLoading(false);
       attachVrm(def,vrmBuiltCache[def.id]);return;
     }
-    /* 未就緒：藏 fallback＋轉圈，就緒才淡入；失敗才露 fallback */
-    vrmPending=true;setRigMeshesVisible(false);setModelLoading(true);
+    /* 未就緒：選角藏 fallback＋轉圈不露半成品；世界中顯示 fallback，
+       角色任何狀態都看得到，就緒再換模型淡入 */
+    vrmPending=true;vrmPendingSince=performance.now();
+    if(typeof G!=="undefined"&&G.playing){setProxyVisible(true);setModelLoading(false);}
+    else{setRigMeshesVisible(false);setModelLoading(true);}
     loadVrmData(def.id,null,function(err,data){
       var model=null;
       if(!err&&data){
@@ -567,11 +579,28 @@ function buildHero(){
     vrmActive:function(){return !!vrmModel;},
     preloadCharacters:preloadCharacters,
     updateVrm:function(dt){
-      if(vrmFade<1&&vrmFadeMats.length){
-        vrmFade=Math.min(1,vrmFade+dt/0.28);
+      /* 可見性看門狗（每幀）：角色任何狀態都看得到，不剩白點 */
+      group.visible=true;
+      if(!(group.scale.x>0.3&&group.scale.x<4)||!isFinite(group.scale.x))
+        group.scale.setScalar(hero.baseScale||1.05);
+      if(vrmModel){
+        if(vrmModel.group.parent!==group)group.add(vrmModel.group);
+        vrmModel.group.visible=true;
+        if(!(vrmModel.group.scale.x>0.2&&vrmModel.group.scale.x<5))
+          vrmModel.group.scale.setScalar(1);
+      }else if(!proxyShown&&(!vrmPending||
+               (typeof G!=="undefined"&&G.playing)||
+               performance.now()-vrmPendingSince>6000)){
+        setProxyVisible(true);setModelLoading(false);
+        /* 無模型/世界中/逾時：fallback 必須露面 */
+      }
+      if(vrmFade<1){
+        var fdt=(isFinite(dt)&&dt>0)?Math.min(dt,0.05):1/60;
+        vrmFade=Math.min(1,vrmFade+fdt/0.28);
         vrmFadeMats.forEach(function(m){
           m.opacity=(m.userData._fadeOpacity==null?1:m.userData._fadeOpacity)*vrmFade;
-          if(vrmFade>=1)m.transparent=!!m.userData._fadeTransparent;
+          if(vrmFade>=1){m.opacity=m.userData._fadeOpacity==null?1:m.userData._fadeOpacity;
+            m.transparent=!!m.userData._fadeTransparent;}
         });
         if(vrmFade>=1)vrmFadeMats=[];
       }
