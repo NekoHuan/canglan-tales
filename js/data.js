@@ -14,10 +14,10 @@ var ZONES=[
    desc:"史萊姆與魔狼的家園，怪物最弱"},
   {id:"forest",elem:"grass", name:"翠影森林", icon:"🌲",x:-140,z:-80, r:88,power:1.35,
    ground:0x2e7d46,ground2:0x4da85e,map:"rgba(34,110,60,.6)",
-   desc:"野豬衝鋒、毒蛛吐絲，小心蕈獸"},
+   desc:"野豬衝鋒、毒蛛吐絲，森羅古樹守護深林"},
   {id:"lake",elem:"water",   name:"星湖湖畔", icon:"💧",x:-135,z:105, r:90,power:1.6,
    ground:0x6fbf6a,ground2:0xd9c98a,map:"rgba(80,180,160,.55)",
-   desc:"巨蟹與跳跳蛙在湖邊出沒"},
+   desc:"巨蟹與跳跳蛙在湖邊出沒，潮汐守衛潛伏星湖"},
   {id:"snow",elem:"ice",   name:"霜雪高原", icon:"❄️",x:30,  z:-190,r:90,power:2.0,
    ground:0xdde4fb,ground2:0xa9b8ec,map:"rgba(210,232,250,.75)",
    desc:"霜雪女王的領地，雪球怪與冰企鵝守衛"},
@@ -309,6 +309,71 @@ var MONSTER_TYPES={
     var helm=cone(0.3,0.5,0x9a8a5a,0,2.18,-0.04,10);g.add(helm);
     g.userData.body=skull;return g;
   }},
+
+  ancienttree:{name:"森羅古樹",hp:6600,atk:100,speed:2.0,radius:1.25,range:4.0,xp:300,coins:380,barY:5.0,boss:true,attack:"bossGrass",slamR:6.0,build:function(){
+    var g=new THREE.Group(),bark=0x5b3a22,dark=0x3d2716,leaf=0x2e7d46,leaf2=0x4da85e;
+    var trunk=cyl(0.72,1.18,3.1,bark,0,1.55,0,10);g.add(trunk);
+    var belly=sph(0.92,bark,0,2.35,0.12,0.95,1.25,0.82);g.add(belly);
+    [-1,1].forEach(function(sd){
+      var root=cone(0.34,1.7,dark,0.72*sd,0.42,0.35,7);root.rotation.z=sd*1.05;root.rotation.x=0.35;g.add(root);
+      var root2=cone(0.28,1.45,dark,0.55*sd,0.36,-0.55,7);root2.rotation.z=sd*1.15;root2.rotation.x=-0.4;g.add(root2);
+      var arm=cyl(0.2,0.34,2.35,bark,1.42*sd,2.55,0.08,8);arm.rotation.z=sd*1.02;g.add(arm);
+      for(var fi=0;fi<3;fi++){
+        var finger=cyl(0.055,0.09,0.95,0x2f6b3a,2.28*sd+(fi-1)*0.2,1.78-Math.abs(fi-1)*0.12,0.28,6);
+        finger.rotation.z=sd*(0.35+(fi-1)*0.3);finger.rotation.x=0.45;g.add(finger);
+      }
+      var e=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),
+        new THREE.MeshBasicMaterial({color:0xd9f99d}));
+      e.position.set(0.3*sd,3.02,0.78);g.add(e);
+      var brow=box(0.42,0.1,0.1,dark,0.3*sd,3.22,0.8);brow.rotation.z=-sd*0.28;g.add(brow);
+    });
+    g.add(box(0.55,0.13,0.1,dark,0,2.62,0.84));
+    var canopy=sph(1.55,leaf,0,4.25,-0.1,1.15,0.82,1.05);g.add(canopy);
+    g.add(sph(1.05,leaf2,-1.05,3.8,0.25,1,0.78,0.95));
+    g.add(sph(1.0,0x3f9e57,1.08,3.86,-0.2,1,0.8,0.95));
+    g.add(sph(0.78,0x65c46a,0.15,4.95,0.35,1,0.75,0.9));
+    for(var vi=0;vi<6;vi++){
+      var va=vi/6*TAU,vine=cyl(0.045,0.065,1.15,0x2f6b3a,Math.cos(va)*1.25,3.25,Math.sin(va)*1.05,5);
+      vine.rotation.z=Math.cos(va)*0.22;g.add(vine);
+      g.add(sph(0.16,0x84cc16,Math.cos(va)*1.32,2.72,Math.sin(va)*1.1,1,0.55,1));
+    }
+    var core=new THREE.Mesh(new THREE.OctahedronGeometry(0.34),
+      new THREE.MeshStandardMaterial({color:0xa3e635,emissive:0x65a30d,emissiveIntensity:1.6,roughness:0.25}));
+    core.position.set(0,2.18,0.86);g.add(core);
+    g.userData.body=belly;g.userData.core=core;return g;
+  }},
+  tideguard:{name:"星湖潮汐守衛",hp:7500,atk:112,speed:2.7,radius:1.15,range:4.4,xp:350,coins:450,barY:4.2,boss:true,attack:"bossWater",slamR:6.2,build:function(){
+    var g=new THREE.Group(),skin=0x0e7490,deep=0x155e75,belly=0xa5f3fc,crystal=0x67e8f9;
+    var body=sph(0.82,skin,0,1.75,-0.25,0.88,0.95,1.55);g.add(body);
+    g.add(sph(0.62,belly,0,1.42,0.3,0.78,0.78,1.3));
+    var neck=cyl(0.36,0.52,1.25,skin,0,2.55,0.78,10);neck.rotation.x=0.5;g.add(neck);
+    var head=sph(0.52,skin,0,3.25,1.35,0.9,0.85,1.2);g.add(head);
+    var snout=box(0.58,0.36,0.78,deep,0,3.08,1.92);g.add(snout);
+    [-1,1].forEach(function(sd){
+      var e=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),
+        new THREE.MeshBasicMaterial({color:0xe0f2fe}));
+      e.position.set(0.28*sd,3.4,1.76);g.add(e);
+      var fin=cone(0.42,1.55,crystal,0.92*sd,2.25,0.15,5);
+      fin.scale.z=0.18;fin.rotation.z=sd*2.05;g.add(fin);
+      var fin2=cone(0.34,1.15,0x38bdf8,0.78*sd,1.55,-0.75,5);
+      fin2.scale.z=0.18;fin2.rotation.z=sd*2.25;g.add(fin2);
+      var leg=cyl(0.22,0.3,1.35,deep,0.55*sd,0.68,0.55,8);g.add(leg);
+      var foot=sph(0.3,crystal,0.55*sd,0.14,0.82,1,0.38,1.45);g.add(foot);
+      var whisker=cyl(0.025,0.04,0.95,crystal,0.48*sd,3.02,1.95,5);
+      whisker.rotation.z=sd*1.15;whisker.rotation.x=0.5;g.add(whisker);
+    });
+    for(var ci=0;ci<5;ci++){
+      var shard=cone(0.15,0.72-ci*0.07,crystal,0,2.62-ci*0.2,0.72-ci*0.58,6);
+      shard.rotation.x=-0.45;g.add(shard);
+    }
+    var tail=cone(0.38,2.5,skin,0,1.45,-2.25,8);tail.rotation.x=-1.8;g.add(tail);
+    var tailFin=cone(0.58,1.25,crystal,0,1.25,-3.55,5);
+    tailFin.scale.z=0.18;tailFin.rotation.x=-1.8;g.add(tailFin);
+    var core=new THREE.Mesh(new THREE.OctahedronGeometry(0.34),
+      new THREE.MeshStandardMaterial({color:0x7dd3fc,emissive:0x0284c7,emissiveIntensity:1.7,roughness:0.2}));
+    core.position.set(0,1.95,0.82);g.add(core);
+    g.userData.body=body;g.userData.core=core;return g;
+  }},
   frostqueen:{name:"霜雪女王",hp:8800,atk:124,speed:2.6,radius:1.05,range:4.2,xp:420,coins:520,barY:4.3,boss:true,attack:"bossIce",slamR:6.2,build:function(){
     var g=new THREE.Group(),ice=0x9fdcff,deep=0x0369a1,white=0xf0f9ff;
     var dress=cone(1.25,2.6,deep,0,1.3,0,14);g.add(dress);
@@ -411,7 +476,7 @@ var ELEM_ORDER=["fire","water","grass","thunder","ice","wind","rock","light"];
 
 var ZONE_ELEM={plain:"wind",forest:"grass",lake:"water",snow:"ice",volcano:"fire",ruins:"rock"};
 
-var BOSS_ELEM={frostqueen:"ice",lavadragon:"fire",golem:"rock"};
+var BOSS_ELEM={ancienttree:"grass",tideguard:"water",frostqueen:"ice",lavadragon:"fire",golem:"rock"};
 
 var ELEM={
   wind:{name:"風",css:"#0d9488",color:0x2dd4bf,light:0x99f6e4,
@@ -639,7 +704,7 @@ var QUESTS=[
   {text:"開啟寶箱",need:2,event:"chest"},
   {text:"探索新區域（森林／湖畔／雪原／火山／遺跡）",need:2,event:"zone"},
   {text:"擊敗怪物，守護原野",need:14,event:"kill"},
-  {text:"擊敗任一區域 Boss（魔像／霜雪女王／熔火巨龍）",need:1,event:"boss"},
+  {text:"擊敗任一區域 Boss（森羅古樹／潮汐守衛／霜雪女王／熔火巨龍／石像魔像）",need:1,event:"boss"},
   {text:"收集更多星輝",need:4,event:"star"},
   {text:"自由探索六區，挑戰更高波次！",need:9999,event:"kill"}
 ];

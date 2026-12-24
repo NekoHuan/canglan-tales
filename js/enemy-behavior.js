@@ -28,6 +28,8 @@ var ENEMY_BEHAVIOR={
   lavaslime:{move:"hop",   recover:0.8, poise:62, skill:{name:"熔岩噴發",kind:"circles",cd:8,r:2.9,dur:1.0,mult:1.3,minD:0,maxD:11}},
   imp:      {move:"orbit", recover:0.55,poise:28, skill:{name:"三重火球",kind:"volley",cd:7,r:12,arc:0.9,dur:0.85,mult:1.1,minD:4,maxD:14}},
   skeleton: {move:"strafe",recover:0.5, poise:58, skill:{name:"旋風劍舞",kind:"ringSelf",cd:7,r:4.8,dur:0.85,mult:1.35,minD:0,maxD:5.5}},
+  ancienttree:{move:"stalk",recover:1.0,poise:340,skill:null},
+  tideguard:{move:"stalk",recover:0.95,poise:360,skill:null},
   golem:    {move:"stalk", recover:1.0, poise:420,skill:null},
   frostqueen:{move:"keep", recover:0.9, poise:380,skill:null},
   lavadragon:{move:"stalk",recover:1.0, poise:460,skill:null}

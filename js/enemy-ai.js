@@ -37,6 +37,18 @@ function telegraphMesh(kind,r,arc,width,length){
   return g;
 }
 var BOSS_SKILLS={
+  ancienttree:[
+    {name:"藤蔓橫掃",kind:"sector",r:13,arc:1.45,dur:1.1,mult:1.35,hint:"閃到古樹側面！"},
+    {name:"孢子毒雲",kind:"circles",r:3.4,dur:1.1,mult:1.1,hint:"離開孢子紅圈！",slow:2.4},
+    {name:"根鬚突刺",kind:"line",width:3.6,length:17,dur:1.0,mult:1.35,hint:"閃開根鬚直線！"},
+    {name:"森羅萬象",kind:"circle",at:"boss",r:9.2,dur:1.25,mult:1.4,hint:"跑出藤蔓大紅圈！",phase2:true,slow:1.8}
+  ],
+  tideguard:[
+    {name:"水柱噴發",kind:"circles",r:3.4,dur:1.05,mult:1.2,hint:"離開水柱紅圈！"},
+    {name:"潮汐波",kind:"sector",r:14,arc:1.25,dur:1.05,mult:1.35,hint:"閃到守衛側面！"},
+    {name:"巨泡束縛",kind:"circle",at:"player",r:4.6,dur:1.1,mult:1.05,hint:"離開巨泡紅圈！",slow:2.8},
+    {name:"海嘯環",kind:"circle",at:"boss",r:9.4,dur:1.2,mult:1.4,hint:"跑出海嘯大紅圈！",phase2:true}
+  ],
   golem:[
     {name:"重錘震地",kind:"circle",at:"player",r:7.2,dur:1.15,mult:1.5,hint:"快離開紅圈！"},
     {name:"裂地衝擊波",kind:"line",width:3.8,length:17,dur:1.0,mult:1.35,hint:"閃開直線範圍！"},
@@ -70,7 +82,7 @@ function startBossSkill(e){
     scene.add(m);meshes.push(m);
   }else if(sk.kind==="circles"){
     var offs=[[0,0],[4.6,1.5],[-4.6,1.5],[1.5,-4.6],[-1.5,4.6]];
-    var n=e.type==="lavadragon"?3:(e.type==="golem"?4:5);
+    var n=e.type==="lavadragon"?3:((e.type==="golem"||e.type==="tideguard")?4:5);
     for(var i=0;i<n;i++){
       var sx=G.px+offs[i][0]+rand(-0.8,0.8),sz=G.pz+offs[i][1]+rand(-0.8,0.8);
       spots.push({x:sx,z:sz,r:sk.r});
@@ -115,6 +127,14 @@ function executeBossSkill(e){
         elemPillar(sp.x,sp.z,sp.r>5?7.5:5.2,sp.r*0.42,1.1,"ice");
         snowflakeFx(sp.x,cy+3.2,sp.z,e.face,sp.r>5?2.2:1.3,1.0);
         groundSig("ice",sp.x,sp.z,sp.r*1.15,1.4);
+      }else if(e.type==="ancienttree"){
+        elemPillar(sp.x,sp.z,5.4,1.35,1.1,"grass");
+        groundSig("grass",sp.x,sp.z,sp.r*1.15,1.5);
+        elemBurst(new THREE.Vector3(sp.x,cy+1.1,sp.z),"grass",46,4.6,0.95,0.46,3.2);
+      }else if(e.type==="tideguard"){
+        elemPillar(sp.x,sp.z,6.6,1.45,1.1,"water");
+        groundSig("water",sp.x,sp.z,sp.r*1.2,1.5);
+        elemBurst(new THREE.Vector3(sp.x,cy+1.4,sp.z),"water",52,5,0.9,0.48,5.5);
       }else if(e.type==="lavadragon"){
         elemPillar(sp.x,sp.z,6.4,1.5,1.1,"fire");
         groundSig("fire",sp.x,sp.z,sp.r*1.2,1.5);
@@ -132,12 +152,18 @@ function executeBossSkill(e){
     });
     if(e.type==="frostqueen")SFX.iceBoom();
     else if(e.type==="lavadragon")SFX.fireBoom();
+    else if(e.type==="ancienttree")SFX.grassBoom();
+    else if(e.type==="tideguard")SFX.waterBoom();
     else SFX.slam();
     if(hit){
       hurtPlayer(G.grounded?dmg:dmg*0.45,e.x,e.z,e);
       if(e.type==="frostqueen"&&sk.name==="極寒凍結環"){
         G.slowT=2.6;
         toast("❄️ 被凍結環命中，移動變慢了！");
+      }
+      if(sk.slow){
+        G.slowT=Math.max(G.slowT||0,sk.slow);
+        toast(e.type==="tideguard"?"🫧 被巨泡束縛，移動變慢了！":"🌿 孢子纏身，移動變慢了！");
       }
     }
   }else if(sk.kind==="sector"){
@@ -151,6 +177,8 @@ function executeBossSkill(e){
     elemBurst(new THREE.Vector3(tg.x+Math.sin(tg.face)*5,groundH(tg.x,tg.z)+1.6,
       tg.z+Math.cos(tg.face)*5),e.elem,80,6,0.95,0.5,5);
     if(e.type==="frostqueen"){SFX.iceBoom();if(Math.hypot(G.px-tg.x,G.pz-tg.z)<sk.r)G.slowT=Math.max(G.slowT||0,1.8);}
+    else if(e.type==="ancienttree")SFX.grassBoom();
+    else if(e.type==="tideguard")SFX.waterBoom();
     else SFX.fireBoom();
     var dx=G.px-tg.x,dz=G.pz-tg.z,dd=Math.hypot(dx,dz);
     var angDiff=Math.abs(((Math.atan2(dx,dz)-tg.face)%TAU+TAU*1.5)%TAU-Math.PI);
@@ -162,8 +190,10 @@ function executeBossSkill(e){
       groundSig(e.elem,lx,lz,2.6,1.3);
     }
     burst(new THREE.Vector3(tg.x+Math.sin(tg.face)*8,groundH(tg.x,tg.z)+0.6,
-      tg.z+Math.cos(tg.face)*8),e.type==="lavadragon"?0xff8c3a:0xb08968,46,5.4,0.9,0.44,5.5);
-    if(e.type==="lavadragon")SFX.fireBoom();else SFX.slam();
+      tg.z+Math.cos(tg.face)*8),e.type==="lavadragon"?0xff8c3a:(e.type==="ancienttree"?0x65c46a:0xb08968),46,5.4,0.9,0.44,5.5);
+    if(e.type==="lavadragon")SFX.fireBoom();
+    else if(e.type==="ancienttree")SFX.grassBoom();
+    else SFX.slam();
     var px=G.px-tg.x,pz=G.pz-tg.z;
     var along=px*Math.sin(tg.face)+pz*Math.cos(tg.face);
     var side=Math.abs(px*Math.cos(tg.face)-pz*Math.sin(tg.face));
@@ -331,7 +361,24 @@ function updateEnemies(dt){
           }
           elemBurst(new THREE.Vector3(e.x+Math.sin(e.face)*1.8,e.y+2.8*e.scale,e.z+Math.cos(e.face)*1.8),
             "fire",30,3.4,0.7,0.44,2.6);
-        }else if(atkKind==="slam"||atkKind==="bossIce"||atkKind==="bossFire"){
+        }else if((atkKind==="bossGrass"||atkKind==="bossWater")&&e.atkCount%2===0){
+          /* 森羅古樹孢子彈／潮汐守衛水泡：扇形五發 */
+          if(atkKind==="bossGrass")SFX.grassBoom();else SFX.waterBoom();
+          for(var gi=0;gi<5;gi++){
+            var ga=e.face+(gi-2)*0.24;
+            var gball=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),
+              new THREE.MeshStandardMaterial({color:atkKind==="bossGrass"?0x84cc16:0x38bdf8,
+                emissive:atkKind==="bossGrass"?0x4d7c0f:0x0284c7,emissiveIntensity:1.3,
+                transparent:atkKind==="bossWater",opacity:atkKind==="bossWater"?0.75:1}));
+            gball.position.set(e.x+Math.sin(e.face)*1.5,e.y+2.6*e.scale,e.z+Math.cos(e.face)*1.5);
+            scene.add(gball);
+            projectiles.push({mesh:gball,t:0,atk:e.atk*0.75,src:e,
+              color:atkKind==="bossGrass"?0xa3e635:0x7dd3fc,
+              vel:new THREE.Vector3(Math.sin(ga)*12,-0.8,Math.cos(ga)*12)});
+          }
+          elemBurst(new THREE.Vector3(e.x+Math.sin(e.face)*1.7,e.y+2.6*e.scale,e.z+Math.cos(e.face)*1.7),
+            e.elem,28,3.2,0.7,0.44,2.6);
+        }else if(atkKind==="slam"||atkKind==="bossIce"||atkKind==="bossFire"||atkKind==="bossGrass"||atkKind==="bossWater"){
           /* 重擊地面：範圍震波（巨蟹鉗擊／熔岩爆裂／Boss 跺地） */
           SFX.slam();
           var slamR=(e.def.slamR||5.2)*e.scale;
@@ -344,6 +391,10 @@ function updateEnemies(dt){
             elemPillar(e.x,e.z,4.6,1.4,0.95,"ice");
           if(e.type==="lavadragon")
             elemPillar(e.x,e.z,5.2,1.6,1.0,"fire");
+          if(e.type==="ancienttree")
+            elemPillar(e.x,e.z,4.8,1.5,1.0,"grass");
+          if(e.type==="tideguard")
+            elemPillar(e.x,e.z,5.0,1.5,1.0,"water");
           if(!reduced&&dist<16)G.shake=Math.max(G.shake,e.boss?0.45:0.28);
           if(dist<slamR&&G.grounded)hurtPlayer(e.atk,e.x,e.z,e);
           else if(dist<slamR)hurtPlayer(e.atk*0.5,e.x,e.z,e);

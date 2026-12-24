@@ -136,7 +136,10 @@ function spawnInitial(){
   [["wolf",40,-20],["boar",-112,-104],["crab",-128,102],
    ["snowman",40,-188],["imp",172,102],["skeleton",140,-112]
   ].forEach(function(c){spawnEnemy(c[0],c[1],c[2],true,{camp:true});});
-  /* 三隻區域 Boss */
+  /* 五隻區域 Boss（風之原野為新手區，無 Boss；領地皆在安全圈外深處，
+     離傳送抵達點 61 以上） */
+  spawnEnemy("ancienttree",-185,-118,false,{boss:true,camp:true});
+  spawnEnemy("tideguard",-90,140,false,{boss:true,camp:true});
   spawnEnemy("golem",135,-122,false,{boss:true,camp:true});
   spawnEnemy("frostqueen",30,-202,false,{boss:true,camp:true});
   spawnEnemy("lavadragon",182,112,false,{boss:true,camp:true});
