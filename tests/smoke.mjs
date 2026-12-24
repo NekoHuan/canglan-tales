@@ -502,6 +502,18 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(!hum.includes("humFaceTexture"), "不再球體貼整張臉圖");
   ok(hum.includes("humAddOutline") && hum.includes("angelRing"),
      "inverted hull 描邊＋頭髮 angel ring");
+  /* 招式文案定案：玩家可見處不出現戰技/大招/被動專名，只寫戰技/大招/被動效果 */
+  const visSrc = ["js/ui/shop.js","js/ui/grow.js","js/ui/hud.js","js/ui/core.js",
+    "js/ui/settings.js","js/combat/skill.js","js/combat/ult.js","js/combat/attack.js",
+    "js/combat/charge.js"].map(p=>readFileSync(join(root,p),"utf8")).join("\n");
+  ok(!/\.(skill|ult)\.(name|short)/.test(visSrc) && !visSrc.includes("refineName"),
+     "玩家可見程式不引用戰技/大招/被動專名");
+  ok(visSrc.includes('textContent="戰技"') && visSrc.includes('textContent="大招"'),
+     "施放標籤只寫戰技/大招");
+  const descKey={w_wind:"雙短劍",w_fire:"雙手大劍",w_ice:"長槍",w_thunder:"太刀",
+    w_water:"法器",w_grass:"長弓",w_rock:"大錘",w_light:"聖錘權杖"};
+  ok(weapons.every(w=>w.desc.includes(descKey[w.id]) && !/戰技<|大招</.test(w.desc)),
+     "八把武器說明與本體對位且不含招式名");
 }
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);

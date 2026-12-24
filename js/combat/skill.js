@@ -70,7 +70,7 @@ function doSkill(){
   else if(se==="grass"){SFX.grassSwing(1);}
   else if(se==="rock"){SFX.rockSwing(1);SFX.slam();}
   else SFX.windCharge();
-  $("skName").textContent=cfg.skill.name;
+  $("skName").textContent="戰技";
   $("skSub").textContent=sec.name.split("").join(" ")+" 屬 性 ・ 元 素 戰 技";
   bannerStyle($("skName"),se);
   flashStyle($("skillFlash"),se);

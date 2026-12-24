@@ -226,8 +226,7 @@ function buyOre(item,n){
 function equipItem(item){
   INV.equip[item.slot]=item.id;
   recalcStats();applyEquipmentVisuals();SFX.equip();
-  uiMsg("已裝備「"+item.name+"」。"+
-    (item.slot==="weapon"?"戰技變成「"+ELEM[item.elem].skill.name+"」，大招「"+ELEM[item.elem].ult.name+"」。":""));
+  uiMsg("已裝備「"+item.name+"」。");
   updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();
   saveGame();
 }

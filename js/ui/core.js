@@ -253,8 +253,8 @@ function applyEquipmentVisuals(){
 function updateSkillButtons(){
   var cfg=ELEM[weaponElem()],se=ELEM[cfg.skillElem],ue=ELEM[cfg.ultElem];
   var bs=$("btnSkill"),bu=$("btnUlt");
-  $("skillBtnLabel").textContent=cfg.skill.short;
-  $("ultBtnLabel").textContent=cfg.ult.short;
+  $("skillBtnLabel").textContent="戰技";
+  $("ultBtnLabel").textContent="大招";
   bs.style.background="radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 55%),"+se.css+"d9";
   bu.style.background="radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),transparent 55%),"+ue.css+"e0";
   bs.style.setProperty("--skillGlow",se.css+"b3");
@@ -263,6 +263,6 @@ function updateSkillButtons(){
   $("skillIcon").setAttribute("fill","#fff");
   $("ultIcon").innerHTML=ELEM_ICON[cfg.ultElem];
   $("ultIcon").setAttribute("fill","#fff");
-  bs.setAttribute("aria-label","元素戰技 "+cfg.skill.name);
-  bu.setAttribute("aria-label","元素爆發 "+cfg.ult.name);
+  bs.setAttribute("aria-label","戰技");
+  bu.setAttribute("aria-label","大招");
 }

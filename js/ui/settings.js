@@ -50,8 +50,8 @@ function opsHtml(){
     '<div><b>拖曳 / 方向鍵</b>轉動視角</div>'+
     '<div><b>攻擊 / J / 左鍵</b>普攻連擊</div>'+
     '<div><b>蓄力</b>右鍵按住（手機長按攻擊鈕），放開施放</div>'+
-    '<div><b>戰技 / E</b>元素戰技</div>'+
-    '<div><b>大招 / Q</b>元素爆發</div>'+
+    '<div><b>戰技 / E</b>戰技</div>'+
+    '<div><b>大招 / Q</b>大招</div>'+
     '<div><b>跳躍 / 空白</b>空中再按一次滑翔</div>'+
     '<div><b>衝刺 / Shift</b>閃避加速</div>'+
     '<div><b>商店 / B</b>裝備與藥水</div>'+

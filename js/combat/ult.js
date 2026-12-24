@@ -366,8 +366,8 @@ function doUlt(){
   else{SFX.lightSwing(1);SFX.chest();}
   /* 觸發演出：慢動作特寫＋名稱橫幅（無黑邊遮罩） */
   G.ultCineT=reduced?0:0.5;
-  $("ultName").textContent=cfg.ult.name;
-  $("ultSub").textContent=uec.name.split("").join(" ")+" 屬 性 ・ 元 素 爆 發";
+  $("ultName").textContent="大招";
+  $("ultSub").textContent="";
   bannerStyle($("ultName"),ue);
   flashStyle($("ultFlash"),ue);
   var banner=$("ultBanner");
