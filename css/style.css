@@ -454,7 +454,7 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
 #mapHead .mapHint{font-size:12px;font-weight:700;letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mapClose{margin-left:auto;padding:0;border-radius:50%;font-size:15px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit;flex:none;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
 #mapClose:active{transform:scale(.94)}
-#mapWrap{position:relative;flex:1 1 auto;min-height:0;margin:0 12px;overflow:hidden;background:#e9dcbc;box-shadow:inset 0 0 0 4px rgba(247,236,210,.7),inset 0 0 42px rgba(122,90,40,.28)}
+#mapWrap{position:relative;flex:1 1 auto;min-height:0;margin:0 12px 12px;overflow:hidden;background:#e9dcbc;box-shadow:inset 0 0 0 4px rgba(247,236,210,.7),inset 0 0 42px rgba(122,90,40,.28)}
 #mapLegend{position:absolute;left:10px;top:10px;z-index:4;padding:9px 12px;border-radius:10px;font-family:'Noto Serif TC','Songti TC',serif;pointer-events:none}
 #mapLegend h3{margin:0 0 5px;font-size:12px;letter-spacing:.3em}
 #mapLegend div{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;line-height:1.75;white-space:nowrap}
@@ -465,13 +465,15 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
 .mapPortal .mpBadge{width:23px;height:23px;border-radius:50%;border:1.5px solid rgba(255,253,246,.95);display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;box-shadow:0 2px 6px rgba(70,48,16,.4);transition:transform .15s,box-shadow .15s}
 .mapPortal:active .mpBadge{transform:scale(.9)}
 .mapPortal.sel .mpBadge{transform:scale(1.18);box-shadow:0 0 0 2px rgba(247,236,210,.95),0 0 0 3.5px #d9a441,0 3px 8px rgba(70,48,16,.45)}
-#mapCard{flex:none;display:none;align-items:center;gap:12px;margin:10px 12px 12px;padding:10px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(60,50,10,.10)}
-#mapCard.show{display:flex}
-#mapCardIcon{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:25px}
-#mapCardInfo{flex:1 1 auto;min-width:0}
-#mapCardName{font-size:16.5px;font-weight:900;line-height:1.3;overflow-wrap:break-word}
-#mapCardDesc{font-size:12.5px;font-weight:700;line-height:1.55;overflow-wrap:break-word}
-#btnTeleport{flex:none;border:0;border-radius:999px;padding:9px 26px;font-family:inherit;font-weight:900;font-size:15px;letter-spacing:.18em;text-indent:.18em;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+/* 錨點旁小彈窗（原神式）：名稱＋傳送，箭頭指向選中圖示 */
+#mapPop{position:absolute;z-index:5;display:none;flex-direction:column;gap:9px;width:176px;padding:11px 12px;border-radius:12px;box-shadow:0 8px 24px rgba(2,8,30,.5)}
+#mapPop.show{display:flex}
+#mapPop::after{content:"";position:absolute;top:var(--pop-arrow-y,50%);left:-7px;width:12px;height:12px;transform:translateY(-50%) rotate(45deg);background:inherit;border-left:1.5px solid var(--ui-line);border-bottom:1.5px solid var(--ui-line)}
+#mapPop.flip::after{left:auto;right:-7px;border-left:0;border-bottom:0;border-right:1.5px solid var(--ui-line);border-top:1.5px solid var(--ui-line)}
+#mapPopHead{display:flex;align-items:center;gap:8px;min-width:0}
+#mapPopIcon{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+#mapPopName{font-size:15px;font-weight:900;line-height:1.3;overflow-wrap:break-word}
+#btnTeleport{border:0;border-radius:999px;padding:8px 0;font-family:inherit;font-weight:900;font-size:14.5px;letter-spacing:.3em;text-indent:.3em;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 #btnTeleport:active{transform:scale(.96)}
 #mapEmpty{flex:none;margin:10px 12px 12px;padding:10px 14px;text-align:center;font-family:'Noto Serif TC','Songti TC',serif;font-size:13px;font-weight:700;letter-spacing:.08em;border-radius:12px}
 @container (max-height:450px){
@@ -479,11 +481,10 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
   #mapHead h2{font-size:15px}
     #mapLegend{padding:6px 9px}#mapLegend h3{font-size:10.5px}
   #mapLegend div{font-size:10.5px;line-height:1.6}
-  #mapCard{margin:7px 10px 9px;padding:7px 11px;gap:9px}
-  #mapCardIcon{width:36px;height:36px;font-size:20px}
-  #mapCardName{font-size:14.5px}
-  #mapCardDesc{font-size:11.5px}
-  #btnTeleport{min-height:38px;padding:7px 20px;font-size:14px}
+  #mapPop{width:156px;padding:8px 10px;gap:7px}
+  #mapPopIcon{width:27px;height:27px;font-size:15px}
+  #mapPopName{font-size:13.5px}
+  #btnTeleport{min-height:36px;padding:6px 0;font-size:13.5px}
   #mapEmpty{margin:7px 10px 9px;padding:7px 11px;font-size:12px}
 }
 
@@ -958,10 +959,9 @@ body.selecting #nameTag{z-index:35}
 #mapLegend{background:rgba(11,23,54,.88);border:1px solid var(--ui-line);color:var(--ui-ink);
   box-shadow:0 6px 20px rgba(2,8,30,.45)}
 #mapLegend h3{color:var(--ui-gold-bright)}
-#mapCard{background:rgba(11,23,54,.9);border:1.5px solid var(--ui-line)}
-#mapCardName{font-family:var(--ui-serif);color:#fff}
-#mapCardDesc{color:var(--ui-ink-dim)}
-#mapCardIcon{border:1.5px solid var(--ui-line);background:rgba(7,15,38,.6)}
+#mapPop{background:rgba(11,23,54,.94);border:1.5px solid var(--ui-line)}
+#mapPopName{font-family:var(--ui-serif);color:#fff}
+#mapPopIcon{border:1.5px solid var(--ui-line);background:rgba(7,15,38,.6)}
 #mapEmpty{color:var(--ui-ink-dim);background:rgba(7,15,38,.45);border:1.5px dashed var(--ui-line)}
 #btnTeleport{background:linear-gradient(180deg,#2dd4bf,#0f766e);color:#fff;box-shadow:0 4px 16px rgba(13,148,136,.5)}
 /* ---------- HUD 四角分工 ---------- */

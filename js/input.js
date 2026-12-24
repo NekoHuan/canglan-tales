@@ -103,6 +103,11 @@ $("map").addEventListener("pointerdown",function(e){
 $("btnTeleport").addEventListener("click",function(){
   if(mapSelZone)teleportTo(mapSelZone);
 });
+/* 點地圖其他處關閉錨點彈窗（原神流程）；點錨點/彈窗本身不關 */
+$("mapWrap").addEventListener("pointerdown",function(e){
+  if(e.target.closest&&e.target.closest(".mapPortal,#mapPop"))return;
+  deselectMapPortal();
+});
 /* 建立地圖上的傳送門按鈕 */
 PORTALS.forEach(function(pt){
   var zn=zoneById(pt.zoneId);

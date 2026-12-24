@@ -405,6 +405,19 @@ eq(ctx.charPassive("heal"), 0, "星曜無被動");
 ctx.G.charId = "xueling";
 ok(!html.includes("testModeBadge") && !html.includes("mapCardDesc"),
    "玩家介面無測試期標籤/地圖長敘述");
+{
+  /* 地圖傳送原神流程：錨點旁小彈窗，底部整條傳送欄已移除 */
+  const mapSrc = readFileSync(join(root, "js/ui/map.js"), "utf8");
+  const inputSrc = readFileSync(join(root, "js/input.js"), "utf8");
+  ok(!html.includes('id="mapCard"') && html.includes('id="mapPop"') &&
+     html.indexOf('id="mapPop"') > html.indexOf('id="mapWrap"') &&
+     html.indexOf('id="mapPop"') < html.indexOf('id="card"'),
+     "地圖無底部傳送欄，彈窗在地圖區內");
+  ok(mapSrc.includes("function positionMapPop") &&
+     mapSrc.includes("function deselectMapPortal") &&
+     inputSrc.includes("deselectMapPortal()"),
+     "彈窗避邊定位＋點地圖其他處關閉");
+}
 ok(html.indexOf("js/characters/humanoid.js") <
    html.indexOf("js/characters/xueling.js"), "humanoid 先於角色模組載入");
 ok(html.indexOf("js/characters/xingyao.js") <

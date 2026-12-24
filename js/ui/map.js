@@ -1,7 +1,7 @@
 /* 《蒼嵐物語》js/ui/map.js — 全屏地圖/傳送、滑鼠鎖定、靠近提示 snackbar。
    介面模組（自 js/ui.js 拆分）：classic script，依 index.html 順序載入、共享全域；勿改順序。
    對外介面見 hud.js 的 UI_API；設計系統在 css/style.css 檔尾 --ui-* 變數。 */
-/* ===== 地圖與傳送門（比照原神：點圖示→下方卡片→傳送） ===== */
+/* ===== 地圖與傳送門（比照原神：點錨點→圖示旁小彈窗→傳送，點地圖其他處關閉） ===== */
 var mapSelZone=null;
 function anyMenuOpen(){return G.shopOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen;}
 /* ===== 桌機滑鼠鎖定視角（Pointer Lock，類原神）=====
@@ -272,16 +272,42 @@ function drawMap(){
     btn.style.left=q[0]+"px";btn.style.top=q[1]+"px";
     btn.classList.toggle("sel",mapSelZone===pt.zoneId);
   });
+  positionMapPop(w,h);
+}
+/* 錨點旁小彈窗定位：預設在圖示右側，靠右緣改左側，上下夾在地圖內 */
+function positionMapPop(w,h){
+  var pop=$("mapPop");if(!pop||!mapSelZone)return;
+  var wrap=$("mapWrap");
+  if(w===undefined){w=wrap.clientWidth;h=wrap.clientHeight;}
+  if(w<10||h<10)return;
+  var pt=portalOf(mapSelZone),q=mapProject(pt.x,pt.z,w,h);
+  var pw=pop.offsetWidth||176,ph=pop.offsetHeight||92,gap=26,pad=8;
+  var flip=q[0]+gap+pw>w-pad;
+  var left=flip?q[0]-gap-pw:q[0]+gap;
+  left=Math.max(pad,Math.min(left,w-pad-pw));
+  var top=Math.max(pad,Math.min(q[1]-ph/2,h-pad-ph));
+  pop.style.left=left+"px";pop.style.top=top+"px";
+  pop.classList.toggle("flip",flip);
+  /* 箭頭對準錨點高度（夾在彈窗邊緣內） */
+  var ay=Math.max(14,Math.min(q[1]-top,ph-14));
+  pop.style.setProperty("--pop-arrow-y",ay+"px");
 }
 function selectMapPortal(zoneId){
+  if(mapSelZone===zoneId){deselectMapPortal();SFX.equip();return;}
   mapSelZone=zoneId;
   var zn=zoneById(zoneId);
-  $("mapCardIcon").textContent=zn.icon;
-  $("mapCardIcon").style.background=portalOf(zoneId).css+"33";
-  $("mapCardName").textContent="🌀 "+zn.name+"傳送門";
-  $("mapCard").classList.add("show");
+  $("mapPopIcon").textContent=zn.icon;
+  $("mapPopIcon").style.background=portalOf(zoneId).css+"33";
+  $("mapPopName").textContent=zn.name+"傳送門";
+  $("mapPop").classList.add("show");
   drawMap();
   SFX.equip();
+}
+function deselectMapPortal(){
+  if(!mapSelZone)return;
+  mapSelZone=null;
+  $("mapPop").classList.remove("show");
+  drawMap();
 }
 function openMap(){
   if(G.mapOpen)return;
@@ -293,6 +319,7 @@ function openMap(){
   if(G.bagOpen)closeBag();
   if(G.boardOpen)closeBoard();
   G.mapOpen=true;
+  mapSelZone=null;$("mapPop").classList.remove("show");
   keys={};joy.active=false;joy.x=0;joy.y=0;
   $("joyKnob").style.transform="translate(-50%,-50%)";
   $("map").classList.add("open");
@@ -303,6 +330,7 @@ function openMap(){
 function closeMap(){
   if(!G.mapOpen)return;
   G.mapOpen=false;
+  mapSelZone=null;$("mapPop").classList.remove("show");
   $("map").classList.remove("open");
   document.body.classList.remove("map-open");
   updateHUD();
