@@ -8,6 +8,7 @@ function canAfford(item){
   var p=priceOf(item);if(!p)return true;
   return (p.coins||0)<=G.coins&&(p.gems||0)<=G.gems;
 }
+function canAffordPrice(p){if(!p)return true;return (p.coins||0)<=G.coins&&(p.gems||0)<=G.gems;}
 function priceHtml(item){
   var p=priceOf(item);if(!p)return '<span class="price">初始裝備</span>';
   var lack=!canAfford(item),parts=[];
