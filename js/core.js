@@ -134,7 +134,10 @@ function applyLayout(){
      尺寸與中心定位，讓畫面填滿可見範圍而非放大裁切只剩一角；
      正常情況回到 50%/50% 置中。鍵盤彈出 scale=1 不受影響。 */
   var vv=window.visualViewport;
-  if(vv&&vv.scale>1.01){
+  /* 以 visualViewport 可見區為準填滿（iOS Safari 工具列使
+     innerHeight 與可見高不一致，差值會露出一條邊框感的底色帶）；
+     鍵盤彈出（可見高驟減）時維持 inner 尺寸不縮舞台。 */
+  if(vv&&vv.height>innerHeight*0.75){
     vw=Math.round(vv.width);vh=Math.round(vv.height);
     forcedLand=(vh>vw&&(coarse||vw<=920));
     stage.style.left=(vv.offsetLeft+vv.width/2)+"px";
@@ -142,13 +145,14 @@ function applyLayout(){
   }else{
     stage.style.left="50%";stage.style.top="50%";
   }
+  /* +2px overscan：旋轉/次像素取整不露髮絲邊 */
   if(forcedLand){
     viewW=vh;viewH=vw;
-    stage.style.width=vh+"px";stage.style.height=vw+"px";
+    stage.style.width=(vh+2)+"px";stage.style.height=(vw+2)+"px";
     stage.style.transform="translate(-50%,-50%) rotate(90deg)";
   }else{
     viewW=vw;viewH=vh;
-    stage.style.width=vw+"px";stage.style.height=vh+"px";
+    stage.style.width=(vw+2)+"px";stage.style.height=(vh+2)+"px";
     stage.style.transform="translate(-50%,-50%)";
   }
   document.body.classList.toggle("forced-land",forcedLand);

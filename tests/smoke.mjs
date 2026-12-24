@@ -679,5 +679,14 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      cssSrc.includes("HUD 原神式重排")&&cssSrc.includes("#topRight .chip{width:42px"),
      "頂部無貨幣/波次膠囊、右上小圓圖示鈕");
 
+  ok(cssSrc.includes("安全區＋直放無黃框")&&
+     cssSrc.includes("#stage{border:0;outline:none;box-shadow:none")&&
+     cssSrc.includes("padding-left:env(safe-area-inset-left,0px)")&&
+     cssSrc.includes("body.forced-land #topLeft{top:7px;left:max(10px,env(safe-area-inset-top,0px))}"),
+     "舞台無邊框、全屏面板吃 safe-area、forced-land insets 換邊");
+  ok(readFileSync(join(root,"js/core.js"),"utf8").includes("overscan")&&
+     html.includes("viewport-fit=cover"),
+     "舞台以 visualViewport 填滿＋overscan、viewport-fit=cover");
+
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
