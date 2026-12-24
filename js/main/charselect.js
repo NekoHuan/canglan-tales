@@ -82,7 +82,7 @@ function renderCharSelect(){
   });
 }
 /* ===== 選角主題背景：每位角色專屬元素場景（非遊戲地圖）=====
-   嵐音深藍星夜＋風、雪鈴冰藍粉雪花、
+   雪鈴冰藍粉雪花、
    森蘿翠綠竹林光斑、星曜紫金星空月亮。全屏漸層＋大剪影＋漂浮粒子，兩層交叉淡入；
    選角期間隱藏整個世界場景，只留角色 3D 本體站在前景。 */
 function bdSvg(inner){
@@ -100,18 +100,6 @@ function bdBamboo(x,h,w,color,op){
   return s+'</g>';
 }
 var CHAR_BACKDROPS={
-  lanyin:{bg:"radial-gradient(ellipse 58% 66% at 42% 40%,rgba(56,189,248,.40),rgba(56,189,248,0) 65%),radial-gradient(ellipse 120% 105% at 50% 46%,transparent 58%,rgba(2,6,24,.55) 100%),linear-gradient(180deg,#040a26 0%,#0a2470 46%,#14419b 76%,#081c4e 100%)",
-    sun:0xbfe0ff,sunI:1.85,hemiSky:0x9fd4ff,hemiGnd:0x1c2c72,hemiI:0.95,expo:1.12,
-    art:bdSvg(
-      '<circle cx="1180" cy="128" r="86" fill="rgba(191,224,255,.16)"/><circle cx="1180" cy="128" r="52" fill="rgba(219,238,255,.30)"/>'+
-      '<g fill="none" stroke-linecap="round">'+
-      '<path d="M-60 560 C 320 470, 520 640, 900 540 S 1360 430, 1520 500" stroke="rgba(125,211,252,.34)" stroke-width="7"/>'+
-      '<path d="M-60 640 C 360 560, 620 720, 1010 620 S 1380 540, 1520 600" stroke="rgba(186,230,253,.26)" stroke-width="5"/>'+
-      '<path d="M-40 300 C 300 220, 560 360, 940 270 S 1340 200, 1500 250" stroke="rgba(125,211,252,.22)" stroke-width="5"/>'+
-      '<path d="M120 720 C 420 660, 760 760, 1180 690" stroke="rgba(224,242,254,.20)" stroke-width="4"/>'+
-      '<path d="M240 150 C 520 90, 820 190, 1160 120" stroke="rgba(186,230,253,.18)" stroke-width="4"/></g>'+
-      '<path d="M0 810 L0 740 C 300 690, 560 760, 900 716 C 1160 684, 1320 724, 1440 700 L1440 810 Z" fill="rgba(4,14,44,.55)"/>'),
-    parts:[["pStar",42,5,13,["#ffffff","#bae6fd","#fde68a"]],["pDot",26,2,4,["#dbeafe"]],["pStreak",7,90,190,null]]},
   xueling:{bg:"radial-gradient(ellipse 58% 66% at 42% 40%,rgba(249,168,212,.36),rgba(249,168,212,0) 65%),radial-gradient(ellipse 120% 105% at 50% 46%,transparent 58%,rgba(10,20,60,.50) 100%),linear-gradient(180deg,#172554 0%,#2563eb 42%,#38bdf8 74%,#f9a8d4 118%)",
     sun:0xffe4f1,sunI:1.85,hemiSky:0xcfe9ff,hemiGnd:0x9d6b8f,hemiI:1.0,expo:1.14,
     art:bdSvg(
@@ -167,7 +155,7 @@ function bdParticlesHtml(theme){
 }
 var bdLayerIdx=0,bdThemeId=null,bdTheme=null,bdWorldHidden=null;
 function setCharBackdrop(id){
-  var theme=CHAR_BACKDROPS[id]||CHAR_BACKDROPS.lanyin;
+  var theme=CHAR_BACKDROPS[id]||CHAR_BACKDROPS.xueling;
   bdTheme=theme;
   if(bdThemeId===id)return;
   bdThemeId=id;

@@ -122,9 +122,9 @@ function refineSpecText(item){
 /* 突破後外觀發光：★0 微光、★1 變亮、★2 明顯發光 */
 function idleGlowIntensity(){
   var w=curWeapon();
-  if(!w)return 0.6;
+  if(!w)return 0.10;
   var s=growOf(w).stars;
-  return s>=2?1.55:(s===1?0.95:0.6);
+  return s>=2?0.42:(s===1?0.24:0.10);
 }
 /* 材料發放（回傳提示文字，呼叫端併入 toast；小怪精鍛礦走飄字不洗版） */
 function grantOre(n){INV.mats.ore+=n;return "⛏️精鍛礦+"+n;}

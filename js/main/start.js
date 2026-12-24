@@ -47,7 +47,7 @@ function applySave(s){
   G.stats=Object.assign({chests:0,bossKills:0,eliteKills:0,swims:0,boardDone:0},
     (s.stats&&typeof s.stats==="object")?s.stats:{});
   if(typeof ensureBoard==="function")ensureBoard(); /* 每日委託跨日重置 */
-  G.charId=charById(s.charId).id;      /* 舊動物角色由 migrateSave 遷移；無角色資料 → 預設嵐音 */
+  G.charId=charById(s.charId).id;      /* 舊動物角色由 migrateSave 遷移；無角色資料 → 預設雪鈴 */
   G.nickname=sanitizeNickname(s.nickname);
   hero.setCharacterVisual(charById(G.charId));
   updateCharacterLabels();
@@ -191,8 +191,8 @@ function resetGame(){
   INV=testInventory();   /* 測試期：重置後仍全裝備擁有 */
   G.zoneId="plain";G.zonesVisited={plain:true};G.killStreak=0;
   $("zoneName").textContent="📍 🌿 風之原野";
-  G.charId="lanyin";G.nickname="冒險者";
-  hero.setCharacterVisual(charById("lanyin"));updateCharacterLabels();
+  G.charId="xueling";G.nickname="冒險者";
+  hero.setCharacterVisual(charById("xueling"));updateCharacterLabels();
   recalcStats();applyEquipmentVisuals();
   G.combo=0;G.comboT=0;G.comboNext=-1;G.atkBuffered=false;G.atkAnim=0;G.hitStop=0;
   G.atkCd=0;G.skillCd=0;G.ultAnim=0;G.invuln=0;G.gliding=false;

@@ -70,8 +70,8 @@ function buildHero(){
   /* 火・雙手大劍：寬厚巨刃、長握把、熔岩核心 */
   (function(){
     var g=new THREE.Group();
-    var b=bladeMesh(0.125,1.55,0xb06a35,0xff5a00,0);b.position.y=0.24;b.material.emissiveIntensity=0.28;g.add(b);
-    var core=H.cyl(0.022,0.035,1.25,0xff7b1c,0,0.9,0,8);
+    var b=bladeMesh(0.092,1.34,0xb06a35,0xff5a00,0);b.position.y=0.24;b.material.emissiveIntensity=0.28;g.add(b);
+    var core=H.cyl(0.02,0.032,1.08,0xff7b1c,0,0.8,0,8);
     core.material=new THREE.MeshBasicMaterial({color:0xff8c1a,transparent:true,opacity:0.85});
     g.add(core);
     gripParts(g,0x9a3412,0x431407,0xffd166,0.52);
@@ -105,20 +105,20 @@ function buildHero(){
   /* 雷・太刀：細長微彎刀身、圓鍔、纏繩握把＋左腰刀鞘 */
   (function(){
     var g=new THREE.Group();
-    var b=bladeMesh(0.037,1.3,0x9aa7b8,0xfacc15,0.16);b.position.y=0.2;b.material.emissiveIntensity=0.18;g.add(b);
-    var tsuba=H.cyl(0.11,0.11,0.03,gold,0,0.17,0,18);g.add(tsuba);
-    g.add(H.cyl(0.034,0.034,0.3,0x3b0764,0,0,0,10));
+    var b=bladeMesh(0.027,1.02,0x8b98a8,0xa855f7,0.09);b.position.y=0.2;b.material.emissiveIntensity=0.10;g.add(b);
+    var tsuba=H.cyl(0.085,0.085,0.026,0x4c1d95,0,0.17,0,18);g.add(tsuba);
+    g.add(H.cyl(0.03,0.03,0.28,0x1e1b2e,0,0,0,10));
     [-0.09,-0.02,0.05].forEach(function(ry){g.add(H.torus(0.037,0.009,0xa855f7,0,ry,0));});
-    var pom=H.gem(0xfacc15,0.04,0xfacc15);pom.position.y=-0.19;g.add(pom);
+    var pom=H.gem(0xa855f7,0.036,0x7e22ce);pom.position.y=-0.18;g.add(pom);
     g.visible=false;weaponR.add(g);
     weaponModels.katana=g;weaponGlowMats.katana=b.material;
   })();
   var scabbard=new THREE.Group();
   (function(){
-    var tube=H.cyl(0.045,0.038,0.95,0x2e1065,0,0,0,10);scabbard.add(tube);
-    scabbard.add(H.torus(0.048,0.012,gold,0,0.42,0));
-    scabbard.add(H.torus(0.042,0.01,0xa855f7,0,-0.4,0));
-    var sg=H.gem(0xfacc15,0.035,0xfacc15);sg.position.set(0,0.2,0.05);scabbard.add(sg);
+    var tube=H.cyl(0.04,0.034,0.78,0x241536,0,0,0,10);scabbard.add(tube);
+    scabbard.add(H.torus(0.043,0.011,gold,0,0.35,0));
+    scabbard.add(H.torus(0.037,0.009,0xa855f7,0,-0.33,0));
+    var sg=H.gem(0xa855f7,0.03,0x7e22ce);sg.position.set(0,0.16,0.045);scabbard.add(sg);
     scabbard.position.set(-0.3,-0.02,-0.05);
     scabbard.rotation.z=1.15;scabbard.rotation.x=0.25;
     scabbard.visible=false;
@@ -239,13 +239,13 @@ function buildHero(){
      短劍刃朝前下（雙手一致）、長武器斜前、弓往上立直。 */
   var WEAPON_VRM={
     daggers:{scale:0.46,gripY:0,tilt:1.12},
-    greatsword:{scale:0.55,gripY:0,tilt:0.55},
-    spear:{scale:0.55,gripY:-0.05,tilt:0.5},
-    katana:{scale:0.57,gripY:0,tilt:0.72},
+    greatsword:{scale:0.55,gripY:0,tilt:0.85},
+    spear:{scale:0.50,gripY:-0.05,tilt:0.8},
+    katana:{scale:0.58,gripY:0,tilt:1.02},
     orb:{scale:0.73,gripY:0,tilt:0},
     bow:{scale:0.68,gripY:0,tilt:-0.55,tweak:[0,Math.PI,0]},
-    hammer:{scale:0.59,gripY:-0.02,tilt:0.55},
-    mace:{scale:0.57,gripY:0,tilt:0.55}
+    hammer:{scale:0.52,gripY:-0.02,tilt:0.85},
+    mace:{scale:0.57,gripY:0,tilt:0.85}
   };
   function applyWeaponScale(){
     var on=(typeof vrmModel!=="undefined"&&vrmModel);
@@ -463,6 +463,18 @@ function buildHero(){
     obj.quaternion.copy(parentQ.invert().multiply(desiredQ));
   }
 
+  /* 刀鞘貼左髖：鞘口朝前上、鞘身往後下斜，不浮在背後/腿邊
+     （2026-12-24 側面截圖）。世界朝向以 group 朝向為基準，
+     不受 proxy hips 姿勢影響。 */
+  function orientScabbard(){
+    if(!scabbard.parent)return;
+    var gq=group.getWorldQuaternion(new THREE.Quaternion());
+    var desired=gq.multiply(new THREE.Quaternion().setFromEuler(
+      new THREE.Euler(1.18,0,0.28)));
+    scabbard.parent.updateWorldMatrix(true,false);
+    var pq=scabbard.parent.getWorldQuaternion(new THREE.Quaternion());
+    scabbard.quaternion.copy(pq.invert().multiply(desired));
+  }
   var hero={group:group,baseScale:1.05,
     weaponR:weaponR,weaponL:weaponL,orbFloat:orbFloat,orbSpin:orbSpin,
     bowArrow:bowArrow,weaponGlowMats:weaponGlowMats,
@@ -534,7 +546,8 @@ function buildHero(){
       /* 偏移以 VRM 骨骼實測為準：head 骨 y≈1.41、頭頂≈1.64，
          chest y≈1.25；舊值沿用 proxy 樞紐座標會浮在頭頂上方 */
       syncAttachment(orbFloat,b.chest,new THREE.Vector3(0.42,-0.15,0.12));
-      syncAttachment(scabbard,b.hips,new THREE.Vector3(-0.20,-0.02,-0.05));
+      syncAttachment(scabbard,b.hips,new THREE.Vector3(-0.17,0.02,0.02));
+      orientScabbard();
       syncAttachment(glider,b.chest,new THREE.Vector3(0,0.10,-0.20));
       syncAttachment(accGroups.acc_bow,b.head,new THREE.Vector3(-0.16,0.16,0.04));
       syncAttachment(accGroups.acc_feather,b.head,new THREE.Vector3(0.18,0.18,0));

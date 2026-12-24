@@ -7,7 +7,7 @@
    樞紐的世界旋轉 retarget 到 VRM humanoid 骨骼（A-pose 參考姿勢）。
    失敗 fallback：載入/建模例外時回報錯誤，hero 保留程序模型不白屏。
    classic script：humanoid.js 之後、hero.js 之前；載入期不碰 THREE。 */
-var VRM_MODEL_IDS={lanyin:1,xueling:1,senluo:1,xingyao:1};
+var VRM_MODEL_IDS={xueling:1,senluo:1,xingyao:1};
 var _vrmCache={},_vrmLoading={};
 function vrmAssetVersion(){
   var ss=document.getElementsByTagName("script");

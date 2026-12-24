@@ -10,14 +10,14 @@ import vm from "node:vm";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ctx = vm.createContext({ console, TEST_MODE: false,
-  G: { charId: "lanyin", coins: 0, gems: 0, stars: 0, kills: 0, level: 1, zoneId: "plain",
+  G: { charId: "xueling", coins: 0, gems: 0, stars: 0, kills: 0, level: 1, zoneId: "plain",
        zonesVisited: { plain: true }, board: null, tutorial: { done: {} },
        codex: {}, achievements: {},
        stats: { chests: 0, bossKills: 0, eliteKills: 0, swims: 0, boardDone: 0 } },
   toast: () => {}, updateHUD: () => {},
   rand: (a, b) => a, randi: (a, b) => a });
 for (const f of ["js/config.js", "js/bus.js", "js/data.js",
-                 "js/characters/humanoid.js", "js/characters/lanyin.js",
+                 "js/characters/humanoid.js",
                  "js/characters/xueling.js", "js/characters/senluo.js",
                  "js/characters/xingyao.js", "js/ui/core.js",
                  "js/save.js", "js/audio.js", "js/progression.js"]) {
@@ -176,7 +176,7 @@ eq(SAVE_VERSION, 3, "存檔現行版 v3");
   eq(s.charId, "xingyao", "v2→v3 新角色 id 保留");
 }
 { // v2 舊動物角色 → v3 近元素保留角色，進度保留
-  const map = { cat: "lanyin", fox: "lanyin", rabbit: "xueling",
+  const map = { cat: "xueling", fox: "xueling", rabbit: "xueling",
     panda: "senluo", owl: "xingyao", deer: "senluo", penguin: "xueling" };
   for (const [oldId, newId] of Object.entries(map)) {
     const s = migrateSave({ v: 2, level: 15, coins: 777, charId: oldId,
@@ -187,12 +187,12 @@ eq(SAVE_VERSION, 3, "存檔現行版 v3");
     eq(s.inv.equip.weapon, "w_fire", `舊角色 ${oldId} 遷移裝備保留`);
   }
   const s = migrateSave({ v: 1, charId: "cat", level: 3 });
-  eq(s.charId, "lanyin", "v1 貓咪存檔一路遷移到嵐音");
+  eq(s.charId, "xueling", "v1 貓咪存檔一路遷移到雪鈴");
   eq(migrateSave({ v: 3, charId: "unknown" }).charId, "unknown",
      "未知 charId 交給 charById 防禦式預設");
 }
 { // v3 已移除四位（緋櫻/雷音/潮歌/岩守）→ 近元素保留角色，進度保留
-  const removed = { feiying: "lanyin", leiyin: "xueling",
+  const removed = { lanyin: "xueling", feiying: "xueling", leiyin: "xueling",
     chaoge: "xueling", yanshou: "senluo" };
   for (const [oldId, newId] of Object.entries(removed)) {
     const s = migrateSave({ v: 3, level: 21, coins: 555, charId: oldId,
@@ -359,13 +359,13 @@ eq(LAKE.r, CFG.world.lakeR, "LAKE 半徑走 CFG");
      html.indexOf("js/enemies.js"), "monster-detail 先於 enemies 載入");
 }
 
-/* ===== 8. 人類角色系統：四位完整性/無屬性/遷移對照 ===== */
-const KEPT_CHAR_IDS = ["lanyin", "xueling", "senluo", "xingyao"];
-const REMOVED_CHAR_IDS = ["feiying", "leiyin", "chaoge", "yanshou"];
-eq(CHARACTERS.length, 4, "人類角色共四位");
+/* ===== 8. 人類角色系統：三位完整性/無屬性/遷移對照 ===== */
+const KEPT_CHAR_IDS = ["xueling", "senluo", "xingyao"];
+const REMOVED_CHAR_IDS = ["lanyin", "feiying", "leiyin", "chaoge", "yanshou"];
+eq(CHARACTERS.length, 3, "人類角色共三位");
 eq(CHARACTERS.map(c => c.id).join(), KEPT_CHAR_IDS.join(),
-   "四角色註冊順序（嵐音/雪鈴/森蘿/星曜）");
-eq(new Set(CHARACTERS.map(c => c.id)).size, 4, "四角色 id 集合無重複");
+   "三角色註冊順序（雪鈴/森蘿/星曜）");
+eq(new Set(CHARACTERS.map(c => c.id)).size, 3, "三角色 id 集合無重複");
 for (const id of REMOVED_CHAR_IDS) {
   ok(!CHARACTERS.some(c => c.id === id), `已移除角色 ${id} 不在註冊表`);
   ok(KEPT_CHAR_IDS.includes(migrateCharId(id)),
@@ -402,11 +402,11 @@ ctx.G.charId = "senluo";
 eq(ctx.charPassive("xp"), 0, "森蘿無被動");
 ctx.G.charId = "xingyao";
 eq(ctx.charPassive("heal"), 0, "星曜無被動");
-ctx.G.charId = "lanyin";
+ctx.G.charId = "xueling";
 ok(!html.includes("testModeBadge") && !html.includes("mapCardDesc"),
    "玩家介面無測試期標籤/地圖長敘述");
 ok(html.indexOf("js/characters/humanoid.js") <
-   html.indexOf("js/characters/lanyin.js"), "humanoid 先於角色模組載入");
+   html.indexOf("js/characters/xueling.js"), "humanoid 先於角色模組載入");
 ok(html.indexOf("js/characters/xingyao.js") <
    html.indexOf("js/characters/hero.js"), "角色模組先於 hero 組裝載入");
 ok(html.indexOf("js/characters/vrm-loader.js") >= 0 &&

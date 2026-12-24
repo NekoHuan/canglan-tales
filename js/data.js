@@ -691,7 +691,7 @@ var ITEMS=[
   vis:{glow:0x38bdf8}},
  {id:"w_thunder",slot:"weapon",name:"雷霆太刀",elem:"thunder",wtype:"katana",rarity:"epic",atk:50,crit:0.08,price:{gems:55},
   desc:"雷屬性<b>太刀</b>。連鎖閃電，暴擊 +8%。",
-  vis:{glow:0xfacc15}},
+  vis:{glow:0xa855f7}},
  {id:"w_water",slot:"weapon",name:"潮汐法器",elem:"water",wtype:"orb",rarity:"epic",atk:38,energy:0.15,price:{coins:300},
   desc:"水屬性<b>法器</b>，遠程。命中回血。",
   vis:{glow:0x2563eb}},
