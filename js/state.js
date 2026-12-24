@@ -80,7 +80,7 @@ var G={
   atk:95,gems:0,coins:0,kills:0,stars:0,wave:1,
   combo:0,comboT:0,comboNext:-1,comboWindow:1,atkCd:0,atkAnim:0,atkDur:0.34,atkBuffered:false,hitStop:0,
   skillCd:0,skillAnim:0,ultAnim:0,hurtT:0,invuln:0,dashT:0,
-  vx:0,vz:0,dashX:0,dashZ:1,dashTotal:0.32,dashPeak:24,ghostT:0,
+  vx:0,vz:0,ix:0,iz:0,coyoteT:0,jumpBufT:0,dashCd:0,dashX:0,dashZ:1,dashTotal:0.32,dashPeak:24,ghostT:0,
   bank:0,lean:0,landT:0,fovKick:0,sprinting:false,
   camYaw:Math.PI,camPitch:0.30,camDist:10.2,shake:0,
   questIdx:0,questCount:0,golemDown:false,zoneId:"plain",zonesVisited:{plain:true},killStreak:0,skillDur:1.18,ultElemCur:"fire",

@@ -526,9 +526,11 @@ function doJump(){
     /* 水中躍出：可跳上岸邊，落回深水會再入水 */
     G.swimming=false;G.vy=5.2;G.grounded=false;SFX.splash();
     burst(new THREE.Vector3(G.px,G.py+0.9,G.pz),0x7dd3fc,14,2,0.5,0.28,2.2);
-  }else if(G.grounded){
-    G.vy=8.6;G.grounded=false;G.gliding=false;SFX.jump();
+  }else if(G.grounded||(G.coyoteT||0)>0){
+    G.coyoteT=0;G.vy=8.6;G.grounded=false;G.gliding=false;SFX.jump();
     burst(new THREE.Vector3(G.px,G.py+0.15,G.pz),0xffffff,8,1.6,0.4,0.26,1.2);
+  }else if(!G.gliding&&G.vy>=2.5){
+    G.jumpBufT=0.12; /* 上升中先按：落地立刻跳，不吃輸入 */
   }else if(!G.gliding&&G.vy<2.5){
     G.gliding=true;hero.glider.visible=true;SFX.skill();
     toast("滑翔中");
@@ -537,7 +539,8 @@ function doJump(){
   }
 }
 function doDash(){
-  if(!G.playing||G.stamina<18||G.ultAnim>0||anyMenuOpen())return;
+  if(!G.playing||G.stamina<18||G.ultAnim>0||anyMenuOpen()||(G.dashCd||0)>0)return;
+  G.dashCd=0.45; /* 衝刺冷卻：連點/連發不連續瞬移 */
   G.stamina-=18;G.invuln=Math.max(G.invuln,0.38);
   if(G.atkAnim>0||recoverState)startRecover(0.24,0.5);  /* 衝刺取消後搖也要平滑過渡 */
   atkBlendState=null;

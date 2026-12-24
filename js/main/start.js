@@ -113,7 +113,7 @@ function startGame(){
   updateCharacterLabels();updateNameTag();
   /* 鏡頭歸位到角色後方 */
   G.camYaw=G.face+Math.PI;
-  camera.position.set(G.px+Math.sin(G.camYaw)*G.camDist,G.py+4,G.pz+Math.cos(G.camYaw)*G.camDist);
+  G.camLook=null;G.camDistSm=undefined;camera.position.set(G.px+Math.sin(G.camYaw)*G.camDist,G.py+4,G.pz+Math.cos(G.camYaw)*G.camDist);
   if(typeof ensureBoard==="function"){
     ensureBoard();
     var readyN=(typeof boardReadyCount==="function")?boardReadyCount():0;
@@ -157,7 +157,7 @@ function reviveAtStatue(){
   G.zoneId="plain";$("zoneName").textContent="📍 🌿 風之原野";
   clearSafeArrival(0,-9);   /* 神像周圍同樣是安全區 */
   G.camYaw=G.face+Math.PI;
-  camera.position.set(G.px+Math.sin(G.camYaw)*G.camDist,G.py+4,
+  G.camLook=null;G.camDistSm=undefined;camera.position.set(G.px+Math.sin(G.camYaw)*G.camDist,G.py+4,
     G.pz+Math.cos(G.camYaw)*G.camDist);
   burst(new THREE.Vector3(G.px,G.py+1.2,G.pz),0x5eead4,46,3,1.1,0.4,4);
   ringFx(new THREE.Vector3(G.px,G.py,G.pz),0x5eead4,4.5,0.9,G.py+0.15);

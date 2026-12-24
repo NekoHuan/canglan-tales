@@ -42,8 +42,21 @@ function startDash(dirX,dirZ,dur,peak){
 function startBlink(tx,tz,dur){
   var dx=tx-G.px,dz=tz-G.pz,d=Math.hypot(dx,dz);
   if(d>6){tx=G.px+dx/d*6;tz=G.pz+dz/d*6;}
-  G.blink={x0:G.px,z0:G.pz,x1:tx,z1:tz,t:0,dur:dur||0.18};
-  G.vx=0;G.vz=0;G.dashT=0;
+  var dc=Math.hypot(tx,tz),lim=CFG.world.radius-14;
+  if(dc>lim){tx*=lim/dc;tz*=lim/dc;}
+  /* 落點先推出碰撞體，避免結束當幀被彈出跳位 */
+  if(typeof colliders!=="undefined")colliders.forEach(function(c){
+    var ax=tx-c.x,az=tz-c.z,ad=Math.hypot(ax,az),min=c.r+0.5;
+    if(ad<min&&ad>0.001){tx=c.x+ax/ad*min;tz=c.z+az/ad*min;}
+  });
+  G.blink={x0:G.px,z0:G.pz,x1:tx,z1:tz,t:0,dur:dur||0.18,
+    face0:G.face,face1:d>0.3?Math.atan2(tx-G.px,tz-G.pz):G.face};
+  G.vx=0;G.vz=0;G.ix=0;G.iz=0;G.dashT=0;
+}
+/* 招式突進/擊退走獨立衝量通道：與輸入速度分開，逐幀指數衰減，
+   總位移≈衝量/衰減率（有界），不被速度上限瞬砍、也不會滑行不停。 */
+function addImpulse(x,z){
+  G.ix=clamp((G.ix||0)+x,-11,11);G.iz=clamp((G.iz||0)+z,-11,11);
 }
 /* ===== 武器專屬普攻連擊 =====
    每把武器的段數、節奏、揮劍姿勢（pose）、位移與特效形狀（fx）都不同，
@@ -622,13 +635,12 @@ function doAttack(){
   if(!blinked){
     if(st.move==="glide"){
       var side2=(stage%2===0)?1:-1;
-      G.vx+=fx*st.lunge*0.62+px2*side2*2.4;
-      G.vz+=fz*st.lunge*0.62+pz2*side2*2.4;
+      addImpulse(fx*st.lunge*0.62+px2*side2*2.4,fz*st.lunge*0.62+pz2*side2*2.4);
     }else if(st.move==="float"){
-      G.vx+=fx*st.lunge;G.vz+=fz*st.lunge;
+      addImpulse(fx*st.lunge,fz*st.lunge);
       if(G.grounded){G.vy=3.4;G.grounded=false;}
     }else{
-      G.vx+=fx*st.lunge;G.vz+=fz*st.lunge;
+      addImpulse(fx*st.lunge,fz*st.lunge);
     }
   }
   /* 遠程武器：真的發射投射物，自動瞄準鎖定的最近敵人 */

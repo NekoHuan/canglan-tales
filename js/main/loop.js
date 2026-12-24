@@ -74,6 +74,9 @@ function updateCamera(dt){
   var ultCam=(G.ultAnim>0&&ultState)?ultCamParams(ultState):null;
   if(ultCam)dist*=ultCam.distMul;                  /* 大招專屬鏡頭 */
   else if(G.dashT>0)dist*=1.1;
+  /* 鏡頭距離平滑：衝刺/大招起訖不再瞬間拉遠拉近（跳變感來源） */
+  if(G.camDistSm===undefined)G.camDistSm=dist;
+  G.camDistSm=lerp(G.camDistSm,dist,1-Math.exp(-dt*6));dist=G.camDistSm;
   var camYaw=G.camYaw+(ultCam?ultCam.yawOff:0);
   var camPitch=clamp(G.camPitch+(ultCam?ultCam.pitchOff:0),0.02,1.25);
   var cx=G.px+Math.sin(camYaw)*Math.cos(camPitch)*dist;
@@ -81,10 +84,10 @@ function updateCamera(dt){
   var cy=G.py+1.7+Math.sin(camPitch)*dist;
   cy=Math.max(cy,groundH(cx,cz)+0.7);
   /* 衝刺時鏡頭微微滯後，營造速度感；平時緊跟；大招依腳本 */
-  var follow=ultCam?ultCam.follow:(G.dashT>0?5.5:11);
+  var follow=ultCam?ultCam.follow:(G.dashT>0?7:14);
   var k=1-Math.exp(-dt*follow);
   camera.position.x=lerp(camera.position.x,cx,k);
-  camera.position.y=lerp(camera.position.y,cy,1-Math.exp(-dt*8));
+  camera.position.y=lerp(camera.position.y,cy,1-Math.exp(-dt*10));
   camera.position.z=lerp(camera.position.z,cz,k);
   if(G.shake>0){
     G.shake=Math.max(0,G.shake-dt*1.6);
@@ -104,7 +107,13 @@ function updateCamera(dt){
   }
   /* 注視點朝移動方向微偏，看得到前方路 */
   var lookAhead=G.dashT>0?1.6:0.55;
-  camera.lookAt(G.px+G.vx*0.06*lookAhead,G.py+(ultCam?ultCam.lookY:1.5),G.pz+G.vz*0.06*lookAhead);
+  /* 注視點平滑：瞬身/衝刺時鏡頭不硬切 */
+  if(!G.camLook)G.camLook={x:G.px,y:G.py+1.5,z:G.pz};
+  var lk=1-Math.exp(-dt*16);
+  G.camLook.x=lerp(G.camLook.x,G.px+G.vx*0.06*lookAhead,lk);
+  G.camLook.y=lerp(G.camLook.y,G.py+(ultCam?ultCam.lookY:1.5),lk);
+  G.camLook.z=lerp(G.camLook.z,G.pz+G.vz*0.06*lookAhead,lk);
+  camera.lookAt(G.camLook.x,G.camLook.y,G.camLook.z);
   /* 太陽跟隨玩家保持陰影清晰（方向隨晝夜循環，低角度時長影） */
   sun.position.set(G.px+sunDirVec.x*95,G.py+sunDirVec.y*95+16,G.pz+sunDirVec.z*95);
   sun.target.position.set(G.px,G.py,G.pz);

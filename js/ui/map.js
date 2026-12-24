@@ -349,7 +349,7 @@ function teleportTo(zoneId){
   G.invuln=Math.max(G.invuln,1.5);
   /* 安全圈：抵達時若有精英／Boss 在附近，先把牠們送回各自領地 */
   clearSafeArrival((pt.x+pt.dx)/2,(pt.z+pt.dz)/2);
-  camera.position.set(G.px+Math.sin(G.camYaw)*G.camDist,G.py+4,
+  G.camLook=null;G.camDistSm=undefined;camera.position.set(G.px+Math.sin(G.camYaw)*G.camDist,G.py+4,
     G.pz+Math.cos(G.camYaw)*G.camDist);
   var isNew=!G.zonesVisited[zn.id];
   G.zoneId=zn.id;

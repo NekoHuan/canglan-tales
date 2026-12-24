@@ -336,7 +336,52 @@ function hideDeathOverlay(){
 }
 
 /* ================= 委託板面板（委託／圖鑑／成就／兌換） ================= */
-var boardTab="quests";
+var boardTab="quests",boardSelId=null;
+var QUEST_DESC={kill:"原野上的魔物愈來愈不安分，擊敗牠們，讓旅人能安心通行。",
+  zoneKill:"前往指定區域巡邏，擊敗盤據在那裡的怪物。",
+  elite:"精英怪出沒，實力遠勝一般魔物，擊敗牠證明你的身手。",
+  boss:"區域霸主盤據深處，擊敗牠將大大提升冒險者的名聲。",
+  swim:"到星湖湖畔暢游一次，感受湖水的清涼。",
+  zoneEnter:"造訪不同區域，拓展你的冒險地圖。",
+  pray:"在風之神像前祈禱，接受風的祝福。"};
+function questStateLabel(q){
+  return q.state==="available"?"可接取":q.state==="active"?"進行中":
+    q.state==="done"?"可領獎":"已完成";
+}
+function questListItemHtml(q){
+  var zn=q.zone?zoneById(q.zone):null;
+  return '<button class="questItem'+(q.id===boardSelId?" sel":"")+
+    (q.state==="done"?" ready":"")+'" data-qsel="'+q.id+'">'+
+    '<span class="questItemMain"><b>'+q.text+"</b>"+
+    '<small>'+(zn?zn.icon+" "+zn.name+"・":"")+
+    (q.kind==="daily"?"每日委託":"區域委託")+"</small></span>"+
+    '<span class="questState st-'+q.state+'">'+questStateLabel(q)+"</span></button>";
+}
+function questDetailHtml(q){
+  if(!q)return '<div class="questDetailEmpty">選擇左側委託查看詳情</div>';
+  var zn=q.zone?zoneById(q.zone):null;
+  var btn=q.state==="available"
+    ?'<button class="boardBtn questAccept" data-act="accept" data-id="'+q.id+'">接取委託</button>'
+    :q.state==="active"
+    ?'<button class="boardBtn questAccept" disabled>進行中 '+q.count+" / "+q.need+"</button>"
+    :q.state==="done"
+    ?'<button class="boardBtn questAccept claim" data-act="claim" data-id="'+q.id+'">領取獎勵</button>'
+    :'<button class="boardBtn questAccept" disabled>已完成</button>';
+  var pct=q.need?Math.round(Math.min(1,q.count/q.need)*100):0;
+  return '<div class="questDetailHead"><span class="questKind">'+
+    (q.kind==="daily"?"每日委託":"區域委託")+"</span>"+
+    (zn?'<span class="questZoneTag">'+zn.icon+" "+zn.name+"</span>":"")+"</div>"+
+    '<h3 class="questTitle">'+q.text+"</h3>"+
+    '<p class="questDesc">'+(QUEST_DESC[q.event]||"完成委託，領取獎勵。")+"</p>"+
+    '<div class="questGoal"><span>目標</span><b>'+q.count+" / "+q.need+"</b></div>"+
+    '<div class="questBar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="questRewardTitle">委託獎勵</div>'+
+    '<div class="questRewards">'+
+    '<span class="rewardCell"><i>🪙</i><b>'+q.coins+'</b><small>金幣</small></span>'+
+    '<span class="rewardCell"><i>💎</i><b>'+q.gems+'</b><small>星石</small></span>'+
+    '<span class="rewardCell"><i>⛏️</i><b>'+q.ore+'</b><small>精鍛礦</small></span></div>'+
+    '<div class="questDetailFoot">'+btn+"</div>";
+}
 function questCardHtml(q){
   var zn=q.zone?zoneById(q.zone):null;
   var btn=q.state==="available"
@@ -365,10 +410,14 @@ function renderBoard(){
   var html="";
   if(boardTab==="quests"){
     var b=ensureBoard();
-    html='<h3>📋 每日委託 <small>'+b.day+"・隔日重置</small></h3>"+
-      b.daily.map(questCardHtml).join("")+
-      "<h3>🗺️ 區域委託 <small>領獎後可重複接取</small></h3>"+
-      b.regional.map(questCardHtml).join("");
+    if(!boardQuestById(boardSelId))boardSelId=b.daily[0]?b.daily[0].id:null;
+    html='<div class="questLayout"><div class="questList">'+
+      '<div class="questGroup">每日委託 <small>'+b.day+"・隔日重置</small></div>"+
+      b.daily.map(questListItemHtml).join("")+
+      '<div class="questGroup">區域委託 <small>領獎後可重複接取</small></div>'+
+      b.regional.map(questListItemHtml).join("")+
+      '</div><div class="questDetail">'+
+      questDetailHtml(boardQuestById(boardSelId))+"</div></div>";
   }else if(boardTab==="codex"){
     var entries=codexEntries();
     var got=entries.filter(function(e){return e.unlocked;}).length;
@@ -519,6 +568,8 @@ if(typeof document!=="undefined"){
     });
     var content=document.getElementById("boardContent");
     if(content)content.addEventListener("click",function(e){
+      var sel=e.target.closest?e.target.closest("button[data-qsel]"):null;
+      if(sel){boardSelId=sel.getAttribute("data-qsel");SFX.equip();renderBoard();return;}
       var btn=e.target.closest?e.target.closest("button[data-act]"):null;
       if(!btn||btn.disabled)return;
       var act=btn.getAttribute("data-act"),id=btn.getAttribute("data-id");

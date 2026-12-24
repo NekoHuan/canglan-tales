@@ -361,7 +361,12 @@ function hurtPlayer(dmg,fromX,fromZ,src){
       G.invuln=CFG.enemy.shieldInvuln;SFX.hit();updateHUD();return;
     }
   }
-  G.hp-=dmg;G.hurtT=0.35;G.invuln=CFG.enemy.hurtInvuln;hurtVigT=1;Bus.emit("player:hurt",{dmg:dmg});
+  G.hp-=dmg;G.hurtT=0.35;
+  /* 受擊擊退走衝量通道平滑推出（原本完全無擊退、或直接改座標都會跳） */
+  if(typeof addImpulse==="function"&&fromX!==undefined){
+    var kdx=G.px-fromX,kdz=G.pz-fromZ,kd=Math.hypot(kdx,kdz);
+    if(kd>0.01)addImpulse(kdx/kd*2.6,kdz/kd*2.6);
+  }G.invuln=CFG.enemy.hurtInvuln;hurtVigT=1;Bus.emit("player:hurt",{dmg:dmg});
   if(matchKind!=="even"&&G.time-_hurtMatchT>1.1){
     _hurtMatchT=G.time;
     dmgNum(new THREE.Vector3(G.px,G.py+2.75,G.pz),

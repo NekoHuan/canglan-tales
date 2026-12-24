@@ -170,7 +170,7 @@ function doChargeAttack(tier){
   var hit=false,i,a;
   switch(elem){
     case "wind": /* 交叉突進斬：雙劍交叉衝過敵陣 */
-      G.vx+=fx*(7+tier*1.5);G.vz+=fz*(7+tier*1.5);
+      addImpulse(fx*(7+tier*1.5),fz*(7+tier*1.5));
       slashArc(P,G.face,full?0x99f6e4:0x2dd4bf,1.35*fxS,0.85,1,0.3*fxD,0.5,1.9*fxS);
       slashArc(P,G.face,0xecfdf5,1.35*fxS,-0.85,-1,0.3*fxD,0.5,1.9*fxS);
       if(full){slashArc(P,G.face,0xffffff,1.7,0,1,0.42,0.55,2.2);
@@ -184,7 +184,7 @@ function doChargeAttack(tier){
       hit=chargeArc(4.6+tier*0.7,1.5,mult,"wind",9,power);
       break;
     case "fire": /* 跳劈熔岩衝擊 */
-      G.vx+=fx*6.5;G.vz+=fz*6.5;
+      addImpulse(fx*6.5,fz*6.5);
       if(G.grounded){G.vy=full?7.4:5.6;G.grounded=false;}
       flameWaveFx(G.px+fx*2.4,G.pz+fz*2.4,G.face,(3.6+tier)*fxS,4.6*fxS,0.72*fxD);
       if(full){flameWaveFx(G.px+fx*1.4,G.pz+fz*1.4,G.face-0.5,4.6,5.2,0.85);
@@ -198,7 +198,7 @@ function doChargeAttack(tier){
       hit=chargeCircle(G.px+fx*3.2,G.pz+fz*3.2,4.3+tier*0.8,mult,"fire",13,power);
       break;
     case "ice": /* 貫穿突刺凍結直線 */
-      G.vx+=fx*6;G.vz+=fz*6;
+      addImpulse(fx*6,fz*6);
       streakFx(G.px,G.py+1.35,G.pz,G.face,0xe0f2fe,full?32:26,6.5*fxS,0.5*fxD);
       if(full)for(i=-2;i<=2;i++)streakFx(G.px,G.py+1.1+Math.abs(i)*0.22,G.pz,
         G.face+i*0.1,i%2?0x7dd3fc:0xffffff,30,5.6,0.55);

@@ -651,13 +651,13 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(coreSrc.includes("testInventory"),"測試期全裝備擁有維持");
 
   /* 原神式視覺：米白奶油面板/深棕字/淺金選中/米白膠囊按鈕/圓形淺底圖示 */
-  ok(uiSrc.includes("--u-paper:linear-gradient(175deg,#ffffff,#f2f0ea)") &&
+  ok(uiSrc.includes("--u-paper:linear-gradient(175deg,rgba(255,253,247,.88)") &&
      uiSrc.includes("--u-ink:#3c3a36") && uiSrc.includes("--u-deep:#e9e7e1"),
      "淺灰白底＋白面板＋深灰字（原神背包式）");
   ok(uiSrc.includes(".item.sel{box-shadow:inset 0 0 0 2.5px #f3d27a") &&
      uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:1;width:100%"),
      "格子選中金框、詳情主按鈕全寬");
-  ok(uiSrc.includes(".item.r-legend{background:linear-gradient(180deg,#e0a83e,#b97a1e)}") &&
+  ok(uiSrc.includes(".item.r-legend{background:linear-gradient(180deg,#f2c96b,#d99a35 62%,#a96f1c)}") &&
      uiSrc.includes(".cntBadge{position:absolute;right:6px;bottom:4px"),
      "稀有度漸層格底、數量右下小字");
 
@@ -753,7 +753,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      !animSrc.includes("armR.rotation.set(-2.5-chK*0.5"),
      "蓄力：八武器專屬蓄勢姿勢、平滑入勢、滿階微震");
   ok(uiSrc.includes("介面元件系統（從零重寫")&&uiSrc.includes("background:var(--u-paper)")&&
-     uiSrc.includes("--u-panel:linear-gradient(200deg,#ffffff,#f4f2ec)")&&
+     uiSrc.includes("--u-panel:linear-gradient(200deg,rgba(255,253,247,.94)")&&
      uiSrc.includes("#shopBar,#bagBar,#forgeBar{display:none}"),
      "介面層次：淺灰白底＋白格子區＋白詳情欄、撤頂部屬性列");
   ok(moveSrc.includes("G.blink")&&atkSrc.includes("function startBlink")&&
@@ -762,8 +762,36 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   const loopSrc=readFileSync(join(root,"js/main/loop.js"),"utf8");
   ok(loopSrc.includes("Math.min(1/30,dtRaw)")&&
      moveSrc.includes("clamp(isFinite(dt)?dt:0,0,1/30)")&&
-     moveSrc.includes("stepLen>0.2")&&moveSrc.includes("(sprint?8.2:5.6)"),
+     moveSrc.includes("subN")&&moveSrc.includes("(sprint?8.2:5.6)"),
      "移動防瞬移：dt clamp 1/30、單幀位移上限0.2m、速度上限、跑速5.6/疾跑8.2");
+
+  /* 原神任務介面＋場景層次（20261225l）：委託左清單右詳情、場景底非純白 */
+  const progSrc=readFileSync(join(root,"js/progression.js"),"utf8");
+  ok(uiSrc.includes(".questLayout{display:grid;grid-template-columns:minmax(240px,38%)")&&
+     uiSrc.includes(".questItem.sel{")&&uiSrc.includes(".questDetail{")&&
+     uiSrc.includes(".rewardCell{")&&progSrc.includes("questDetailHtml")&&
+     progSrc.includes("data-qsel")&&progSrc.includes("boardSelId"),
+     "委託左清單38%+右詳情（選中高亮/獎勵格/接取鈕）");
+  ok(uiSrc.includes("repeating-linear-gradient(45deg")&&
+     uiSrc.includes("inset 0 0 140px")&&uiSrc.includes("rgba(255,253,247,.88)"),
+     "介面場景底：光暈+菱格紋+暗角、半透明面板，非純白平面");
+  /* 移動全機制（20261225l） */
+  const inputSrc=readFileSync(join(root,"js/input.js"),"utf8");
+  ok(inputSrc.includes("if(e.repeat)return")&&inputSrc.includes("!e.repeat)doDash()")&&
+     inputSrc.includes("clearAllInput")&&inputSrc.includes("visibilitychange"),
+     "輸入：Shift/Space連發守衛、失焦清輸入不卡鍵");
+  ok(atkSrc.includes("function addImpulse")&&atkSrc.includes("addImpulse(fx*st.lunge")&&
+     !atkSrc.includes("G.vx+=fx*st.lunge")&&
+     readFileSync(join(root,"js/combat/charge.js"),"utf8").includes("addImpulse(fx*")&&
+     enemiesSrc.includes("addImpulse(kdx/kd*2.6"),
+     "突進/蓄力/擊退走衝量通道，不滑出原位");
+  ok(moveSrc.includes("Math.exp(-dt*9)")&&moveSrc.includes("resolveColliders")&&
+     moveSrc.includes("coyoteT")&&moveSrc.includes("jumpBufT")&&
+     moveSrc.includes("瞬身期間不累積輸入速度"),
+     "衝量衰減有界、子步進碰撞沿牆滑、土狼時間+跳躍預輸入");
+  ok(loopSrc.includes("camDistSm")&&loopSrc.includes("camLook")&&
+     readFileSync(join(root,"js/combat/ult-weapons.js"),"utf8").includes("G.dashCd=0.45"),
+     "鏡頭距離/注視點平滑、衝刺冷卻防連續瞬移");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

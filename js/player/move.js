@@ -2,6 +2,21 @@
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 更新：玩家 ================= */
 var walkPhase=0,moveBlend=0;
+/* 碰撞推出＋沿牆滑動：消掉朝牆速度分量，不彈跳、不卡死 */
+function resolveColliders(){
+  colliders.forEach(function(c){
+    var dx=G.px-c.x,dz=G.pz-c.z,d=Math.hypot(dx,dz),min=c.r+0.42;
+    if(d>=min||G.py>=groundH(c.x,c.z)+2.2)return;
+    var nx,nz;
+    if(d>0.001){nx=dx/d;nz=dz/d;}
+    else{nx=Math.sin(G.face);nz=Math.cos(G.face);} /* 正中心：朝面朝推出 */
+    G.px=c.x+nx*min;G.pz=c.z+nz*min;
+    var vn=G.vx*nx+G.vz*nz;
+    if(vn<0){G.vx-=vn*nx;G.vz-=vn*nz;}
+    var in2=(G.ix||0)*nx+(G.iz||0)*nz;
+    if(in2<0){G.ix-=in2*nx;G.iz-=in2*nz;}
+  });
+}
 function updatePlayer(dt){
   dt=clamp(isFinite(dt)?dt:0,0,1/30); /* 單幀位移上限防瞬移 */
   var dir=G.ultAnim>0?null:inputDir();
@@ -17,10 +32,14 @@ function updatePlayer(dt){
     var bl=G.blink;bl.t+=dt;
     var bf=clamp(bl.t/bl.dur,0,1),be=bf<0.5?2*bf*bf:1-Math.pow(-2*bf+2,2)/2;
     G.px=lerp(bl.x0,bl.x1,be);G.pz=lerp(bl.z0,bl.z1,be);
-    G.py=groundH(G.px,G.pz);G.vx=0;G.vz=0;
+    if(G.grounded||G.swimming)G.py=groundH(G.px,G.pz); /* 空中瞬身不把高度瞬間拉到地面 */
+    G.face=angLerp(bl.face0,bl.face1,be);
+    G.vx=0;G.vz=0;G.ix=0;G.iz=0;
     if(bf>=1)G.blink=null;
   }
-  if(G.dashT>0){
+  if(G.blink){
+    /* 瞬身期間不累積輸入速度，結束不會突然彈出 */
+  }else if(G.dashT>0){
     /* 衝刺：爆發後衰減的速度曲線，方向鎖定 */
     G.dashT-=dt;
     var dp=1-Math.max(0,G.dashT)/G.dashTotal;
@@ -40,7 +59,7 @@ function updatePlayer(dt){
     /* 目標速度 → 以加速度趨近：起步漸快、停步滑行、轉彎畫弧 */
     var tx=dir?dir.x*topSpeed*mag:0;
     var tz=dir?dir.z*topSpeed*mag:0;
-    var accel=G.swimming?3.4:(G.grounded?(dir?7.5:8.5):2.6); /* 空中/水中控制較弱 */
+    var accel=G.swimming?3.4:(G.grounded?(dir?7.5:8.5):(dir?3.4:0.6)); /* 空中無輸入保留動量，不煞停滑落 */
     var k=1-Math.exp(-dt*accel);
     G.vx=lerp(G.vx,tx,k);
     G.vz=lerp(G.vz,tz,k);
@@ -50,10 +69,17 @@ function updatePlayer(dt){
   if(G.dashT<=0){var vCap=topSpeed*1.12,vNow=Math.hypot(G.vx,G.vz);
     if(vNow>vCap&&vNow>0){G.vx*=vCap/vNow;G.vz*=vCap/vNow;}}
   var speedNow=Math.hypot(G.vx,G.vz);
-  var stepX=G.blink?0:G.vx*dt,stepZ=G.blink?0:G.vz*dt,stepLen=Math.hypot(stepX,stepZ);
-  if(stepLen>0.2){stepX*=0.2/stepLen;stepZ*=0.2/stepLen;} /* 單幀最多 0.2m */
-  G.px+=stepX;
-  G.pz+=stepZ;
+  /* 衝量衰減：突進總位移有界（≈衝量/9），連段不會一路滑出原位 */
+  G.ix=(G.ix||0)*Math.exp(-dt*9);G.iz=(G.iz||0)*Math.exp(-dt*9);
+  if(Math.hypot(G.ix,G.iz)<0.05){G.ix=0;G.iz=0;}
+  var stepX=G.blink?0:(G.vx+G.ix)*dt,stepZ=G.blink?0:(G.vz+G.iz)*dt;
+  /* 子步進整合：掉幀/衝刺時拆成 ≤0.18m 小步逐段碰撞，
+     不再用單幀上限把位移截斷（截斷會讓速度忽快忽慢像瞬移） */
+  var stepLen=Math.hypot(stepX,stepZ),subN=Math.max(1,Math.ceil(stepLen/0.18));
+  for(var si=0;si<subN;si++){
+    G.px+=stepX/subN;G.pz+=stepZ/subN;
+    resolveColliders();
+  }
   /* 面朝移動方向，轉速隨速度調整；急轉時身體側傾（bank） */
   if(speedNow>0.55&&G.atkAnim<=0&&G.ultAnim<=0){
     var wantFace=Math.atan2(G.vx,G.vz);
@@ -87,12 +113,7 @@ function updatePlayer(dt){
   var dc=Math.hypot(G.px,G.pz);
   if(dc>CFG.world.radius-14){G.px*=(CFG.world.radius-14)/dc;G.pz*=(CFG.world.radius-14)/dc;
     if(Math.random()<dt*0.5)toast("前方是不可逾越的山脈");}
-  colliders.forEach(function(c){
-    var dx=G.px-c.x,dz=G.pz-c.z,d=Math.hypot(dx,dz),min=c.r+0.42;
-    if(d<min&&d>0.001&&G.py<groundH(c.x,c.z)+2.2){
-      G.px=c.x+dx/d*min;G.pz=c.z+dz/d*min;
-    }
-  });
+  resolveColliders();
   /* 重力 / 跳躍 / 滑翔 / 游泳（星湖水面浮力） */
   var gy=groundH(G.px,G.pz);
   var waterY=(typeof waterAt==="function")?waterAt(G.px,G.pz):null;
@@ -156,9 +177,14 @@ function updatePlayer(dt){
       burst(new THREE.Vector3(G.px,G.py+0.12,G.pz),0xffffff,7,1.4,0.35,0.24,1);
     }
   }else{
-    G.py=lerp(G.py,gy,1-Math.pow(0.00001,dt));
+    G.py=lerp(G.py,gy,1-Math.exp(-dt*(gy>G.py?20:11.5))); /* 上坡緊貼不陷地、下坡平滑 */
     if(gy<G.py-1.6){G.grounded=false;G.vy=0;} /* 走下懸崖 */
   }
+  /* 土狼時間＋跳躍預輸入：邊緣晚按/落地前先按都不吃跳 */
+  G.coyoteT=G.grounded?0.12:Math.max(0,(G.coyoteT||0)-dt);
+  if(G.jumpBufT>0){G.jumpBufT-=dt;
+    if(G.grounded&&G.jumpBufT>0){G.jumpBufT=0;doJump();}}
+  G.dashCd=Math.max(0,(G.dashCd||0)-dt);
   /* 計時器 */
   G.atkCd=Math.max(0,G.atkCd-dt);
   if(G.atkBuffered&&G.atkCd<=0){G.atkBuffered=false;doAttack();}

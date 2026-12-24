@@ -3,8 +3,8 @@
    右側詳情欄、貨幣小膠囊。七介面共用；規範見 DESIGN.md。 */
 :root{
   --u-deep:#e9e7e1;--u-deep2:#dcd9d1;--u-cream:#3c3a36;--u-gold:#b08d4f;--u-gold2:#8a6d2f;
-  --u-ink:#3c3a36;--u-ink2:#7d7a72;--u-paper:linear-gradient(175deg,#ffffff,#f2f0ea);
-  --u-panel:linear-gradient(200deg,#ffffff,#f4f2ec);
+  --u-ink:#3c3a36;--u-ink2:#7d7a72;--u-paper:linear-gradient(175deg,rgba(255,253,247,.88),rgba(244,239,228,.82));
+  --u-panel:linear-gradient(200deg,rgba(255,253,247,.94),rgba(238,231,216,.90));
   --u-line:rgba(176,141,79,.4);--u-radius:10px;
   --u-font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
   --u-serif:"Noto Serif TC","Songti TC",serif;
@@ -16,9 +16,14 @@
 #shopInner,#bagInner,#forgeInner,#growInner,#settingsInner,#boardInner,#mapInner{
   width:100%;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;
   background:
-    radial-gradient(ellipse 90% 70% at 50% 30%,rgba(255,255,255,.85),transparent 65%),
-    linear-gradient(165deg,#f0eee8,var(--u-deep) 55%,var(--u-deep2));
-  box-shadow:inset 0 0 0 1px rgba(176,141,79,.3);
+    radial-gradient(ellipse 90% 70% at 50% 26%,rgba(255,252,240,.95),transparent 62%),
+    radial-gradient(ellipse 55% 45% at 12% 88%,rgba(176,141,79,.20),transparent 70%),
+    radial-gradient(ellipse 50% 42% at 90% 12%,rgba(120,150,160,.16),transparent 70%),
+    repeating-linear-gradient(45deg,rgba(176,141,79,.045) 0 1px,transparent 1px 26px),
+    repeating-linear-gradient(-45deg,rgba(176,141,79,.045) 0 1px,transparent 1px 26px),
+    linear-gradient(165deg,#f1ecdf,var(--u-deep) 52%,#d6cdb8);
+  box-shadow:inset 0 0 0 1px rgba(176,141,79,.35),
+    inset 0 0 140px rgba(84,68,40,.38),inset 0 -60px 90px rgba(84,68,40,.18);
   padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body.forced-land #shopInner,body.forced-land #bagInner,body.forced-land #forgeInner,
@@ -72,22 +77,22 @@ body.forced-land #mapInner{
   scrollbar-color:rgba(201,164,92,.65) transparent;align-content:start;
   display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:11px;padding:18px;
   background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);
-  box-shadow:0 10px 28px rgba(90,85,70,.22),inset 0 0 0 1px rgba(176,141,79,.35)}
+  box-shadow:0 16px 38px rgba(84,68,40,.30),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(176,141,79,.4)}
 #shopList.dragging,#bagList.dragging,#forgeList.dragging{cursor:grabbing}
 /* 方形格子：圖示置中、稀有度漸層底、數量右下小字、名稱只在詳情 */
-.item{position:relative;aspect-ratio:1/1;width:100%;padding:7px;border:0;border-radius:8px;
+.item{position:relative;aspect-ratio:1/1;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -14px 18px rgba(0,0,0,.18),0 3px 9px rgba(84,68,40,.28);width:100%;padding:7px;border:0;border-radius:8px;
   display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;
-  box-shadow:0 3px 9px rgba(84,68,40,.28)}
+}
 .item .info{display:none}
 .item .icon{width:74%;height:74%;display:flex;align-items:center;justify-content:center;
   border-radius:6px;background:transparent!important;overflow:hidden}
 .item .icon svg{width:100%;height:100%}
 .item .icon.matIcon{font-size:40px;line-height:1}
 .icon img.thumb,.wpSlot img.thumb{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
-.item.r-common{background:linear-gradient(180deg,#9aa0a6,#6f757c)}
-.item.r-rare{background:linear-gradient(180deg,#5b8dd9,#38619e)}
-.item.r-epic{background:linear-gradient(180deg,#a06bd6,#6d439e)}
-.item.r-legend{background:linear-gradient(180deg,#e0a83e,#b97a1e)}
+.item.r-common{background:linear-gradient(180deg,#b8bcc0,#7d838a 62%,#5f666e)}
+.item.r-rare{background:linear-gradient(180deg,#7fb0e8,#4472b8 62%,#2f5290)}
+.item.r-epic{background:linear-gradient(180deg,#c09ae8,#8a5cc0 62%,#5f3d94)}
+.item.r-legend{background:linear-gradient(180deg,#f2c96b,#d99a35 62%,#a96f1c)}
 .item.sel{box-shadow:inset 0 0 0 2.5px #f3d27a,0 5px 16px rgba(0,0,0,.4)}
 @media(hover:hover){.item:hover{transform:translateY(-1px)}}
 .item .cntBadge{position:absolute;right:6px;bottom:4px;font-size:12px;font-weight:800;color:#fff;
@@ -98,7 +103,11 @@ body.forced-land #mapInner{
 /* ===== 詳情欄 ===== */
 #shopDetail,#bagDetail,#forgeDetail{grid-area:detail;min-width:0;min-height:0;display:flex;
   flex-direction:column;background:var(--u-panel);border-radius:var(--u-radius);color:var(--u-cream);
-  box-shadow:inset 0 0 0 1px rgba(176,141,79,.35),0 10px 28px rgba(90,85,70,.22)}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(176,141,79,.4),0 16px 38px rgba(84,68,40,.30)}
+#shopDetail,#bagDetail,#forgeDetail{position:relative}
+#shopDetail::before,#bagDetail::before,#forgeDetail::before{content:"";position:absolute;
+  left:14px;right:14px;top:0;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--u-gold),transparent)}
 #detailScroll,#bagDetailScroll,#forgeDetailScroll{flex:1 1 auto;min-height:0;overflow-y:auto;
   overscroll-behavior:contain;touch-action:none;cursor:grab;scrollbar-width:thin;padding:16px 16px 10px}
 .dName{font-family:var(--u-serif);font-size:21px;font-weight:700;letter-spacing:.06em;color:var(--u-ink)}
@@ -127,7 +136,7 @@ body.forced-land #mapInner{
 .buyBtn.unequip{background:rgba(60,58,54,.12);color:var(--u-ink)}
 /* 預覽大圖：置中、保持比例 */
 .weaponPreview{position:relative;flex:none;overflow:hidden;border-radius:12px;
-  background:radial-gradient(circle at 50% 42%,#ffffff,#e6e2d8 72%);
+  background:radial-gradient(circle at 50% 38%,#fffdf6,#e9e0ca 58%,#d8cbae 100%);
   border:1px solid rgba(176,141,79,.35)}
 .weaponPreview.dPreview{width:min(216px,74%);aspect-ratio:1/1;margin:2px auto 14px}
 .weaponPreview .wpHalo{position:absolute;inset:6%;border-radius:50%;
@@ -170,7 +179,7 @@ body.forced-land #mapInner{
   background:#4d7c4d;color:#fff;font-size:10px;line-height:16px;text-align:center}
 #growMain{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:none;
   background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);padding:18px;
-  box-shadow:0 10px 28px rgba(90,85,70,.22),inset 0 0 0 1px rgba(176,141,79,.35);scrollbar-width:thin}
+  box-shadow:0 16px 38px rgba(84,68,40,.30),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(176,141,79,.4);scrollbar-width:thin}
 .growHero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .growHero .weaponPreview{width:200px;aspect-ratio:1/1}
 .growHeroInfo{flex:1;min-width:220px}
@@ -205,7 +214,7 @@ body.forced-land #mapInner{
 #settingsNav .navHint{display:none}
 #settingsMain{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:none;
   background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);padding:10px 24px 22px;
-  box-shadow:0 10px 28px rgba(90,85,70,.22),inset 0 0 0 1px rgba(176,141,79,.35);scrollbar-width:thin}
+  box-shadow:0 16px 38px rgba(84,68,40,.30),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(176,141,79,.4);scrollbar-width:thin}
 .setRow{display:flex;align-items:center;gap:18px;padding:13px 2px;
   border-bottom:1px solid rgba(176,141,79,.22)}
 .setRow .oriLabel{flex:none;width:168px;font-size:14.5px;font-weight:800;letter-spacing:.06em}
@@ -232,8 +241,8 @@ body.forced-land #mapInner{
   font-size:13.5px;font-weight:800;cursor:pointer}
 #boardTabs button.on{background:#ffffff;color:var(--u-ink);box-shadow:inset 0 0 0 1.5px var(--u-gold)}
 #boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:none;
-  margin:12px 18px 18px;background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);
-  padding:16px;box-shadow:0 10px 28px rgba(90,85,70,.22),inset 0 0 0 1px rgba(176,141,79,.35);scrollbar-width:thin}
+  margin:12px 18px 18px;background:linear-gradient(175deg,rgba(255,253,247,.55),rgba(244,239,228,.45));
+  color:var(--u-ink);border-radius:var(--u-radius);padding:14px;box-shadow:0 16px 38px rgba(84,68,40,.30),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(176,141,79,.4);scrollbar-width:thin}
 .boardCard{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.8);
   border:1px solid rgba(176,141,79,.35);border-radius:12px;padding:13px 16px;margin-bottom:10px}
 .boardCardMain{flex:1;min-width:0}
@@ -290,6 +299,73 @@ body.forced-land #mapInner{
 #fbText{min-height:118px;resize:vertical;line-height:1.7}
 #fbActions{display:flex;gap:10px;margin-top:15px}
 #fbStatus{font-size:13px;color:var(--u-ink2);margin-top:10px;min-height:18px}
+
+/* ===== 委託：左清單（38%）＋右詳情（原神任務介面版面） ===== */
+.questLayout{display:grid;grid-template-columns:minmax(240px,38%) minmax(0,1fr);
+  gap:14px;height:100%;min-height:0}
+.questList{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+  padding:6px 4px 10px;scrollbar-width:thin}
+.questGroup{font-family:var(--u-serif);font-size:14px;font-weight:700;letter-spacing:.12em;
+  color:#6d5a33;padding:12px 8px 7px;display:flex;align-items:baseline;gap:8px}
+.questGroup::after{content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,var(--u-line),transparent)}
+.questGroup small{font-family:var(--u-font);font-size:11px;color:var(--u-ink2);letter-spacing:.04em}
+.questItem{width:100%;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;
+  font-family:inherit;color:var(--u-ink);border:1px solid transparent;border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,253,247,.65),rgba(246,241,230,.5));
+  padding:12px 14px;margin-bottom:7px;position:relative}
+.questItem:hover{background:linear-gradient(180deg,rgba(255,253,247,.92),rgba(246,241,230,.8))}
+.questItem.sel{background:linear-gradient(180deg,#4a4234,#37301f);color:#f5edd8;
+  box-shadow:0 8px 20px rgba(60,48,24,.4),inset 0 1px 0 rgba(255,240,200,.25)}
+.questItem.sel::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;
+  border-radius:3px;background:linear-gradient(180deg,var(--u-gold2),var(--u-gold))}
+.questItemMain{flex:1;min-width:0}
+.questItemMain b{display:block;font-size:14.5px;font-weight:800;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.questItemMain small{display:block;font-size:11.5px;opacity:.72;margin-top:3px}
+.questState{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;
+  background:rgba(176,141,79,.18);color:#8a6d2f}
+.questItem.sel .questState{background:rgba(232,207,150,.22);color:#e8cf96}
+.questState.st-done{background:rgba(93,122,66,.22);color:#4d6b38}
+.questDetail{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+  display:flex;flex-direction:column;position:relative;border-radius:var(--u-radius);
+  padding:24px 28px 20px;color:var(--u-ink);
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 0%,rgba(232,207,150,.4),transparent 70%),
+    linear-gradient(200deg,rgba(255,253,247,.96),rgba(238,231,216,.92));
+  box-shadow:0 16px 38px rgba(84,68,40,.30),inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 0 0 1px rgba(176,141,79,.45)}
+.questDetail::before{content:"";position:absolute;left:18px;right:18px;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--u-gold),transparent)}
+.questDetailHead{display:flex;gap:8px;align-items:center}
+.questKind,.questZoneTag{font-size:11.5px;font-weight:800;letter-spacing:.1em;border-radius:999px;
+  padding:3px 12px;background:rgba(176,141,79,.2);color:#7a5c22}
+.questTitle{font-family:var(--u-serif);font-size:26px;font-weight:700;letter-spacing:.05em;
+  margin:14px 0 0;line-height:1.35}
+.questDesc{font-size:14.5px;line-height:1.85;color:#5d5648;margin:12px 0 0;max-width:560px}
+.questGoal{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;
+  font-size:13px;color:var(--u-ink2);letter-spacing:.1em}
+.questGoal b{font-size:17px;color:var(--u-ink);font-variant-numeric:tabular-nums}
+.questBar{height:6px;border-radius:6px;background:rgba(120,105,75,.22);margin-top:7px;overflow:hidden}
+.questBar i{display:block;height:100%;border-radius:6px;
+  background:linear-gradient(90deg,var(--u-gold),#d9b96a)}
+.questRewardTitle{margin-top:24px;font-size:13px;font-weight:800;letter-spacing:.14em;color:#6d5a33}
+.questRewards{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.rewardCell{width:92px;padding:12px 6px 9px;text-align:center;border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,253,247,.95),rgba(240,233,216,.9));
+  box-shadow:inset 0 0 0 1px rgba(176,141,79,.4),0 4px 12px rgba(84,68,40,.16)}
+.rewardCell i{display:block;font-size:26px;font-style:normal;line-height:1.15}
+.rewardCell b{display:block;font-size:16px;margin-top:4px;font-variant-numeric:tabular-nums}
+.rewardCell small{display:block;font-size:11px;color:var(--u-ink2);margin-top:2px}
+.questDetailFoot{margin-top:auto;padding-top:26px;display:flex;justify-content:flex-end}
+.questAccept{flex:none;width:auto;min-width:210px;padding:13px 34px;font-size:15.5px}
+.questAccept.claim{background:linear-gradient(180deg,#7d9b5a,#5d7a42)}
+.questDetailEmpty{margin:auto;color:var(--u-ink2);font-size:14px}
+@media(max-height:450px){
+  .questDetail{padding:14px 20px 12px}.questTitle{font-size:20px}
+  .questDesc{font-size:13px;line-height:1.6}.questItem{padding:8px 12px}
+  .rewardCell{width:76px;padding:8px 4px 6px}.rewardCell i{font-size:20px}
+}
 /* 矮高度橫式壓縮 */
 @media(max-height:450px){
   #shopHead,#bagHead,#forgeHead,#growHead,#settingsHead,#boardHead,#mapHead{padding:9px 16px 7px}

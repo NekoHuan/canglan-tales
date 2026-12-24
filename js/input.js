@@ -29,7 +29,8 @@ addEventListener("keydown",function(e){
   if(e.code==="KeyF"&&!e.repeat&&npcDialogNpc){closeNpcDialog();return;}
   if(anyMenuOpen())return;
   keys[e.code]=true;
-  if(e.code==="Space"){e.preventDefault();if(G.playing)doJump();else startButtonAction();}
+  if(e.code==="Space"){e.preventDefault();if(e.repeat)return; /* 按住連發不重複跳/滑翔切換 */
+    if(G.playing)doJump();else startButtonAction();}
   if(e.code==="KeyJ"&&!e.repeat){doAttack();holdAttack.active=true;holdAttack.source="key";}
   if(e.code==="KeyE"&&!e.repeat)doSkill();
   if(e.code==="KeyQ"&&!e.repeat)doUlt();
@@ -40,10 +41,16 @@ addEventListener("keydown",function(e){
     else prayAtStatue();
   }
   if(e.code==="Escape"&&npcDialogNpc)closeNpcDialog();
-  if(e.code==="ShiftLeft"||e.code==="ShiftRight")doDash();
+  if((e.code==="ShiftLeft"||e.code==="ShiftRight")&&!e.repeat)doDash(); /* 按住 Shift 疾跑，連發不連續衝刺瞬移 */
   if(e.code==="Enter"&&!G.playing)startButtonAction();
 });
 addEventListener("keyup",function(e){keys[e.code]=false;if(e.code==="KeyJ"&&holdAttack.source==="key"){holdAttack.active=false;holdAttack.source=null;}});
+/* 失焦/切分頁清輸入：按鍵卡住會讓角色自己一直跑/轉視角 */
+function clearAllInput(){keys={};joy.active=false;joy.x=0;joy.y=0;
+  var k=$("joyKnob");if(k)k.style.transform="translate(-50%,-50%)";
+  if(holdAttack.source==="key"){holdAttack.active=false;holdAttack.source=null;}}
+addEventListener("blur",clearAllInput);
+document.addEventListener("visibilitychange",function(){if(document.hidden)clearAllInput();});
 function bindBtn(id,fn){
   var el=$(id);
   el.addEventListener("pointerdown",function(e){e.preventDefault();e.stopPropagation();audio();fn();});
