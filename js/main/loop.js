@@ -27,13 +27,13 @@ function updateCamera(dt){
     hero.hips.rotation.set(0,0.04,0);
     hero.torso.rotation.set(Math.sin(G.time*2.3)*0.02,-0.06,0);
     hero.head.rotation.set(0,Math.sin(G.time*0.7)*0.08,Math.sin(G.time*0.9)*0.04);
-    hero.armR.rotation.set(-0.08+Math.sin(G.time*2.3)*0.02,0,0.12);
-    hero.foreR.rotation.x=-0.28;
-    hero.armL.rotation.set(-0.08+Math.sin(G.time*2.3+0.7)*0.02,0,-0.12);
-    hero.foreL.rotation.x=-0.28;
+    /* 無武器預覽：雙臂自然垂放、前臂只微彎，不握拳舉手 */
+    hero.armR.rotation.set(-0.03+Math.sin(G.time*2.3)*0.015,0,0.10);
+    hero.foreR.rotation.x=-0.10;
+    hero.armL.rotation.set(-0.03+Math.sin(G.time*2.3+0.7)*0.015,0,-0.10);
+    hero.foreL.rotation.x=-0.10;
     hero.legL.rotation.set(0,0,-0.05);hero.shinL.rotation.x=0.02;
     hero.legR.rotation.set(0,0,0.05);hero.shinR.rotation.x=0.02;
-    hero.weaponR.rotation.set(1.05,0.18,-0.08);
     hero.tails[0].rotation.x=0.25+Math.sin(G.time*3)*0.08;
     hero.tails[1].rotation.x=0.25+Math.cos(G.time*2.6)*0.08;
     hero.cape.rotation.x=0.2+Math.sin(G.time*2.4)*0.07;

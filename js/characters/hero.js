@@ -254,6 +254,9 @@ function buildHero(){
     weaponR.scale.setScalar(s);weaponL.scale.setScalar(s);
     orbFloat.scale.setScalar(on?(WEAPON_VRM.orb.scale):1);
   }
+  /* 選角預覽只看人：武器根節點（含法器/刀鞘及其發光材質）全隱藏；
+     切換角色/武器時 setWeaponType 仍尊重此旗標，離開選角才還原。 */
+  var weaponsHidden=false;
   function setWeaponType(type){
     curWeaponType=type||"daggers";
     applyWeaponScale();
@@ -264,6 +267,9 @@ function buildHero(){
     });
     scabbard.visible=(curWeaponType==="katana");
     if(bowArrow)bowArrow.visible=false;
+    weaponR.visible=!weaponsHidden;
+    weaponL.visible=!weaponsHidden;
+    if(weaponsHidden){orbFloat.visible=false;scabbard.visible=false;}
   }
 
   var accGroups={};
@@ -381,6 +387,7 @@ function buildHero(){
     /* proxy 樞紐世界旋轉需先以目前姿勢建立參考；retarget 內部
        以 A-pose 與 proxy 目前旋轉為參考，選角/待機姿勢接近中立 */
     vrmRetarget=createVrmRetarget(model,rig,group);
+    if(vrmRetarget.setFist)vrmRetarget.setFist(!weaponsHidden);
     /* 武器逐把縮放至合理尺寸（見 WEAPON_VRM） */
     applyWeaponScale();
     setProxyVisible(false);
@@ -481,6 +488,11 @@ function buildHero(){
     weaponModels:weaponModels,accGroups:accGroups,glider:glider,
     weaponType:function(){return curWeaponType;},
     setWeaponVisual:function(v,type){setWeaponType(type);},
+    setWeaponsHidden:function(hidden){
+      weaponsHidden=!!hidden;
+      setWeaponType(curWeaponType);
+      if(vrmRetarget&&vrmRetarget.setFist)vrmRetarget.setFist(!weaponsHidden);
+    },
     setCloakVisual:function(v){
       if(!rig)return;
       recolorPanel(rig.cloak,0.62,v.top,v.bot);

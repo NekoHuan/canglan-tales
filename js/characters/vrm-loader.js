@@ -236,6 +236,7 @@ function createVrmRetarget(model,proxy,heroGroup){
      變雙臂舉起（2026-12-24 星曜截圖）；握拳同理會過捲。 */
   if(!model._posePrepared){
     model._posePrepared=true;
+    model._fingerPoses=[];
     /* A-pose 參考：上臂由 T-pose 放下約 64°，前臂微彎 */
     if(b.leftUpperArm)b.leftUpperArm.rotation.z+=1.12;
     if(b.rightUpperArm)b.rightUpperArm.rotation.z-=1.12;
@@ -249,15 +250,25 @@ function createVrmRetarget(model,proxy,heroGroup){
         [[f+"Proximal",1.18],[f+"Intermediate",1.28],[f+"Distal",0.85]]
         .forEach(function(seg){
           var bone=b[sd[0]+seg[0]];
-          if(bone)bone.quaternion.multiply(new THREE.Quaternion()
-            .setFromEuler(new THREE.Euler(0,sd[1]*seg[1],0)));
+          if(bone){
+            var rest=bone.quaternion.clone();
+            bone.quaternion.multiply(new THREE.Quaternion()
+              .setFromEuler(new THREE.Euler(0,sd[1]*seg[1],0)));
+            model._fingerPoses.push({bone:bone,rest:rest,
+              fist:bone.quaternion.clone()});
+          }
         });
       });
       [["ThumbProximal",0.62],["ThumbIntermediate",0.72],
        ["ThumbDistal",0.45]].forEach(function(seg){
         var bone=b[sd[0]+seg[0]];
-        if(bone)bone.quaternion.multiply(new THREE.Quaternion()
-          .setFromEuler(new THREE.Euler(0,sd[1]*seg[1],0)));
+        if(bone){
+          var rest=bone.quaternion.clone();
+          bone.quaternion.multiply(new THREE.Quaternion()
+            .setFromEuler(new THREE.Euler(0,sd[1]*seg[1],0)));
+          model._fingerPoses.push({bone:bone,rest:rest,
+            fist:bone.quaternion.clone()});
+        }
       });
     });
   }
@@ -299,6 +310,12 @@ function createVrmRetarget(model,proxy,heroGroup){
   var restHipsPos=model.restHips?model.restHips.clone():null;
   var blinkT=0;
   return {
+    /* 選角無武器時手指自然微彎（rest->fist 15%），進世界恢復握拳 */
+    setFist:function(on){
+      (model._fingerPoses||[]).forEach(function(p){
+        p.bone.quaternion.copy(p.rest).slerp(p.fist,on?1:0.15);
+      });
+    },
     /* attachments: [{obj,bone,proxy,offset(Vector3|null=貼骨),localQuat}] */
     update:function(dt,attachments){
       heroGroup.getWorldQuaternion(invGroup);invGroup.invert();

@@ -519,6 +519,17 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   const cs = readFileSync(join(root, "js/main/charselect.js"), "utf8");
   ok(cs.includes("confirmCharacterAndNickname") && !cs.includes("openNickname"),
      "一顆按鈕確認角色＋暱稱進遊戲");
+  /* 選角只看人：武器/刀鞘隱藏、手指放鬆，離開選角恢復 */
+  const heroSrc = readFileSync(join(root, "js/characters/hero.js"), "utf8");
+  const vrmSrc = readFileSync(join(root, "js/characters/vrm-loader.js"), "utf8");
+  ok(cs.includes("hero.setWeaponsHidden(true)") &&
+     (cs.match(/hero\.setWeaponsHidden\(false\)/g) || []).length >= 2,
+     "選角隱藏武器、取消/進世界恢復");
+  ok(heroSrc.includes("weaponR.visible=!weaponsHidden") &&
+     heroSrc.includes("orbFloat.visible=false;scabbard.visible=false"),
+     "武器根節點與刀鞘/法器一併隱藏");
+  ok(vrmSrc.includes("setFist:function") && vrmSrc.includes("on?1:0.15"),
+     "選角手指自然微彎、進世界恢復握拳");
   /* 臉部框架：獨立幾何五官，不再整張臉貼圖 */
   const hum = readFileSync(join(root, "js/characters/humanoid.js"), "utf8");
   ok(hum.includes("function humFaceParts") && hum.includes("function humEye"),

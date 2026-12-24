@@ -230,6 +230,7 @@ function openCharacterSelect(mode){
       ?sanitizeNickname(G.nickname):pendingNickname;
     updateCharNickCount();
   }
+  hero.setWeaponsHidden(true); /* 選角只看人，不顯示武器/刀鞘 */
   hideWorldForSelect();   /* 背景換主題場景，不顯示遊戲地圖 */
   $("card").style.display="none";
   $("charSelect").classList.add("open");
@@ -243,6 +244,7 @@ function closeCharacterSelect(restore){
     updateHUD();
   }
   selectOpen=false;nicknameOpen=false;previewDrag=null;
+  hero.setWeaponsHidden(false);
   document.body.classList.remove("selecting");
   restoreWorldAfterSelect();
   $("charSelect").classList.remove("open");
@@ -267,6 +269,7 @@ function confirmCharacterAndNickname(){
   var a=document.activeElement;
   if(a&&a.blur)a.blur();
   selectOpen=false;nicknameOpen=false;
+  hero.setWeaponsHidden(false); /* 進世界恢復武器與握拳 */
   document.body.classList.remove("selecting");
   restoreWorldAfterSelect();
   $("charSelect").classList.remove("open");
