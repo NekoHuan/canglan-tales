@@ -61,6 +61,57 @@ var viewW=innerWidth,viewH=innerHeight;
 /* 遊戲永遠固定橫式：桌機寬螢幕本來就是橫式、不旋轉；
    只有手機直式容器才把舞台旋轉 90 度強制橫式。 */
 var forcedLand=false;
+/* ===== 全螢幕（2026-12-24 使用者要求：手機不要看到網頁列）=====
+   Android/桌機：requestFullscreen 必須在使用者手勢內呼叫
+   （進入世界按鈕、設定全螢幕按鈕），成功後再鎖橫屏
+   （orientation.lock 在 Android Chrome 需先全螢幕）。
+   iOS Safari 不支援元素全螢幕 API：靜默略過、不報錯，
+   改靠 manifest/apple-mobile-web-app-capable 加入主畫面後
+   全螢幕開啟。已是全螢幕/主畫面模式就不重複請求。 */
+function isFullscreen(){
+  return !!(document.fullscreenElement||document.webkitFullscreenElement);
+}
+function isStandalone(){
+  return isFullscreen()||
+    (window.matchMedia&&window.matchMedia("(display-mode: fullscreen)").matches)||
+    (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||
+    navigator.standalone===true;
+}
+function lockLandscape(){
+  try{
+    if(screen.orientation&&screen.orientation.lock){
+      var p=screen.orientation.lock("landscape");
+      if(p&&p.catch)p.catch(function(){});
+    }
+  }catch(e){}
+}
+function tryFullscreen(){
+  if(isStandalone()){lockLandscape();return;}
+  var el=document.documentElement;
+  var req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req)return; /* iOS Safari：無此 API，靠加入主畫面 */
+  try{
+    var p=req.call(el);
+    if(p&&p.then)p.then(lockLandscape).catch(function(){});
+    else lockLandscape();
+  }catch(e){}
+}
+function toggleFullscreen(){
+  if(isFullscreen()){
+    var exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit){try{var p=exit.call(document);if(p&&p.catch)p.catch(function(){});}catch(e){}}
+  }else tryFullscreen();
+}
+function refreshFullscreenBtn(){
+  var btn=$("fullscreenBtn");if(!btn)return;
+  btn.textContent=isFullscreen()?"離開全螢幕":"進入全螢幕";
+}
+document.addEventListener("fullscreenchange",function(){
+  refreshFullscreenBtn();applyLayout();
+});
+document.addEventListener("webkitfullscreenchange",function(){
+  refreshFullscreenBtn();applyLayout();
+});
 function applyLayout(){
   var vw=innerWidth,vh=innerHeight;
   var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;

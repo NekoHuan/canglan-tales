@@ -209,6 +209,28 @@ function updateAmbient(dt){
         0x5eead4,1,0.35,1.15,0.3,2.4);
   }
 }
+/* ===== 武器收納（原神式，2026-12-24 使用者要求）=====
+   世界中平常不拿武器（隱藏武器+刀鞘、手指放鬆、待機手臂
+   自然垂放）；普攻/蓄力/戰技/大招/終結時才出現，動作結束
+   約 2.5 秒後自動收起。切換武器短暫顯示約 1.6 秒。
+   選角/主畫面/死亡一律收納。介面開啟時主迴圈提早 return，
+   計時凍結，關閉介面後切換武器會被偵測到並短暫顯示。 */
+var weaponStowT=0,weaponStowPrevType=hero.weaponType();
+function updateWeaponStow(dt){
+  var wt=hero.weaponType();
+  if(wt!==weaponStowPrevType){
+    weaponStowPrevType=wt;
+    if(G.playing&&!G.over)weaponStowT=Math.max(weaponStowT,1.6);
+  }
+  var combat=G.playing&&!G.over&&(G.atkAnim>0||G.skillAnim>0||
+    G.ultAnim>0||(typeof chargeState!=="undefined"&&chargeState.active)||
+    (typeof finisherState!=="undefined"&&!!finisherState));
+  if(combat)weaponStowT=2.5;
+  else weaponStowT=Math.max(0,weaponStowT-dt);
+  var show=combat||weaponStowT>0;
+  if(typeof selectOpen!=="undefined"&&selectOpen)show=false;
+  if(hero.weaponsHidden()===show)hero.setWeaponsHidden(!show);
+}
 var lastT=performance.now(),mmT=0,frameNo=0,fpsAcc=0,fpsN=0,fpsCool=0,saveT=0,playT=0,slowFrames=0;
 function loop(now){
   requestAnimationFrame(loop);
@@ -255,6 +277,7 @@ function loop(now){
       1-Math.exp(-dt*(tsTarget<1?26:9)));   /* 進入快、回復緩 */
     dt*=G.timeScale;
     G.time+=dt;
+    updateWeaponStow(dtRaw); /* 攻擊輸入已在幀間設定，先亮武器再跑動畫 */
     var wdt=dt;
     if(G.playing&&!G.over){
       updateCharge(dt);

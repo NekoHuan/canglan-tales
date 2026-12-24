@@ -269,7 +269,7 @@ function confirmCharacterAndNickname(){
   var a=document.activeElement;
   if(a&&a.blur)a.blur();
   selectOpen=false;nicknameOpen=false;
-  hero.setWeaponsHidden(false); /* 進世界恢復武器與握拳 */
+  hero.setWeaponsHidden(false); /* 進世界交給武器收納：平常不拿、攻擊才出現 */
   document.body.classList.remove("selecting");
   restoreWorldAfterSelect();
   $("charSelect").classList.remove("open");

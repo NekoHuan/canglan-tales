@@ -445,6 +445,11 @@ $("muteBar").addEventListener("click",function(e){
   if(!AUDIO_CFG.muted)SFX.pickup();
 });
 refreshAudioUI();
+$("fullscreenBtn").addEventListener("click",function(){
+  toggleFullscreen();SFX.equip();
+  setTimeout(refreshFullscreenBtn,350);
+});
+refreshFullscreenBtn();
 $("diffBar").addEventListener("click",function(e){
   var btn=e.target.closest?e.target.closest("button[data-diff]"):null;
   if(btn)setDifficulty(parseInt(btn.getAttribute("data-diff"),10));

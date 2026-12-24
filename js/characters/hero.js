@@ -493,6 +493,7 @@ function buildHero(){
       setWeaponType(curWeaponType);
       if(vrmRetarget&&vrmRetarget.setFist)vrmRetarget.setFist(!weaponsHidden);
     },
+    weaponsHidden:function(){return weaponsHidden;},
     setCloakVisual:function(v){
       if(!rig)return;
       recolorPanel(rig.cloak,0.62,v.top,v.bot);

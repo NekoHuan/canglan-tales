@@ -95,14 +95,23 @@ function animateHero(dt){
      左手放鬆、雙腿微前後站，呼吸帶動劍尖輕晃；跑起來才切換成擺臂跑姿。
      收招混合的目標就是這個姿勢，所以不會再跳回「拿木棒」的預設樣子。 */
   var idleW=(G.grounded&&!dashing)?clamp(1-runAmp*1.7,0,1):0;
-  hero.armL.rotation.set(lerp(-swing*0.82,0.14+Math.sin(t*2.3+0.7)*0.035,idleW),0,
-    lerp(0.17+run*0.1,0.34,idleW));
-  hero.armR.rotation.set(lerp(swing*0.82-0.22,-0.38+Math.sin(t*2.3)*0.03,idleW),0,
-    lerp(-0.17-run*0.1,-0.14,idleW));
-  hero.foreL.rotation.x=lerp(-0.35-runAmp*0.75+Math.max(0,Math.sin(ph))*0.3*runAmp,-0.58,idleW);
-  hero.foreR.rotation.x=lerp(-0.5-runAmp*0.42+Math.max(0,-Math.sin(ph))*0.25*runAmp,-0.62,idleW);
-  hero.torso.rotation.y+=idleW*-0.2;
-  hero.hips.rotation.y+=idleW*0.13;
+  /* 武器收納時待機改自然站姿：雙臂垂放微彎、不側身備戰，
+     stowBlend 平滑過渡，拔武器/收武器手臂不跳格 */
+  var stowTarget=(hero.weaponsHidden&&hero.weaponsHidden())?1:0;
+  hero._stowBlend=lerp(hero._stowBlend||0,stowTarget,1-Math.exp(-dt*7));
+  var stowB=hero._stowBlend;
+  hero.armL.rotation.set(lerp(-swing*0.82,
+    lerp(0.14,0.04,stowB)+Math.sin(t*2.3+0.7)*0.035,idleW),0,
+    lerp(0.17+run*0.1,lerp(0.34,0.13,stowB),idleW));
+  hero.armR.rotation.set(lerp(swing*0.82-0.22,
+    lerp(-0.38,0.04,stowB)+Math.sin(t*2.3)*0.03,idleW),0,
+    lerp(-0.17-run*0.1,lerp(-0.14,-0.13,stowB),idleW));
+  hero.foreL.rotation.x=lerp(-0.35-runAmp*0.75+Math.max(0,Math.sin(ph))*0.3*runAmp,
+    lerp(-0.58,-0.18,stowB),idleW);
+  hero.foreR.rotation.x=lerp(-0.5-runAmp*0.42+Math.max(0,-Math.sin(ph))*0.25*runAmp,
+    lerp(-0.62,-0.18,stowB),idleW);
+  hero.torso.rotation.y+=idleW*-0.2*(1-stowB);
+  hero.hips.rotation.y+=idleW*0.13*(1-stowB);
   hero.hips.position.y-=idleW*0.035;
   hero.legL.rotation.x+=idleW*0.16;hero.shinL.rotation.x+=idleW*0.2;
   hero.legR.rotation.x-=idleW*0.2;hero.shinR.rotation.x+=idleW*0.24;
@@ -120,12 +129,13 @@ function animateHero(dt){
   hero.foreR.rotation.x+=idleW*Math.cos(t*1.5)*0.04;
   /* 待機握持依武器不同：弓左手前舉、法器右手托掌、太刀手按刀柄、
      大錘/大劍/聖錘扛肩、雙短劍雙手垂側、長槍斜持 */
-  if(idleW>0.02){
+  if(idleW>0.02&&stowB<0.98){
     var wt=hero.weaponType();
+    var idleArmW=idleW*(1-stowB); /* 收納時不套武器握持待機姿勢 */
     function idleArm(arm,fore,ax,az,fx2){
-      arm.rotation.x=lerp(arm.rotation.x,ax,idleW);
-      arm.rotation.z=lerp(arm.rotation.z,az,idleW);
-      fore.rotation.x=lerp(fore.rotation.x,fx2,idleW);
+      arm.rotation.x=lerp(arm.rotation.x,ax,idleArmW);
+      arm.rotation.z=lerp(arm.rotation.z,az,idleArmW);
+      fore.rotation.x=lerp(fore.rotation.x,fx2,idleArmW);
     }
     if(wt==="bow"){
       idleArm(hero.armL,hero.foreL,-1.45,0.25,-0.12);

@@ -557,6 +557,47 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(!setSrc.includes("elemChartHtml") && !setSrc.includes("growHtml") &&
      !setSrc.includes("zonesHtml") && setSrc.includes("opsHtml"),
      "克制/養成/區域說明函式已移除");
+  /* 全螢幕/PWA：manifest fullscreen+landscape、iOS 主畫面 meta、
+     進入世界手勢內請求、設定頁全螢幕按鈕 */
+  const manifest = JSON.parse(readFileSync(join(root, "manifest.webmanifest"), "utf8"));
+  ok(manifest.name === "蒼嵐物語" && manifest.display === "fullscreen" &&
+     manifest.orientation === "landscape" &&
+     manifest.icons.some(i => i.sizes === "192x192") &&
+     manifest.icons.some(i => i.sizes === "512x512"),
+     "manifest 全螢幕橫式＋192/512 圖示");
+  ok(html.includes('rel="manifest"') &&
+     html.includes('name="apple-mobile-web-app-capable" content="yes"') &&
+     html.includes("black-translucent") &&
+     html.includes('name="mobile-web-app-capable"') &&
+     html.includes('name="theme-color"') &&
+     html.includes('rel="apple-touch-icon"'),
+     "index 有 manifest 連結與 iOS 全螢幕 meta");
+  ok(html.includes('id="fullscreenBtn"'), "設定頁有全螢幕按鈕");
+  ok(core.includes("function tryFullscreen") &&
+     core.includes("requestFullscreen") &&
+     core.includes("function toggleFullscreen"),
+     "core 有全螢幕請求/切換（不支援靜默略過）");
+  const startSrc = readFileSync(join(root, "js/main/start.js"), "utf8");
+  ok(startSrc.includes("tryFullscreen();"),
+     "進入世界時在手勢內請求全螢幕");
+  const inputSrc = readFileSync(join(root, "js/input.js"), "utf8");
+  ok(inputSrc.includes('$("fullscreenBtn").addEventListener'),
+     "全螢幕按鈕已綁定");
+  /* 武器收納：平常隱藏、攻擊出現、結束約 2.5 秒收起、切換短暫顯示 */
+  const loopSrc = readFileSync(join(root, "js/main/loop.js"), "utf8");
+  ok(loopSrc.includes("function updateWeaponStow") &&
+     loopSrc.includes("weaponStowT=2.5") &&
+     loopSrc.includes("G.atkAnim>0") && loopSrc.includes("G.skillAnim>0") &&
+     loopSrc.includes("G.ultAnim>0") && loopSrc.includes("chargeState.active"),
+     "武器收納計時：攻擊/蓄力/戰技/大招出現、2.5 秒後收起");
+  ok(loopSrc.includes("weaponStowPrevType") &&
+     loopSrc.includes("Math.max(weaponStowT,1.6)"),
+     "切換武器短暫顯示");
+  ok(heroSrc.includes("weaponsHidden:function"),
+     "hero 暴露 weaponsHidden getter");
+  const animSrc = readFileSync(join(root, "js/player/animate.js"), "utf8");
+  ok(animSrc.includes("_stowBlend") && animSrc.includes("idleArmW"),
+     "收納時待機手臂自然垂放、不套握持姿勢");
 }
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);

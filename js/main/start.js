@@ -97,13 +97,9 @@ document.addEventListener("visibilitychange",function(){
 /* ================= 開始 / 死亡復活 / 重置 ================= */
 function startGame(){
   audio();
-  /* 嘗試鎖定橫屏（部分瀏覽器需全螢幕，失敗就靠旋轉提示） */
-  try{
-    if(screen.orientation&&screen.orientation.lock){
-      var p=screen.orientation.lock("landscape");
-      if(p&&p.catch)p.catch(function(){});
-    }
-  }catch(e){}
+  /* 進入世界＝使用者手勢：請求全螢幕（Android/桌機）並鎖橫屏；
+     iOS 不支援全螢幕 API 則靜默略過，靠加入主畫面開啟 */
+  tryFullscreen();
   saveArmed=true;saveGame();
   if(playerInSafe())clearSafeArrival(G.px,G.pz);
   playT=0;fpsAcc=0;fpsN=0;fpsCool=0;
