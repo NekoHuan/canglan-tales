@@ -177,8 +177,9 @@ function updateSkill(dt){
     if(frac>0.14&&frac<0.82){
       u.orbitA+=dt*7.2;
       var orad=3.1-Math.sin(frac*Math.PI)*0.7;
-      G.px=cx+Math.sin(u.orbitA)*orad;
-      G.pz=cz+Math.cos(u.orbitA)*orad;
+      var otx=cx+Math.sin(u.orbitA)*orad,otz=cz+Math.cos(u.orbitA)*orad;
+      var ok=1-Math.exp(-dt*10); /* 平滑趨近軌道點，起手不跳位 */
+      G.px=lerp(G.px,otx,ok);G.pz=lerp(G.pz,otz,ok);
       G.py=groundH(G.px,G.pz);
       G.face=u.orbitA+Math.PI/2;
       G.vx=0;G.vz=0;G.dashT=0;
@@ -297,22 +298,22 @@ function updateSkill(dt){
         var side=(bi%2===0)?1:-1;
         var baseA=Math.atan2(ox-tgt.x,oz-tgt.z);
         var na=baseA+side*2.3;
-        G.px=tgt.x+Math.sin(na)*2.1;G.pz=tgt.z+Math.cos(na)*2.1;
-        G.face=Math.atan2(tgt.x-G.px,tgt.z-G.pz);
+        var bx2=tgt.x+Math.sin(na)*2.1,bz2=tgt.z+Math.cos(na)*2.1;
+        startBlink(bx2,bz2,0.15);
+        G.face=Math.atan2(tgt.x-bx2,tgt.z-bz2);
       }else{
         var zig=G.face+(bi%2?0.85:-0.85);
-        G.px+=Math.sin(zig)*5.2;G.pz+=Math.cos(zig)*5.2;
+        startBlink(G.px+Math.sin(zig)*3.4,G.pz+Math.cos(zig)*3.4,0.15);
       }
-      G.py=groundH(G.px,G.pz);G.vx=0;G.vz=0;
       if(!reduced)dashGhost(0xfacc15);
-      zigzagFx(new THREE.Vector3(ox,oy+1.15,oz),new THREE.Vector3(G.px,G.py+1.15,G.pz),0xffffff,0.65,0.36);
-      zigzagFx(new THREE.Vector3(ox,oy+0.55,oz),new THREE.Vector3(G.px,G.py+0.55,G.pz),0xa855f7,0.8,0.36);
-      lightningFx(new THREE.Vector3(G.px,G.py+7.5,G.pz),new THREE.Vector3(G.px,G.py+0.4,G.pz),0xfde047);
-      groundSig("thunder",G.px,G.pz,3.1,0.9);
-      slashArc(new THREE.Vector3(G.px,G.py,G.pz),G.face,0xfacc15,1.5,0.85*(bi%2?-1:1),bi%2?-1:1,0.24,0.7,1.4);
-      elemBurst(new THREE.Vector3(G.px,G.py+1.1,G.pz),"thunder",30,3.6,0.5,0.42,3.4);
+      zigzagFx(new THREE.Vector3(ox,oy+1.15,oz),new THREE.Vector3(G.blink.x1,G.py+1.15,G.blink.z1),0xffffff,0.65,0.36);
+      zigzagFx(new THREE.Vector3(ox,oy+0.55,oz),new THREE.Vector3(G.blink.x1,G.py+0.55,G.blink.z1),0xa855f7,0.8,0.36);
+      lightningFx(new THREE.Vector3(G.blink.x1,G.py+7.5,G.blink.z1),new THREE.Vector3(G.blink.x1,G.py+0.4,G.blink.z1),0xfde047);
+      groundSig("thunder",G.blink.x1,G.blink.z1,3.1,0.9);
+      slashArc(new THREE.Vector3(G.blink.x1,G.py,G.blink.z1),G.face,0xfacc15,1.5,0.85*(bi%2?-1:1),bi%2?-1:1,0.24,0.7,1.4);
+      elemBurst(new THREE.Vector3(G.blink.x1,G.py+1.1,G.blink.z1),"thunder",30,3.6,0.5,0.42,3.4);
       SFX.zap();swingSfx("thunder",bi);
-      skillDamage(G.px,G.pz,4.6,mult[Math.min(bi,2)]*0.95,5,0,se,2);
+      skillDamage(G.blink.x1,G.blink.z1,4.6,mult[Math.min(bi,2)]*0.95,5,0,se,2);
       if(tgt&&!tgt.dead)applyStatus(tgt,"thunder",2);
     }
     if(frac>=0.92&&!u.f4){

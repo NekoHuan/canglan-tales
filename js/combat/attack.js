@@ -31,10 +31,19 @@ function inputDir(){
 /* 衝刺：方向鎖定、速度先爆發後衰減，帶殘影與 FOV 衝擊 */
 function startDash(dirX,dirZ,dur,peak){
   G.dashX=dirX;G.dashZ=dirZ;
+  dur=Math.min(dur,0.38);peak=Math.min(peak,13); /* 位移距離上限，防技能瞬移感 */
   G.dashTotal=dur;G.dashT=dur;G.dashPeak=peak;
   G.ghostT=0;
   G.face=Math.atan2(dirX,dirZ);
   if(!reduced)G.fovKick=Math.max(G.fovKick,7);
+}
+/* 平滑瞬身：目標點以 ease 插值移動（move.js 逐幀推進），
+   距離上限 6m，施放後不跳位；取代直接改 G.px/G.pz。 */
+function startBlink(tx,tz,dur){
+  var dx=tx-G.px,dz=tz-G.pz,d=Math.hypot(dx,dz);
+  if(d>6){tx=G.px+dx/d*6;tz=G.pz+dz/d*6;}
+  G.blink={x0:G.px,z0:G.pz,x1:tx,z1:tz,t:0,dur:dur||0.18};
+  G.vx=0;G.vz=0;G.dashT=0;
 }
 /* ===== 武器專屬普攻連擊 =====
    每把武器的段數、節奏、揮劍姿勢（pose）、位移與特效形狀（fx）都不同，
@@ -342,18 +351,17 @@ function doAttack(){
       var side=(stage%2===0)?1:-1;
       var baseA=Math.atan2(G.px-target.x,G.pz-target.z);
       var na=baseA+side*2.25;
-      G.px=target.x+Math.sin(na)*2.05;
-      G.pz=target.z+Math.cos(na)*2.05;
+      var bx=target.x+Math.sin(na)*2.05,bz=target.z+Math.cos(na)*2.05;
+      startBlink(bx,bz,0.16);
+      G.face=Math.atan2(target.x-bx,target.z-bz);
     }else{
-      G.px+=Math.sin(G.face)*4.6;G.pz+=Math.cos(G.face)*4.6;
+      startBlink(G.px+Math.sin(G.face)*3.2,G.pz+Math.cos(G.face)*3.2,0.16);
     }
-    G.py=groundH(G.px,G.pz);
-    if(target)G.face=Math.atan2(target.x-G.px,target.z-G.pz);
     if(!reduced)dashGhost(0xfacc15);
-    zigzagFx(new THREE.Vector3(ox,oy+1.1,oz),new THREE.Vector3(G.px,G.py+1.1,G.pz),0xfde047,0.55,0.3);
-    zigzagFx(new THREE.Vector3(ox,oy+0.5,oz),new THREE.Vector3(G.px,G.py+0.5,G.pz),0xa855f7,0.7,0.3);
+    zigzagFx(new THREE.Vector3(ox,oy+1.1,oz),new THREE.Vector3(G.blink.x1,G.py+1.1,G.blink.z1),0xfde047,0.55,0.3);
+    zigzagFx(new THREE.Vector3(ox,oy+0.5,oz),new THREE.Vector3(G.blink.x1,G.py+0.5,G.blink.z1),0xa855f7,0.7,0.3);
     elemBurst(new THREE.Vector3(ox,oy+1,oz),"thunder",16,2.6,0.4,0.36,2.4);
-    G.vx=Math.sin(G.face)*2.2;G.vz=Math.cos(G.face)*2.2;
+    /* blink 推進中不給速度，結束停在目標點 */
     blinked=true;
     SFX.zap();
   }
@@ -614,8 +622,8 @@ function doAttack(){
   if(!blinked){
     if(st.move==="glide"){
       var side2=(stage%2===0)?1:-1;
-      G.vx+=fx*st.lunge*0.62+px2*side2*4.6;
-      G.vz+=fz*st.lunge*0.62+pz2*side2*4.6;
+      G.vx+=fx*st.lunge*0.62+px2*side2*2.4;
+      G.vz+=fz*st.lunge*0.62+pz2*side2*2.4;
     }else if(st.move==="float"){
       G.vx+=fx*st.lunge;G.vz+=fz*st.lunge;
       if(G.grounded){G.vy=3.4;G.grounded=false;}

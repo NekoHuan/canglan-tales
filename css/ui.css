@@ -2,10 +2,10 @@
    原神式版面：深色漸層場景底、頂部 icon 分類 tab、方形格子網格、
    右側詳情欄、貨幣小膠囊。七介面共用；規範見 DESIGN.md。 */
 :root{
-  --u-deep:#241d16;--u-deep2:#171208;--u-cream:#f3ecdd;--u-gold:#c9a45c;--u-gold2:#e8cf96;
-  --u-ink:#3d3428;--u-ink2:#7a6c55;--u-paper:linear-gradient(175deg,#f4ecd9,#e7dab9);
-  --u-panel:linear-gradient(200deg,rgba(58,47,34,.92),rgba(30,24,18,.95));
-  --u-line:rgba(201,164,92,.45);--u-radius:10px;
+  --u-deep:#e9e7e1;--u-deep2:#dcd9d1;--u-cream:#3c3a36;--u-gold:#b08d4f;--u-gold2:#8a6d2f;
+  --u-ink:#3c3a36;--u-ink2:#7d7a72;--u-paper:linear-gradient(175deg,#ffffff,#f2f0ea);
+  --u-panel:linear-gradient(200deg,#ffffff,#f4f2ec);
+  --u-line:rgba(176,141,79,.4);--u-radius:10px;
   --u-font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
   --u-serif:"Noto Serif TC","Songti TC",serif;
 }
@@ -16,10 +16,9 @@
 #shopInner,#bagInner,#forgeInner,#growInner,#settingsInner,#boardInner,#mapInner{
   width:100%;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;
   background:
-    radial-gradient(ellipse 90% 70% at 50% 38%,rgba(201,164,92,.16),transparent 65%),
-    radial-gradient(circle at 1px 1px,rgba(243,236,221,.05) 1px,transparent 1.6px) 0 0/22px 22px,
-    linear-gradient(165deg,#3a2f22,var(--u-deep) 55%,var(--u-deep2));
-  box-shadow:inset 0 0 120px rgba(0,0,0,.55),inset 0 0 0 1px rgba(201,164,92,.28);
+    radial-gradient(ellipse 90% 70% at 50% 30%,rgba(255,255,255,.85),transparent 65%),
+    linear-gradient(165deg,#f0eee8,var(--u-deep) 55%,var(--u-deep2));
+  box-shadow:inset 0 0 0 1px rgba(176,141,79,.3);
   padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body.forced-land #shopInner,body.forced-land #bagInner,body.forced-land #forgeInner,
@@ -35,16 +34,16 @@ body.forced-land #mapInner{
   background:linear-gradient(90deg,transparent,var(--u-line),transparent)}
 #shopHead h2,#bagHead h2,#forgeHead h2,#growHead h2,#settingsHead h2,#boardHead h2,#mapHead h2{
   margin:0;font-family:var(--u-serif);font-size:24px;font-weight:700;letter-spacing:.14em;
-  color:var(--u-cream);text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  color:var(--u-ink)}
 .forgeSub,.growSub,.boardSub{font-size:12.5px;color:var(--u-gold2);letter-spacing:.08em}
 .cur{margin-left:auto;display:flex;gap:8px;align-items:center}
-.cur span{background:rgba(20,15,10,.55);border:1px solid rgba(201,164,92,.35);color:var(--u-cream);
+.cur span{background:rgba(255,255,255,.75);border:1px solid rgba(176,141,79,.4);color:var(--u-ink);
   border-radius:999px;padding:4px 13px;font-size:12.5px;font-weight:700;white-space:nowrap;
   font-variant-numeric:tabular-nums}
 .cur b{color:var(--u-gold2)}
 #shopClose,#bagClose,#forgeClose,#growClose,#settingsClose,#boardClose,#mapClose{
-  flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(201,164,92,.4);
-  background:rgba(20,15,10,.5);color:var(--u-cream);font-size:16px;cursor:pointer;font-family:inherit;
+  flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(176,141,79,.35);
+  background:rgba(255,255,255,.8);color:var(--u-ink);font-size:16px;cursor:pointer;font-family:inherit;
   display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 #settingsClose,#boardClose,#mapClose{margin-left:auto}
 #shopClose:active,#bagClose:active,#forgeClose:active,#growClose:active,
@@ -62,18 +61,18 @@ body.forced-land #mapInner{
   gap:8px;padding:8px 2px 12px}
 #shopTabs button,#bagTabs button,#forgeTabs button{flex:none;width:56px;height:56px;padding:5px 0 3px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  background:rgba(243,236,221,.08);border:1px solid rgba(201,164,92,.25);border-radius:12px;
-  color:rgba(243,236,221,.75);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+  background:rgba(255,255,255,.55);border:1px solid rgba(176,141,79,.3);border-radius:12px;
+  color:#6d6a62;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
 #shopTabs button svg,#bagTabs button svg,#forgeTabs button svg{width:23px;height:23px;stroke:currentColor}
 #shopTabs button.on,#bagTabs button.on,#forgeTabs button.on{
-  background:linear-gradient(180deg,#f6efdd,#e6d9bc);color:var(--u-ink);
-  box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 0 0 1px rgba(201,164,92,.6)}
+  background:linear-gradient(180deg,#ffffff,#ece9e0);color:var(--u-ink);
+  box-shadow:0 4px 14px rgba(90,85,70,.25),inset 0 0 0 1.5px var(--u-gold)}
 #shopList,#bagList,#forgeList{grid-area:list;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;touch-action:none;cursor:grab;scrollbar-width:thin;
   scrollbar-color:rgba(201,164,92,.65) transparent;align-content:start;
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px;padding:16px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:11px;padding:18px;
   background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);
-  box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 0 0 1px rgba(201,164,92,.45)}
+  box-shadow:0 10px 28px rgba(90,85,70,.22),inset 0 0 0 1px rgba(176,141,79,.35)}
 #shopList.dragging,#bagList.dragging,#forgeList.dragging{cursor:grabbing}
 /* 方形格子：圖示置中、稀有度漸層底、數量右下小字、名稱只在詳情 */
 .item{position:relative;aspect-ratio:1/1;width:100%;padding:7px;border:0;border-radius:8px;
@@ -99,10 +98,10 @@ body.forced-land #mapInner{
 /* ===== 詳情欄 ===== */
 #shopDetail,#bagDetail,#forgeDetail{grid-area:detail;min-width:0;min-height:0;display:flex;
   flex-direction:column;background:var(--u-panel);border-radius:var(--u-radius);color:var(--u-cream);
-  box-shadow:inset 1px 0 0 rgba(201,164,92,.4),0 14px 36px rgba(0,0,0,.45)}
+  box-shadow:inset 0 0 0 1px rgba(176,141,79,.35),0 10px 28px rgba(90,85,70,.22)}
 #detailScroll,#bagDetailScroll,#forgeDetailScroll{flex:1 1 auto;min-height:0;overflow-y:auto;
   overscroll-behavior:contain;touch-action:none;cursor:grab;scrollbar-width:thin;padding:16px 16px 10px}
-.dName{font-family:var(--u-serif);font-size:21px;font-weight:700;letter-spacing:.06em;color:var(--u-cream)}
+.dName{font-family:var(--u-serif);font-size:21px;font-weight:700;letter-spacing:.06em;color:var(--u-ink)}
 .tags{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 2px}
 .tag{font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 8px;color:#fff;line-height:1.6;white-space:nowrap}
 .tag.r-common{background:#6b7280}.tag.r-rare{background:#2563eb}
@@ -110,26 +109,26 @@ body.forced-land #mapInner{
 .tag.slotTag{background:rgba(201,164,92,.35);color:var(--u-gold2)}
 .dStat{font-size:15.5px;font-weight:800;color:var(--u-gold2);margin-top:9px;line-height:1.55;
   font-variant-numeric:tabular-nums}
-.dSkill{background:rgba(201,164,92,.16);color:#ecd9ac;border-radius:8px;padding:8px 11px;
+.dSkill{background:rgba(176,141,79,.14);color:#7a5c22;border-radius:8px;padding:8px 11px;
   font-size:13px;line-height:1.6;margin-top:10px}
-.dDesc{font-size:13.5px;line-height:1.75;color:rgba(243,236,221,.8);margin-top:10px}
-.dDesc b{color:var(--u-cream)}
-#detailFoot,#bagDetailFoot,#forgeDetailFoot{flex:none;border-top:1px solid rgba(201,164,92,.35);padding:12px 16px 14px}
+.dDesc{font-size:13.5px;line-height:1.75;color:#5d5a53;margin-top:10px}
+.dDesc b{color:var(--u-ink)}
+#detailFoot,#bagDetailFoot,#forgeDetailFoot{flex:none;border-top:1px solid rgba(176,141,79,.3);padding:12px 16px 14px}
 .footMeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13.5px}
-.price{font-weight:900;color:var(--u-cream);font-variant-numeric:tabular-nums}
+.price{font-weight:900;color:var(--u-ink);font-variant-numeric:tabular-nums}
 .price.gem{color:#c4b0ec}.price.lack{color:#e08a7a}
-.own{color:rgba(243,236,221,.7)}
+.own{color:#7d7a72}
 .footActions{display:flex;gap:8px}
 .buyBtn,.growBtn,.boardBtn{flex:1;width:100%;padding:11px 10px;border:0;border-radius:999px;cursor:pointer;
-  background:linear-gradient(180deg,#5a4c38,#453a2a);color:var(--u-cream);font-family:inherit;
+  background:linear-gradient(180deg,#4a4844,#33312e);color:#f5f2ea;font-family:inherit;
   font-size:14.5px;font-weight:800;letter-spacing:.1em;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .buyBtn:disabled,.growBtn:disabled{opacity:.45;cursor:default}
 .buyBtn.use,.buyBtn.equip{background:linear-gradient(180deg,#7d9b5a,#5d7a42)}
-.buyBtn.unequip{background:rgba(243,236,221,.16)}
+.buyBtn.unequip{background:rgba(60,58,54,.12);color:var(--u-ink)}
 /* 預覽大圖：置中、保持比例 */
 .weaponPreview{position:relative;flex:none;overflow:hidden;border-radius:12px;
-  background:radial-gradient(circle at 50% 42%,#57452e,#2c2318 72%);
-  border:1px solid rgba(201,164,92,.4)}
+  background:radial-gradient(circle at 50% 42%,#ffffff,#e6e2d8 72%);
+  border:1px solid rgba(176,141,79,.35)}
 .weaponPreview.dPreview{width:min(216px,74%);aspect-ratio:1/1;margin:2px auto 14px}
 .weaponPreview .wpHalo{position:absolute;inset:6%;border-radius:50%;
   background:radial-gradient(circle,var(--elem,#d9b96a) 0%,transparent 68%);opacity:.2}
@@ -157,10 +156,9 @@ body.forced-land #mapInner{
 #growList{flex:none;display:flex;flex-direction:row;gap:9px;overflow-x:auto;padding:8px 2px 12px;
   scrollbar-width:thin}
 .growWeapon{position:relative;flex:none;width:158px;display:flex;align-items:center;gap:9px;
-  padding:9px 11px;border:1px solid rgba(201,164,92,.3);border-radius:12px;cursor:pointer;
-  background:rgba(243,236,221,.07);color:var(--u-cream);font-family:inherit;text-align:left}
-.growWeapon.sel{background:linear-gradient(180deg,#f6efdd,#e6d9bc);color:var(--u-ink);
-  box-shadow:inset 0 0 0 1.5px var(--u-gold)}
+  padding:9px 11px;border:1px solid rgba(176,141,79,.3);border-radius:12px;cursor:pointer;
+  background:rgba(255,255,255,.6);color:var(--u-ink);font-family:inherit;text-align:left}
+.growWeapon.sel{background:#ffffff;color:var(--u-ink);box-shadow:inset 0 0 0 1.5px var(--u-gold)}
 .growWeapon .icon{width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center}
 .growWeapon .icon svg{width:34px;height:34px}
 .growWeapon .info{min-width:0;flex:1}
@@ -172,7 +170,7 @@ body.forced-land #mapInner{
   background:#4d7c4d;color:#fff;font-size:10px;line-height:16px;text-align:center}
 #growMain{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:none;
   background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);padding:18px;
-  box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 0 0 1px rgba(201,164,92,.45);scrollbar-width:thin}
+  box-shadow:0 10px 28px rgba(90,85,70,.22),inset 0 0 0 1px rgba(176,141,79,.35);scrollbar-width:thin}
 .growHero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .growHero .weaponPreview{width:200px;aspect-ratio:1/1}
 .growHeroInfo{flex:1;min-width:220px}
@@ -181,11 +179,11 @@ body.forced-land #mapInner{
 .eqBadgeBig{background:#4d7c4d;color:#fff;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800}
 .growPassive{font-size:13.5px;line-height:1.7;color:var(--u-ink2);margin-top:8px}
 .growStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-top:14px}
-.growStat{background:rgba(255,252,240,.65);border:1px solid rgba(201,164,92,.4);border-radius:10px;padding:9px 12px}
+.growStat{background:rgba(255,255,255,.8);border:1px solid rgba(176,141,79,.35);border-radius:10px;padding:9px 12px}
 .growStat span{display:block;font-size:11.5px;color:var(--u-ink2)}
 .growStat b{font-size:17px;font-variant-numeric:tabular-nums}
 .growOps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-.growOp{background:rgba(255,252,240,.6);border:1px solid rgba(201,164,92,.4);border-radius:12px;padding:14px}
+.growOp{background:rgba(255,255,255,.75);border:1px solid rgba(176,141,79,.35);border-radius:12px;padding:14px}
 .growOpTitle{font-weight:900;font-size:15px;letter-spacing:.08em;margin-bottom:8px}
 .growRows{display:flex;flex-direction:column;gap:5px;font-size:13px}
 .growRow{display:flex;justify-content:space-between;gap:10px}
@@ -195,47 +193,56 @@ body.forced-land #mapInner{
 .matChip{background:rgba(75,66,55,.1);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 .matChip.lack{background:rgba(190,80,60,.16);color:#a03c28}
 .growOpActions{display:flex;gap:8px;margin-top:10px}
-/* ===== 設定：分類頂部一排＋內容羊皮紙 ===== */
-#settingsBody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:2px 18px 18px}
-#settingsNav{flex:none;display:flex;flex-direction:row;gap:8px;overflow-x:auto;padding:8px 2px 12px}
-#settingsNav>button{flex:none;height:46px;padding:0 20px;border:1px solid rgba(201,164,92,.3);
-  border-radius:12px;background:rgba(243,236,221,.08);color:rgba(243,236,221,.78);
-  font-family:inherit;font-size:14px;font-weight:800;letter-spacing:.08em;cursor:pointer}
-#settingsNav>button.on{background:linear-gradient(180deg,#f6efdd,#e6d9bc);color:var(--u-ink);
-  box-shadow:0 4px 14px rgba(0,0,0,.4)}
+/* ===== 設定：左分類＋右選項列（分段選擇器橫排） ===== */
+#settingsBody{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:216px minmax(0,1fr);
+  gap:14px;padding:6px 18px 18px}
+#settingsNav{display:flex;flex-direction:column;gap:9px;padding-top:8px}
+#settingsNav>button{flex:none;height:52px;padding:0 18px;text-align:left;
+  border:1px solid rgba(176,141,79,.3);border-radius:12px;background:rgba(255,255,255,.55);
+  color:#6d6a62;font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:.06em;cursor:pointer}
+#settingsNav>button.on{background:#ffffff;color:var(--u-ink);
+  box-shadow:0 4px 14px rgba(90,85,70,.22),inset 0 0 0 1.5px var(--u-gold)}
 #settingsNav .navHint{display:none}
-#settingsContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:none;
-  background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);padding:20px 24px;
-  box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 0 0 1px rgba(201,164,92,.45);scrollbar-width:thin}
-#settingsContent h3{font-family:var(--u-serif);font-size:17px;letter-spacing:.1em;margin:16px 0 9px}
-#settingsContent h3:first-child{margin-top:0}
-.segBar{display:flex;gap:4px;background:rgba(75,66,55,.16);border-radius:999px;padding:4px;max-width:560px}
-.segBar button{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 4px;cursor:pointer;
-  font-family:inherit;font-size:13px;font-weight:800;color:var(--u-ink2)}
-.segBar button.on{background:linear-gradient(180deg,#5a4c38,#453a2a);color:var(--u-cream)}
+#settingsMain{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:none;
+  background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);padding:10px 24px 22px;
+  box-shadow:0 10px 28px rgba(90,85,70,.22),inset 0 0 0 1px rgba(176,141,79,.35);scrollbar-width:thin}
+.setRow{display:flex;align-items:center;gap:18px;padding:13px 2px;
+  border-bottom:1px solid rgba(176,141,79,.22)}
+.setRow .oriLabel{flex:none;width:168px;font-size:14.5px;font-weight:800;letter-spacing:.06em}
+.setRow .segBar{flex:1;min-width:0}
+.segBar{display:flex;flex-direction:row;flex-wrap:nowrap;gap:4px;background:rgba(60,58,54,.1);
+  border-radius:999px;padding:4px;max-width:620px}
+.segBar button{flex:1;min-width:0;border:0;background:transparent;border-radius:999px;
+  padding:8px 6px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:800;
+  color:#7d7a72;white-space:nowrap}
+.segBar button.on{background:linear-gradient(180deg,#4a4844,#33312e);color:#f5f2ea}
+#settingsContent{padding-top:16px}
+#settingsContent h3{font-family:var(--u-serif);font-size:17px;letter-spacing:.1em;margin:6px 0 10px}
 .opsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:9px}
-.opsGrid div{background:rgba(255,252,240,.6);border:1px solid rgba(201,164,92,.35);
+.opsGrid div{background:rgba(255,255,255,.8);border:1px solid rgba(176,141,79,.3);
   border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.6}
-.volSlider{width:min(360px,70%);accent-color:#8a6d2f;vertical-align:middle}
-.volVal{font-weight:800;margin-left:10px;font-variant-numeric:tabular-nums}
+.volSlider{flex:1;max-width:420px;accent-color:#8a6d2f;vertical-align:middle}
+.volVal{font-weight:800;margin-left:8px;font-variant-numeric:tabular-nums;color:#8a6d2f}
+@media(max-width:760px){#settingsBody{grid-template-columns:150px minmax(0,1fr)}
+  .setRow{flex-wrap:wrap}.setRow .oriLabel{width:auto}}
 /* ===== 委託板 ===== */
 #boardTabs{flex:none;display:flex;gap:8px;padding:10px 20px 2px}
-#boardTabs button{height:42px;padding:0 20px;border:1px solid rgba(201,164,92,.3);border-radius:999px;
-  background:rgba(243,236,221,.1);color:rgba(243,236,221,.82);font-family:inherit;
+#boardTabs button{height:42px;padding:0 20px;border:1px solid rgba(176,141,79,.3);border-radius:999px;
+  background:rgba(255,255,255,.55);color:#6d6a62;font-family:inherit;
   font-size:13.5px;font-weight:800;cursor:pointer}
-#boardTabs button.on{background:linear-gradient(180deg,#f6efdd,#e6d9bc);color:var(--u-ink)}
+#boardTabs button.on{background:#ffffff;color:var(--u-ink);box-shadow:inset 0 0 0 1.5px var(--u-gold)}
 #boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:none;
   margin:12px 18px 18px;background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);
-  padding:16px;box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 0 0 1px rgba(201,164,92,.45);scrollbar-width:thin}
-.boardCard{display:flex;gap:14px;align-items:center;background:rgba(255,252,240,.65);
-  border:1px solid rgba(201,164,92,.4);border-radius:12px;padding:13px 16px;margin-bottom:10px}
+  padding:16px;box-shadow:0 10px 28px rgba(90,85,70,.22),inset 0 0 0 1px rgba(176,141,79,.35);scrollbar-width:thin}
+.boardCard{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.8);
+  border:1px solid rgba(176,141,79,.35);border-radius:12px;padding:13px 16px;margin-bottom:10px}
 .boardCardMain{flex:1;min-width:0}
 .boardZone{font-size:11.5px;color:var(--u-ink2);letter-spacing:.06em}
 .boardReward{font-size:12.5px;color:#8a6d2f;font-weight:700;margin-top:3px}
 .boardProg{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .boardBtn{flex:none;width:auto;padding:9px 22px}
 .codexGrid,.achGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px}
-.codexCard,.achCard{background:rgba(255,252,240,.65);border:1px solid rgba(201,164,92,.4);
+.codexCard,.achCard{background:rgba(255,255,255,.8);border:1px solid rgba(176,141,79,.35);
   border-radius:12px;padding:13px 15px;font-size:13.5px;line-height:1.65}
 .codexCard.locked{opacity:.55}
 .codexIcon,.achIcon{font-size:26px;line-height:1.2}
@@ -244,7 +251,7 @@ body.forced-land #mapInner{
 #mapWrap{flex:1 1 auto;min-height:0;position:relative;margin:12px 18px 18px;border-radius:var(--u-radius);
   overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 0 0 1px rgba(201,164,92,.5)}
 #mapCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#mapLegend{position:absolute;left:14px;top:14px;background:rgba(36,29,22,.88);color:var(--u-cream);
+#mapLegend{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.92);color:var(--u-ink);
   border-radius:12px;padding:12px 15px;font-size:12.5px;line-height:1.9;
   box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(201,164,92,.4)}
 #mapLegend h3{margin:0 0 4px;font-size:13px;color:var(--u-gold2);letter-spacing:.1em}
@@ -254,7 +261,7 @@ body.forced-land #mapInner{
 #mapPopHead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 #mapPopIcon{font-size:20px}#mapPopName{font-weight:900;font-size:15px}
 #btnTeleport{width:100%;padding:9px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;
-  background:linear-gradient(180deg,#5a4c38,#453a2a);color:var(--u-cream);font-weight:800;letter-spacing:.12em}
+  background:linear-gradient(180deg,#4a4844,#33312e);color:#f5f2ea;font-weight:800;letter-spacing:.12em}
 /* ===== NPC 對話 / 意見回饋 ===== */
 #npcDialog{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:45;display:none;
   width:min(860px,94cqw);padding:34px 42px 26px;color:#fff;font-family:var(--u-font);
@@ -271,7 +278,7 @@ body.forced-land #mapInner{
   background:rgba(10,8,6,.55);font-family:var(--u-font)}
 #fbOverlay.open{display:flex}
 #fbCard{width:min(680px,92cqw);max-height:92%;overflow-y:auto;border-radius:16px;padding:24px 28px;
-  background:linear-gradient(165deg,#f6efdd,#e9dcbf);color:var(--u-ink);
+  background:linear-gradient(165deg,#ffffff,#f2f0ea);color:var(--u-ink);
   box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(201,164,92,.55)}
 #fbHead{display:flex;align-items:center;justify-content:space-between}
 #fbHead h2{margin:0;font-family:var(--u-serif);font-size:21px;letter-spacing:.1em}

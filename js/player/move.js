@@ -13,6 +13,13 @@ function updatePlayer(dt){
   G.slowT=Math.max(0,(G.slowT||0)-dt);
   var topSpeed=(G.swimming?(sprint?5.8:4.3):(G.gliding?10:(sprint?8.2:5.6)))*(G.speedMul||1)*(G.slowT>0?0.52:1)*((typeof chargeState!=="undefined"&&chargeState.active)?0.38:1);
   var prevVx=G.vx,prevVz=G.vz;
+  if(G.blink){ /* 平滑瞬身插值：easeInOut，結束停在目標點不跳位 */
+    var bl=G.blink;bl.t+=dt;
+    var bf=clamp(bl.t/bl.dur,0,1),be=bf<0.5?2*bf*bf:1-Math.pow(-2*bf+2,2)/2;
+    G.px=lerp(bl.x0,bl.x1,be);G.pz=lerp(bl.z0,bl.z1,be);
+    G.py=groundH(G.px,G.pz);G.vx=0;G.vz=0;
+    if(bf>=1)G.blink=null;
+  }
   if(G.dashT>0){
     /* 衝刺：爆發後衰減的速度曲線，方向鎖定 */
     G.dashT-=dt;
@@ -43,7 +50,7 @@ function updatePlayer(dt){
   if(G.dashT<=0){var vCap=topSpeed*1.12,vNow=Math.hypot(G.vx,G.vz);
     if(vNow>vCap&&vNow>0){G.vx*=vCap/vNow;G.vz*=vCap/vNow;}}
   var speedNow=Math.hypot(G.vx,G.vz);
-  var stepX=G.vx*dt,stepZ=G.vz*dt,stepLen=Math.hypot(stepX,stepZ);
+  var stepX=G.blink?0:G.vx*dt,stepZ=G.blink?0:G.vz*dt,stepLen=Math.hypot(stepX,stepZ);
   if(stepLen>0.2){stepX*=0.2/stepLen;stepZ*=0.2/stepLen;} /* 單幀最多 0.2m */
   G.px+=stepX;
   G.pz+=stepZ;

@@ -81,12 +81,12 @@ function buildVrmModel(data){
   var materials=meta.materials.map(function(m){
     var c=m.color||[1,1,1,1];
     var mat=new THREE.MeshToonMaterial({
-      color:new THREE.Color(c[0],c[1],c[2]),
+      color:new THREE.Color(c[0],c[1],c[2]).multiplyScalar(0.58), /* 世界三光源合計>3，貼圖原色直乘會全白過曝；壓暗保膚色/髮色/服裝層次 */
       map:m.tex>=0?textures[m.tex]:null,
       gradientMap:grad,
       side:m.ds?THREE.DoubleSide:THREE.FrontSide,
       emissive:new THREE.Color(m.shade[0],m.shade[1],m.shade[2])
-        .multiplyScalar(0.10)});
+        .multiplyScalar(0.03)});
     if(m.alpha==="MASK")mat.alphaTest=m.cutoff||0.5;
     if(m.alpha==="BLEND"){mat.transparent=true;mat.depthWrite=false;
       mat.opacity=c[3]==null?1:c[3];}

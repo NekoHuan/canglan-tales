@@ -170,7 +170,7 @@ function doChargeAttack(tier){
   var hit=false,i,a;
   switch(elem){
     case "wind": /* 交叉突進斬：雙劍交叉衝過敵陣 */
-      G.vx+=fx*(11+tier*2.5);G.vz+=fz*(11+tier*2.5);
+      G.vx+=fx*(7+tier*1.5);G.vz+=fz*(7+tier*1.5);
       slashArc(P,G.face,full?0x99f6e4:0x2dd4bf,1.35*fxS,0.85,1,0.3*fxD,0.5,1.9*fxS);
       slashArc(P,G.face,0xecfdf5,1.35*fxS,-0.85,-1,0.3*fxD,0.5,1.9*fxS);
       if(full){slashArc(P,G.face,0xffffff,1.7,0,1,0.42,0.55,2.2);
@@ -198,7 +198,7 @@ function doChargeAttack(tier){
       hit=chargeCircle(G.px+fx*3.2,G.pz+fz*3.2,4.3+tier*0.8,mult,"fire",13,power);
       break;
     case "ice": /* 貫穿突刺凍結直線 */
-      G.vx+=fx*8.5;G.vz+=fz*8.5;
+      G.vx+=fx*6;G.vz+=fz*6;
       streakFx(G.px,G.py+1.35,G.pz,G.face,0xe0f2fe,full?32:26,6.5*fxS,0.5*fxD);
       if(full)for(i=-2;i<=2;i++)streakFx(G.px,G.py+1.1+Math.abs(i)*0.22,G.pz,
         G.face+i*0.1,i%2?0x7dd3fc:0xffffff,30,5.6,0.55);

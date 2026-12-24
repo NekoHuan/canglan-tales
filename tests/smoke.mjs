@@ -612,8 +612,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("width:100%;height:100%") && !cssSrc.includes("#shop{") &&
      !cssSrc.includes(".item{"),
      "七介面全屏、介面規則只在 ui.css（style.css 舊介面規則已刪）");
-  ok(uiSrc.includes("--u-deep:#241d16") && uiSrc.includes("radial-gradient(ellipse 90% 70%"),
-     "介面深色漸層場景底＋光暈紋理暗角");
+  ok(uiSrc.includes("--u-deep:#e9e7e1") && uiSrc.includes("radial-gradient(ellipse 90% 70%"),
+     "介面淺灰白漸層底＋光暈");
   ok(uiSrc.includes("aspect-ratio:1/1") && uiSrc.includes(".item .info{display:none}") &&
      uiSrc.includes("#npcDialog{position:absolute"),
      "方形格子網格、名稱不進格、NPC 底部羽化對話");
@@ -651,9 +651,9 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(coreSrc.includes("testInventory"),"測試期全裝備擁有維持");
 
   /* 原神式視覺：米白奶油面板/深棕字/淺金選中/米白膠囊按鈕/圓形淺底圖示 */
-  ok(uiSrc.includes("--u-paper:linear-gradient(175deg,#f4ecd9,#e7dab9)") &&
-     uiSrc.includes("--u-ink:#3d3428"),
-     "羊皮紙內容面板＋墨字");
+  ok(uiSrc.includes("--u-paper:linear-gradient(175deg,#ffffff,#f2f0ea)") &&
+     uiSrc.includes("--u-ink:#3c3a36") && uiSrc.includes("--u-deep:#e9e7e1"),
+     "淺灰白底＋白面板＋深灰字（原神背包式）");
   ok(uiSrc.includes(".item.sel{box-shadow:inset 0 0 0 2.5px #f3d27a") &&
      uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:1;width:100%"),
      "格子選中金框、詳情主按鈕全寬");
@@ -698,7 +698,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
 
   ok(html.indexOf("css/style.css")<html.indexOf("css/ui.css")&&
      !html.includes("design-tokens")&&
-     uiSrc.includes("--u-cream:#f3ecdd")&&uiSrc.includes("#shopTabs button.on")&&
+     uiSrc.includes("--u-cream:#3c3a36")&&uiSrc.includes("#shopTabs button.on")&&
      uiSrc.includes('grid-template-areas:"tabs detail" "list detail"')&&
      readFileSync(join(root,"DESIGN.md"),"utf8").includes("css/ui.css")&&
      readFileSync(join(root,"README.md"),"utf8").includes("DESIGN.md"),
@@ -753,9 +753,12 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      !animSrc.includes("armR.rotation.set(-2.5-chK*0.5"),
      "蓄力：八武器專屬蓄勢姿勢、平滑入勢、滿階微震");
   ok(uiSrc.includes("介面元件系統（從零重寫")&&uiSrc.includes("background:var(--u-paper)")&&
-     uiSrc.includes("--u-panel:linear-gradient(200deg,rgba(58,47,34,.92)")&&
+     uiSrc.includes("--u-panel:linear-gradient(200deg,#ffffff,#f4f2ec)")&&
      uiSrc.includes("#shopBar,#bagBar,#forgeBar{display:none}"),
-     "介面層次：深漸層底＋羊皮紙格子區＋深詳情欄、撤頂部屬性列");
+     "介面層次：淺灰白底＋白格子區＋白詳情欄、撤頂部屬性列");
+  ok(moveSrc.includes("G.blink")&&atkSrc.includes("function startBlink")&&
+     !readFileSync(join(root,"js/combat/skill.js"),"utf8").includes("G.px=tgt.x+")&&uiSrc.includes("#settingsBody{flex:1 1 auto;min-height:0;display:grid"),
+     "技能位移平滑blink＋設定左分類右選項列");
   const loopSrc=readFileSync(join(root,"js/main/loop.js"),"utf8");
   ok(loopSrc.includes("Math.min(1/30,dtRaw)")&&
      moveSrc.includes("clamp(isFinite(dt)?dt:0,0,1/30)")&&

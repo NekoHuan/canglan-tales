@@ -123,8 +123,12 @@ function ultPose(ut,dur){
     else if(ut<1.5){
       var idx=Math.min(targets.length-1,Math.floor((ut-0.65)/0.21));
       var tg=targets[Math.max(0,idx)]||{x:G.px,z:G.pz,face:G.face};
-      hero.group.position.x=tg.x;hero.group.position.z=tg.z;
-      hero.group.position.y=groundH(tg.x,tg.z)+0.25;
+      var prevT=idx>0?targets[idx-1]:{x:G.px,z:G.pz};
+      var tf=clamp(((ut-0.65)%0.21)/0.21,0,1);
+      var te=tf<0.5?2*tf*tf:1-Math.pow(-2*tf+2,2)/2; /* 平滑插值不跳位 */
+      hero.group.position.x=lerp(prevT.x,tg.x,te);
+      hero.group.position.z=lerp(prevT.z,tg.z,te);
+      hero.group.position.y=lerp(groundH(prevT.x,prevT.z),groundH(tg.x,tg.z),te)+0.25;
       hero.group.rotation.y=tg.face;
       ultLerpPose(idx%2?P.thunderSlash2:P.thunderSlash,
                   idx%2?P.thunderSlash:P.thunderSlash2,
@@ -132,7 +136,11 @@ function ultPose(ut,dur){
       hero.hips.position.y-=0.18;
       if(Math.random()<0.75&&!reduced)dashGhost(0xfacc15);
     }else{
-      hero.group.position.x=G.px;hero.group.position.z=G.pz;hero.group.position.y=G.py;
+      var lastT=targets.length?targets[targets.length-1]:{x:G.px,z:G.pz};
+      var rf=ultSeg(ut,1.5,1.85);
+      hero.group.position.x=lerp(lastT.x,G.px,rf);
+      hero.group.position.z=lerp(lastT.z,G.pz,rf);
+      hero.group.position.y=lerp(groundH(lastT.x,lastT.z)+0.25,G.py,rf);
       hero.group.rotation.y=G.face+Math.PI;   /* 背對敵人收刀 */
       ultLerpPose(P.thunderSlash,P.thunderEnd,ultSeg(ut,1.5,1.85));
       hero.hips.position.y-=0.14;
@@ -323,7 +331,7 @@ function doUlt(){
     ev:{},constructs:[],emberT:0,flashT:-9,spawnT:0,orbiters:null};
   if(welem==="wind"){
     /* 穿梭斬目標：最近 5 隻敵人身側，不足用前方弧形空位補 */
-    var wnear=enemies.filter(function(e){return !e.dead;})
+    var wnear=enemies.filter(function(e){return !e.dead&&Math.hypot(e.x-G.px,e.z-G.pz)<9;}) /* 距離上限防穿梭跳位 */
       .sort(function(a,b){
         return Math.hypot(a.x-G.px,a.z-G.pz)-Math.hypot(b.x-G.px,b.z-G.pz);})
       .slice(0,5);
@@ -340,7 +348,7 @@ function doUlt(){
   }
   if(welem==="thunder"){
     /* 瞬移連斬目標：最近 4 隻敵人身側，不足用環形空位補 */
-    var near=enemies.filter(function(e){return !e.dead;})
+    var near=enemies.filter(function(e){return !e.dead&&Math.hypot(e.x-G.px,e.z-G.pz)<9;})
       .sort(function(a,b){
         return Math.hypot(a.x-G.px,a.z-G.pz)-Math.hypot(b.x-G.px,b.z-G.pz);})
       .slice(0,4);

@@ -397,7 +397,8 @@ function buildHero(){
         if(vrmFadeMats.indexOf(m)<0){
           m.userData._fadeTransparent=m.transparent;
           m.userData._fadeOpacity=m.opacity;
-          m.transparent=true;m.opacity=0;vrmFadeMats.push(m);
+          /* 不透明材質不開 transparent：開了會深度排序破圖變白色幽靈斑點 */
+          if(m.transparent){m.opacity=0;vrmFadeMats.push(m);}
         }
       });
     });
