@@ -1828,48 +1828,10 @@ function ultCamParams(u){
     pitchOff:0.12*k,lookY:2.8,follow:8};   /* dual */
 }
 
-/* 大招專屬幾何：藤蔓柱／石柱（走 pillar 特效的竄起收縮曲線） */
-function vineFx(x,z,height,life){
-  var g=new THREE.Group();
-  for(var i=0;i<3;i++){
-    var a=i/3*TAU;
-    var vine=new THREE.Mesh(new THREE.ConeGeometry(0.34,height,6),
-      new THREE.MeshStandardMaterial({color:i?0x22c55e:0x15803d,roughness:0.7,
-        emissive:0x14532d,emissiveIntensity:0.5,transparent:true,opacity:0.95}));
-    vine.position.set(Math.cos(a)*0.4,height/2,Math.sin(a)*0.4);
-    vine.rotation.z=Math.cos(a)*0.32;vine.rotation.x=-Math.sin(a)*0.32;
-    g.add(vine);
-    var leaf=new THREE.Mesh(new THREE.SphereGeometry(0.34,8,6),
-      new THREE.MeshStandardMaterial({color:0x86efac,roughness:0.6,
-        emissive:0x16a34a,emissiveIntensity:0.55,transparent:true,opacity:0.95}));
-    leaf.scale.set(1,0.45,1);
-    leaf.position.set(Math.cos(a)*0.85,height*0.72,Math.sin(a)*0.85);
-    g.add(leaf);
-  }
-  g.position.set(x,groundH(x,z),z);g.renderOrder=14;
-  scene.add(g);
-  effects.push({obj:g,t:0,life:life||1.2,kind:"pillar",spin:rand(2,4)});
-  elemBurst(new THREE.Vector3(x,groundH(x,z)+0.5,z),"grass",14,2.2,0.8,0.4,4.5);
-}
-function rockSpikeFx(x,z,height,life){
-  var g=new THREE.Group();
-  var spike=new THREE.Mesh(new THREE.ConeGeometry(rand(0.75,1.05),height,5),
-    new THREE.MeshStandardMaterial({color:0x8a7a68,roughness:0.95,flatShading:true,
-      emissive:0xb45309,emissiveIntensity:0.28,transparent:true,opacity:0.98}));
-  spike.position.y=height/2;
-  spike.rotation.z=rand(-0.16,0.16);spike.rotation.x=rand(-0.16,0.16);
-  g.add(spike);
-  var base=new THREE.Mesh(new THREE.DodecahedronGeometry(0.85,0),
-    new THREE.MeshStandardMaterial({color:0x6b5d4f,roughness:1,flatShading:true,
-      transparent:true,opacity:0.98}));
-  base.position.y=0.3;base.scale.y=0.55;
-  g.add(base);
-  g.position.set(x,groundH(x,z)-0.25,z);g.renderOrder=14;
-  g.traverse(function(n){if(n.material)fxGroundFadeMat(n.material,groundH(x,z));});
-  scene.add(g);
-  effects.push({obj:g,t:0,life:life||1.3,kind:"pillar",spin:rand(0.6,1.4)});
-  burst(new THREE.Vector3(x,groundH(x,z)+0.4,z),0xd6c7a8,16,2.6,0.8,0.4,5);
-}
+/* 大招專屬幾何：藤蔓螺旋／不規則岩刺簇（形態實作在 fx.js elemPillar 分派，
+   不再用完美對稱錐體；此處只保留大招呼叫介面） */
+function vineFx(x,z,height,life){elemPillar(x,z,height,1.1,life||1.2,"grass");}
+function rockSpikeFx(x,z,height,life){elemPillar(x,z,height,1.15,life||1.3,"rock");}
 function bubbleMesh(r){
   var g=new THREE.Group();
   var core=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),
@@ -1928,11 +1890,12 @@ function ultMeteorRain(u,elem,count){
   for(var i=0;i<count;i++){
     var ma=rand(0,TAU),md=rand(1.5,10);
     var mx=u.cx+Math.cos(ma)*md,mz=u.cz+Math.sin(ma)*md;
-    var geo=(elem==="ice"||elem==="grass")?new THREE.ConeGeometry(rand(0.3,0.46),rand(1.1,1.6),6)
+    var geo=(elem==="ice")?new THREE.ConeGeometry(rand(0.3,0.46),rand(1.1,1.6),6)
+      :(elem==="grass"?new THREE.DodecahedronGeometry(rand(0.38,0.55),0)
       :(elem==="rock"?new THREE.DodecahedronGeometry(rand(0.4,0.6),0)
-      :new THREE.SphereGeometry(rand(0.34,0.54),12,10));
+      :new THREE.SphereGeometry(rand(0.34,0.54),12,10)));
     var meteor=new THREE.Mesh(geo,fireMat(uec.light,0.98));
-    if(elem==="ice"||elem==="grass")meteor.rotation.x=Math.PI;
+    if(elem==="ice")meteor.rotation.x=Math.PI;
     meteor.scale.set(0.85,1.5,0.85);
     meteor.position.set(mx+rand(-2.2,2.2),groundH(mx,mz)+rand(8.5,11.5),mz+rand(-2.2,2.2));
     meteor.renderOrder=15;
