@@ -41,7 +41,8 @@ js/enemies.js       敵人層：生成、傷害結算、玩家受擊（經 Bus �
 js/combat.js        戰鬥層：普攻/蓄力/戰技/大招邏輯（COMBAT API；特效只呼叫 FX 入口）
 js/input.js         輸入層：鍵鼠/觸控/搖桿
 js/player.js        玩家層：移動與姿勢動畫
-js/enemy-ai.js      敵人 AI：追擊/Boss 絕招/投射物
+js/enemy-behavior.js 敵人行為層：狀態機/警戒/攻擊令牌/包圍站位/霸體/專屬技能/Boss 階段
+js/enemy-ai.js      敵人 AI 主迴圈：普攻執行/Boss 絕招/投射物
 js/minimap.js       小地圖
 js/main.js          主程式：主迴圈（時間縮放平滑）、鏡頭、選角、存檔、初始化
 js/vendor/three.min.js  Three.js（vendored）
@@ -52,7 +53,7 @@ assets/key-visual.webp  開始畫面主視覺（CSS 內嵌 data URI 版同步存
 
 - 改特效：`js/fx.js`＋`js/config.js` 的 `CFG.fx`（錯峰/上限/殘留）；不要在 combat 寫特效細節
 - 改武器數值/連段/裝備：`js/data.js`（ITEMS/ELEM/COMBOS/WEAPON_GROW）
-- 改怪物血量/區域：`js/data.js`（MONSTER_TYPES/ZONES/ZONE_POOLS）
+- 改怪物血量/區域：`js/data.js`（MONSTER_TYPES/ZONES/ZONE_POOLS）；改怪物行為/招式：`js/enemy-behavior.js`（ENEMY_BEHAVIOR）
 - 改難度/畫質/手感：`js/config.js`
 - 改招式邏輯：`js/combat.js`；改介面：`js/ui/` 對應模組＋`css/style.css`（設計系統 --ui-* 在檔尾）
 - 跨系統通知走 `Bus`（事件清單見 `js/bus.js` 檔頭），不要直接摸別系統內部變數

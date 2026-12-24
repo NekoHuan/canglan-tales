@@ -69,6 +69,7 @@ function spawnEnemy(type,x,z,elite,opts){
     wanderT:rand(1,4),wanderA:rand(0,TAU),
     skillCd:rand(3.2,4.6),skillIdx:0,telegraph:null};
   bar.draw(1,e.elite);
+  if(typeof ebInit==="function")ebInit(e);
   enemies.push(e);
   burst(new THREE.Vector3(x,y+0.8,z),isBoss?0xa855f7:(elite?0xf59e0b:0xa78bfa),
     isBoss?48:(elite?30:16),2.8,0.65,0.36,3);
@@ -233,10 +234,12 @@ function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
   /* 命中複合層：閃光＋形狀碎片＋衝擊環＋光源（暴擊/克制加大） */
   hitFx(pos,(typeof wind==="string")?wind:"wind",crit||match.kind==="strong");
   Bus.emit("enemy:hit",{enemy:e,elem:(typeof wind==="string")?wind:"wind",big:crit||match.kind==="strong",crit:crit});
-  if(knock&&!e.def.boss){
-    e.knockX+=Math.sin(fromAngle)*knock;
-    e.knockZ+=Math.cos(fromAngle)*knock;
+  if(knock){
+    var kb=e.boss?knock*0.04:(e.elite?knock*0.18:knock); /* 霸體抗擊退 */
+    e.knockX+=Math.sin(fromAngle)*kb;
+    e.knockZ+=Math.cos(fromAngle)*kb;
   }
+  if(typeof ebOnDamaged==="function")ebOnDamaged(e,dmg,crit,knock,fromAngle);
   G.energy=clamp(G.energy+(crit?5:3.2)*(G.energyMul||1),0,100);
   if(e.hp<=0)killEnemy(e);
   updateHUD();
@@ -244,6 +247,7 @@ function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
 function killEnemy(e){
   e.dead=true;e.deathT=0;
   if(e.telegraph)clearTelegraph(e);
+  if(typeof ebClearSkill==="function")ebClearSkill(e);
   G.kills++;
   /* 獎勵同步區域強度：越強的區域金幣／經驗／星石／材料越多 */
   var rw=diff().reward*(1+((e.zonePower||1)-1)*0.8);
@@ -252,6 +256,7 @@ function killEnemy(e){
   SFX.die();
   var pos=e.group.position.clone();pos.y+=0.9;
   burst(pos,0xc4b5fd,26,3.4,0.8,0.36,3.6);
+  if(typeof ebDeathFx==="function")ebDeathFx(e,pos);
   burst(pos,0xfbbf24,14,2.6,0.7,0.3,3);
   ringFx(e.group.position,0xa78bfa,2.4,0.5);
   if(Math.random()<0.4)addPickup("energy",e.x+rand(-0.6,0.6),e.z+rand(-0.6,0.6));

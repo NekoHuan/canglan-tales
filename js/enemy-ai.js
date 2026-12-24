@@ -1,4 +1,5 @@
-/* 《蒼嵐物語》js/enemy-ai.js — 敵人 AI 層：追擊/Boss 絕招/投射物更新。依賴：enemies/fx。對外：updateEnemies。
+/* 《蒼嵐物語》js/enemy-ai.js — 敵人 AI 主迴圈層：普攻執行/Boss 絕招/投射物更新；
+   行為決策（狀態機/警戒/令牌/專屬技能/霸體）在 js/enemy-behavior.js。依賴：enemies/fx/behavior。對外：updateEnemies。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 更新：敵人 ================= */
 /* ================= 區域 Boss 絕招 =================
@@ -38,20 +39,25 @@ function telegraphMesh(kind,r,arc,width,length){
 var BOSS_SKILLS={
   golem:[
     {name:"重錘震地",kind:"circle",at:"player",r:7.2,dur:1.15,mult:1.5,hint:"快離開紅圈！"},
-    {name:"裂地衝擊波",kind:"line",width:3.8,length:17,dur:1.0,mult:1.35,hint:"閃開直線範圍！"}
+    {name:"裂地衝擊波",kind:"line",width:3.8,length:17,dur:1.0,mult:1.35,hint:"閃開直線範圍！"},
+    {name:"崩山連環震",kind:"circles",r:3.6,dur:1.05,mult:1.3,hint:"離開所有紅圈！",phase2:true}
   ],
   frostqueen:[
     {name:"冰錐齊射",kind:"circles",r:3.3,dur:1.1,mult:1.15,hint:"離開所有紅圈！"},
-    {name:"極寒凍結環",kind:"circle",at:"boss",r:8.8,dur:1.25,mult:1.3,hint:"跑出大紅圈！"}
+    {name:"極寒凍結環",kind:"circle",at:"boss",r:8.8,dur:1.25,mult:1.3,hint:"跑出大紅圈！"},
+    {name:"霜華扇形冰浪",kind:"sector",r:14,arc:1.15,dur:1.05,mult:1.4,hint:"閃到女王側面！",phase2:true}
   ],
   lavadragon:[
     {name:"扇形吐息",kind:"sector",r:13.5,arc:1.3,dur:1.1,mult:1.45,hint:"閃到巨龍側面！"},
-    {name:"熔火隕石",kind:"circles",r:3.7,dur:1.15,mult:1.35,hint:"離開隕石紅圈！"}
+    {name:"熔火隕石",kind:"circles",r:3.7,dur:1.15,mult:1.35,hint:"離開隕石紅圈！"},
+    {name:"熔岩裂地衝",kind:"line",width:4.2,length:18,dur:1.0,mult:1.45,hint:"閃開直線範圍！",phase2:true}
   ]
 };
 function startBossSkill(e){
-  var skills=BOSS_SKILLS[e.type];
-  if(!skills)return;
+  var allSkills=BOSS_SKILLS[e.type];
+  if(!allSkills)return;
+  var phase2=e.eb&&e.eb.phase>=2;
+  var skills=phase2?allSkills:allSkills.filter(function(s){return !s.phase2;});
   var sk=skills[e.skillIdx%skills.length];
   e.skillIdx++;
   var meshes=[];
@@ -64,7 +70,7 @@ function startBossSkill(e){
     scene.add(m);meshes.push(m);
   }else if(sk.kind==="circles"){
     var offs=[[0,0],[4.6,1.5],[-4.6,1.5],[1.5,-4.6],[-1.5,4.6]];
-    var n=e.type==="lavadragon"?3:5;
+    var n=e.type==="lavadragon"?3:(e.type==="golem"?4:5);
     for(var i=0;i<n;i++){
       var sx=G.px+offs[i][0]+rand(-0.8,0.8),sz=G.pz+offs[i][1]+rand(-0.8,0.8);
       spots.push({x:sx,z:sz,r:sk.r});
@@ -83,7 +89,7 @@ function startBossSkill(e){
     lm.rotation.y=e.face;
     scene.add(lm);meshes.push(lm);
   }
-  e.telegraph={sk:sk,t:0,meshes:meshes,spots:spots,face:e.face,x:e.x,z:e.z};
+  e.telegraph={sk:sk,t:0,meshes:meshes,spots:spots,face:e.face,x:e.x,z:e.z,dur:sk.dur*(phase2?0.85:1)};
   var el=$("bossSkill");
   el.textContent="⚠️ "+e.def.name+"・"+sk.name+" — "+sk.hint;
   el.style.display="block";
@@ -98,7 +104,7 @@ function clearTelegraph(e){
 function executeBossSkill(e){
   var tg=e.telegraph,sk=tg.sk;
   clearTelegraph(e);
-  e.skillCd=rand(4.4,6.2);
+  e.skillCd=rand(4.4,6.2)*((e.eb&&e.eb.phase>=2)?0.72:1);
   e.atkCd=Math.max(e.atkCd,1.1);
   var dmg=e.atk*sk.mult;
   var hit=false,i,a;
@@ -138,25 +144,26 @@ function executeBossSkill(e){
     for(i=0;i<11;i++){
       a=tg.face+(i/10-0.5)*sk.arc*0.92;
       var rr=4.5+(i%3)*3.4;
-      elemPillar(tg.x+Math.sin(a)*rr,tg.z+Math.cos(a)*rr,rand(4,6.4),1.15,1.1,"fire");
+      elemPillar(tg.x+Math.sin(a)*rr,tg.z+Math.cos(a)*rr,rand(4,6.4),1.15,1.1,e.elem);
     }
-    flameWaveFx(tg.x+Math.sin(tg.face)*3,tg.z+Math.cos(tg.face)*3,tg.face,7.5,4.6,0.9);
-    groundSig("fire",tg.x+Math.sin(tg.face)*7,tg.z+Math.cos(tg.face)*7,6.4,1.6);
+    if(e.type==="lavadragon")flameWaveFx(tg.x+Math.sin(tg.face)*3,tg.z+Math.cos(tg.face)*3,tg.face,7.5,4.6,0.9);
+    groundSig(e.elem,tg.x+Math.sin(tg.face)*7,tg.z+Math.cos(tg.face)*7,6.4,1.6);
     elemBurst(new THREE.Vector3(tg.x+Math.sin(tg.face)*5,groundH(tg.x,tg.z)+1.6,
-      tg.z+Math.cos(tg.face)*5),"fire",80,6,0.95,0.5,5);
-    SFX.fireBoom();
+      tg.z+Math.cos(tg.face)*5),e.elem,80,6,0.95,0.5,5);
+    if(e.type==="frostqueen"){SFX.iceBoom();if(Math.hypot(G.px-tg.x,G.pz-tg.z)<sk.r)G.slowT=Math.max(G.slowT||0,1.8);}
+    else SFX.fireBoom();
     var dx=G.px-tg.x,dz=G.pz-tg.z,dd=Math.hypot(dx,dz);
     var angDiff=Math.abs(((Math.atan2(dx,dz)-tg.face)%TAU+TAU*1.5)%TAU-Math.PI);
     if(dd<sk.r&&angDiff<sk.arc/2)hurtPlayer(dmg,e.x,e.z,e);
   }else if(sk.kind==="line"){
     for(i=1;i<=6;i++){
       var lx=tg.x+Math.sin(tg.face)*i*2.7,lz=tg.z+Math.cos(tg.face)*i*2.7;
-      elemPillar(lx,lz,rand(3.4,5.6),1.05,1.05,"rock");
-      groundSig("rock",lx,lz,2.6,1.3);
+      elemPillar(lx,lz,rand(3.4,5.6),1.05,1.05,e.elem);
+      groundSig(e.elem,lx,lz,2.6,1.3);
     }
     burst(new THREE.Vector3(tg.x+Math.sin(tg.face)*8,groundH(tg.x,tg.z)+0.6,
-      tg.z+Math.cos(tg.face)*8),0xb08968,46,5.4,0.9,0.44,5.5);
-    SFX.slam();
+      tg.z+Math.cos(tg.face)*8),e.type==="lavadragon"?0xff8c3a:0xb08968,46,5.4,0.9,0.44,5.5);
+    if(e.type==="lavadragon")SFX.fireBoom();else SFX.slam();
     var px=G.px-tg.x,pz=G.pz-tg.z;
     var along=px*Math.sin(tg.face)+pz*Math.cos(tg.face);
     var side=Math.abs(px*Math.cos(tg.face)-pz*Math.sin(tg.face));
@@ -210,14 +217,16 @@ function updateEnemies(dt){
       elemBurst(new THREE.Vector3(e.x+rand(-0.4,0.4),e.y+rand(0.6,1.4)*e.scale,e.z+rand(-0.4,0.4)),"thunder",2,0.8,0.35,0.32,1.6);
     var dx=G.px-e.x,dz=G.pz-e.z,dist=Math.hypot(dx,dz);
     var aggro=e.boss?46:(e.elite?34:25);
-    if(G.playing&&dist<aggro&&!pVillage)e.state="chase";
-    if(dist>62)e.state="idle";
+    /* 行為層狀態機：巡邏→警戒(驚嘆停頓)→追擊→脫戰返回 */
+    var ebSt=ebThink(e,dt,dist,aggro,pSafe,pVillage);
+    ebBossPhase(e);
     /* 安全區：玩家在傳送門圈內時精英／Boss 解仇恨；玩家在風鈴村內時
        所有怪物都解仇恨、取消蓄力與絕招，返回各自領地。 */
     if((e.elite&&pSafe)||pVillage){
-      e.state="idle";
+      /* 狀態由行為層轉為脫戰返回，這裡只取消攻擊 */
       if(e.windup>0){e.windup=0;e.group.scale.setScalar(e.scale);}
       if(e.telegraph){clearTelegraph(e);e.skillCd=Math.max(e.skillCd,2.5);}
+      ebClearSkill(e);
     }
     var moving=0;
     /* Boss 絕招：預警期間站定蓄力，紅色範圍閃爍，結束才判定 */
@@ -232,7 +241,7 @@ function updateEnemies(dt){
           m.userData.mats[1].opacity=0.65+pulse*0.35;
         });
         e.group.scale.setScalar(e.scale*(1+Math.sin(e.telegraph.t*20)*0.03));
-        if(e.telegraph.t>=tg.sk.dur){
+        if(e.telegraph.t>=(tg.dur||tg.sk.dur)){
           e.group.scale.setScalar(e.scale);
           executeBossSkill(e);
         }
@@ -241,8 +250,13 @@ function updateEnemies(dt){
         if(e.skillCd<=0&&e.windup<=0)startBossSkill(e);
       }
     }
-    if(e.telegraph){
+    if(ebUpdateSkill(e,dt,frozen)){
+      /* 專屬技能前搖中：站定、預警閃爍，不移動不普攻 */
+    }else if(e.telegraph){
       /* 蓄力中不移動、不普攻 */
+    }else if(!ebSt.canAct){
+      /* 受擊硬直/擊飛/倒地：不能行動（擊飛高度在位置段套用） */
+      e.group.scale.setScalar(e.scale);
     }else if(e.windup>0&&frozen){
       /* 凍結/麻痺中：蓄力被打斷停住 */
       e.group.scale.setScalar(e.scale);
@@ -342,28 +356,43 @@ function updateEnemies(dt){
         e.atkCd=atkKind==="spread"?2.6:(atkKind==="ranged"?2.3:
           (atkKind==="charger"?2.2:(atkKind==="leap"?2.0:
           (e.boss?2.4:(atkKind==="slam"?2.4:1.5)))));
+        /* 攻擊後搖：給玩家反擊窗口（行為層個性值） */
+        if(e.eb)e.eb.recoverT=ebDef(e).recover*((e.eb.phase>=2)?0.7:1);
       }
     }else if(e.state==="chase"&&G.playing){
-      e.face=angLerp(e.face,Math.atan2(dx,dz),1-Math.pow(0.001,dt*eSpeedMul));
+      e.face=angLerp(e.face,Math.atan2(dx,dz),1-Math.pow(0.001,dt*Math.max(eSpeedMul,0.2)));
       var kind2=e.def.attack||(e.def.ranged?"ranged":"melee");
       var want=e.def.ranged?(e.def.keepDist||8.5):
         (kind2==="charger"||kind2==="leap"?e.def.range*0.92:e.def.range*0.85);
-      if(dist>want){
-        var sp=e.def.speed*(e.elite&&!e.boss?1.12:1)*eSpeedMul;
-        e.x+=Math.sin(e.face)*sp*dt;
-        e.z+=Math.cos(e.face)*sp*dt;
-        moving=1;
-      }else if(e.def.ranged&&dist<5){
-        e.x-=Math.sin(e.face)*e.def.speed*0.7*eSpeedMul*dt;
-        e.z-=Math.cos(e.face)*e.def.speed*0.7*eSpeedMul*dt;
-        moving=1;
-      }
-      if(!frozen&&dist<(e.def.ranged?13:e.def.range+0.55)&&e.atkCd<=0){
+      var packMul=(e.eb&&e.eb.packT>0)?1.35:1;
+      if(e.eb)e.eb.packT=Math.max(0,(e.eb.packT||0)-dt);
+      var sp=e.def.speed*(e.elite&&!e.boss?1.12:1)*eSpeedMul*ebSt.moveMul*packMul*
+        ((e.eb&&e.eb.phase>=2)?1.18:1);
+      moving=ebChaseMove(e,dt,dist,want,sp);
+      /* 專屬技能優先於普攻（有預警）；後搖中不能出招 */
+      if(!ebMaybeSkill(e,dist,frozen,pSafe||pVillage)&&
+         !frozen&&ebSt.moveMul>=1&&dist<(e.def.ranged?13:e.def.range+0.55)&&e.atkCd<=0&&ebTryAttack(e)){
         e.windup=e.boss?0.8:(kind2==="charger"?0.55:(kind2==="leap"?0.5:
           (kind2==="slam"?0.6:0.45)));
-        if(e.boss||kind2==="slam"||kind2==="charger")
+        /* 近戰普攻也給扇形/圓形地面預警（公平閃避） */
+        if(e.boss||kind2==="slam"||kind2==="charger"||kind2==="leap")
           ringFx(e.group.position,0xef4444,(e.def.slamR||e.def.range)*e.scale,e.windup);
+        else if(!e.def.ranged){
+          var wm=telegraphMesh("sector",e.def.range+1.1,1.35);
+          wm.position.set(e.x,groundH(e.x,e.z)+0.2,e.z);wm.rotation.y=e.face;
+          scene.add(wm);
+          (function(mm,life){setTimeout(function(){scene.remove(mm);disposeObj(mm);},life*1000);})(wm,e.windup);
+        }
       }
+    }else if(e.state==="alert"){
+      moving=0; /* 警戒停頓：驚嘆標記顯示中 */
+    }else if(e.state==="return"){
+      /* 脫戰返回領地（不攻擊） */
+      var rhx=e.homeX-e.x,rhz=e.homeZ-e.z;
+      e.face=angLerp(e.face,Math.atan2(rhx,rhz),dt*3);
+      e.x+=Math.sin(e.face)*e.def.speed*0.75*eSpeedMul*dt;
+      e.z+=Math.cos(e.face)*e.def.speed*0.75*eSpeedMul*dt;
+      moving=0.7;
     }else{
       /* 閒逛 */
       e.wanderT-=dt;
@@ -426,7 +455,7 @@ function updateEnemies(dt){
     if(e.type==="slime"||e.type==="lavaslime")bob=Math.abs(Math.sin(e.t*(moving?7:3)))*0.34*(moving?1:0.4);
     else if(e.def.flying)bob=2.3+Math.sin(e.t*2.4)*0.32;
     else bob=Math.abs(Math.sin(e.t*8))*0.07*moving;
-    e.y=gy+bob+(e.leapY||0);
+    e.y=gy+bob+(e.leapY||0)+((e.eb&&e.eb.launchY)||0);
     e.group.position.set(e.x,e.y,e.z);
     e.group.rotation.y=e.face;
     if((e.type==="slime"||e.type==="lavaslime")&&e.windup<=0){
@@ -444,6 +473,10 @@ function updateEnemies(dt){
       e.group.scale.set(e.scale*(1+sqEnv*0.7),e.scale*(1-sqEnv),e.scale*(1+sqEnv*0.7));
     }
     if(e.def.flying)e.group.rotation.z=Math.sin(e.t*3)*0.12;
+    /* 倒地/硬直姿態：倒地傾倒、硬直後仰 */
+    if(e.eb&&e.eb.downT>0&&!e.def.flying)e.group.rotation.x=-1.15*Math.min(1,e.eb.downT*3);
+    else if(e.eb&&e.eb.staggerT>0)e.group.rotation.x=-0.28;
+    else if(e.type!=="wolf"&&e.type!=="boar")e.group.rotation.x=0;
     if(e.group.userData.core)e.group.userData.core.rotation.y+=dt*2;
     if(e.group.userData.tierRing){
       e.group.userData.tierRing.rotation.z+=dt*(e.boss?1.6:2.2);
