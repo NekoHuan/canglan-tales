@@ -40,7 +40,7 @@ body.forced-land #mapInner{
 #shopHead h2,#bagHead h2,#forgeHead h2,#growHead h2,#settingsHead h2,#boardHead h2,#mapHead h2{
   margin:0;font-family:var(--u-serif);font-size:24px;font-weight:700;letter-spacing:.14em;
   color:var(--u-ink)}
-.forgeSub,.growSub,.boardSub{font-size:12.5px;color:var(--u-gold2);letter-spacing:.08em}
+.forgeSub,.growSub{font-size:12.5px;color:var(--u-gold2);letter-spacing:.08em}
 .cur{margin-left:auto;display:flex;gap:8px;align-items:center}
 .cur span{background:rgba(255,255,255,.75);border:1px solid rgba(176,141,79,.4);color:var(--u-ink);
   border-radius:999px;padding:4px 13px;font-size:12.5px;font-weight:700;white-space:nowrap;
@@ -75,16 +75,10 @@ body.forced-land #mapInner{
 #shopList,#bagList,#forgeList{grid-area:list;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;touch-action:pan-y;cursor:grab;scrollbar-width:thin;
   scrollbar-color:rgba(201,164,92,.65) transparent;align-content:start;
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:11px;padding:18px;
+  display:grid;grid-template-columns:repeat(auto-fill,84px);grid-auto-rows:84px;gap:8px;padding:14px;
   background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);
   box-shadow:0 16px 38px rgba(84,68,40,.30),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(176,141,79,.4)}
 #shopList.dragging,#bagList.dragging,#forgeList.dragging{cursor:grabbing}
-/* 商店只有藥水/材料少量商品：詳情加寬、格子撐滿左區，不留大片空白 */
-#shopBody{grid-template-columns:minmax(0,1fr) clamp(300px,34cqw,460px)}
-#shopList{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  grid-auto-rows:minmax(150px,1fr);align-content:stretch}
-#shopList .item{aspect-ratio:auto;height:100%;min-height:150px}
-#shopList .item .icon{width:min(72%,190px);height:auto;aspect-ratio:1/1}
 /* 方形格子：圖示置中、稀有度漸層底、數量右下小字、名稱只在詳情 */
 .item{position:relative;aspect-ratio:1/1;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -14px 18px rgba(0,0,0,.18),0 3px 9px rgba(84,68,40,.28);width:100%;padding:7px;border:0;border-radius:8px;
   display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;
@@ -93,7 +87,7 @@ body.forced-land #mapInner{
 .item .icon{width:74%;height:74%;display:flex;align-items:center;justify-content:center;
   border-radius:6px;background:transparent!important;overflow:hidden}
 .item .icon svg{width:100%;height:100%}
-.item .icon.matIcon{font-size:40px;line-height:1}
+.item .icon.matIcon{font-size:32px;line-height:1}
 .icon img.thumb,.wpSlot img.thumb{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .item.r-common{background:linear-gradient(180deg,#b8bcc0,#7d838a 62%,#5f666e)}
 .item.r-rare{background:linear-gradient(180deg,#7fb0e8,#4472b8 62%,#2f5290)}
@@ -106,14 +100,9 @@ body.forced-land #mapInner{
 .item .eqMark{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;
   background:#4d7c4d;color:#fff;font-size:11px;font-weight:900;line-height:18px;text-align:center}
 .item .ownTick{color:#7fb069;font-weight:900}
-/* ===== 詳情欄 ===== */
+/* ===== 詳情區：無面板框、無底色，直接融入場景背景 ===== */
 #shopDetail,#bagDetail,#forgeDetail{grid-area:detail;min-width:0;min-height:0;display:flex;
-  flex-direction:column;background:var(--u-panel);border-radius:var(--u-radius);color:var(--u-cream);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(176,141,79,.4),0 16px 38px rgba(84,68,40,.30)}
-#shopDetail,#bagDetail,#forgeDetail{position:relative}
-#shopDetail::before,#bagDetail::before,#forgeDetail::before{content:"";position:absolute;
-  left:14px;right:14px;top:0;height:2px;border-radius:2px;
-  background:linear-gradient(90deg,transparent,var(--u-gold),transparent)}
+  flex-direction:column;background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--u-cream)}
 #detailScroll,#bagDetailScroll,#forgeDetailScroll{flex:1 1 auto;min-height:0;overflow-y:auto;
   overscroll-behavior:contain;touch-action:pan-y;cursor:grab;scrollbar-width:thin;padding:16px 16px 10px}
 .dName{font-family:var(--u-serif);font-size:21px;font-weight:700;letter-spacing:.06em;color:var(--u-ink)}
@@ -124,11 +113,11 @@ body.forced-land #mapInner{
 .tag.slotTag{background:rgba(201,164,92,.35);color:var(--u-gold2)}
 .dStat{font-size:15.5px;font-weight:800;color:var(--u-gold2);margin-top:9px;line-height:1.55;
   font-variant-numeric:tabular-nums}
-.dSkill{background:rgba(176,141,79,.14);color:#7a5c22;border-radius:8px;padding:8px 11px;
+.dSkill{color:#7a5c22;padding:2px 0;
   font-size:13px;line-height:1.6;margin-top:10px}
 .dDesc{font-size:13.5px;line-height:1.75;color:#5d5a53;margin-top:10px}
 .dDesc b{color:var(--u-ink)}
-#detailFoot,#bagDetailFoot,#forgeDetailFoot{flex:none;min-width:0;overflow:hidden;border-top:1px solid rgba(176,141,79,.3);padding:12px 16px 14px}
+#detailFoot,#bagDetailFoot,#forgeDetailFoot{flex:none;min-width:0;overflow:hidden;padding:12px 16px 14px}
 .footMeta{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13.5px;min-width:0}
 .price{font-weight:900;color:var(--u-ink);font-variant-numeric:tabular-nums}
 .price.gem{color:#c4b0ec}.price.lack{color:#e08a7a}
@@ -141,19 +130,18 @@ body.forced-land #mapInner{
 .buyBtn.use,.buyBtn.equip{background:linear-gradient(180deg,#7d9b5a,#5d7a42)}
 .buyBtn.unequip{background:rgba(60,58,54,.12);color:var(--u-ink)}
 /* 預覽大圖：置中、保持比例 */
-.weaponPreview{position:relative;flex:none;overflow:hidden;border-radius:12px;
-  background:radial-gradient(circle at 50% 38%,#fffdf6,#e9e0ca 58%,#d8cbae 100%);
-  border:1px solid rgba(176,141,79,.35)}
-.weaponPreview.dPreview{width:min(216px,74%);aspect-ratio:1/1;margin:2px auto 14px}
+.weaponPreview{position:relative;flex:none;overflow:hidden;
+  background:transparent;border:0;border-radius:0}
+.weaponPreview.dPreview{width:min(132px,56%);aspect-ratio:1/1;margin:2px auto 10px}
 .weaponPreview .wpHalo{position:absolute;inset:6%;border-radius:50%;
   background:radial-gradient(circle,var(--elem,#d9b96a) 0%,transparent 68%);opacity:.2}
 .weaponPreview.stars-1 .wpHalo{opacity:.38}.weaponPreview.stars-2 .wpHalo{opacity:.6}
 .weaponPreview .wpSlot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .weaponPreview canvas{width:100%;height:100%;display:block;object-fit:contain}
-.weaponPreview .wpFallback{width:88px;height:88px;border-radius:22px;display:flex;
+.weaponPreview .wpFallback{width:64px;height:64px;border-radius:22px;display:flex;
   align-items:center;justify-content:center}
-.weaponPreview .wpFallback svg{width:56px;height:56px}
-.weaponPreview .wpEmoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px}
+.weaponPreview .wpFallback svg{width:40px;height:40px}
+.weaponPreview .wpEmoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px}
 .weaponPreview .wpBadge{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
   background:rgba(20,15,10,.72);color:var(--u-gold2);font-size:11.5px;font-weight:800;
   letter-spacing:.1em;border-radius:999px;padding:2px 12px;white-space:nowrap}
@@ -170,35 +158,24 @@ body.forced-land #mapInner{
 #growBody{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr); /* 頂部方形格列固定高、主區填滿，不再高卡空白 */
   gap:10px;padding:6px 18px 14px}
 #growMain{min-height:0;display:grid;grid-template-columns:minmax(280px,37%) minmax(0,1fr);
-  border-radius:var(--u-radius);overflow:hidden;color:var(--u-ink);
-  box-shadow:0 16px 38px rgba(84,68,40,.30),inset 0 0 0 1px rgba(176,141,79,.45)}
+  overflow:hidden;color:var(--u-ink);background:transparent;border:0;border-radius:0;box-shadow:none}
 .growStage{position:relative;display:flex;flex-direction:column;align-items:center;
   justify-content:center;padding:22px 18px 16px;overflow:hidden;
-  background:
-    radial-gradient(ellipse 75% 55% at 50% 42%,rgba(232,207,150,.34),transparent 70%),
-    radial-gradient(ellipse 60% 45% at 18% 92%,rgba(120,150,160,.22),transparent 70%),
-    repeating-linear-gradient(45deg,rgba(232,207,150,.05) 0 1px,transparent 1px 26px),
-    linear-gradient(170deg,#f7f1df,#e9e2cf 58%,#d9d2bd);
-  box-shadow:inset 0 0 70px rgba(176,141,79,.28)}
+  background:transparent;border:0;box-shadow:none}
 .growStage .weaponPreview{width:min(340px,88%);aspect-ratio:1/1;background:transparent;border:0}
 .growStage .wpBadge{display:none}
 .growStageMeta{margin-top:6px;color:#7a5c22;font-size:13px;font-weight:800;letter-spacing:.22em}
 .growPanel{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
   display:flex;flex-direction:column;padding:22px 28px 18px;scrollbar-width:thin;
-  background:
-    radial-gradient(ellipse 70% 36% at 50% 0%,rgba(232,207,150,.38),transparent 70%),
-    linear-gradient(200deg,rgba(255,253,247,.97),rgba(238,231,216,.94))}
+  background:transparent;border:0;border-radius:0;box-shadow:none}
 .growPanelHead{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .growTitleWrap{display:flex;align-items:baseline;gap:12px;min-width:0}
 .growHeroName{font-family:var(--u-serif);font-size:29px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
 .growStars{color:var(--u-gold);font-size:17px;letter-spacing:.18em}
-.eqBadgeBig{flex:none;background:rgba(93,122,66,.16);color:#4d6b38;border-radius:999px;
-  padding:7px 18px;font-size:13px;font-weight:800}
 .growStatRows{margin-top:14px;border-top:1px solid rgba(176,141,79,.3)}
 .growStatRows .growRow{padding:9px 2px;border-bottom:1px solid rgba(176,141,79,.18);font-size:14.5px}
 .growAtkBig{font-size:22px;color:var(--u-gold2)}
-.growPassive{margin-top:14px;background:rgba(176,141,79,.14);border-radius:10px;
-  padding:11px 14px;font-size:13.5px;line-height:1.7;color:#5d5648}
+.growPassive{margin-top:14px;padding:2px 0;font-size:13.5px;line-height:1.7;color:#5d5648}
 .growPassiveLb{font-weight:900;color:#7a5c22;margin-right:10px;letter-spacing:.14em}
 .growTabs{display:flex;gap:6px;margin-top:20px;border-bottom:1px solid rgba(176,141,79,.35)}
 .growTab{flex:none;border:0;background:transparent;cursor:pointer;font-family:inherit;
@@ -241,8 +218,6 @@ body.forced-land #mapInner{
 .growWeapon .nm{display:block;width:100%;font-weight:800;font-size:11.5px;line-height:1.3;
   white-space:normal;word-break:keep-all;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .growWeapon .meta{display:block;font-size:10.5px;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.55)}
-.growWeapon .eqMark{position:absolute;top:4px;left:4px;width:17px;height:17px;border-radius:50%;
-  background:#4d7c4d;color:#fff;font-size:10px;line-height:17px;text-align:center;z-index:1}
 /* ===== 設定：左分類＋右選項列（分段選擇器橫排） ===== */
 #settingsBody{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:216px minmax(0,1fr);
   gap:14px;padding:6px 18px 18px}
@@ -254,8 +229,7 @@ body.forced-land #mapInner{
   box-shadow:0 4px 14px rgba(90,85,70,.22),inset 0 0 0 1.5px var(--u-gold)}
 #settingsNav .navHint{display:none}
 #settingsMain{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
-  background:var(--u-paper);color:var(--u-ink);border-radius:var(--u-radius);padding:10px 24px 22px;
-  box-shadow:0 16px 38px rgba(84,68,40,.30),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(176,141,79,.4);scrollbar-width:thin}
+  background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--u-ink);padding:10px 24px 22px;scrollbar-width:thin}
 .setRow{display:flex;align-items:center;gap:18px;padding:13px 2px;
   border-bottom:1px solid rgba(176,141,79,.22)}
 .setRow .oriLabel{flex:none;width:168px;font-size:14.5px;font-weight:800;letter-spacing:.06em}
@@ -276,14 +250,15 @@ body.forced-land #mapInner{
 @media(max-width:760px){#settingsBody{grid-template-columns:150px minmax(0,1fr)}
   .setRow{flex-wrap:wrap}.setRow .oriLabel{width:auto}}
 /* ===== 委託板 ===== */
-#boardTabs{flex:none;display:flex;gap:8px;padding:10px 20px 2px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:thin}
-#boardTabs button{height:42px;padding:0 20px;border:1px solid rgba(176,141,79,.3);border-radius:999px;
+#boardHead{padding:10px 20px 8px}
+#boardTabs{flex:1 1 auto;min-width:0;display:flex;gap:7px;padding:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:thin}
+#boardTabs button{flex:none;height:36px;padding:0 17px;border:1px solid rgba(176,141,79,.3);border-radius:999px;
   background:rgba(255,255,255,.55);color:#6d6a62;font-family:inherit;
   font-size:13.5px;font-weight:800;cursor:pointer}
 #boardTabs button.on{background:#ffffff;color:var(--u-ink);box-shadow:inset 0 0 0 1.5px var(--u-gold)}
 #boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
-  margin:12px 18px 18px;background:linear-gradient(175deg,rgba(255,253,247,.55),rgba(244,239,228,.45));
-  color:var(--u-ink);border-radius:var(--u-radius);padding:14px;box-shadow:0 16px 38px rgba(84,68,40,.30),inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(176,141,79,.4);scrollbar-width:thin}
+  margin:10px 18px 14px;background:transparent;border:0;border-radius:0;box-shadow:none;
+  color:var(--u-ink);padding:10px 12px;scrollbar-width:thin}
 .boardCard{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.8);
   border:1px solid rgba(176,141,79,.35);border-radius:12px;padding:13px 16px;margin-bottom:10px}
 .boardCardMain{flex:1;min-width:0}
@@ -339,80 +314,66 @@ body.forced-land #mapInner{
 
 /* ===== 委託：左清單（38%）＋右詳情（原神任務介面版面） ===== */
 .questLayout{display:grid;grid-template-columns:minmax(240px,38%) minmax(0,1fr);
-  gap:14px;height:100%;min-height:0}
+  gap:12px;height:100%;min-height:0}
 .questList{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
-  padding:6px 4px 10px;scrollbar-width:thin}
-.questGroup{font-family:var(--u-serif);font-size:14px;font-weight:700;letter-spacing:.12em;
-  color:#6d5a33;padding:12px 8px 7px;display:flex;align-items:baseline;gap:8px}
+  padding:2px 4px 6px;scrollbar-width:thin}
+.questGroup{font-family:var(--u-serif);font-size:12.5px;font-weight:700;letter-spacing:.12em;line-height:1.25;
+  color:#6d5a33;padding:6px 8px 4px;display:flex;align-items:baseline;gap:8px}
+.questGroup:first-child{padding-top:2px}
 .questGroup::after{content:"";flex:1;height:1px;
   background:linear-gradient(90deg,var(--u-line),transparent)}
-.questGroup small{font-family:var(--u-font);font-size:11px;color:var(--u-ink2);letter-spacing:.04em}
 .questItem{width:100%;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;
   font-family:inherit;color:var(--u-ink);border:1px solid transparent;border-radius:10px;
   background:linear-gradient(180deg,rgba(255,253,247,.65),rgba(246,241,230,.5));
-  padding:12px 14px;margin-bottom:7px;position:relative}
+  min-height:34px;padding:6px 12px;margin-bottom:4px;position:relative}
 .questItem:hover{background:linear-gradient(180deg,rgba(255,253,247,.92),rgba(246,241,230,.8))}
 .questItem.sel{background:linear-gradient(180deg,#4a4234,#37301f);color:#f5edd8;
   box-shadow:0 8px 20px rgba(60,48,24,.4),inset 0 1px 0 rgba(255,240,200,.25)}
-.questItem.sel::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;
+.questItem.sel::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;
   border-radius:3px;background:linear-gradient(180deg,var(--u-gold2),var(--u-gold))}
 .questItemMain{flex:1;min-width:0}
-.questItemMain b{display:block;font-size:14.5px;font-weight:800;white-space:nowrap;
+.questItemMain b{display:block;font-size:13.5px;font-weight:800;line-height:1.3;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
-.questItemMain small{display:block;font-size:11.5px;opacity:.72;margin-top:3px}
 .questState{flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;
   background:rgba(176,141,79,.18);color:#8a6d2f}
 .questItem.sel .questState{background:rgba(232,207,150,.22);color:#e8cf96}
 .questState.st-done{background:rgba(93,122,66,.22);color:#4d6b38}
 .questDetail{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
-  display:flex;flex-direction:column;position:relative;border-radius:var(--u-radius);
-  padding:24px 28px 20px;color:var(--u-ink);
-  background:
-    radial-gradient(ellipse 70% 42% at 50% 0%,rgba(232,207,150,.4),transparent 70%),
-    linear-gradient(200deg,rgba(255,253,247,.96),rgba(238,231,216,.92));
-  box-shadow:0 16px 38px rgba(84,68,40,.30),inset 0 1px 0 rgba(255,255,255,.9),
-    inset 0 0 0 1px rgba(176,141,79,.45)}
-.questDetail::before{content:"";position:absolute;left:18px;right:18px;top:0;height:2px;
-  background:linear-gradient(90deg,transparent,var(--u-gold),transparent)}
-.questDetailHead{display:flex;gap:8px;align-items:center}
-.questKind,.questZoneTag{font-size:11.5px;font-weight:800;letter-spacing:.1em;border-radius:999px;
-  padding:3px 12px;background:rgba(176,141,79,.2);color:#7a5c22}
-.questTitle{font-family:var(--u-serif);font-size:26px;font-weight:700;letter-spacing:.05em;
-  margin:14px 0 0;line-height:1.35}
-.questDesc{font-size:14.5px;line-height:1.85;color:#5d5648;margin:12px 0 0;max-width:560px}
-.questGoal{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;
+  display:flex;flex-direction:column;position:relative;
+  padding:18px 24px 14px;color:var(--u-ink);
+  background:transparent;border:0;border-radius:0;box-shadow:none}
+.questTitle{font-family:var(--u-serif);font-size:23px;font-weight:700;letter-spacing:.05em;
+  margin:0;line-height:1.3}
+.questDesc{font-size:13.5px;line-height:1.6;color:#5d5648;margin:8px 0 0;max-width:560px}
+.questGoal{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;
   font-size:13px;color:var(--u-ink2);letter-spacing:.1em}
 .questGoal b{font-size:17px;color:var(--u-ink);font-variant-numeric:tabular-nums}
 .questBar{height:6px;border-radius:6px;background:rgba(120,105,75,.22);margin-top:7px;overflow:hidden}
 .questBar i{display:block;height:100%;border-radius:6px;
   background:linear-gradient(90deg,var(--u-gold),#d9b96a)}
-.questRewardTitle{margin-top:24px;font-size:13px;font-weight:800;letter-spacing:.14em;color:#6d5a33}
-.questRewards{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
-.rewardCell{width:92px;padding:12px 6px 9px;text-align:center;border-radius:10px;
+.questRewards{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.rewardCell{display:flex;align-items:center;gap:6px;padding:7px 14px 7px 10px;border-radius:999px;
   background:linear-gradient(180deg,rgba(255,253,247,.95),rgba(240,233,216,.9));
   box-shadow:inset 0 0 0 1px rgba(176,141,79,.4),0 4px 12px rgba(84,68,40,.16)}
-.rewardCell i{display:block;font-size:26px;font-style:normal;line-height:1.15}
-.rewardCell b{display:block;font-size:16px;margin-top:4px;font-variant-numeric:tabular-nums}
-.rewardCell small{display:block;font-size:11px;color:var(--u-ink2);margin-top:2px}
-.questDetailFoot{margin-top:auto;padding-top:26px;display:flex;justify-content:flex-end}
-.questAccept{flex:none;width:auto;min-width:210px;padding:13px 34px;font-size:15.5px}
+.rewardCell i{font-size:19px;font-style:normal;line-height:1.15}
+.rewardCell b{font-size:15px;font-variant-numeric:tabular-nums}
+.rewardCell small{font-size:11.5px;color:var(--u-ink2)}
+.questDetailFoot{margin-top:auto;padding-top:16px;display:flex;justify-content:flex-end}
+.questAccept{flex:none;width:auto;min-width:190px;padding:11px 32px;font-size:15px}
 .questAccept.claim{background:linear-gradient(180deg,#7d9b5a,#5d7a42)}
 .questDetailEmpty{margin:auto;color:var(--u-ink2);font-size:14px}
 @media(max-height:450px){
-  .questDetail{padding:14px 20px 12px}.questTitle{font-size:20px}
-  .questDesc{font-size:13px;line-height:1.6}.questItem{padding:8px 12px}
-  .rewardCell{width:76px;padding:8px 4px 6px}.rewardCell i{font-size:20px}
+  .questDetail{padding:12px 18px 10px}.questTitle{font-size:19px}
+  .questDesc{font-size:12.5px;line-height:1.5}.questItem{min-height:32px;padding:5px 11px}
+  .rewardCell{padding:5px 11px 5px 8px}.rewardCell i{font-size:17px}
 }
 /* 矮高度橫式壓縮 */
 @media(max-height:450px){
   #shopHead,#bagHead,#forgeHead,#growHead,#settingsHead,#boardHead,#mapHead{padding:9px 16px 7px}
   #shopHead h2,#bagHead h2,#forgeHead h2,#growHead h2,#settingsHead h2,#boardHead h2,#mapHead h2{font-size:19px}
   #shopTabs button,#bagTabs button,#forgeTabs button{width:46px;height:46px;font-size:10.5px}
-  #shopList,#bagList,#forgeList{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:7px;padding:11px}
-  #shopBody{grid-template-columns:minmax(0,1fr) clamp(248px,34cqw,340px)}
-  #shopList{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));grid-auto-rows:minmax(104px,1fr)}
-  #shopList .item{min-height:104px}
-  .weaponPreview.dPreview{width:min(156px,64%)}
+  #shopList,#bagList,#forgeList{grid-template-columns:repeat(auto-fill,72px);grid-auto-rows:72px;gap:7px;padding:11px}
+  .weaponPreview.dPreview{width:min(104px,52%)}
   #growBody{gap:6px;padding:2px 12px 8px}
   #growMain{grid-template-columns:minmax(190px,34%) minmax(0,1fr)}
   .growStage{padding:8px}.growStage .weaponPreview{width:min(200px,92%)}

@@ -755,9 +755,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      !animSrc.includes("armR.rotation.set(-2.5-chK*0.5"),
      "蓄力：八武器專屬蓄勢姿勢、平滑入勢、滿階微震");
   ok(uiSrc.includes("介面元件系統（從零重寫")&&uiSrc.includes("background:var(--u-paper)")&&
-     uiSrc.includes("--u-panel:linear-gradient(200deg,rgba(255,253,247,.94)")&&
      uiSrc.includes("#shopBar,#bagBar,#forgeBar{display:none}"),
-     "介面層次：淺灰白底＋白格子區＋白詳情欄、撤頂部屬性列");
+     "介面層次：淺灰白底＋白格子區、撤頂部屬性列");
   ok(moveSrc.includes("G.blink")&&atkSrc.includes("function startBlink")&&
      !readFileSync(join(root,"js/combat/skill.js"),"utf8").includes("G.px=tgt.x+")&&uiSrc.includes("#settingsBody{flex:1 1 auto;min-height:0;display:grid"),
      "技能位移平滑blink＋設定左分類右選項列");
@@ -840,8 +839,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(uiSrc.includes(".growOpWrap{padding-top:14px;height:196px")&&
      uiSrc.includes("grid-template-rows:auto minmax(0,1fr)")&&
      uiSrc.includes("width:92px;height:92px;aspect-ratio:1/1")&&
-     uiSrc.includes("linear-gradient(170deg,#f7f1df"),
-     "養成操作區固定高、頂部方形格、淺色預覽底");
+     !uiSrc.includes("linear-gradient(170deg,#f7f1df"),
+     "養成操作區固定高、頂部方形格、預覽無框無底融入背景");
   ok(loopSrc.includes("camera.position.set(cx,cy,cz)")&&
      moveSrc.includes("只按方向鍵轉視角時站穩"),
      "方向鍵只轉視角，鏡頭軌道不切弦、角色不漂移繞圈");
@@ -873,11 +872,33 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      bagSrc.includes('data-act="use"')&&forgeSrc.includes('data-act="forge"')&&
      inputSrc.includes("功能分開：商店只買"),
      "功能分開：養成只強化突破精煉、背包裝備卸下使用、商店只買、鍛造只鍛造");
-  ok(uiSrc.includes("#shopBody{grid-template-columns:minmax(0,1fr) clamp(300px,34cqw,460px)}")&&
-     uiSrc.includes("grid-auto-rows:minmax(150px,1fr);align-content:stretch")&&
+  ok(uiSrc.includes("grid-template-columns:repeat(auto-fill,84px);grid-auto-rows:84px")&&
+     uiSrc.includes("grid-template-columns:repeat(auto-fill,72px);grid-auto-rows:72px")&&
+     !uiSrc.includes("auto-fit,minmax(150px")&&!uiSrc.includes("align-content:stretch")&&
+     uiSrc.includes(".weaponPreview.dPreview{width:min(132px,56%)")&&
      uiSrc.includes("min-width:min(148px,100%);max-width:100%"),
-     "商店格子撐滿左區、詳情按鈕不溢出面板");
-  ok(html.includes("20261225q")&&!html.includes("20261225p"),
+     "商店/背包/鍛造格子固定84px不撐滿、詳情圖縮小、按鈕不溢出");
+  /* r 版：委託去重複資訊+清單壓扁、養成不顯示裝備狀態 */
+  ok(!html.includes("boardSub")&&!progSrc.includes("隔日重置</small>")&&
+     !progSrc.includes("questDetailHead")&&!progSrc.includes("questKind")&&
+     !progSrc.includes("questRewardTitle")&&
+     uiSrc.includes(".questItem{width:100%")&&uiSrc.includes("min-height:34px;padding:6px 12px")&&
+     uiSrc.includes("#boardTabs{flex:1 1 auto;min-width:0")&&
+     html.indexOf('id="boardTabs"')<html.indexOf('id="boardClose"'),
+     "委託：無副標/日期重置/重複tag，tab併入標題列，條目單行壓扁一次看6條");
+  ok(!growSrc.includes("裝備中")&&!growSrc.includes("eqMark")&&
+     !growSrc.includes("eqBadgeBig")&&!uiSrc.includes(".eqBadgeBig")&&
+     !uiSrc.includes(".growWeapon .eqMark"),
+     "養成完全不顯示裝備狀態（無裝備中標籤、無綠勾）");
+  ok(uiSrc.includes("#shopDetail,#bagDetail,#forgeDetail{grid-area:detail")&&
+     uiSrc.includes("flex-direction:column;background:transparent;border:0;border-radius:0;box-shadow:none")&&
+     !uiSrc.includes("#shopDetail::before")&&!uiSrc.includes(".questDetail::before")&&
+     uiSrc.includes(".questDetail{min-height:0;overflow-y:auto")&&
+     uiSrc.includes("background:transparent;border:0;border-radius:0;box-shadow:none}")&&
+     uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
+     uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
+     "所有介面詳情區無面板框無底色，直接融入場景背景");
+  ok(html.includes("20261225r")&&!html.includes("20261225q"),
      "版本參數 20261225q");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);

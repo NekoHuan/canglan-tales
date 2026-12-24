@@ -8,10 +8,9 @@ function ownedWeapons(){
   return ITEMS.filter(function(it){return it.slot==="weapon"&&INV.owned[it.id];});
 }
 function growWeaponCard(item){
-  var g=growOf(item),equipped=INV.equip.weapon===item.id;
+  var g=growOf(item);
   return '<button type="button" class="growWeapon r-'+item.rarity+(growSelId===item.id?" sel":"")+
-    '" data-grow-id="'+item.id+'" aria-label="養成 '+item.name+(equipped?'（裝備中）':'')+'">'+
-    (equipped?'<span class="eqMark" aria-hidden="true">✓</span>':"")+
+    '" data-grow-id="'+item.id+'" aria-label="養成 '+item.name+'">'+
     itemIconHtml(item)+
     '<span class="nm">'+item.name+'</span>'+
     '<span class="meta">Lv.'+g.lv+'・R'+g.rank+'</span></button>';
@@ -45,13 +44,11 @@ function itemPreviewHtml(item,compact){
 function weaponPreviewHtml(item){return itemPreviewHtml(item,false);}
 function growMainHtml(item){
   var g=growOf(item),wg=WEAPON_GROW[item.id],cap=lvCapOf(g);
-  var equipped=INV.equip.weapon===item.id;
   var hero='<div class="growStage">'+weaponPreviewHtml(item)+
     '<div class="growStageMeta">'+starText(g)+'・精煉 R'+g.rank+'</div></div>'+
     '<div class="growPanel"><div class="growPanelHead">'+
     '<div class="growTitleWrap"><span class="growHeroName">'+item.name+'</span>'+
     '<span class="growStars" aria-label="突破 '+starText(g)+'">'+starText(g)+'</span></div>'+
-    (equipped?'<span class="eqBadgeBig" role="status">✓ 裝備中</span>':"")+
     '</div><div class="tags">'+itemTags(item)+'</div>'+
     '<div class="growStatRows">'+
     growRow("基礎攻擊力",'<span class="growAtkBig">'+weaponAtk(item)+'</span>')+

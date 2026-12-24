@@ -6,7 +6,7 @@
    存檔：G.board/G.tutorial/G.codex/G.achievements/G.stats（save.js v2）。 */
 
 /* ================= 委託板：每日（依日期種子）＋區域（可重複） =================
-   每日委託每天 3 條、隔日重置（未領獎勵不保留，面板有註明）；
+   每日委託每天 3 條、隔日重置（未領獎勵不保留）；
    區域委託每區 1 條、領獎後可再接（獎勵隨區域強度）。
    事件來源：boardEvent 由擊殺/開箱/收集星輝/游泳/進入區域等掛點呼叫。 */
 function boardDayStr(d){
@@ -349,17 +349,13 @@ function questStateLabel(q){
     q.state==="done"?"可領獎":"已完成";
 }
 function questListItemHtml(q){
-  var zn=q.zone?zoneById(q.zone):null;
   return '<button class="questItem'+(q.id===boardSelId?" sel":"")+
     (q.state==="done"?" ready":"")+'" data-qsel="'+q.id+'">'+
-    '<span class="questItemMain"><b>'+q.text+"</b>"+
-    '<small>'+(zn?zn.icon+" "+zn.name+"・":"")+
-    (q.kind==="daily"?"每日委託":"區域委託")+"</small></span>"+
+    '<span class="questItemMain"><b>'+q.text+"</b></span>"+
     '<span class="questState st-'+q.state+'">'+questStateLabel(q)+"</span></button>";
 }
 function questDetailHtml(q){
   if(!q)return '<div class="questDetailEmpty">選擇左側委託查看詳情</div>';
-  var zn=q.zone?zoneById(q.zone):null;
   var btn=q.state==="available"
     ?'<button class="boardBtn questAccept" data-act="accept" data-id="'+q.id+'">接取委託</button>'
     :q.state==="active"
@@ -368,14 +364,10 @@ function questDetailHtml(q){
     ?'<button class="boardBtn questAccept claim" data-act="claim" data-id="'+q.id+'">領取獎勵</button>'
     :'<button class="boardBtn questAccept" disabled>已完成</button>';
   var pct=q.need?Math.round(Math.min(1,q.count/q.need)*100):0;
-  return '<div class="questDetailHead"><span class="questKind">'+
-    (q.kind==="daily"?"每日委託":"區域委託")+"</span>"+
-    (zn?'<span class="questZoneTag">'+zn.icon+" "+zn.name+"</span>":"")+"</div>"+
-    '<h3 class="questTitle">'+q.text+"</h3>"+
+  return '<h3 class="questTitle">'+q.text+"</h3>"+
     '<p class="questDesc">'+(QUEST_DESC[q.event]||"完成委託，領取獎勵。")+"</p>"+
     '<div class="questGoal"><span>目標</span><b>'+q.count+" / "+q.need+"</b></div>"+
     '<div class="questBar"><i style="width:'+pct+'%"></i></div>'+
-    '<div class="questRewardTitle">委託獎勵</div>'+
     '<div class="questRewards">'+
     '<span class="rewardCell"><i>🪙</i><b>'+q.coins+'</b><small>金幣</small></span>'+
     '<span class="rewardCell"><i>💎</i><b>'+q.gems+'</b><small>星石</small></span>'+
@@ -383,7 +375,6 @@ function questDetailHtml(q){
     '<div class="questDetailFoot">'+btn+"</div>";
 }
 function questCardHtml(q){
-  var zn=q.zone?zoneById(q.zone):null;
   var btn=q.state==="available"
     ?'<button class="boardBtn" data-act="accept" data-id="'+q.id+'">接取</button>'
     :q.state==="active"
@@ -412,9 +403,9 @@ function renderBoard(){
     var b=ensureBoard();
     if(!boardQuestById(boardSelId))boardSelId=b.daily[0]?b.daily[0].id:null;
     html='<div class="questLayout"><div class="questList">'+
-      '<div class="questGroup">每日委託 <small>'+b.day+"・隔日重置</small></div>"+
+      '<div class="questGroup">每日委託</div>'+
       b.daily.map(questListItemHtml).join("")+
-      '<div class="questGroup">區域委託 <small>領獎後可重複接取</small></div>'+
+      '<div class="questGroup">區域委託</div>'+
       b.regional.map(questListItemHtml).join("")+
       '</div><div class="questDetail">'+
       questDetailHtml(boardQuestById(boardSelId))+"</div></div>";
@@ -422,7 +413,7 @@ function renderBoard(){
     var entries=codexEntries();
     var got=entries.filter(function(e){return e.unlocked;}).length;
     html="<h3>📖 怪物圖鑑 <small>已解鎖 "+got+" / "+entries.length+
-      "（擊敗即解鎖）</small></h3><div class=\"codexGrid\">"+
+      "</small></h3><div class=\"codexGrid\">"+
       entries.map(function(e){
         if(!e.unlocked)
           return '<div class="codexCard locked"><div class="codexIcon">？</div>'+
@@ -450,7 +441,7 @@ function renderBoard(){
       }).join("")+"</div>";
   }else{
     html="<h3>✨ 星輝兌換 <small>目前星輝 "+(G.stars||0)+
-      " 顆（收集青色晶體獲得）</small></h3>"+
+      " 顆</small></h3>"+
       STAR_EXCHANGE.map(function(x){
         var can=(G.stars||0)>=x.cost;
         return '<div class="boardCard"><div class="boardCardMain"><b>'+
