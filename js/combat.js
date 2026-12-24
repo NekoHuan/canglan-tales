@@ -104,7 +104,55 @@ function resetCombo(){
   G.comboT=0;G.comboNext=-1;G.atkBuffered=false;
   updateComboHud();
 }
-/* ===== 玩家遠程投射物：法器水泡（追蹤）／長弓藤蔓箭（直射、可貫穿） ===== */
+/* ===== 持續地面區域（池化上限）：風大招旋風刃環殘留／火地面火痕 =====
+   windRing：每 0.4 秒小額傷害＋輕微聚怪；fireTrail：站上去持續燃燒。
+   由 updatePlayerProjectiles 每幀順帶更新（同為戰鬥 tick）。 */
+var lingeringZones=[];
+function spawnLingeringZone(kind,x,z,r,life){
+  var cap=kind==="windRing"?5:14;
+  var n=0;lingeringZones.forEach(function(zn){if(zn.kind===kind)n++;});
+  if(n>=cap)return;
+  lingeringZones.push({kind:kind,x:x,z:z,r:r,life:life,maxLife:life,tickT:0.15,fxT:0});
+  if(kind==="fireTrail")groundDecalFx(x,z,"fire",r*1.15);
+}
+function updateLingeringZones(dt){
+  for(var i=lingeringZones.length-1;i>=0;i--){
+    var zn=lingeringZones[i];zn.life-=dt;zn.tickT-=dt;zn.fxT-=dt;
+    var gy=groundH(zn.x,zn.z);
+    if(zn.fxT<=0){
+      zn.fxT=0.28;
+      if(zn.kind==="windRing"){
+        windRing(new THREE.Vector3(zn.x,gy+0.55,zn.z),zn.r,0.5,1.5,0x99f6e4);
+        streakFx(zn.x,gy+rand(0.5,1.8),zn.z,rand(0,TAU),0x5eead4,13,2.8,0.4);
+      }else{
+        elemPillar(zn.x+rand(-0.7,0.7),zn.z+rand(-0.7,0.7),rand(1.6,2.6),0.55,0.7,"fire");
+        elemBurst(new THREE.Vector3(zn.x,gy+0.4,zn.z),"fire",6,1.6,0.6,0.4,3.2);
+      }
+    }
+    if(zn.tickT<=0){
+      zn.tickT=zn.kind==="windRing"?0.4:0.5;
+      enemies.forEach(function(e){
+        if(e.dead)return;
+        var d=Math.hypot(e.x-zn.x,e.z-zn.z);
+        if(d>zn.r+e.def.radius*e.scale)return;
+        if(zn.kind==="windRing"){
+          damageEnemy(e,totalAtk()*0.35*refineMul(),false,2,
+            Math.atan2(e.x-zn.x,e.z-zn.z),"wind");
+          if(!e.dead&&!e.def.boss){
+            var pullK=0.16*refineSpecMul("wind");
+            e.x+=(zn.x-e.x)*pullK;e.z+=(zn.z-e.z)*pullK;
+          }
+        }else{
+          damageEnemy(e,totalAtk()*0.22,false,1,
+            Math.atan2(e.x-zn.x,e.z-zn.z),"fire");
+          if(!e.dead)applyStatus(e,"fire",1);
+        }
+      });
+    }
+    if(zn.life<=0)lingeringZones.splice(i,1);
+  }
+}
+/* ===== 玩家遠程投射物：法器水泡（追蹤／彈跳）／長弓藤蔓箭（直射、可貫穿） ===== */
 var playerProjectiles=[];
 function firePlayerProjectile(kind,angle,opts){
   opts=opts||{};
@@ -152,7 +200,20 @@ function firePlayerProjectile(kind,angle,opts){
     t:0,life:opts.life||1.6,dmg:opts.dmg||totalAtk(),crit:!!opts.crit,
     knock:opts.knock||3,elem:opts.elem||"water",power:opts.power||1,
     pierce:!!opts.pierce,splash:opts.splash||0,homing:opts.homing||null,
-    fxScale:opts.fxScale||1,hitSet:{},grav:opts.grav||0});
+    fxScale:opts.fxScale||1,hitSet:{},grav:opts.grav||0,
+    bounceLeft:opts.bounce||0,vineBurst:!!opts.vineBurst});
+}
+/* 草散射箭落點：小範圍藤蔓竄出綁怪（無額外傷害，靠綁住控場） */
+function vineBurstAt(x,z){
+  for(var i=0;i<3;i++){
+    var a=rand(0,TAU),r=rand(0.4,1.6);
+    elemPillar(x+Math.cos(a)*r,z+Math.sin(a)*r,rand(1.8,2.8),0.55,0.9,"grass");
+  }
+  groundDecalFx(x,z,"grass",1.7);
+  enemies.forEach(function(o){
+    if(!o.dead&&Math.hypot(o.x-x,o.z-z)<2.3+o.def.radius*o.scale)
+      applyStatus(o,"grass",1);
+  });
 }
 function projectileHit(pp,e){
   var crit=pp.crit||Math.random()<critChance(0.22);
@@ -178,6 +239,7 @@ function projectileHit(pp,e){
   }
 }
 function updatePlayerProjectiles(dt){
+  updateLingeringZones(dt);
   for(var i=playerProjectiles.length-1;i>=0;i--){
     var pp=playerProjectiles[i];pp.t+=dt;
     var m=pp.mesh;
@@ -185,13 +247,16 @@ function updatePlayerProjectiles(dt){
       var tx=pp.homing.x-m.position.x,tz=pp.homing.z-m.position.z;
       var ty=(pp.homing.y+1.0*pp.homing.scale)-m.position.y;
       var tl=Math.hypot(tx,ty,tz)||1,sp=pp.vel.length();
-      pp.vel.x=lerp(pp.vel.x,tx/tl*sp,1-Math.exp(-dt*5.5));
-      pp.vel.y=lerp(pp.vel.y,ty/tl*sp,1-Math.exp(-dt*5.5));
-      pp.vel.z=lerp(pp.vel.z,tz/tl*sp,1-Math.exp(-dt*5.5));
+      var hk=pp.bounceLeft>0?3.2:5.5;   /* 彈跳水泡弱追蹤 */
+      pp.vel.x=lerp(pp.vel.x,tx/tl*sp,1-Math.exp(-dt*hk));
+      pp.vel.y=lerp(pp.vel.y,ty/tl*sp,1-Math.exp(-dt*hk));
+      pp.vel.z=lerp(pp.vel.z,tz/tl*sp,1-Math.exp(-dt*hk));
     }
     if(pp.grav)pp.vel.y-=pp.grav*dt;
     m.position.addScaledVector(pp.vel,dt);
-    if(pp.kind==="arrow")m.rotation.y=Math.atan2(pp.vel.x,pp.vel.z);
+    if(pp.kind==="arrow"){m.rotation.order="YXZ";
+      m.rotation.y=Math.atan2(pp.vel.x,pp.vel.z);
+      m.rotation.x=-Math.atan2(pp.vel.y,Math.hypot(pp.vel.x,pp.vel.z)||1);}
     else m.rotation.y+=dt*6;
     if(Math.random()<0.85)
       elemBurst(m.position.clone(),pp.elem,pp.fxScale>1.2?5:2,
@@ -205,11 +270,30 @@ function updatePlayerProjectiles(dt){
          Math.abs(m.position.y-(e.y+1.0*e.scale))<1.9){
         pp.hitSet[j]=true;
         projectileHit(pp,e);
+        if(pp.vineBurst)vineBurstAt(e.x,e.z);
+        if(pp.bounceLeft>0&&!pp.pierce){
+          /* 彈跳水泡：跳向附近未命中敵人（最多 3 次，傷害逐跳衰減） */
+          var nxt=null,nd=9.5;
+          enemies.forEach(function(o,oi){
+            if(o.dead||pp.hitSet[oi])return;
+            var dd=Math.hypot(o.x-m.position.x,o.z-m.position.z);
+            if(dd<nd){nd=dd;nxt=o;}
+          });
+          if(nxt){
+            pp.bounceLeft--;pp.dmg*=0.85;pp.homing=nxt;pp.life+=0.9;
+            var sp2=Math.max(19,pp.vel.length());
+            var ba=Math.atan2(nxt.x-m.position.x,nxt.z-m.position.z);
+            pp.vel.set(Math.sin(ba)*sp2,3.4,Math.cos(ba)*sp2);
+            ringFx(new THREE.Vector3(e.x,e.y,e.z),0x93c5fd,1.7,0.45,groundH(e.x,e.z)+0.25);
+            break;
+          }
+        }
         if(!pp.pierce){dead=true;break;}
       }
     }
     if(!dead&&m.position.y<=groundH(m.position.x,m.position.z)+0.25){
       elemBurst(m.position.clone(),pp.elem,pp.splash?30:12,2.6,0.55,0.38,3.2);
+      if(pp.vineBurst)vineBurstAt(m.position.x,m.position.z);
       if(pp.splash>0){
         var gx=m.position.x,gz=m.position.z;
         groundSig(pp.elem,gx,gz,pp.splash,0.9);
@@ -289,8 +373,11 @@ function doAttack(){
     case "flameUpperFx":
       flameWaveFx(G.px+fx*1.6,G.pz+fz*1.6,G.face,2.6,4.4,0.66);
       slashArc(P,G.face,0xffd166,1.45,-1.05,-1,0.36,1.95,0.6);
-      for(i=1;i<=3;i++)
+      for(i=1;i<=3;i++){
         elemPillar(G.px+fx*(1.2+i*1.15),G.pz+fz*(1.2+i*1.15),2.4+i*1.1,0.8,0.85,"fire");
+        /* 拖地火痕：持續燃燒地面（站上去吃燃燒） */
+        spawnLingeringZone("fireTrail",G.px+fx*(1.2+i*1.15),G.pz+fz*(1.2+i*1.15),1.55,2.4);
+      }
       groundSig("fire",G.px+fx*2.2,G.pz+fz*2.2,2.9,1.05);
       elemBurst(front,"fire",40,3.2,0.72,0.46,6);
       if(!reduced)G.shake=Math.max(G.shake,0.22);
@@ -407,34 +494,36 @@ function doAttack(){
       SFX.zap();
       break;
     /* ---------- 星輝聖劍：同心聖環＋羽毛＋垂直光柱 ---------- */
-    case "holyHaloFx":
-      haloFx(G.px+fx*2.1,G.py+1.35,G.pz+fz*2.1,G.face,0xfde68a,2.5,0.7);
-      haloFx(G.px+fx*2.1,G.py+1.35,G.pz+fz*2.1,G.face,0xfffbeb,1.6,0.6);
+    case "holyHaloFx":   /* 星芒錘擊軌跡＋羽毛（聖環保留戰技/大招/終結） */
       slashArc(P,G.face,0xfbbf24,1.3,0.45,1,0.32,1.05,1.2);
-      featherFx(G.px+fx*1.6,G.py+2.6,G.pz+fz*1.6,6,1.3);
+      spawnShards(new THREE.Vector3(G.px+fx*2.0,G.py+1.35,G.pz+fz*2.0),"light",12,3.4,0.6,1.15,2.6,"radial");
+      streakFx(G.px,G.py+1.7,G.pz,G.face+0.35,0xfffbeb,17,3.4,0.4);
+      streakFx(G.px,G.py+1.0,G.pz,G.face-0.3,0xfde68a,15,3.0,0.38);
+      featherFx(G.px+fx*1.6,G.py+2.6,G.pz+fz*1.6,7,1.3);
       groundSig("light",G.px,G.pz,3.1,1.15);
       elemBurst(front,"light",26,2.8,0.7,0.4,3.6);
       break;
-    case "holyOrbitFx":
-      shardOrbitFx(G.px,G.py+1.5,G.pz,"light",2.3,9,1.1);
-      haloFx(G.px,G.py+2.75,G.pz,0,0xfde68a,1.7,0.95,true);
-      haloFx(G.px,G.py+0.35,G.pz,0,0xfbbf24,3.4,0.9,true);
+    case "holyOrbitFx":   /* 星芒繞身＋羽毛雨＋一道天降光束（無聖環） */
+      shardOrbitFx(G.px,G.py+1.5,G.pz,"light",2.3,11,1.1);
       groundSig("light",G.px,G.pz,4.4,1.45);
-      featherFx(G.px,G.py+3.2,G.pz,10,2.0);
+      featherFx(G.px,G.py+3.2,G.pz,12,2.0);
+      spawnShards(center,"light",14,3.2,0.7,1.1,3.4,"radial");
       elemPillar(G.px,G.pz,5.2,1.15,1.05,"light");
       elemBurst(center,"light",40,3.6,0.8,0.42,4.4);
       break;
     case "holyAscendFx":
       helixFx(G.px,G.py+0.05,G.pz,"light",1.6,3.6,0.85,2.2);
       slashArc(P,G.face,0xfffbeb,1.35,-1.0,-1,0.34,1.8,0.66);
-      haloFx(G.px+fx*2.3,G.py+2.4,G.pz+fz*2.3,G.face,0xfde68a,2.0,0.7);
-      featherFx(G.px,G.py+2.8,G.pz,8,1.5);
+      spawnShards(new THREE.Vector3(G.px+fx*2.2,G.py+2.2,G.pz+fz*2.2),"light",12,3.0,0.65,1.15,3.8,"radial");
+      streakFx(G.px,G.py+1.2,G.pz,G.face,0xfde68a,16,3.6,0.42,-0.7);
+      featherFx(G.px,G.py+2.8,G.pz,9,1.5);
       groundSig("light",G.px,G.pz,3.0,1.1);
       elemBurst(front,"light",30,2.8,0.72,0.42,5);
       break;
     case "holyPierceFx":
       streakFx(G.px,G.py+1.4,G.pz,G.face,0xfffbeb,20,4.2,0.44);
-      haloFx(G.px+fx*3.4,G.py+1.4,G.pz+fz*3.4,G.face,0xfde68a,2.3,0.75);
+      streakFx(G.px+px2*0.55,G.py+1.05,G.pz+pz2*0.55,G.face,0xfde68a,18,3.6,0.4);
+      spawnShards(new THREE.Vector3(G.px+fx*3.4,G.py+1.4,G.pz+fz*3.4),"light",12,3.2,0.6,1.15,3.0,"radial");
       elemPillar(G.px+fx*3.8,G.pz+fz*3.8,4.6,0.95,1.0,"light");
       featherFx(G.px+fx*2.6,G.py+2.8,G.pz+fz*2.6,6,1.1);
       if(!reduced)dashGhost(0xfde68a);
@@ -447,12 +536,11 @@ function doAttack(){
       groundSig("water",G.px,G.pz,2.4,0.8);
       elemBurst(new THREE.Vector3(G.px+fx*0.8,G.py+1.35,G.pz+fz*0.8),"water",18,2.4,0.55,0.38,2.6);
       break;
-    case "orbRingFx":
-      haloFx(G.px,G.py+0.5,G.pz,0,0x93c5fd,4.6,0.75,true);
-      haloFx(G.px,G.py+1.3,G.pz,0,0x3b82f6,3.4,0.65,true);
-      groundSig("water",G.px,G.pz,4.6,1.1);
-      helixFx(G.px,G.py+0.05,G.pz,"water",2.0,3.2,0.8,2.2);
-      elemBurst(center,"water",40,3.8,0.7,0.42,4.2);
+    case "orbBounceFx":   /* 彈跳水泡起手（推怪環留給戰技） */
+      haloFx(G.px+fx*1.1,G.py+1.5,G.pz+fz*1.1,G.face,0x67e8f9,2.1,0.55);
+      helixFx(G.px,G.py+0.05,G.pz,"water",1.5,2.8,0.7,2.4);
+      groundSig("water",G.px,G.pz,2.8,0.9);
+      elemBurst(new THREE.Vector3(G.px+fx*0.9,G.py+1.5,G.pz+fz*0.9),"water",26,2.8,0.6,0.42,3.6);
       break;
     /* ---------- 翠藤長弓：拉弓放箭的藤蔓光痕 ---------- */
     case "bowShotFx":
@@ -538,8 +626,14 @@ function doAttack(){
     var pc=st.proj;
     for(var pi=0;pi<pc.count;pi++){
       var off=pc.count>1?(pi-(pc.count-1)/2)*(pc.spread||0.12):0;
+      /* 草雙箭：一高（拋物線）一低（平射） */
+      var arcVy=pc.arcPair?(pi===0?4.6:0.1):undefined;
+      var arcGrav=pc.arcPair?(pi===0?10:2.5):0;
       firePlayerProjectile(pc.kind,G.face+off,{
-        speed:pc.speed,big:pc.big,pierce:pc.pierce,splash:pc.splash||0,
+        speed:pc.arcPair&&pi===0?pc.speed*0.92:pc.speed,
+        vy:arcVy,grav:arcGrav,
+        big:pc.big,pierce:pc.pierce,splash:pc.splash||0,
+        bounce:pc.bounce||0,vineBurst:pc.vineBurst,
         dmg:totalAtk()*st.mult*rand(0.92,1.1),knock:st.knock,elem:se,
         power:1,homing:pc.kind==="bubble"?target:null});
     }
@@ -562,7 +656,8 @@ function doAttack(){
     if(e.dead)return;
     applyStatus(e,se,st.final?2:1);
     if(st.pull&&!e.def.boss){
-      e.x+=(G.px-e.x)*st.pull;e.z+=(G.pz-e.z)*st.pull;
+      var pullK2=st.pull*refineSpecMul("wind");
+      e.x+=(G.px-e.x)*pullK2;e.z+=(G.pz-e.z)*pullK2;
     }
   });
   if(hitAny){
@@ -786,31 +881,26 @@ function doChargeAttack(tier){
       if(!reduced){dashGhost(0x7dd3fc);if(full)dashGhost(0xe0f2fe);}
       hit=chargeLine(10.5+tier*1.6,1.7,mult,"ice",8,power);
       break;
-    case "thunder": /* 居合瞬移斬 */
-      var ox=G.px,oz=G.pz,oy=G.py;
-      if(target){G.px=target.x+fx*2.3;G.pz=target.z+fz*2.3;}
-      else{G.px+=fx*7.5;G.pz+=fz*7.5;}
-      G.py=groundH(G.px,G.pz);
-      zigzagFx(new THREE.Vector3(ox,oy+1.3,oz),new THREE.Vector3(G.px,G.py+1.3,G.pz),0xffffff,0.8*fxS,0.4*fxD);
-      zigzagFx(new THREE.Vector3(ox,oy+0.7,oz),new THREE.Vector3(G.px,G.py+0.7,G.pz),0xfacc15,0.85*fxS,0.4*fxD);
-      if(full){zigzagFx(new THREE.Vector3(ox,oy+1.9,oz),new THREE.Vector3(G.px,G.py+1.9,G.pz),0xa855f7,1.1,0.55);
-        for(i=0;i<6;i++){a=i/6*TAU;
-          lightningFx(new THREE.Vector3(G.px+Math.cos(a)*3.6,G.py+8.5,G.pz+Math.sin(a)*3.6),
-            new THREE.Vector3(G.px+Math.cos(a)*3.6,G.py+0.4,G.pz+Math.sin(a)*3.6),i%2?0xfde047:0xffffff);}}
-      slashArc(P,G.face,full?0xfde047:0xfacc15,1.7*fxS,0.9,1,0.28*fxD,0.75,1.7*fxS);
-      if(full)slashArc(P,G.face,0xa855f7,1.95,-0.9,-1,0.38,0.8,1.9);
-      groundSig("thunder",G.px,G.pz,3.8*fxS,1.0*fxD);
-      lightningFx(new THREE.Vector3(G.px,G.py+8,G.pz),new THREE.Vector3(G.px,G.py+0.4,G.pz),0xfde047);
-      elemBurst(center,"thunder",fxN(52),4.4*fxS,0.6*fxD,0.44*fxS,3.8*fxS);
-      if(!reduced){dashGhost(0xfacc15);if(full)dashGhost(0xa855f7);}
+    case "thunder": /* 雷暴收刀斬：原地收刀蓄電→前方扇形雷暴（不位移） */
+      G.vx*=0.2;G.vz*=0.2;
+      slashArc(P,G.face,full?0xfde047:0xfacc15,1.8*fxS,0.35,1,0.32*fxD,0.85,1.9*fxS);
+      if(full)slashArc(P,G.face,0xa855f7,2.05,-0.35,-1,0.42,0.9,2.1);
+      for(i=full?-4:-2;i<=(full?4:2);i++){
+        a=G.face+i*(full?0.3:0.36);
+        var tx2=G.px+Math.sin(a)*(full?7.6:5.4),tz2=G.pz+Math.cos(a)*(full?7.6:5.4);
+        zigzagFx(new THREE.Vector3(G.px,G.py+1.35,G.pz),
+          new THREE.Vector3(tx2,groundH(tx2,tz2)+1.0,tz2),
+          i%2?0xa855f7:0xffffff,0.65*fxS,0.42*fxD);
+        lightningFx(new THREE.Vector3(tx2,groundH(tx2,tz2)+8.5,tz2),
+          new THREE.Vector3(tx2,groundH(tx2,tz2)+0.4,tz2),i%2?0xffffff:0xfde047);
+      }
+      if(full)for(i=0;i<6;i++){a=i/6*TAU+0.3;
+        lightningFx(new THREE.Vector3(G.px+Math.cos(a)*3.8,G.py+8.5,G.pz+Math.sin(a)*3.8),
+          new THREE.Vector3(G.px+Math.cos(a)*3.8,G.py+0.4,G.pz+Math.sin(a)*3.8),0xfde047);}
+      groundSig("thunder",G.px+fx*(full?4.4:3.2),G.pz+fz*(full?4.4:3.2),(full?5.6:4.0)*fxS,1.15*fxD);
+      elemBurst(front,"thunder",fxN(56),4.6*fxS,0.62*fxD,0.44*fxS,3.8*fxS);
       SFX.zap();
-      /* 路徑上與落點周圍都吃傷害 */
-      hit=chargeCircle(G.px,G.pz,4.2+tier*0.6,mult,"thunder",10,power);
-      enemies.forEach(function(e){
-        if(e.dead)return;
-        var dx=e.x-ox,dz=e.z-oz,along=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);
-        if(along>0&&along<9&&side<1.9)hit=chargeHit(e,mult*0.85,"thunder",8,power)||hit;
-      });
+      hit=chargeArc(full?8.6:6.2,full?1.2:0.85,mult,"thunder",10,power);
       break;
     case "water": /* 巨型水泡爆裂：一階小泡快飛、滿階巨泡＋雙環＋水柱 */
       haloFx(G.px+fx*1.2,G.py+1.4,G.pz+fz*1.2,G.face,full?0xbfdbfe:0x93c5fd,3.0*fxS,0.55*fxD);
@@ -835,16 +925,25 @@ function doChargeAttack(tier){
       elemBurst(front,"grass",fxN(34),3*fxS,0.6*fxD,0.42*fxS,3*fxS);
       hit=true;
       break;
-    case "rock": /* 震地衝擊波 */
-      groundSig("rock",G.px,G.pz,(5.6+tier)*fxS,1.6*fxD);
-      ringFx(new THREE.Vector3(G.px,G.py,G.pz),full?0xfcd34d:0xd97706,(6.2+tier*1.2)*fxS,0.7*fxD,G.py+0.2);
-      if(full)ringFx(new THREE.Vector3(G.px,G.py,G.pz),0xd97706,8.6,0.95,G.py+0.26);
-      for(i=0;i<(full?14:5);i++){a=i/(full?14:5)*TAU+0.25;
-        elemPillar(G.px+Math.cos(a)*(3.6+tier*0.5)*fxS,G.pz+Math.sin(a)*(3.6+tier*0.5)*fxS,
-          rand(3.6,5.6)*fxS,1.0*fxS,1.05*fxD,"rock");}
-      elemBurst(center,"rock",fxN(72),5*fxS,0.85*fxD,0.5*fxS,5.4*fxS);
-      SFX.slam();if(!reduced)G.shake=Math.max(G.shake,full?0.72:0.34);
-      hit=chargeCircle(G.px,G.pz,5.6+tier*1.1,mult,"rock",15,power);
+    case "rock": /* 裂地推進：向前直線裂地，岩晶簇逐排推進（一階短、滿階長） */
+      G.vx*=0.25;G.vz*=0.25;
+      var rows=full?7:4;
+      crackLinesFx("rock",G.px,G.pz,G.face,full?13.5:8.5,1.5*fxD,0.85);
+      for(i=1;i<=rows;i++){
+        (function(row){
+          fxAfter(row*0.055,function(){
+            var rx=G.px+fx*row*1.85,rz=G.pz+fz*row*1.85;
+            elemPillar(rx,rz,(3.2+row*0.5)*fxS,0.95*fxS,1.05*fxD,"rock");
+            elemPillar(rx+px2*1.5,rz+pz2*1.5,rand(2.2,3.4)*fxS,0.7*fxS,0.95*fxD,"rock");
+            elemPillar(rx-px2*1.5,rz-pz2*1.5,rand(2.2,3.4)*fxS,0.7*fxS,0.95*fxD,"rock");
+            groundSig("rock",rx,rz,2.6*fxS,1.1*fxD);
+          });
+        })(i);
+      }
+      slashArc(P,G.face,full?0xfcd34d:0xd97706,1.6*fxS,1.35,1,0.36*fxD,1.7,0.75);
+      elemBurst(front,"rock",fxN(66),4.8*fxS,0.85*fxD,0.5*fxS,5.2*fxS);
+      SFX.slam();if(!reduced)G.shake=Math.max(G.shake,full?0.66:0.34);
+      hit=chargeLine(full?13.5:8.5,2.0,mult,"rock",15,power);
       break;
     case "light": /* 聖光光束 */
       for(i=1;i<=(full?9:4);i++){
@@ -952,7 +1051,7 @@ function updateFinisher(dt){
         elemPillar(cx+Math.cos(a)*4.0,cz+Math.sin(a)*4.0,rand(4,5.6),1.0,1.1,"light");
       }
       featherFx(cx,cy+5.2,cz,18,3.6);
-      healPlayer(G.maxHp*0.08,false);
+      healPlayer(G.maxHp*0.08*refineSpecMul("light"),false);
     }else if(fe==="fire"){
       /* 熔岩裂地：火浪牆環＋火柱 */
       for(i=0;i<4;i++)
@@ -972,7 +1071,7 @@ function updateFinisher(dt){
         elemPillar(cx+Math.cos(a)*4.2,cz+Math.sin(a)*4.2,rand(3.4,5),0.9,1.0,"water");
       }
       helixFx(cx,cy+0.05,cz,"water",2.8,5.4,1.1,2.6);
-      healPlayer(G.maxHp*0.06,false);
+      healPlayer(G.maxHp*0.06*refineSpecMul("water"),false);
     }else if(fe==="grass"){
       /* 萬箭藤雨：箭矢從天而降＋藤蔓柱破土 */
       for(i=0;i<14;i++){
@@ -1027,7 +1126,8 @@ function skillDamage(cx,cz,radius,mult,knock,pull,elem,power){
         Math.atan2(e.x-cx,e.z-cz),elem||"wind");
       if(!e.dead)applyStatus(e,elem||"wind",power||1);
       if(pull&&!e.dead&&!e.def.boss){
-        e.x+=(cx-e.x)*pull;e.z+=(cz-e.z)*pull;
+        var pullK3=pull*refineSpecMul("wind");
+        e.x+=(cx-e.x)*pullK3;e.z+=(cz-e.z)*pullK3;
       }
     }
   });
@@ -1067,6 +1167,7 @@ function doSkill(){
   var cx=G.px,cz=G.pz;
   if(se==="wind"){cx=G.px+fx*3.4;cz=G.pz+fz*3.4;}
   else if(se==="fire"){cx=G.px+fx*4.6;cz=G.pz+fz*4.6;}
+  else if(se==="ice"){cx=G.px+fx*5.2;cz=G.pz+fz*5.2;}
   else if(se==="grass"){
     if(target){cx=target.x;cz=target.z;}
     else{cx=G.px+fx*7;cz=G.pz+fz*7;}
@@ -1107,13 +1208,14 @@ function doSkill(){
     if(!reduced)dashGhost(0xff7b1c);
     elemBurst(new THREE.Vector3(G.px,G.py+1,G.pz),"fire",40,3.4,0.7,0.44,4.4);
   }else if(se==="ice"){
-    /* 冰：原地迴旋，冰面由腳下擴散（不位移） */
+    /* 冰：向前扇形冰面推進（不再原地擴散環，與水潮汐環區分） */
     G.vx*=0.25;G.vz*=0.25;
-    groundSig("ice",G.px,G.pz,5.6,1.9);
-    snowflakeFx(G.px,G.py+3.0,G.pz,G.face,1.5,1.3);
-    shardOrbitFx(G.px,G.py+1.2,G.pz,"ice",2.5,10,1.35);
-    helixFx(G.px,G.py+0.05,G.pz,"ice",2.1,3.6,1.25,2.2);
-    elemBurst(new THREE.Vector3(G.px,G.py+1,G.pz),"ice",42,3.2,0.8,0.42,3.4);
+    snowflakeFx(G.px+fx*3.2,G.py+2.8,G.pz+fz*3.2,G.face,1.4,1.2);
+    shardOrbitFx(G.px,G.py+1.2,G.pz,"ice",2.3,9,1.1);
+    for(var fi=-2;fi<=2;fi++)
+      streakFx(G.px,G.py+1.1,G.pz,G.face+fi*0.34,0xe0f2fe,15,3.6,0.45);
+    groundSig("ice",G.px+fx*3.4,G.pz+fz*3.4,3.6,1.4);
+    elemBurst(new THREE.Vector3(G.px+fx*2.2,G.py+1,G.pz+fz*2.2),"ice",38,3.2,0.8,0.42,3.4);
   }else if(se==="thunder"){
     /* 雷：不衝鋒，逐隻瞬移到敵人身邊連斬（updateSkill 內執行） */
     G.vx=0;G.vz=0;
@@ -1169,7 +1271,7 @@ function updateSkill(dt){
       pull=u.cfg?u.cfg.pull:0.3;
   var dur=SKILL_DUR,frac=u.t/dur;
   windLight.intensity=frac<0.75?2.4+Math.sin(u.t*18)*0.5:Math.max(0,2.4-(frac-0.75)*9);
-  var playerCenter=(se==="ice"||se==="light"||se==="thunder"||se==="water"||se==="rock");
+  var playerCenter=(se==="light"||se==="thunder"||se==="water"||se==="rock");
   windLight.position.set(playerCenter?G.px:cx,
     (playerCenter?G.py:cy)+3,
     playerCenter?G.pz:cz);
@@ -1231,6 +1333,7 @@ function updateSkill(dt){
     if(frac<0.55&&u.trailT<=0){
       u.trailT=0.09;
       groundSig("fire",G.px,G.pz,2.3,1.0);
+      spawnLingeringZone("fireTrail",G.px,G.pz,1.7,2.6);   /* 衝鋒火痕持續燃燒 */
       if(Math.random()<0.75)elemPillar(G.px+rand(-1,1),G.pz+rand(-1,1),rand(2.4,4.2),0.75,0.85,"fire");
       flameWaveFx(G.px,G.pz,G.face,2.4,2.8,0.5);
     }
@@ -1260,34 +1363,38 @@ function updateSkill(dt){
       skillDamage(cx,cz,7.0,mult[3],14,0,se,2);
     }
   }else if(se==="ice"){
-    /* 冰面三段擴散：半徑逐段變大，雪花結晶在頭頂旋轉 */
-    cx=G.px;cz=G.pz;cy=G.py;
+    /* 扇形冰面推進：三排冰晶簇逐排向前推進，扇面逐排變寬，命中凍結。
+       傷害段數與舊版相近（mult[0]／mult[1]+mult[2]*0.5／mult[3]）。 */
+    var ifx=Math.sin(u.face),ifz=Math.cos(u.face);
+    var iceRow=function(dist,half,multR,powerR){
+      var rx=u.startX+ifx*dist,rz=u.startZ+ifz*dist,ry=groundH(rx,rz);
+      groundSig("ice",rx,rz,2.6+half*1.5,1.6);
+      groundDecalFx(rx,rz,"ice",2.4+half*1.2);
+      for(var k=-half;k<=half;k++){
+        var aa2=u.face+k*0.36;
+        elemPillar(u.startX+Math.sin(aa2)*dist,u.startZ+Math.cos(aa2)*dist,
+          rand(3.0,4.8)+ (half-Math.abs(k))*0.5,0.8,1.05,"ice");
+      }
+      snowflakeFx(rx,ry+3.0,rz,u.face,1.3+half*0.25,1.0);
+      skillDamage(rx,rz,2.8+half*1.35,multR,4,0,se,powerR);
+      return {x:rx,z:rz,y:ry};
+    };
     if(frac>=0.18&&!u.f1){
       u.f1=true;SFX.freeze();
-      groundSig("ice",cx,cz,4.2,1.5);
-      for(i=0;i<7;i++){aa=i/7*TAU;
-        elemPillar(cx+Math.cos(aa)*2.9,cz+Math.sin(aa)*2.9,rand(2.6,3.8),0.7,1.0,"ice");}
-      skillDamage(cx,cz,4.4,mult[0],3,0,se,2);
+      iceRow(3.2,1,mult[0],2);
     }
     if(frac>=0.45&&!u.f2){
       u.f2=true;SFX.iceBoom();
-      groundSig("ice",cx,cz,6.2,1.6);
-      snowflakeFx(cx,cy+3.4,cz,G.face,1.9,1.15);
-      for(i=0;i<10;i++){aa=i/10*TAU+0.3;
-        elemPillar(cx+Math.cos(aa)*4.7,cz+Math.sin(aa)*4.7,rand(3.2,4.8),0.85,1.05,"ice");}
-      skillDamage(cx,cz,6.2,mult[1]+mult[2]*0.5,4,0,se,2);
+      iceRow(5.8,2,mult[1]+mult[2]*0.5,2);
       if(!reduced)G.shake=Math.max(G.shake,0.26);
     }
     if(frac>=0.82&&!u.f4){
       u.f4=true;SFX.iceBoom();
       if(!reduced){G.shake=Math.max(G.shake,0.46);G.fovKick=Math.max(G.fovKick,8);}
-      elemBurst(new THREE.Vector3(cx,cy+1.2,cz),"ice",125,7,1.1,0.5,7);
-      groundSig("ice",cx,cz,8.4,2.0);
-      snowflakeFx(cx,cy+3.8,cz,G.face,2.5,1.35);
-      elemPillar(cx,cz,8.0,2.0,1.25,"ice");
-      for(i=0;i<12;i++){aa=i/12*TAU+0.2;
-        elemPillar(cx+Math.cos(aa)*6.0,cz+Math.sin(aa)*6.0,rand(3.6,5.6),0.95,1.1,"ice");}
-      skillDamage(cx,cz,7.4,mult[3],11,0,se,2);
+      var endP=iceRow(8.6,3,mult[3],2);
+      elemBurst(new THREE.Vector3(endP.x,endP.y+1.2,endP.z),"ice",110,6.6,1.05,0.5,6.6);
+      snowflakeFx(endP.x,endP.y+3.9,endP.z,u.face,2.4,1.3);
+      elemPillar(endP.x,endP.z,7.6,1.9,1.2,"ice");
     }
   }else if(se==="thunder"){
     /* 四段瞬移連斬：逐隻閃到敵人身邊，折線軌跡相連 */
@@ -1351,7 +1458,7 @@ function updateSkill(dt){
       featherFx(cx,cy+5.4,cz,7,3.0);
       SFX.lightSwing(pi%2);
       skillDamage(cx,cz,6.0,mult[1]*0.8,3,0,se,1);
-      healPlayer(G.maxHp*0.035,false);
+      healPlayer(G.maxHp*0.035*refineSpecMul("light"),false);
     }
     if(frac>=0.2&&!u.f1){
       u.f1=true;
@@ -1367,7 +1474,7 @@ function updateSkill(dt){
       haloFx(cx,cy+1.4,cz,0,0xfde68a,5.6,1.15,true);
       elemPillar(cx,cz,9.4,2.3,1.35,"light");
       featherFx(cx,cy+6.2,cz,22,4.2);
-      healPlayer(G.maxHp*0.12,false);
+      healPlayer(G.maxHp*0.12*refineSpecMul("light"),false);
       skillDamage(cx,cz,7.4,mult[3],12,0,se,2);
     }
   }else if(se==="water"){
@@ -1378,7 +1485,7 @@ function updateSkill(dt){
       haloFx(cx,cy+0.5,cz,0,0x93c5fd,5.2,0.85,true);
       groundSig("water",cx,cz,5.4,1.5);
       skillDamage(cx,cz,5.2,mult[0],7,-0.3,se,2);
-      healPlayer(G.maxHp*0.04,false);
+      healPlayer(G.maxHp*0.04*refineSpecMul("water"),false);
     }
     if(frac>=0.46&&!u.f2){
       u.f2=true;
@@ -1387,7 +1494,7 @@ function updateSkill(dt){
       for(i=0;i<8;i++){aa=i/8*TAU+0.3;
         elemPillar(cx+Math.cos(aa)*4.8,cz+Math.sin(aa)*4.8,rand(3,4.6),0.85,1.0,"water");}
       skillDamage(cx,cz,6.4,mult[1]+mult[2]*0.5,8,-0.35,se,2);
-      healPlayer(G.maxHp*0.05,false);
+      healPlayer(G.maxHp*0.05*refineSpecMul("water"),false);
       if(!reduced)G.shake=Math.max(G.shake,0.24);
     }
     if(frac>=0.84&&!u.f4){
@@ -1397,7 +1504,7 @@ function updateSkill(dt){
       groundSig("water",cx,cz,8.6,2.0);
       haloFx(cx,cy+0.7,cz,0,0xbfdbfe,8.2,1.1,true);
       elemPillar(cx,cz,8.4,2.0,1.25,"water");
-      healPlayer(G.maxHp*0.1,false);
+      healPlayer(G.maxHp*0.1*refineSpecMul("water"),false);
       skillDamage(cx,cz,7.6,mult[3],14,-0.4,se,2);
     }
   }else if(se==="grass"){
@@ -1913,6 +2020,8 @@ function ultWind(u,dt){
       slashArc(new THREE.Vector3(tg.ex,gy+0.5,tg.ez),tg.face,
         i%2?0xecfdf5:0x2dd4bf,2.1,i%2?-0.85:0.85,i%2?-1:1,0.34);
       windRing(new THREE.Vector3(tg.ex,gy+0.9,tg.ez),3.4,0.55,1.6,0x99f6e4);
+      /* 每站留下持續約 1.2 秒旋風刃環：小額傷害＋輕微聚怪（殘留層次） */
+      spawnLingeringZone("windRing",tg.ex,tg.ez,3.2,1.2);
       for(var j=0;j<6;j++)
         streakFx(tg.ex,gy+rand(0.5,2.6),tg.ez,tg.face+rand(-0.9,0.9),
           0x99f6e4,20,4.6,0.5);
@@ -2153,7 +2262,7 @@ function ultWater(u,dt){
     spawnShards(new THREE.Vector3(cx,cy+5.6,cz),"water",44,3.2,1.1,1.0,-1.8,"rain");
     elemBurst(new THREE.Vector3(cx,cy+2.2,cz),"water",90,6.2,1.15,0.54,6.5);
     ultDamage(11.5,um[0],11);
-    healPlayer(G.maxHp*0.22,false);
+    healPlayer(G.maxHp*0.22*refineSpecMul("water"),false);
   });
   if(u.t>=2.3&&u.t<3.0&&Math.random()<dt*36){ /* 治癒雨 */
     var ra=rand(0,TAU),rr=Math.sqrt(Math.random())*8.5;
@@ -2164,7 +2273,7 @@ function ultWater(u,dt){
     haloFx(cx,cy+0.3,cz,0,0x93c5fd,9.2,1.1,true);
     haloFx(cx,cy+0.55,cz,0,0xbfdbfe,6.4,0.95,true);
     ultDamage(9.5,um[1],8);
-    healPlayer(G.maxHp*0.08,false);
+    healPlayer(G.maxHp*0.08*refineSpecMul("water"),false);
     ultScorch(u,10.2);
   });
 }
@@ -2366,7 +2475,7 @@ function ultLight(u,dt){
     spawnShards(new THREE.Vector3(cx,cy+6.8,cz),"light",40,3.4,1.15,1.05,-0.6,"rain");
     elemBurst(new THREE.Vector3(cx,cy+2.4,cz),"light",80,6.2,1.15,0.54,6);
     ultDamage(11.5,um[0],11);
-    healPlayer(G.maxHp*0.25,false);
+    healPlayer(G.maxHp*0.25*refineSpecMul("light"),false);
   });
   ultEv(u,"second",2.75,function(){
     featherFx(cx,cy+6.8,cz,20,4.8);

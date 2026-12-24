@@ -178,8 +178,10 @@ function renderDetail(item,scrollId,footId,footHtml){
   var skill="";
   if(item.slot==="weapon"){
     var cfg=ELEM[item.elem];
+    var wg2=WEAPON_GROW[item.id];
     skill='<div class="dSkill">⚔️ 普攻 '+cfg.stages.length+' 段專屬連擊<br>'+
-      '✨ 戰技「'+cfg.skill.name+'」<br>💥 大招「'+cfg.ult.name+'」</div>';
+      '✨ 戰技「'+cfg.skill.name+'」<br>💥 大招「'+cfg.ult.name+'」<br>'+
+      '🔮 被動「'+wg2.refineName+'」戰技與大招傷害 +'+refineBonusPct(item)+'%・'+refineSpecText(item)+'</div>';
   }
   $(scrollId).innerHTML=
     itemPreviewHtml(item,true)+

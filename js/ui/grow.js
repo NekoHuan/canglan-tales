@@ -52,7 +52,7 @@ function growMainHtml(item){
     (equipped?'<span class="eqBadgeBig" role="status">✓ 裝備中</span>'
       :'<button type="button" class="buyBtn equip" data-act="equip" data-id="'+item.id+'">裝備</button>')+
     '</div><div class="tags">'+itemTags(item)+'</div>'+
-    '<div class="growPassive">被動・<b>'+wg.refineName+'</b>　戰技與大招傷害提升 <b>'+refineBonusPct(item)+'%</b></div>'+
+    '<div class="growPassive">被動・<b>'+wg.refineName+'</b>　戰技與大招傷害提升 <b>'+refineBonusPct(item)+'%</b>・'+refineSpecText(item)+'</div>'+
     '<div class="growStats">'+
     '<div class="growStat"><span>基礎攻擊力</span><b>'+weaponAtk(item)+'</b></div>'+
     '<div class="growStat"><span>等級</span><b>Lv.'+g.lv+'/'+cap+'</b></div>'+
@@ -115,11 +115,14 @@ function growMainHtml(item){
   var dup=INV.dup[item.id]||0,rfRows;
   if(g.rank>=5){
     rfRows=growRow(wg.refineName,"R5・已滿階")+
-      growRow("技能",refineBonusPct(item)+"%");
+      growRow("技能",refineBonusPct(item)+"%")+
+      growRow("專屬",refineSpecText(item));
   }else{
     rfRows=growRow(wg.refineName,growArrow("R"+g.rank,"R"+(g.rank+1)))+
       growRow("技能",
         growArrow(refineBonusPct(item)+"%",(wg.refinePer*(g.rank+1))+"%"))+
+      growRow("專屬",growArrow(refineSpecText(item),
+        wg.refineSpec+" +"+(wg.refineSpecPer*(g.rank+1))+"%"))+
       '<div class="matRow">'+matChip("⚔️","同名武器",dup,1)+'</div>';
   }
   var rfCard='<div class="growOp"><div class="growOpTitle">精煉'+

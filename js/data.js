@@ -440,7 +440,7 @@ var ELEM={
     ult:{name:"雷霆萬鈞・居合領域",short:"雷霆大招",mult:[3.5,2.2],toast:"雷霆萬鈞！敵人被雷電麻痺"}},
   water:{name:"水",css:"#2563eb",color:0x3b82f6,light:0x93c5fd,
     stageElems:["water","water","water","water","water"],
-    stages:["一段・水泡連彈（水）","二段・雙發水泡（水）","三段・潮汐水環（水）","四段・水龍彈（水）","五段・海嘯水球終結（水・終結）"],
+    stages:["一段・水泡連彈（水）","二段・雙發水泡（水）","三段・彈跳水泡（水）","四段・水龍彈（水）","五段・海嘯水球終結（水・終結）"],
     skillElem:"water",ultElem:"water",
     skill:{name:"潮汐治癒環",short:"潮汐環",cd:5.5,dur:1.35,pull:0.25,mult:[1.3,0.8,0.8,1.65]},
     ult:{name:"深海潮汐・海嘯降臨",short:"海嘯大招",mult:[3.2,2.0],toast:"海嘯降臨！蒼嵐回復了生命"}},
@@ -458,7 +458,7 @@ var ELEM={
     ult:{name:"崩山裂地・隕石錘",short:"隕石大招",mult:[3.6,2.3],toast:"隕石錘落下！大地崩裂"}},
   light:{name:"光",css:"#d97706",color:0xfbbf24,light:0xfde68a,
     stageElems:["light","light","light","light","light"],
-    stages:["一段・聖錘橫掃（光）","二段・聖環迴旋（光）","三段・升天聖錘（光）","四段・聖光貫錘（光）","五段・聖錘審判終結（光・終結）"],
+    stages:["一段・聖錘橫掃（光）","二段・星芒迴旋（光）","三段・升天聖錘（光）","四段・聖光貫錘（光）","五段・聖錘審判終結（光・終結）"],
     skillElem:"light",ultElem:"light",
     skill:{name:"聖光治癒錘",short:"聖光錘",cd:6,dur:1.48,pull:0,mult:[1.3,0.75,0.75,1.6]},
     ult:{name:"聖光審判・星輝降臨",short:"聖光大招",mult:[3.0,1.9],toast:"聖光審判！蒼嵐回復了生命"}}
@@ -478,20 +478,20 @@ var ELEM_ICON={
 var RARITY={common:"普通",rare:"稀有",epic:"史詩",legend:"傳說"};
 
 var ITEMS=[
- {id:"w_wind",slot:"weapon",name:"疾風雙短劍",elem:"wind",wtype:"daggers",rarity:"rare",atk:16,speed:0.08,price:null,
+ {id:"w_wind",slot:"weapon",name:"疾風雙短劍",elem:"wind",wtype:"daggers",rarity:"rare",atk:24,speed:0.08,price:null,
   desc:"初始武器。風屬性<b>雙短劍</b>，左右手各一把（左手反握）。普攻<b>六段低身連刺＋水平風痕</b>（全武器最快、繞圈打），戰技<b>旋風聚怪斬</b>繞龍捲螺旋飛行聚怪，大招<b>蒼嵐颶風劍陣</b>。移速 +8%。🧪測試期無CD無消耗。",
   vis:{glow:0x14b8a6}},
  {id:"w_fire",slot:"weapon",name:"烈焰雙手大劍",elem:"fire",wtype:"greatsword",rarity:"rare",atk:34,price:{coins:180},
   desc:"火屬性<b>雙手大劍</b>，寬厚巨刃扛在肩上。普攻<b>四段跳劈裂地＋垂直火浪牆</b>、地面熔岩裂紋；戰技<b>炎爆突進斬</b>直線衝鋒，大招<b>烈焰隕星天翔</b>。慢但每下超痛、強力燃燒。🧪測試期無CD無消耗。",
   vis:{glow:0xff5a00}},
  {id:"w_ice",slot:"weapon",name:"霜華長槍",elem:"ice",wtype:"spear",rarity:"epic",atk:42,price:{coins:340},
-  desc:"冰屬性<b>長槍</b>，攻擊距離最長的近戰。普攻<b>滑行橫掃槍＋雪花迴旋＋霜華貫刺</b>，命中<b>減速</b>；戰技<b>霜華冰晶槍陣</b>冰面擴散<b>凍結</b>，大招<b>極寒冰晶天墜</b>。控場最強。🧪測試期無CD無消耗。",
+  desc:"冰屬性<b>長槍</b>，攻擊距離最長的近戰。普攻<b>滑行橫掃槍＋雪花迴旋＋霜華貫刺</b>，命中<b>減速</b>；戰技<b>霜華冰晶槍陣</b>向前扇形冰面推進<b>凍結</b>，大招<b>極寒冰晶天墜</b>。控場最強。🧪測試期無CD無消耗。",
   vis:{glow:0x38bdf8}},
  {id:"w_thunder",slot:"weapon",name:"雷霆太刀",elem:"thunder",wtype:"katana",rarity:"epic",atk:50,crit:0.08,price:{gems:55},
   desc:"雷屬性<b>太刀</b>，腰間掛刀鞘。普攻<b>居合瞬移拔刀斬</b>閃到敵人側面交替斬＋<b>連鎖閃電</b>；戰技<b>雷光居合連斬</b>四段瞬移逐隻連斬，大招<b>雷霆萬鈞・居合領域</b>。暴擊 +8%。🧪測試期無CD無消耗。",
   vis:{glow:0xfacc15}},
  {id:"w_water",slot:"weapon",name:"潮汐法器",elem:"water",wtype:"orb",rarity:"epic",atk:38,energy:0.15,price:{coins:300},
-  desc:"水屬性<b>法器</b>，水晶球浮在身邊不用手握。<b>遠程</b>普攻發射會追蹤的<b>水泡</b>、命中回血，三段潮汐水環推開敵人；戰技<b>潮汐治癒環</b>邊打邊回血，大招<b>深海潮汐・海嘯降臨</b>。🧪測試期無CD無消耗。",
+  desc:"水屬性<b>法器</b>，水晶球浮在身邊不用手握。<b>遠程</b>普攻發射會追蹤的<b>水泡</b>、命中回血，三段彈跳水泡在敵人間跳躍；戰技<b>潮汐治癒環</b>邊打邊回血，大招<b>深海潮汐・海嘯降臨</b>。🧪測試期無CD無消耗。",
   vis:{glow:0x2563eb}},
  {id:"w_grass",slot:"weapon",name:"翠藤長弓",elem:"grass",wtype:"bow",rarity:"epic",atk:36,crit:0.1,price:{coins:260},
   desc:"草屬性<b>長弓</b>，左手持弓右手拉弦。<b>遠程</b>普攻射<b>藤蔓箭</b>自動瞄準最近敵人、命中<b>綁住</b>怪物，四段貫穿蓄力箭穿透整排；戰技<b>藤蔓纏繞箭</b>，大招<b>翠綠箭雨・森羅萬象</b>。暴擊 +10%。🧪測試期無CD無消耗。",
@@ -500,7 +500,7 @@ var ITEMS=[
   desc:"岩屬性<b>大錘</b>，石錘頭比貓頭還大。普攻<b>四段扛肩砸地</b>震波超大、命中<b>破防</b>（敵人受傷 +25%）並累積<b>護盾</b>；戰技<b>崩岩震地錘</b>，大招<b>崩山裂地・隕石錘</b>。防禦 +8%。🧪測試期無CD無消耗。",
   vis:{glow:0xb45309}},
  {id:"w_light",slot:"weapon",name:"星輝聖錘權杖",elem:"light",wtype:"mace",rarity:"legend",atk:64,crit:0.06,energy:0.2,price:{gems:120},
-  desc:"光屬性<b>聖錘權杖</b>，攻擊最高。普攻<b>浮空祈禱＋聖錘橫掃與同心聖環</b>、命中<b>回復</b>；戰技<b>聖光治癒錘</b>，大招<b>聖光審判・星輝降臨</b>。光對所有屬性 ×1.0、<b>永不被克制</b>。暴擊 +6%。🧪測試期無CD無消耗。",
+  desc:"光屬性<b>聖錘權杖</b>，攻擊最高。普攻<b>浮空祈禱＋聖錘橫掃與星芒軌跡</b>、命中<b>回復</b>；戰技<b>聖光治癒錘</b>，大招<b>聖光審判・星輝降臨</b>。光對所有屬性 ×1.0、<b>永不被克制</b>。暴擊 +6%。🧪測試期無CD無消耗。",
   vis:{glow:0xf59e0b}},
  {id:"a_navy",slot:"armor",name:"深藍騎士斗篷",rarity:"common",hp:0,def:0,price:null,
   desc:"蒼嵐的初始小斗篷，深藍漸層配白毛領。沒有額外加成，但很可愛。",
@@ -538,14 +538,14 @@ var ITEMS=[
 ];
 
 var WEAPON_GROW={
-  w_wind:{grow:2.4,refineName:"颶風之心",refinePer:10},
-  w_fire:{grow:3.6,refineName:"熔火之怒",refinePer:11},
-  w_ice:{grow:3.9,refineName:"極寒領域",refinePer:10},
-  w_thunder:{grow:4.5,refineName:"雷霆萬鈞",refinePer:11},
-  w_water:{grow:3.7,refineName:"潮汐恩澤",refinePer:10},
-  w_grass:{grow:3.5,refineName:"森羅纏繞",refinePer:10},
-  w_rock:{grow:5.1,refineName:"崩山之力",refinePer:12},
-  w_light:{grow:5.7,refineName:"星輝審判",refinePer:12}
+  w_wind:{grow:2.4,refineName:"颶風之心",refinePer:10,refineSpec:"聚怪拉力",refineSpecPer:6},
+  w_fire:{grow:3.6,refineName:"熔火之怒",refinePer:11,refineSpec:"燃燒傷害",refineSpecPer:8},
+  w_ice:{grow:3.9,refineName:"極寒領域",refinePer:10,refineSpec:"凍結／減速時間",refineSpecPer:7},
+  w_thunder:{grow:4.5,refineName:"雷霆萬鈞",refinePer:11,refineSpec:"連鎖次數（R2/R4 各 +1）・麻痺時間",refineSpecPer:7},
+  w_water:{grow:3.7,refineName:"潮汐恩澤",refinePer:10,refineSpec:"回血量",refineSpecPer:8},
+  w_grass:{grow:3.5,refineName:"森羅纏繞",refinePer:10,refineSpec:"綁住時間",refineSpecPer:8},
+  w_rock:{grow:5.1,refineName:"崩山之力",refinePer:12,refineSpec:"護盾量",refineSpecPer:10},
+  w_light:{grow:5.7,refineName:"星輝審判",refinePer:12,refineSpec:"回血量",refineSpecPer:8}
 };
 
 var CORE_NAME={fire:"炎之核",water:"潮之核",grass:"翠之核",thunder:"雷之核",
@@ -596,15 +596,15 @@ var COMBOS={
   water:[
     {mult:0.95,dur:0.34,range:3.4,arc:1.2,knock:3.0,lunge:0.6,pose:"orbPush",fx:"orbBubbleFx",lock:17,proj:{kind:"bubble",count:1,speed:25},flourish:1},
     {mult:1.05,dur:0.36,range:3.4,arc:1.2,knock:3.0,lunge:0.6,pose:"orbPush2",fx:"orbBubble2Fx",lock:17,proj:{kind:"bubble",count:2,speed:25,spread:0.13},flourish:-1},
-    {mult:1.18,dur:0.44,range:4.4,arc:Math.PI,knock:6.5,lunge:0,pose:"orbRing",fx:"orbRingFx",pull:-0.35,flourish:1},
+    {mult:1.18,dur:0.44,range:4.4,arc:Math.PI,knock:4.5,lunge:0.4,pose:"orbRing",fx:"orbBounceFx",lock:17,proj:{kind:"bubble",count:1,speed:24,bounce:3},flourish:1},
     {mult:1.42,dur:0.42,range:3.6,arc:1.1,knock:7.0,lunge:0.8,pose:"orbDragon",fx:"orbDragonFx",lock:18,proj:{kind:"bubble",count:1,speed:27,big:true,splash:2.4},flourish:-1},
     {mult:2.25,dur:0.62,range:4.6,arc:1.8,knock:11,lunge:1.2,pose:"orbFin",fx:"waterCross",final:true,lock:18,flourish:0.7}
   ],
   /* 翠藤長弓：遠程藤蔓箭——速射、雙箭、散射、貫穿蓄力、箭雨終結 */
   grass:[
     {mult:1.00,dur:0.32,range:3.4,arc:1.1,knock:2.5,lunge:0.2,pose:"bowShot",fx:"bowShotFx",lock:19,proj:{kind:"arrow",count:1,speed:36},flourish:1},
-    {mult:1.10,dur:0.36,range:3.4,arc:1.1,knock:2.5,lunge:0.2,pose:"bowDouble",fx:"bowDoubleFx",lock:19,proj:{kind:"arrow",count:2,speed:36,spread:0.11},flourish:-1},
-    {mult:1.20,dur:0.40,range:3.4,arc:1.1,knock:3.0,lunge:0.2,pose:"bowFan",fx:"bowFanFx",lock:19,proj:{kind:"arrow",count:3,speed:35,spread:0.2},flourish:1},
+    {mult:1.10,dur:0.36,range:3.4,arc:1.1,knock:2.5,lunge:0.2,pose:"bowDouble",fx:"bowDoubleFx",lock:19,proj:{kind:"arrow",count:2,speed:36,spread:0.07,arcPair:true},flourish:-1},
+    {mult:1.20,dur:0.40,range:3.4,arc:1.1,knock:3.0,lunge:0.2,pose:"bowFan",fx:"bowFanFx",lock:19,proj:{kind:"arrow",count:3,speed:35,spread:0.2,vineBurst:true},flourish:1},
     {mult:1.55,dur:0.54,range:3.8,arc:0.9,knock:8.0,lunge:0.4,pose:"bowCharge",fx:"bowChargeFx",lock:20,proj:{kind:"arrow",count:1,speed:44,pierce:true,big:true},flourish:-1},
     {mult:2.30,dur:0.64,range:4.6,arc:1.8,knock:10,lunge:1.0,pose:"bowFin",fx:"grassCross",final:true,lock:19,flourish:0.7}
   ],
@@ -618,8 +618,8 @@ var COMBOS={
 };
 
 var CHARGE_NAMES={wind:"交叉疾風突進斬",fire:"熔岩跳劈",
-  ice:"霜華貫穿突刺",thunder:"居合瞬影斬",water:"巨型潮汐泡",
-  grass:"貫穿藤蔓蓄力箭",rock:"崩岩震地波",light:"聖光審判光束"};
+  ice:"霜華貫穿突刺",thunder:"雷暴收刀斬",water:"巨型潮汐泡",
+  grass:"貫穿藤蔓蓄力箭",rock:"崩岩裂地推進",light:"聖光審判光束"};
 
 var ULT_DUR_BY={wind:2.7,fire:3.0,ice:3.1,thunder:2.3,water:3.1,
   grass:2.9,rock:2.8,light:3.2};

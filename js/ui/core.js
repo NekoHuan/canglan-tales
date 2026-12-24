@@ -106,6 +106,26 @@ function refineMul(){
   var w=curWeapon();
   return w?1+refineBonusPct(w)/100:1;
 }
+/* 精煉專屬小效果：每把武器一個（風聚怪拉力、火燃燒、冰控制時間、
+   雷連鎖/麻痺、水/光回血、草綁住、岩護盾），依精煉階縮放。
+   refineSpecMul(elem)：該元素專屬效果倍率（非目前武器元素回 1）。
+   refineSpecText(item)：養成/商店文案（目前階數的專屬加成）。 */
+function refineRankOf(item){return item?growOf(item).rank:1;}
+function refineSpecMul(elem){
+  var w=curWeapon();
+  if(!w||w.elem!==elem)return 1;
+  var wg=WEAPON_GROW[w.id];
+  return wg&&wg.refineSpecPer?1+wg.refineSpecPer*refineRankOf(w)/100:1;
+}
+function refineSpecPct(item){
+  var wg=WEAPON_GROW[item.id];
+  return wg&&wg.refineSpecPer?wg.refineSpecPer*refineRankOf(item):0;
+}
+function refineSpecText(item){
+  var wg=WEAPON_GROW[item.id];
+  if(!wg||!wg.refineSpec)return "";
+  return wg.refineSpec+" +"+refineSpecPct(item)+"%";
+}
 /* 突破後外觀發光：★0 微光、★1 變亮、★2 明顯發光 */
 function idleGlowIntensity(){
   var w=curWeapon();
@@ -168,34 +188,35 @@ function applyStatus(e,elem,power){
   var resist=e.def.boss?0.35:(e.elite?0.4:1);
   /* 精煉被動：戰技/大招（power>=2）的狀態效果同步提升 */
   var rm=power>=2?refineMul():1,durMul=1+(rm-1)*0.4;
+  var spec=refineSpecMul(elem);   /* 精煉專屬小效果（全段數生效） */
   if(elem==="fire"){
     var strong=true;
     e.burnT=Math.max(e.burnT,(power>=3?3:power===2?2.4:1.6)*(strong?1.4:1)*durMul);
     e.burnDps=Math.max(e.burnDps,
-      totalAtk()*(power>=3?0.34:power===2?0.30:0.17)*(strong?1.35:1)*rm);
+      totalAtk()*(power>=3?0.34:power===2?0.30:0.17)*(strong?1.35:1)*rm*spec);
     if(e.burnTick<=0)e.burnTick=0.5;
   }else if(elem==="ice"){
-    e.slowT=Math.max(e.slowT,2.4*durMul);
+    e.slowT=Math.max(e.slowT,2.4*durMul*spec);
     if(power>=2){
-      var fz=(power>=3?1.7:1.15)*resist*durMul;
+      var fz=(power>=3?1.7:1.15)*resist*durMul*spec;
       if(fz>e.freezeT){e.freezeT=fz;statusText(e,"凍結！","ice");SFX.freeze();}
     }
   }else if(elem==="thunder"){
     if(power>=2||Math.random()<0.45)
-      chainLightning(e,totalAtk()*(power>=3?0.65:power===2?0.55:0.45)*rm,power>=2?3:2);
+      chainLightning(e,totalAtk()*(power>=3?0.65:power===2?0.55:0.45)*rm,(power>=2?3:2)+(weaponElem()==="thunder"?Math.floor(refineRankOf(curWeapon())/2):0));
     if(power>=2){
-      var st=(power>=3?0.9:0.55)*resist*durMul;
+      var st=(power>=3?0.9:0.55)*resist*durMul*spec;
       if(st>e.stunT){e.stunT=st;statusText(e,"麻痺！","thunder");}
     }
   }else if(elem==="light"){
-    healPlayer(G.maxHp*(power>=3?0.02:power===2?0.012:0.005)*rm,true);
+    healPlayer(G.maxHp*(power>=3?0.02:power===2?0.012:0.005)*rm*spec,true);
   }else if(elem==="water"){
     /* 水：命中回血，強力招式還會把敵人沖退（擊退在傷害結算處理） */
-    healPlayer(G.maxHp*(power>=3?0.018:power===2?0.01:0.004)*rm,true);
+    healPlayer(G.maxHp*(power>=3?0.018:power===2?0.01:0.004)*rm*spec,true);
     if(power>=2)e.slowT=Math.max(e.slowT,1.6*durMul);
   }else if(elem==="grass"){
     /* 草：藤蔓綁住——不能移動（Boss/精英抵抗較強） */
-    var rt=(power>=3?2.2:power===2?1.6:0.9)*resist*durMul;
+    var rt=(power>=3?2.2:power===2?1.6:0.9)*resist*durMul*spec;
     if(rt>e.rootT){e.rootT=rt;statusText(e,"綁住！","grass");}
   }else if(elem==="rock"){
     /* 岩：破防（受傷 +25%）＋玩家累積護盾 */
@@ -203,7 +224,7 @@ function applyStatus(e,elem,power){
       if(e.armorBreakT<=0)statusText(e,"破防！","rock");
       e.armorBreakT=Math.max(e.armorBreakT,(power>=3?6:4)*durMul);
     }
-    G.shield=Math.min(G.maxHp*0.15,G.shield+G.maxHp*(power>=3?0.05:power===2?0.035:0.02)*rm);
+    G.shield=Math.min(G.maxHp*0.15*spec,G.shield+G.maxHp*(power>=3?0.05:power===2?0.035:0.02)*rm*spec);
     G.shieldT=6;
   }
 }
