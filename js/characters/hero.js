@@ -20,11 +20,26 @@ function buildHero(){
     sh.quadraticCurveTo(w*0.3+cv,len*0.96,cv,len);
     sh.quadraticCurveTo(-w*0.55+cv*0.6,len*0.88,-w*0.85,len*0.55);
     sh.quadraticCurveTo(-w,len*0.3,-w,0);
-    var geo=new THREE.ExtrudeGeometry(sh,{depth:0.028,bevelEnabled:true,
-      bevelThickness:0.012,bevelSize:0.012,bevelSegments:2,curveSegments:10});
-    geo.translate(0,0,-0.014);
-    return H.mesh(geo,new THREE.MeshPhongMaterial({color:color,shininess:110,
-      specular:0xdff4ff,emissive:glow,emissiveIntensity:0.6}));
+    /* 加厚＋大倒角：刃面有脊線分面，不再是扁平薄片 */
+    var geo=new THREE.ExtrudeGeometry(sh,{depth:0.042,bevelEnabled:true,
+      bevelThickness:0.02,bevelSize:0.016,bevelSegments:2,curveSegments:10});
+    geo.translate(0,0,-0.021);
+    /* 頂點色金屬漸層：刃脊深、刃口亮、近尖更亮，避免整片
+       單色塑膠感（截圖薄荷色玩具刃） */
+    var base=new THREE.Color(color);
+    var dark=base.clone().multiplyScalar(0.42);
+    var edge=base.clone().lerp(new THREE.Color(0xffffff),0.55);
+    var posA=geo.attributes.position,cols=[],tmpC=new THREE.Color();
+    for(var vi=0;vi<posA.count;vi++){
+      var fx=Math.min(1,Math.abs(posA.getX(vi)-cv*posA.getY(vi)/len)/w);
+      var fy=Math.max(0,Math.min(1,posA.getY(vi)/len));
+      tmpC.copy(dark).lerp(edge,Math.pow(fx,1.6)*0.85+fy*0.25);
+      cols.push(tmpC.r,tmpC.g,tmpC.b);
+    }
+    geo.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));
+    return H.mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,
+      metalness:0.82,roughness:0.34,
+      emissive:glow,emissiveIntensity:0.35}));
   }
   function gripParts(g,guardColor,gripColor,gemColor,guardW){
     var guard=H.cone(0.055,guardW||0.34,guardColor,0,0.16,0,8);
@@ -35,26 +50,27 @@ function buildHero(){
   }
   var weaponModels={};
   var weaponGlowMats={};
-  /* 風・雙短劍：右手正握、左手反握，短寬弧刃＋青色寶石 */
+  /* 風・雙短劍：雙手同向正握（左手反握會一上一下，2026-12-24
+     使用者截圖回報怪，取消），收窄深青鋼刃＋青色寶石 */
   (function(){
     function dagger(){
       var g=new THREE.Group();
-      var b=bladeMesh(0.052,0.56,0x9fd8e8,0x14b8a6,0.07);b.position.y=0.17;b.material.emissiveIntensity=0.22;g.add(b);
-      gripParts(g,0x0d9488,0x134e4a,0x2dd4bf,0.22);
-      var rib=H.panel(0.24,0.05,0x0d9488,0x99f6e4,1.2);
+      var b=bladeMesh(0.036,0.58,0x2f7d99,0x0d9488,0.045);b.position.y=0.17;b.material.emissiveIntensity=0.14;g.add(b);
+      gripParts(g,0x0f766e,0x1c1917,0x2dd4bf,0.20);
+      var rib=H.panel(0.20,0.04,0x0f766e,0x5eead4,1.2);
       rib.position.set(0.04,-0.15,0);rib.rotation.z=0.3;g.add(rib);
       g.userData.blade=b;return g;
     }
     var dR=dagger();weaponR.add(dR);   /* 初始武器：預設顯示 */
     var dL=dagger();
-    dL.rotation.x=Math.PI*0.92;dL.rotation.z=0.25;weaponL.add(dL);
+    dL.rotation.z=-0.12;weaponL.add(dL);
     weaponModels.daggers=[dR,dL];
     weaponGlowMats.daggers=dR.userData.blade.material;
   })();
   /* 火・雙手大劍：寬厚巨刃、長握把、熔岩核心 */
   (function(){
     var g=new THREE.Group();
-    var b=bladeMesh(0.16,1.55,0xffe3c2,0xff5a00,0);b.position.y=0.24;g.add(b);
+    var b=bladeMesh(0.125,1.55,0xb06a35,0xff5a00,0);b.position.y=0.24;b.material.emissiveIntensity=0.28;g.add(b);
     var core=H.cyl(0.022,0.035,1.25,0xff7b1c,0,0.9,0,8);
     core.material=new THREE.MeshBasicMaterial({color:0xff8c1a,transparent:true,opacity:0.85});
     g.add(core);
@@ -71,9 +87,9 @@ function buildHero(){
     var g=new THREE.Group();
     g.add(H.cyl(0.03,0.034,2.05,0x1e3a5f,0,0.55,0,10));
     [-0.3,0.25,0.8].forEach(function(ry){g.add(H.torus(0.037,0.011,silver,0,ry,0));});
-    var tip=H.mesh(new THREE.ConeGeometry(0.085,0.62,6),
-      new THREE.MeshPhongMaterial({color:0xe0f2fe,shininess:120,specular:0xffffff,
-        emissive:0x38bdf8,emissiveIntensity:0.75}));
+    var tip=H.mesh(new THREE.ConeGeometry(0.075,0.62,6),
+      new THREE.MeshStandardMaterial({color:0x7fb6cc,metalness:0.75,
+        roughness:0.3,emissive:0x0284c7,emissiveIntensity:0.35}));
     tip.position.y=1.86;g.add(tip);
     var tipGem=H.gem(0x38bdf8,0.06,0x0284c7);tipGem.position.y=1.52;g.add(tipGem);
     [-1,1].forEach(function(sd){
@@ -89,7 +105,7 @@ function buildHero(){
   /* 雷・太刀：細長微彎刀身、圓鍔、纏繩握把＋左腰刀鞘 */
   (function(){
     var g=new THREE.Group();
-    var b=bladeMesh(0.045,1.3,0xfef9c3,0xfacc15,0.16);b.position.y=0.2;g.add(b);
+    var b=bladeMesh(0.037,1.3,0x9aa7b8,0xfacc15,0.16);b.position.y=0.2;b.material.emissiveIntensity=0.18;g.add(b);
     var tsuba=H.cyl(0.11,0.11,0.03,gold,0,0.17,0,18);g.add(tsuba);
     g.add(H.cyl(0.034,0.034,0.3,0x3b0764,0,0,0,10));
     [-0.09,-0.02,0.05].forEach(function(ry){g.add(H.torus(0.037,0.009,0xa855f7,0,ry,0));});
@@ -219,15 +235,17 @@ function buildHero(){
      大劍/錘約 1.05m 不過身高 2/3、長槍約 1.44m、弓高約
      1.10m）；gripY 是握把中心在武器局部 Y 的位置，同步時
      對齊掌心。tweak 為額外旋轉（弓弦朝向射手）。 */
+  /* tilt：刃向由指節方向往手指方向傾的弧度。待機雙臂垂放時
+     短劍刃朝前下（雙手一致）、長武器斜前、弓往上立直。 */
   var WEAPON_VRM={
-    daggers:{scale:0.46,gripY:0},
-    greatsword:{scale:0.55,gripY:0},
-    spear:{scale:0.55,gripY:-0.05},
-    katana:{scale:0.57,gripY:0},
-    orb:{scale:0.73,gripY:0},
-    bow:{scale:0.68,gripY:0,tweak:[0,Math.PI,0]},
-    hammer:{scale:0.59,gripY:-0.02},
-    mace:{scale:0.57,gripY:0}
+    daggers:{scale:0.46,gripY:0,tilt:1.12},
+    greatsword:{scale:0.55,gripY:0,tilt:0.55},
+    spear:{scale:0.55,gripY:-0.05,tilt:0.5},
+    katana:{scale:0.57,gripY:0,tilt:0.72},
+    orb:{scale:0.73,gripY:0,tilt:0},
+    bow:{scale:0.68,gripY:0,tilt:-0.55,tweak:[0,Math.PI,0]},
+    hammer:{scale:0.59,gripY:-0.02,tilt:0.55},
+    mace:{scale:0.57,gripY:0,tilt:0.55}
   };
   function applyWeaponScale(){
     var on=(typeof vrmModel!=="undefined"&&vrmModel);
@@ -402,27 +420,35 @@ function buildHero(){
     obj.parent.updateWorldMatrix(true,false);
     obj.position.copy(obj.parent.worldToLocal(desired));
   }
-  /* 武器握持同步：握把中心對齊掌心（手腕->中指根 55%），
-     刃向（武器局部 +Y）沿拇指方向、刃面法線（+Z）沿掌面
-     法線、刃寬（+X）沿手指方向。只同步位置會讓武器浮在
-     手旁且方向與手無關（截圖的詭異握持），故位置＋旋轉
-     一起以 VRM hand 骨骼座標系為準。side 為 VRM 側別：
-     proxy weaponR（+x 側）對 VRM leftHand，weaponL 對 right。 */
+  /* 武器握持同步：握把中心對齊掌心（手腕->中指根 55%）。
+     刃向（武器局部 +Y）以指節線（小指根->食指根，朝拇指側）
+     為準再往手指方向傾 tilt：拇指骨位置左右鏡像會讓雙刃
+     向內 splay 夾角約 49°，指節線左右夾角僅約 6°（node
+     量測四位一致），雙手刃向才一致。刃寬（+X）沿手指方向、
+     刃面法線（+Z）= X×Y。side 為 VRM 側別：proxy weaponR
+     （+x 側）對 VRM leftHand，weaponL 對 right。 */
   function syncWeapon(obj,side){
     if(!obj||!obj.parent||!vrmModel)return;
     var b=vrmModel.bones;
     var hand=b[side+"Hand"],mid=b[side+"MiddleProximal"],
-        thumb=b[side+"ThumbProximal"];
-    if(!hand||!mid||!thumb)return;
+        idx=b[side+"IndexProximal"],lit=b[side+"LittleProximal"];
+    if(!hand||!mid||!idx||!lit)return;
     var wrist=hand.getWorldPosition(new THREE.Vector3());
     var midP=mid.getWorldPosition(new THREE.Vector3());
     var palm=wrist.clone().lerp(midP,0.55);
     var a=midP.clone().sub(wrist).normalize(); /* 手指方向 */
-    var t=thumb.getWorldPosition(new THREE.Vector3()).sub(palm);
-    t.addScaledVector(a,-t.dot(a)).normalize(); /* 拇指方向 */
+    var cfg0=WEAPON_VRM[curWeaponType]||{tilt:0.6};
+    var t=idx.getWorldPosition(new THREE.Vector3())
+      .sub(lit.getWorldPosition(new THREE.Vector3()));
+    t.addScaledVector(a,-t.dot(a)).normalize(); /* 指節線->拇指側 */
     if(t.lengthSq()<0.5)return;
-    var z=new THREE.Vector3().crossVectors(a,t).normalize();
-    var m=new THREE.Matrix4().makeBasis(a,t,z);
+    var tilt=cfg0.tilt||0;
+    t.multiplyScalar(Math.cos(tilt))
+     .addScaledVector(a,Math.sin(tilt)).normalize(); /* 刃向 */
+    /* 刃寬軸改取與刃向正交的手指方向分量，保持正交基底 */
+    var x=a.clone().addScaledVector(t,-a.dot(t)).normalize();
+    var z=new THREE.Vector3().crossVectors(x,t).normalize();
+    var m=new THREE.Matrix4().makeBasis(x,t,z);
     var desiredQ=new THREE.Quaternion().setFromRotationMatrix(m);
     var cfg=WEAPON_VRM[curWeaponType]||{scale:0.6,gripY:0};
     if(cfg.tweak)desiredQ.multiply(new THREE.Quaternion()

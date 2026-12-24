@@ -230,30 +230,37 @@ var VRM_BONE_MAP=[
   ["legL","rightUpperLeg"],["shinL","rightLowerLeg"],
   ["legR","leftUpperLeg"],["shinR","leftLowerLeg"]];
 function createVrmRetarget(model,proxy,heroGroup){
-  /* A-pose 參考：上臂由 T-pose 放下約 64°，前臂微彎 */
   var b=model.bones;
-  if(b.leftUpperArm)b.leftUpperArm.rotation.z+=1.12;
-  if(b.rightUpperArm)b.rightUpperArm.rotation.z-=1.12;
-  if(b.leftLowerArm)b.leftLowerArm.rotation.z+=0.10;
-  if(b.rightLowerArm)b.rightLowerArm.rotation.z-=0.10;
-  /* 手指握拳包住握把：指骨局部 Y 軸捲曲（左手 +、右手 -，
-     node 量測四位一致：指尖向掌心靠近）。拇指輕捲。 */
-  [["left",1],["right",-1]].forEach(function(sd){
-    ["Index","Middle","Ring","Little"].forEach(function(f){
-      [[f+"Proximal",0.95],[f+"Intermediate",1.05],[f+"Distal",0.70]]
-      .forEach(function(seg){
+  /* A-pose 與握拳只套一次：模型有快取、切換角色會重掛同一
+     model，每次 attach 都 += 上臂角度會逐次疊加，選角待機
+     變雙臂舉起（2026-12-24 星曜截圖）；握拳同理會過捲。 */
+  if(!model._posePrepared){
+    model._posePrepared=true;
+    /* A-pose 參考：上臂由 T-pose 放下約 64°，前臂微彎 */
+    if(b.leftUpperArm)b.leftUpperArm.rotation.z+=1.12;
+    if(b.rightUpperArm)b.rightUpperArm.rotation.z-=1.12;
+    if(b.leftLowerArm)b.leftLowerArm.rotation.z+=0.10;
+    if(b.rightLowerArm)b.rightLowerArm.rotation.z-=0.10;
+    /* 手指握拳包住握把：指骨局部 Y 軸捲曲（左手 +、右手 -，
+       node 量測四位一致：指尖向掌心靠近）。角度加大到確實
+       包住握把（截圖手指看起來張開），拇指壓在食指側。 */
+    [["left",1],["right",-1]].forEach(function(sd){
+      ["Index","Middle","Ring","Little"].forEach(function(f){
+        [[f+"Proximal",1.18],[f+"Intermediate",1.28],[f+"Distal",0.85]]
+        .forEach(function(seg){
+          var bone=b[sd[0]+seg[0]];
+          if(bone)bone.quaternion.multiply(new THREE.Quaternion()
+            .setFromEuler(new THREE.Euler(0,sd[1]*seg[1],0)));
+        });
+      });
+      [["ThumbProximal",0.62],["ThumbIntermediate",0.72],
+       ["ThumbDistal",0.45]].forEach(function(seg){
         var bone=b[sd[0]+seg[0]];
         if(bone)bone.quaternion.multiply(new THREE.Quaternion()
           .setFromEuler(new THREE.Euler(0,sd[1]*seg[1],0)));
       });
     });
-    [["ThumbProximal",0.45],["ThumbIntermediate",0.55],
-     ["ThumbDistal",0.35]].forEach(function(seg){
-      var bone=b[sd[0]+seg[0]];
-      if(bone)bone.quaternion.multiply(new THREE.Quaternion()
-        .setFromEuler(new THREE.Euler(0,sd[1]*seg[1],0)));
-    });
-  });
+  }
   model.group.updateMatrixWorld(true);
   var invGroup=new THREE.Quaternion();
   function relQuat(obj){

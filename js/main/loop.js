@@ -27,10 +27,10 @@ function updateCamera(dt){
     hero.hips.rotation.set(0,0.04,0);
     hero.torso.rotation.set(Math.sin(G.time*2.3)*0.02,-0.06,0);
     hero.head.rotation.set(0,Math.sin(G.time*0.7)*0.08,Math.sin(G.time*0.9)*0.04);
-    hero.armR.rotation.set(-0.10+Math.sin(G.time*2.3)*0.03,0,0.17);
-    hero.foreR.rotation.x=-0.34;
-    hero.armL.rotation.set(-0.10+Math.sin(G.time*2.3+0.7)*0.03,0,-0.17);
-    hero.foreL.rotation.x=-0.34;
+    hero.armR.rotation.set(-0.08+Math.sin(G.time*2.3)*0.02,0,0.12);
+    hero.foreR.rotation.x=-0.28;
+    hero.armL.rotation.set(-0.08+Math.sin(G.time*2.3+0.7)*0.02,0,-0.12);
+    hero.foreL.rotation.x=-0.28;
     hero.legL.rotation.set(0,0,-0.05);hero.shinL.rotation.x=0.02;
     hero.legR.rotation.set(0,0,0.05);hero.shinR.rotation.x=0.02;
     hero.weaponR.rotation.set(1.05,0.18,-0.08);
@@ -58,10 +58,10 @@ function updateCamera(dt){
     hero.cape.rotation.x=0.2+Math.sin(G.time*2.4)*0.07;
     hero.hips.position.y=0.978+Math.sin(G.time*2.1)*0.008;
     /* 主畫面展示：自然站立，雙臂垂放微彎、雙腳著地微開 */
-    hero.armR.rotation.set(-0.10+Math.sin(G.time*2.3)*0.03,0,0.17);
-    hero.foreR.rotation.x=-0.34;
-    hero.armL.rotation.set(-0.10+Math.sin(G.time*2.3+0.7)*0.03,0,-0.17);
-    hero.foreL.rotation.x=-0.34;
+    hero.armR.rotation.set(-0.08+Math.sin(G.time*2.3)*0.02,0,0.12);
+    hero.foreR.rotation.x=-0.28;
+    hero.armL.rotation.set(-0.08+Math.sin(G.time*2.3+0.7)*0.02,0,-0.12);
+    hero.foreL.rotation.x=-0.28;
     hero.torso.rotation.y=-0.06;hero.hips.rotation.y=0.04;
     hero.legL.rotation.set(0,0,-0.05);hero.shinL.rotation.x=0.02;
     hero.legR.rotation.set(0,0,0.05);hero.shinR.rotation.x=0.02;

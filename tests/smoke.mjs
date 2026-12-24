@@ -423,12 +423,23 @@ ok(html.indexOf("js/characters/vrm-loader.js") >= 0 &&
      選角垂放變平舉/舉過頭（2026-12-24 實機回報） */
   ok(vrmSrc.includes("setRest(proxy.armR,0,0,0.13)"),
      "retarget 以 canonical rest 擷取 proxy 參考姿勢");
-  ok(vrmSrc.includes("ThumbProximal") && vrmSrc.includes("0.95"),
+  ok(vrmSrc.includes("ThumbProximal") && vrmSrc.includes("1.18"),
      "手指握拳捲曲包住握把");
+  /* 快取模型重掛不可重複疊加 A-pose/握拳，否則選角雙臂舉起
+     （2026-12-24 星曜截圖） */
+  ok(vrmSrc.includes("_posePrepared"),
+     "A-pose 與握拳只套一次（快取重掛不疊加）");
   const heroSrc = readFileSync(join(root, "js/characters/hero.js"), "utf8");
   ok(heroSrc.includes("function syncWeapon") &&
      heroSrc.includes("MiddleProximal"),
      "武器握把對齊掌心並同步 hand 座標系旋轉");
+  /* 刃向以指節線為準（左右夾角約 6°），拇指方向鏡像 splay
+     約 49°；左手短劍不可反握（一上一下，2026-12-24 截圖） */
+  ok(heroSrc.includes("IndexProximal") && heroSrc.includes("LittleProximal") &&
+     heroSrc.includes("tilt:1.12"),
+     "雙武器刃向以指節線＋tilt 一致朝前下");
+  ok(!heroSrc.includes("Math.PI*0.92"),
+     "左手短劍不反握，雙刃同向");
   const daggerScale = /daggers:\{scale:([\d.]+)/.exec(heroSrc);
   ok(daggerScale && parseFloat(daggerScale[1]) <= 0.5,
      `雙短劍 VRM 縮放 <=0.5（全長約 0.5m，現 ${daggerScale && daggerScale[1]}）`);
