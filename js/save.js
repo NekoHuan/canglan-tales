@@ -7,7 +7,7 @@
    有存檔並已載入、或已開始遊戲後才允許寫入。
    套用存檔到遊戲狀態（applySave）在 main/start.js；本檔載入期不碰 DOM，
    純函式 migrateSave 可在 node 測試（tests/smoke.mjs）。 */
-var SAVE_KEY="windPlainsSave",SAVE_VERSION=2,saveArmed=false;
+var SAVE_KEY="windPlainsSave",SAVE_VERSION=3,saveArmed=false;
 function num(v,d){return (typeof v==="number"&&isFinite(v))?v:d;}
 
 /* ===== 逐版遷移鏈 =====
@@ -39,8 +39,17 @@ var SAVE_MIGRATIONS={
       s.stats={chests:0,bossKills:0,eliteKills:0,swims:0,boardDone:0};
     s.v=2;
     return s;
+  },
+  /* v2 → v3（人類角色系統）：舊七位動物角色遷移到同元素新角色，
+     進度/裝備/暱稱全部保留。 */
+  2:function(s){
+    s.charId=LEGACY_CHAR_ID_MAP[s.charId]||s.charId||"lanyin";
+    s.v=3;
+    return s;
   }
 };
+var LEGACY_CHAR_ID_MAP={cat:"lanyin",fox:"feiying",rabbit:"xueling",
+  panda:"senluo",owl:"xingyao",deer:"yanshou",penguin:"chaoge"};
 function migrateSave(s){
   if(!s||typeof s!=="object"||Array.isArray(s))return null;
   /* 跨版殘留清理（冪等，每次讀取都跑）：已移除的舊武器
@@ -53,6 +62,7 @@ function migrateSave(s){
     if(inv.dup&&typeof inv.dup==="object")delete inv.dup.w_dual;
     if(inv.equip&&inv.equip.weapon==="w_dual")inv.equip.weapon="w_wind";
   }
+  if(LEGACY_CHAR_ID_MAP[s.charId])s.charId=LEGACY_CHAR_ID_MAP[s.charId];
   var v=(typeof s.v==="number"&&isFinite(s.v))?Math.floor(s.v):0;
   if(v<0)v=0;
   while(v<SAVE_VERSION){

@@ -74,7 +74,7 @@ var TEST_MODE=true;
 /* 初始點＝風之神像（0,-9）旁；新玩家出生、死亡復活都在這裡 */
 var STATUE_X=0,STATUE_Z=-9,SPAWN_X=0,SPAWN_Z=-4.2;
 var G={
-  playing:false,over:false,time:0,charId:"cat",nickname:"冒險者",
+  playing:false,over:false,time:0,charId:"lanyin",nickname:"冒險者",
   px:SPAWN_X,pz:SPAWN_Z,py:0,vy:0,face:Math.PI,grounded:true,gliding:false,
   hp:1200,maxHp:1200,stamina:100,energy:35,level:1,xp:0,xpNeed:100,
   atk:95,gems:0,coins:0,kills:0,stars:0,wave:1,

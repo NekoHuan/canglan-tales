@@ -10,13 +10,18 @@ import vm from "node:vm";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ctx = vm.createContext({ console, TEST_MODE: false,
-  G: { coins: 0, gems: 0, stars: 0, kills: 0, level: 1, zoneId: "plain",
+  G: { charId: "lanyin", coins: 0, gems: 0, stars: 0, kills: 0, level: 1, zoneId: "plain",
        zonesVisited: { plain: true }, board: null, tutorial: { done: {} },
        codex: {}, achievements: {},
        stats: { chests: 0, bossKills: 0, eliteKills: 0, swims: 0, boardDone: 0 } },
   toast: () => {}, updateHUD: () => {},
   rand: (a, b) => a, randi: (a, b) => a });
-for (const f of ["js/config.js", "js/bus.js", "js/data.js", "js/ui/core.js",
+for (const f of ["js/config.js", "js/bus.js", "js/data.js",
+                 "js/characters/humanoid.js", "js/characters/lanyin.js",
+                 "js/characters/feiying.js", "js/characters/xueling.js",
+                 "js/characters/leiyin.js", "js/characters/chaoge.js",
+                 "js/characters/senluo.js", "js/characters/yanshou.js",
+                 "js/characters/xingyao.js", "js/ui/core.js",
                  "js/save.js", "js/audio.js", "js/progression.js"]) {
   vm.runInContext(readFileSync(join(root, f), "utf8"), ctx, { filename: f });
 }
@@ -27,7 +32,8 @@ const { CFG, COUNTER, ELEM, ELEM_ORDER, ITEMS, WEAPON_GROW, MONSTER_TYPES,
         makeRegionalQuests, ensureBoard, acceptBoardQuest, claimBoardQuest,
         boardEvent, boardQuestById, exchangeStar, STAR_EXCHANGE,
         ACHIEVEMENTS, checkAchievements, codexEntries, TUTORIAL_STEPS,
-        Bus, COMBAT_STATS, LAKE } = ctx;
+        Bus, COMBAT_STATS, LAKE, CHARACTERS, charById, migrateCharId,
+        LEGACY_CHAR_MAP, CHAR_PASSIVE_STATS } = ctx;
 
 let pass = 0, fail = 0;
 function ok(cond, label) {
@@ -125,11 +131,11 @@ for (const e of ELEM_ORDER) {
 }
 
 /* ===== 4. 存檔遷移模擬（含炎嵐舊存檔） ===== */
-eq(SAVE_VERSION, 2, "存檔現行版 v2");
+eq(SAVE_VERSION, 3, "存檔現行版 v3");
 { // v1 存檔 → v2：進度保留＋體驗欄位補預設
   const s = migrateSave({ v: 1, level: 12, coins: 345,
     inv: { owned: { w_wind: true }, equip: { weapon: "w_fire" } } });
-  eq(s.v, SAVE_VERSION, "v1 存檔遷移到 v2");
+  eq(s.v, SAVE_VERSION, "v1 存檔遷移到 v3");
   eq(s.audio.music, 0.65, "v1→v2 音樂音量預設");
   eq(s.audio.sfx, 0.9, "v1→v2 音效音量預設");
   eq(s.audio.muted, false, "v1→v2 靜音預設關");
@@ -163,12 +169,29 @@ eq(SAVE_VERSION, 2, "存檔現行版 v2");
   ok(s && s.level === 30, "未來版存檔保留進度");
 }
 { // v2 自訂音量/進度不被遷移洗掉
-  const s = migrateSave({ v: 2, level: 9,
+  const s = migrateSave({ v: 2, level: 9, charId: "xingyao",
     audio: { music: 0.2, sfx: 0.3, muted: true },
     codex: { slime: 4 }, achievements: { firstKill: 123 } });
   eq(s.audio.music, 0.2, "v2 音量保留");
   eq(s.audio.muted, true, "v2 靜音保留");
   eq(s.codex.slime, 4, "v2 圖鑑保留");
+  eq(s.charId, "xingyao", "v2→v3 新角色 id 保留");
+}
+{ // v2 舊動物角色 → v3 同元素人類角色，進度保留
+  const map = { cat: "lanyin", fox: "feiying", rabbit: "xueling",
+    panda: "senluo", owl: "xingyao", deer: "yanshou", penguin: "chaoge" };
+  for (const [oldId, newId] of Object.entries(map)) {
+    const s = migrateSave({ v: 2, level: 15, coins: 777, charId: oldId,
+      nickname: "蜜瓜子", inv: { equip: { weapon: "w_fire" } } });
+    eq(s.charId, newId, `舊角色 ${oldId} 遷移為 ${newId}`);
+    eq(s.level, 15, `舊角色 ${oldId} 遷移等級保留`);
+    eq(s.nickname, "蜜瓜子", `舊角色 ${oldId} 遷移暱稱保留`);
+    eq(s.inv.equip.weapon, "w_fire", `舊角色 ${oldId} 遷移裝備保留`);
+  }
+  const s = migrateSave({ v: 1, charId: "cat", level: 3 });
+  eq(s.charId, "lanyin", "v1 貓咪存檔一路遷移到嵐音");
+  eq(migrateSave({ v: 3, charId: "unknown" }).charId, "unknown",
+     "未知 charId 交給 charById 防禦式預設");
 }
 eq(migrateSave(null), null, "空存檔回 null");
 eq(migrateSave("garbage"), null, "損壞存檔回 null");
@@ -324,6 +347,41 @@ eq(LAKE.r, CFG.world.lakeR, "LAKE 半徑走 CFG");
   ok(html.indexOf("js/characters/monster-detail.js") <
      html.indexOf("js/enemies.js"), "monster-detail 先於 enemies 載入");
 }
+
+/* ===== 8. 人類角色系統：八位完整性/親和/被動/遷移對照 ===== */
+eq(CHARACTERS.length, 8, "人類角色共八位");
+eq(CHARACTERS.map(c => c.id).join(),
+   "lanyin,feiying,xueling,leiyin,chaoge,senluo,yanshou,xingyao",
+   "八角色註冊順序");
+eq(new Set(CHARACTERS.map(c => c.elem)).size, 8, "八角色各一元素");
+for (const c of CHARACTERS) {
+  ok(c.name && c.role && c.desc && c.desc.length > 20, `${c.id} 名稱/定位/故事完整`);
+  ok(ELEM_ORDER.includes(c.elem), `${c.id} 元素合法`);
+  ok(c.affinityWeapon, `${c.id} 有親和武器`);
+  ok(c.passive && c.passive.name && c.passive.text, `${c.id} 有小被動文案`);
+  ok(CHAR_PASSIVE_STATS[c.id], `${c.id} 被動數值表存在`);
+  ok(typeof c.build === "function", `${c.id} 有專屬 build 模組`);
+  ok(c.outfit && c.outfit.skirtType && c.hair && c.eye, `${c.id} 服裝/髮型/眼睛配色完整`);
+  ok(c.accent && c.accent2 && c.icon, `${c.id} 選角配色/圖示完整`);
+}
+for (const [oldId, newId] of Object.entries(LEGACY_CHAR_MAP)) {
+  eq(migrateCharId(oldId), newId, `migrateCharId ${oldId}→${newId}`);
+  eq(charById(oldId).id, newId, `charById 舊 id ${oldId} 解析為 ${newId}`);
+}
+eq(charById("lanyin").elem, "wind", "嵐音風屬性");
+eq(ctx.charAffinityMul(), 1.08, "嵐音裝風武器親和傷害 +8%（初始疾風雙短劍）");
+ctx.G.charId = "feiying";
+eq(ctx.charAffinityMul(), 1, "緋櫻裝風武器無親和加成");
+eq(ctx.charPassive("crit"), 0.04, "緋櫻被動暴擊率 +4%");
+ctx.G.charId = "yanshou";
+eq(ctx.charPassive("hp"), 0.06, "岩守被動生命上限 +6%");
+ctx.G.charId = "lanyin";
+ok(html.indexOf("js/characters/humanoid.js") <
+   html.indexOf("js/characters/lanyin.js"), "humanoid 先於角色模組載入");
+ok(html.indexOf("js/characters/xingyao.js") <
+   html.indexOf("js/characters/hero.js"), "角色模組先於 hero 組裝載入");
+for (const id of ["charAffinity", "charPassive"])
+  ok(html.includes(`id="${id}"`), `index 有 #${id}`);
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

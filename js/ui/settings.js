@@ -132,7 +132,7 @@ function fbFields(){
   var w=curWeapon();
   return {
     name:$("fbName").value.trim()||sanitizeNickname(G.nickname),
-    character:charById(G.charId).name+"・"+charById(G.charId).species,
+    character:charById(G.charId).name+"・"+charById(G.charId).role,
     message:$("fbText").value.trim(),
     level:"Lv."+G.level,
     weapon:w?w.name+" Lv."+growOf(w).lv:"（無）",
@@ -160,7 +160,7 @@ function openFeedback(){
   bindFeedback();
   var w=curWeapon();
   $("fbState").textContent="目前狀態："+sanitizeNickname(G.nickname)+"（"+
-    charById(G.charId).name+"・"+charById(G.charId).species+"）・Lv."+G.level+
+    charById(G.charId).name+"・"+charById(G.charId).role+"）・Lv."+G.level+
     "・武器 "+(w?w.name:"（無）")+"・怪物強度 "+diff().name;
   if(!fbDraft.name)fbDraft.name=sanitizeNickname(G.nickname);
   $("fbName").value=fbDraft.name;$("fbText").value=fbDraft.text;

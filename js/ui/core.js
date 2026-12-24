@@ -146,18 +146,18 @@ function grantRandomCore(){
 }
 function totalAtk(){
   var w=curWeapon();
-  return Math.round((G.atk+weaponAtk(w))*(G.atkBuffT>0?1.3:1));
+  return Math.round((G.atk+weaponAtk(w))*(G.atkBuffT>0?1.3:1)*charAffinityMul());
 }
 function critChance(base){return base+(G.critBonus||0);}
 /* 裝備加成重算：生命上限 = 1200 + (等級-1)*160 + 防具；換裝只補差額、不重複計算 */
 function recalcStats(){
   var w=curWeapon(),a=itemById(INV.equip.armor),
       c=INV.equip.acc?itemById(INV.equip.acc):null;
-  G.critBonus=(w&&w.crit||0)+(c&&c.crit||0);
+  G.critBonus=(w&&w.crit||0)+(c&&c.crit||0)+charPassive("crit");
   G.defPct=(a?a.def||0:0)+(w?w.def||0:0);
-  G.speedMul=1+(w&&w.speed||0)+(c&&c.speed||0);
-  G.energyMul=1+(w&&w.energy||0)+(c&&c.energy||0);
-  var newMax=Math.round(1200+(G.level-1)*160+(a?a.hp||0:0));
+  G.speedMul=1+(w&&w.speed||0)+(c&&c.speed||0)+charPassive("speed");
+  G.energyMul=1+(w&&w.energy||0)+(c&&c.energy||0)+charPassive("energy");
+  var newMax=Math.round((1200+(G.level-1)*160+(a?a.hp||0:0))*(1+charPassive("hp")));
   if(newMax>G.maxHp)G.hp+=newMax-G.maxHp;
   G.maxHp=newMax;
   if(G.hp>G.maxHp)G.hp=G.maxHp;
@@ -165,6 +165,7 @@ function recalcStats(){
 }
 function healPlayer(amount,silent){
   if(!G.playing||G.over||G.hp>=G.maxHp)return 0;
+  amount=amount*(1+charPassive("heal"));
   var real=Math.min(amount,G.maxHp-G.hp);
   G.hp+=real;
   if(!silent&&real>=1)

@@ -757,5 +757,6 @@ function animateHero(dt){
     setBladeGlow("idle",idleGlowColor,idleGlowIntensity());
   /* 受擊回饋：角色短暫壓扁回彈（不再整隻消失閃爍，避免看起來像全屏閃） */
   var hurtK=G.hurtT>0?Math.sin(Math.min(1,G.hurtT/0.35)*Math.PI):0;
-  hero.group.scale.set(1.08*(1+hurtK*0.06),1.08*(1-hurtK*0.09),1.08*(1+hurtK*0.06));
+  var bs=hero.baseScale||1.05;
+  hero.group.scale.set(bs*(1+hurtK*0.06),bs*(1-hurtK*0.09),bs*(1+hurtK*0.06));
 }

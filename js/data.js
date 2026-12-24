@@ -38,43 +38,10 @@ var PORTALS=[
   {zoneId:"ruins",  x:98,  z:-78, dx:98,   dz:-70.5,color:0xd97706,css:"#92400e"}
 ];
 
-var CHARACTERS=[
- {id:"cat",name:"蒼嵐",species:"貓咪騎士",icon:"🐱",
-  desc:"出生在風鈴村鐘塔下的小貓，深藍斗篷是媽媽親手縫的，口袋裡總藏著半塊小魚乾。從小聽著風之神像的傳說長大，立志成為守護原野的騎士——只要風裡傳來求助聲，他總是第一個衝出去。平時愛在屋頂睡午覺，唯一的弱點是怕打雷。",
-  accent:"#38bdf8",accent2:"#f59e0b",
-  palette:{fur:0x5b6c96,furDark:0x3e4c72,furLight:0x7d90ba,outfit:0x1c2c72,outfitDark:0x111c4e,outfitLight:0x2c439e,accent:0x2f7bff,accentLight:0x7db4ff,gem:0xe0344a},
-  scale:1.08,headScale:1,torsoScale:1,hipsScale:1},
- {id:"fox",name:"緋焰",species:"小狐狸",icon:"🦊",
-  desc:"來自熔火火山腳下的楓林，蓬鬆的大尾巴像一團跳動的火焰，開心時會冒出小火星，害羞時整條尾巴都藏不住。她離家旅行，是想找到讓火焰只溫暖人、不燙傷人的方法。一路上她替旅人烤地瓜、點營火，成了原野上最受歡迎的移動暖爐。",
-  accent:"#fb923c",accent2:"#facc15",
-  palette:{fur:0xe86a2a,furDark:0x9a3412,furLight:0xffb37a,outfit:0x7c2d12,outfitDark:0x431407,outfitLight:0xc2410c,accent:0xf97316,accentLight:0xfdba74,gem:0xfacc15},
-  scale:1.07,headScale:0.98,torsoScale:0.97,hipsScale:0.98},
- {id:"rabbit",name:"霜糖",species:"雪兔",icon:"🐰",
-  desc:"霜雪高原雪兔村的信差，長耳朵能聽見遠方雪崩前的細響，村裡的人都靠她預警。她背著小藥箱下山，是為了把雪原特產的霜糖草送到風鈴村的麵包師手裡。跑起來像一團被風吹著的雪，停下來時，鼻尖總沾著一點糖霜。",
-  accent:"#f9a8d4",accent2:"#7dd3fc",
-  palette:{fur:0xfff1f7,furDark:0xd8a7c3,furLight:0xffffff,outfit:0xf472b6,outfitDark:0x9d174d,outfitLight:0xf9a8d4,accent:0x38bdf8,accentLight:0xbae6fd,gem:0xec4899},
-  scale:1.04,headScale:0.96,torsoScale:0.94,hipsScale:0.95},
- {id:"panda",name:"竹心",species:"熊貓",icon:"🐼",
-  desc:"翠影森林竹林的守護者，動作慢吞吞，卻記得每一棵竹子的名字和生日。他的竹笛聲能讓迷路的小動物找到回家的路，森林裡的蕈獸聽了都會安靜下來。這次走出竹林，是想看看傳說中會發光的星湖，順便嚐嚐湖畔的竹葉糰子。",
-  accent:"#84cc16",accent2:"#facc15",
-  palette:{fur:0xf8fafc,furDark:0x1f2937,furLight:0xffffff,outfit:0x166534,outfitDark:0x052e16,outfitLight:0x22c55e,accent:0x84cc16,accentLight:0xbef264,gem:0x22c55e},
-  scale:1.10,headScale:1.06,torsoScale:1.13,hipsScale:1.08},
- {id:"owl",name:"星瞳",species:"貓頭鷹",icon:"🦉",
-  desc:"住在古代遺跡高塔上的夜空學者，大眼睛看盡星辰，筆記本裡記滿了沒人看得懂的遺跡文字。他相信每一顆星星都有名字，也相信遺跡深處藏著原野誕生的秘密。白天總是打瞌睡，一到夜裡就精神百倍，是隊伍裡最可靠的守夜人。",
-  accent:"#c4b5fd",accent2:"#facc15",
-  palette:{fur:0x7c5cbf,furDark:0x3b2466,furLight:0xb79ced,outfit:0x4c1d95,outfitDark:0x2e1065,outfitLight:0x7c3aed,accent:0xf59e0b,accentLight:0xfde68a,gem:0xfacc15},
-  scale:1.07,headScale:1.08,torsoScale:1.02,hipsScale:1},
- {id:"deer",name:"岩鈴",species:"小鹿",icon:"🦌",
-  desc:"在原野與遺跡交界長大的小鹿，脖子上的小鈴鐺是風鈴村村長送的，鈴聲響起的地方，迷路的人就能找到路。她能聽見大地深處的聲音，知道哪裡有泉水、哪條小徑最安全。看似文靜，其實好奇心比誰都重，總想走進地圖上沒畫出的地方。",
-  accent:"#fbbf24",accent2:"#a3e635",
-  palette:{fur:0xb7793f,furDark:0x6b3f1d,furLight:0xe3aa68,outfit:0x92400e,outfitDark:0x451a03,outfitLight:0xd97706,accent:0xf59e0b,accentLight:0xfde68a,gem:0xfbbf24},
-  scale:1.10,headScale:0.95,torsoScale:0.93,hipsScale:0.95},
- {id:"penguin",name:"潮汐",species:"企鵝",icon:"🐧",
-  desc:"從星湖湖畔出發的海邊旅人，背著貝殼做的小行囊，裡面裝著各地收集的海玻璃。他走遍原野的每條溪流，尋找傳說中只有在月圓夜才聽得見的「潮汐之歌」。走路搖搖晃晃，游泳卻快得像一道藍白色的閃電，最愛吃烤魚。",
-  accent:"#38bdf8",accent2:"#fda4af",
-  palette:{fur:0x1e3a8a,furDark:0x0f2352,furLight:0x60a5fa,outfit:0x0284c7,outfitDark:0x075985,outfitLight:0x38bdf8,accent:0x38bdf8,accentLight:0xbae6fd,gem:0xf97316},
-  scale:1.03,headScale:1.02,torsoScale:1.16,hipsScale:1.06}
-];
+/* 角色 registry：八位人類角色各自在 js/characters/<id>.js 以
+   registerCharacter() 註冊（humanoid.js 之後載入），資料層只留容器。
+   舊七位動物角色已移除，存檔以 LEGACY_CHAR_MAP 遷移到同元素新角色。 */
+var CHARACTERS=[];
 
 var MONSTER_TYPES={
   slime:{name:"風史萊姆",hp:260,atk:26,speed:2.6,radius:0.62,range:1.7,xp:18,coins:14,barY:1.35,build:function(){
@@ -654,7 +621,7 @@ var ELEM={
     stages:["一段・雙牙疾刺（風）","二段・貼地雙螺旋（風）","三段・雙劍三連刺（風）","四段・躍空雙龍捲（風）","五段・貫風雙刺（風）","六段・鑽頭颶風終結（風・終結）"],
     skillElem:"wind",ultElem:"wind",
     skill:{name:"旋風聚怪斬",short:"旋風斬",cd:3.6,dur:0.98,pull:0.45,mult:[1.25,0.75,0.75,1.55]},
-    ult:{name:"蒼嵐颶風劍陣",short:"颶風大招",mult:[3.2,2.0],toast:"蒼嵐颶風劍陣！敵人被捲入颶風"}},
+    ult:{name:"颶風劍陣",short:"颶風大招",mult:[3.2,2.0],toast:"颶風劍陣！敵人被捲入颶風"}},
   fire:{name:"火",css:"#ea580c",color:0xff7b1c,light:0xffd166,
     stageElems:["fire","fire","fire","fire"],
     stages:["一段・跳劈裂地（火）","二段・拖地掀浪（火）","三段・熔岩大迴旋（火）","四段・雙手砸地裂天（火・終結）"],
@@ -678,7 +645,7 @@ var ELEM={
     stages:["一段・水泡連彈（水）","二段・雙發水泡（水）","三段・彈跳水泡（水）","四段・水龍彈（水）","五段・海嘯水球終結（水・終結）"],
     skillElem:"water",ultElem:"water",
     skill:{name:"潮汐治癒環",short:"潮汐環",cd:5.5,dur:1.35,pull:0.25,mult:[1.3,0.8,0.8,1.65]},
-    ult:{name:"深海潮汐・海嘯降臨",short:"海嘯大招",mult:[3.2,2.0],toast:"海嘯降臨！蒼嵐回復了生命"}},
+    ult:{name:"深海潮汐・海嘯降臨",short:"海嘯大招",mult:[3.2,2.0],toast:"海嘯降臨！回復了生命"}},
   grass:{name:"草",css:"#16a34a",color:0x22c55e,light:0x86efac,
     stageElems:["grass","grass","grass","grass","grass"],
     stages:["一段・藤蔓速射（草）","二段・雙箭齊發（草）","三段・散射藤箭（草）","四段・貫穿蓄力箭（草）","五段・萬箭藤雨終結（草・終結）"],
@@ -696,7 +663,7 @@ var ELEM={
     stages:["一段・聖錘橫掃（光）","二段・星芒迴旋（光）","三段・升天聖錘（光）","四段・聖光貫錘（光）","五段・聖錘審判終結（光・終結）"],
     skillElem:"light",ultElem:"light",
     skill:{name:"聖光治癒錘",short:"聖光錘",cd:6,dur:1.48,pull:0,mult:[1.3,0.75,0.75,1.6]},
-    ult:{name:"聖光審判・星輝降臨",short:"聖光大招",mult:[3.0,1.9],toast:"聖光審判！蒼嵐回復了生命"}}
+    ult:{name:"聖光審判・星輝降臨",short:"聖光大招",mult:[3.0,1.9],toast:"聖光審判！回復了生命"}}
 };
 
 var ELEM_ICON={
@@ -714,7 +681,7 @@ var RARITY={common:"普通",rare:"稀有",epic:"史詩",legend:"傳說"};
 
 var ITEMS=[
  {id:"w_wind",slot:"weapon",name:"疾風雙短劍",elem:"wind",wtype:"daggers",rarity:"rare",atk:24,speed:0.08,price:null,
-  desc:"初始武器。風屬性<b>雙短劍</b>，左右手各一把（左手反握）。普攻<b>六段低身連刺＋水平風痕</b>（全武器最快、繞圈打），戰技<b>旋風聚怪斬</b>繞龍捲螺旋飛行聚怪，大招<b>蒼嵐颶風劍陣</b>。移速 +8%。🧪測試期無CD無消耗。",
+  desc:"初始武器。風屬性<b>雙短劍</b>，左右手各一把（左手反握）。普攻<b>六段低身連刺＋水平風痕</b>（全武器最快、繞圈打），戰技<b>旋風聚怪斬</b>繞龍捲螺旋飛行聚怪，大招<b>颶風劍陣</b>。移速 +8%。🧪測試期無CD無消耗。",
   vis:{glow:0x14b8a6}},
  {id:"w_fire",slot:"weapon",name:"烈焰雙手大劍",elem:"fire",wtype:"greatsword",rarity:"rare",atk:34,price:{coins:180},
   desc:"火屬性<b>雙手大劍</b>，寬厚巨刃扛在肩上。普攻<b>四段跳劈裂地＋垂直火浪牆</b>、地面熔岩裂紋；戰技<b>炎爆突進斬</b>直線衝鋒，大招<b>烈焰隕星天翔</b>。慢但每下超痛、強力燃燒。🧪測試期無CD無消耗。",
@@ -738,7 +705,7 @@ var ITEMS=[
   desc:"光屬性<b>聖錘權杖</b>，攻擊最高。普攻<b>浮空祈禱＋聖錘橫掃與星芒軌跡</b>、命中<b>回復</b>；戰技<b>聖光治癒錘</b>，大招<b>聖光審判・星輝降臨</b>。光對所有屬性 ×1.0、<b>永不被克制</b>。暴擊 +6%。🧪測試期無CD無消耗。",
   vis:{glow:0xf59e0b}},
  {id:"a_navy",slot:"armor",name:"深藍騎士斗篷",rarity:"common",hp:0,def:0,price:null,
-  desc:"蒼嵐的初始小斗篷，深藍漸層配白毛領。沒有額外加成，但很可愛。",
+  desc:"初始小斗篷，深藍漸層配白毛領。沒有額外加成，但很可愛。",
   vis:{top:0x1c2c72,bot:0x2f7bff,inTop:0x2c439e,inBot:0x7db4ff,gem:0x2f7bff,sx:1,sy:1}},
  {id:"a_green",slot:"armor",name:"翠綠旅人斗篷",rarity:"rare",hp:240,def:0.06,price:{coins:90},
   desc:"原野旅人的翠綠斗篷。生命上限 +240，受到傷害 -6%。",

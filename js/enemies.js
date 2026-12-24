@@ -255,7 +255,7 @@ function killEnemy(e){
   /* 獎勵同步區域強度：越強的區域金幣／經驗／星石／材料越多 */
   var rw=diff().reward*(1+((e.zonePower||1)-1)*CFG.enemy.rewardZoneFactor);
   G.coins+=Math.round(e.def.coins*(e.boss?2:(e.elite?6:1))*rw);
-  G.xp+=Math.round(e.def.xp*(e.boss?2:(e.elite?4:1))*rw);
+  G.xp+=Math.round(e.def.xp*(e.boss?2:(e.elite?4:1))*rw*(1+charPassive("xp")));
   SFX.die();
   var pos=e.group.position.clone();pos.y+=0.9;
   burst(pos,0xc4b5fd,26,3.4,0.8,0.36,3.6);

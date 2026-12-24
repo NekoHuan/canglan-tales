@@ -1,6 +1,6 @@
 # 蒼嵐物語
 
-原創 3D 開放世界網頁遊戲。操控貓咪騎士蒼嵐與動物夥伴們，探索六大區域、與多種怪物戰鬥。
+原創 3D 開放世界網頁遊戲。進遊戲先選角色（八位人類角色，風/火/冰/雷/水/草/岩/光各一位），探索六大區域、與多種怪物戰鬥。招式由武器決定，角色屬性為親和（同屬性武器傷害 +8%）＋職業小被動。
 
 武器共 8 把，風/火/冰/雷/水/草/岩/光各一把（初始武器：風・疾風雙短劍）。
 
@@ -22,10 +22,13 @@ index.html          HTML 結構與載入標籤
 css/style.css       全部樣式
 js/config.js        設定層：CFG 具名常數（特效/戰鬥倍率/敵人/世界/鏡頭/克制）、畫質檔、難度表
 js/bus.js           事件匯流排 Bus（事件清單與訂閱者見檔頭；cast/finale 接音效/統計/鏡頭）
-js/data.js          資料層：區域/傳送門、角色、怪物、元素克制、武器裝備、連段、委託、特效配色
+js/data.js          資料層：區域/傳送門、怪物、元素克制、武器裝備、連段、委託、特效配色（角色 registry 容器）
 js/core.js          基礎層：工具/Ease/makePool、renderer/scene/camera、橫式、畫質與難度邏輯
 js/world/           世界層：terrain 地形安全區 / decor 裝飾 / atmosphere 氛圍 / village 風鈴村NPC
-js/characters/      角色層：hero 主角武器 / markers 怪物標記 / monster-detail 怪物細節零件
+js/characters/      角色層：humanoid 共用人體骨架/臉部/零件庫＋八位角色模組
+                    （lanyin/feiying/xueling/leiyin/chaoge/senluo/yanshou/xingyao，
+                    各自 registerCharacter 註冊資料與專屬造型）＋
+                    hero 組裝（武器/飾品/滑翔翼）/ markers / monster-detail
 js/audio.js         音效層：WebAudio 合成 SFX＋程序化 BGM/環境音
 js/fx/              特效層：core/particles/ribbons/signatures/composite/update（FX API）
 js/state.js         狀態層：全域狀態 G（所有權在此）、拾取物、HUD

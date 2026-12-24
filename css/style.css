@@ -535,6 +535,8 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
 #charInfo{position:absolute;right:max(22px,env(safe-area-inset-right));top:50%;transform:translateY(-56%);z-index:4;width:min(322px,33cqw);max-height:calc(100cqh - 156px);overflow:auto;padding:22px 23px 20px;border-radius:20px;border-top:3px solid var(--accent);box-shadow:0 16px 44px rgba(0,10,30,.38)}
 #charInfo .species{font-size:12px;font-weight:900;letter-spacing:.22em;color:var(--accent)}
 #charName{margin:4px 0 2px;font-size:clamp(32px,4.6cqw,48px);line-height:1.05;letter-spacing:.08em;text-shadow:0 3px 16px rgba(0,0,0,.35)}
+#charInfo .charMeta{margin-top:7px;font-size:12.5px;font-weight:800;line-height:1.55;color:rgba(255,255,255,.9)}
+#charAffinity{color:var(--accent)}
 #charStoryLabel{margin-top:12px;font-size:11px;font-weight:900;letter-spacing:.34em;color:var(--accent)}
 #charDesc{margin:7px 1px 0;font-family:'Noto Serif TC','Songti TC',serif;font-size:15px;font-weight:600;line-height:1.9;color:rgba(255,255,255,.94)}
 #charConfirm{width:100%;margin-top:17px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffe08a,#f59e0b);color:#3a2403;font-family:inherit;font-size:17px;font-weight:900;letter-spacing:.24em;text-indent:.24em;cursor:pointer;box-shadow:0 8px 24px rgba(245,158,11,.48)}
