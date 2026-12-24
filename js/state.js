@@ -132,5 +132,6 @@ function updateHUD(){
   $("buffTag").style.display=G.atkBuffT>0?"flex":"none";
   if(G.atkBuffT>0)$("buffT").textContent=Math.ceil(G.atkBuffT);
   $("btnUlt").classList.toggle("ready",TEST_MODE?G.playing:G.energy>=100);
+  $("btnUlt").style.setProperty("--energy",(TEST_MODE?100:clamp(G.energy,0,100))+"%");
   /* 受擊/低血 vignette 由主迴圈平滑驅動（見 updateHurtVignette），不在此硬切 */
 }

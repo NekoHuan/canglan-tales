@@ -277,16 +277,15 @@ function applyEquipmentVisuals(){
 function updateSkillButtons(){
   var cfg=ELEM[weaponElem()],se=ELEM[cfg.skillElem],ue=ELEM[cfg.ultElem];
   var bs=$("btnSkill"),bu=$("btnUlt");
-  $("skillBtnLabel").textContent="戰技";
-  $("ultBtnLabel").textContent="大招";
-  bs.style.background="radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),transparent 55%),"+se.css+"d9";
-  bu.style.background="radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),transparent 55%),"+ue.css+"e0";
+  bs.style.removeProperty("background");bu.style.removeProperty("background");
+  bs.style.setProperty("--elemColor",se.css);
+  bu.style.setProperty("--elemColor",ue.css);
   bs.style.setProperty("--skillGlow",se.css+"b3");
   bu.style.setProperty("--ultGlow",ue.css+"cc");
-  $("skillIcon").innerHTML=ELEM_ICON[cfg.skillElem];
-  $("skillIcon").setAttribute("fill","#fff");
-  $("ultIcon").innerHTML=ELEM_ICON[cfg.ultElem];
-  $("ultIcon").setAttribute("fill","#fff");
+  $("skillIcon").innerHTML=ELEM_ICON[cfg.skillElem].split('stroke="#fff"').join('stroke="'+se.css+'"');
+  $("skillIcon").setAttribute("fill",se.css);
+  $("ultIcon").innerHTML=ELEM_ICON[cfg.ultElem].split('stroke="#fff"').join('stroke="'+ue.css+'"');
+  $("ultIcon").setAttribute("fill",ue.css);
   bs.setAttribute("aria-label","戰技");
   bu.setAttribute("aria-label","大招");
 }
