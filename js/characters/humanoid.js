@@ -7,11 +7,10 @@
    2026-12-24 依八人合照精修：零件庫新增透紗/流蘇/腿環/綁帶/光環/
    寶石垂飾/燈籠褲等，幾何與材質快取，頭身比向修長靠攏（樞紐不動）。
    classic script：data.js 之後、各角色檔之前載入；載入期不碰 THREE/DOM
-   （registry 純資料，node 冒煙測試可載入驗證八角色完整性）。 */
+   （registry 純資料，node 冒煙測試可載入驗證四角色完整性）。 */
 
 /* ===== Registry ===== */
-var CHAR_ORDER=["lanyin","feiying","xueling","leiyin",
-                "chaoge","senluo","yanshou","xingyao"];
+var CHAR_ORDER=["lanyin","xueling","senluo","xingyao"];
 function registerCharacter(def){
   if(!def||!def.id)return def;
   for(var i=0;i<CHARACTERS.length;i++)
@@ -21,10 +20,13 @@ function registerCharacter(def){
     return CHAR_ORDER.indexOf(a.id)-CHAR_ORDER.indexOf(b.id);});
   return def;
 }
-/* 舊七位動物角色 → 同元素新人類角色（存檔遷移，進度不丟） */
-var LEGACY_CHAR_MAP={cat:"lanyin",fox:"feiying",rabbit:"xueling",
-                     panda:"senluo",owl:"xingyao",deer:"yanshou",
-                     penguin:"chaoge"};
+/* 舊七位動物角色＋已移除四位（緋櫻/雷音/潮歌/岩守）→ 保留四位
+   近元素角色（存檔遷移，進度不丟） */
+var LEGACY_CHAR_MAP={cat:"lanyin",fox:"lanyin",rabbit:"xueling",
+                     panda:"senluo",owl:"xingyao",deer:"senluo",
+                     penguin:"xueling",
+                     feiying:"lanyin",leiyin:"xueling",
+                     chaoge:"xueling",yanshou:"senluo"};
 function migrateCharId(id){
   if(LEGACY_CHAR_MAP[id])return LEGACY_CHAR_MAP[id];
   for(var i=0;i<CHARACTERS.length;i++)
@@ -37,27 +39,12 @@ function charById(id){
     if(CHARACTERS[i].id===mid)return CHARACTERS[i];
   return CHARACTERS[0];
 }
-/* 角色親和：裝備同屬性武器傷害 +8%（招式仍由武器決定） */
-var CHAR_AFFINITY_MUL=1.08;
-function charAffinityMul(){
-  if(typeof G==="undefined"||typeof weaponElem!=="function")return 1;
-  var def=charById(G.charId);
-  return def&&def.elem===weaponElem()?CHAR_AFFINITY_MUL:1;
-}
-var CHAR_PASSIVE_STATS={
-  lanyin:{speed:0.04},feiying:{crit:0.04},xueling:{energy:0.10},
-  leiyin:{crit:0.03,speed:0.02},chaoge:{heal:0.10},senluo:{xp:0.05},
-  yanshou:{hp:0.06},xingyao:{energy:0.08,heal:0.05}};
-function charPassive(id){ /* 目前角色小被動數值（無則 0） */
-  if(typeof G==="undefined")return 0;
-  var def=charById(G.charId);
-  var stats=def&&(def.passive&&def.passive.stats||CHAR_PASSIVE_STATS[def.id]);
-  return stats&&stats[id]?stats[id]:0;
-}
-function charElemName(def){
-  return (typeof ELEM!=="undefined"&&ELEM[def.elem])?ELEM[def.elem].name:def.elem;
-}
-function charTitle(def){return charElemName(def)+"屬性・"+def.role;}
+/* 角色不綁屬性/親和/被動（2026-12-24 定案）：所有武器所有角色
+   都能用、數值相同；特性之後再定。保留函式介面回傳中立值，
+   戰鬥/數值呼叫端不需改。 */
+function charAffinityMul(){return 1;}
+function charPassive(id){return 0;}
+function charTitle(def){return "";}
 
 /* ===== 零件庫 H（build 時才用 THREE） ===== */
 var _humGradTex=null;

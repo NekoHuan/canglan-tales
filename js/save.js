@@ -40,16 +40,18 @@ var SAVE_MIGRATIONS={
     s.v=2;
     return s;
   },
-  /* v2 → v3（人類角色系統）：舊七位動物角色遷移到同元素新角色，
-     進度/裝備/暱稱全部保留。 */
+  /* v2 → v3（人類角色系統）：舊七位動物角色遷移到近元素保留角色，
+     進度/裝備/暱稱全部保留。已移除四位（緋櫻/雷音/潮歌/岩守）的
+     v3 存檔由 migrateSave 開頭的 LEGACY_CHAR_ID_MAP 冪等遷移。 */
   2:function(s){
     s.charId=LEGACY_CHAR_ID_MAP[s.charId]||s.charId||"lanyin";
     s.v=3;
     return s;
   }
 };
-var LEGACY_CHAR_ID_MAP={cat:"lanyin",fox:"feiying",rabbit:"xueling",
-  panda:"senluo",owl:"xingyao",deer:"yanshou",penguin:"chaoge"};
+var LEGACY_CHAR_ID_MAP={cat:"lanyin",fox:"lanyin",rabbit:"xueling",
+  panda:"senluo",owl:"xingyao",deer:"senluo",penguin:"xueling",
+  feiying:"lanyin",leiyin:"xueling",chaoge:"xueling",yanshou:"senluo"};
 function migrateSave(s){
   if(!s||typeof s!=="object"||Array.isArray(s))return null;
   /* 跨版殘留清理（冪等，每次讀取都跑）：已移除的舊武器

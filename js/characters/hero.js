@@ -304,6 +304,79 @@ function buildHero(){
   }
   var group=new THREE.Group();
   var rig=null,currentId=null;
+
+  /* ===== 現成模型（CC0 VRoid）切換 =====
+     程序 rig 保留為姿勢來源與 fallback；模型載入成功後隱藏程序
+     網格、顯示 VRM 並每幀 retarget。武器/飾品仍掛 proxy 樞紐
+     （動畫邏輯不改），只把位置同步到對應骨骼錨點。 */
+  var vrmModel=null,vrmRetarget=null,vrmForId=null,vrmToken=0;
+  var vrmBuiltCache={};
+  function persistentRoots(){
+    var roots=[weaponR,weaponL,orbFloat,scabbard,glider];
+    Object.keys(accGroups).forEach(function(k){roots.push(accGroups[k]);});
+    return roots;
+  }
+  function setProxyVisible(v){
+    if(!rig)return;
+    var roots=persistentRoots();
+    rig.group.traverse(function(o){
+      if(!o.isMesh)return;
+      var n=o,keep=false;
+      while(n){if(roots.indexOf(n)>=0){keep=true;break;}n=n.parent;}
+      if(!keep)o.visible=v;
+    });
+  }
+  function detachVrm(){
+    if(vrmModel&&vrmModel.group.parent)
+      vrmModel.group.parent.remove(vrmModel.group);
+    vrmModel=null;vrmRetarget=null;vrmForId=null;
+    setProxyVisible(true);
+  }
+  function attachVrm(def,model){
+    detachVrm();
+    vrmModel=model;vrmForId=def.id;
+    group.add(model.group);
+    /* proxy 樞紐世界旋轉需先以目前姿勢建立參考；retarget 內部
+       以 A-pose 與 proxy 目前旋轉為參考，選角/待機姿勢接近中立 */
+    vrmRetarget=createVrmRetarget(model,rig,group);
+    setProxyVisible(false);
+  }
+  function tryLoadVrm(def){
+    var token=++vrmToken;
+    if(typeof VRM_MODEL_IDS==="undefined"||!VRM_MODEL_IDS[def.id])return;
+    if(vrmBuiltCache[def.id]){attachVrm(def,vrmBuiltCache[def.id]);return;}
+    if(typeof toast==="function")toast("載入"+def.name+"模型…");
+    loadVrmData(def.id,function(p){
+      if(token===vrmToken&&typeof toast==="function")
+        toast("載入"+def.name+"模型…"+Math.round(p*100)+"%");
+    },function(err,data){
+      if(token!==vrmToken)return; /* 已切換角色，丟棄 */
+      if(err||!data){
+        if(typeof toast==="function")toast("模型載入失敗，暫用原造型");
+        return; /* fallback：程序模型保持顯示 */
+      }
+      try{
+        var model=buildVrmModel(data);
+        vrmBuiltCache[def.id]=model;
+        if(currentId===def.id)attachVrm(def,model);
+      }catch(e){
+        if(typeof toast==="function")toast("模型載入失敗，暫用原造型");
+      }
+    });
+  }
+  function syncAttachment(obj,bone,offset){
+    if(!obj||!bone||!obj.parent)return;
+    var desired=new THREE.Vector3();
+    bone.getWorldPosition(desired);
+    if(offset){
+      var gq=group.getWorldQuaternion(new THREE.Quaternion());
+      var gs=group.getWorldScale(new THREE.Vector3()).x||1;
+      desired.add(offset.clone().multiplyScalar(gs).applyQuaternion(gq));
+    }
+    obj.parent.updateWorldMatrix(true,false);
+    obj.position.copy(obj.parent.worldToLocal(desired));
+  }
+
   var hero={group:group,baseScale:1.05,
     weaponR:weaponR,weaponL:weaponL,orbFloat:orbFloat,orbSpin:orbSpin,
     bowArrow:bowArrow,weaponGlowMats:weaponGlowMats,
@@ -327,6 +400,7 @@ function buildHero(){
     setCharacterVisual:function(def){
       if(!def)return;
       if(rig&&currentId===def.id)return;
+      detachVrm();vrmToken++;
       /* 摘下持久部件，重建人體 rig 後重新掛上 */
       [weaponR,weaponL,orbFloat,scabbard,glider].forEach(function(o){
         if(o.parent)o.parent.remove(o);});
@@ -359,9 +433,26 @@ function buildHero(){
       hero.baseScale=def.scale||1.05;
       group.scale.setScalar(hero.baseScale);
       setWeaponType(curWeaponType);
+      tryLoadVrm(def);
     },
     species:function(){return currentId;},
-    charId:function(){return currentId;}
+    charId:function(){return currentId;},
+    vrmActive:function(){return !!vrmModel;},
+    updateVrm:function(dt){
+      if(!vrmModel||!vrmRetarget)return;
+      vrmRetarget.update(dt,null);
+      var b=vrmModel.bones;
+      syncAttachment(weaponR,b.leftHand,null);
+      syncAttachment(weaponL,b.rightHand,null);
+      syncAttachment(orbFloat,b.chest,new THREE.Vector3(0.46,-0.35,0.12));
+      syncAttachment(scabbard,b.hips,new THREE.Vector3(-0.30,-0.02,-0.05));
+      syncAttachment(glider,b.chest,new THREE.Vector3(0,0.10,-0.20));
+      syncAttachment(accGroups.acc_bow,b.head,new THREE.Vector3(-0.20,0.30,0.08));
+      syncAttachment(accGroups.acc_feather,b.head,new THREE.Vector3(0.22,0.32,0));
+      syncAttachment(accGroups.acc_star,b.head,new THREE.Vector3(-0.23,0.18,0.04));
+      syncAttachment(accGroups.acc_moon,b.head,new THREE.Vector3(0.14,0.33,0.15));
+      syncAttachment(accGroups.acc_bell,b.chest,new THREE.Vector3(0,-0.62,0.02));
+    }
   };
   hero.setCharacterVisual(CHARACTERS[0]);
   var rimLight=new THREE.DirectionalLight(0xbfe0ff,0.55);

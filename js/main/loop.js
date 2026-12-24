@@ -37,6 +37,7 @@ function updateCamera(dt){
     hero.tails[1].rotation.x=0.25+Math.cos(G.time*2.6)*0.08;
     hero.cape.rotation.x=0.2+Math.sin(G.time*2.4)*0.07;
     if(hero.tick)hero.tick(G.time,dt,0,0,false);
+    if(hero.updateVrm)hero.updateVrm(dt);
     updateNameTag(); /* 暱稱即時預覽在角色頭上 */
     return;
   }
@@ -65,6 +66,7 @@ function updateCamera(dt){
     hero.legR.rotation.x=-0.2;hero.shinR.rotation.x=0.24;
     hero.head.rotation.z=Math.sin(G.time*0.9)*0.045;
     hero.weaponR.rotation.set(1.05,0.18,-0.08);
+    if(hero.updateVrm)hero.updateVrm(dt);
     return;
   }
   var dist=G.camDist*(viewW<560&&viewH>viewW?1.12:1);
