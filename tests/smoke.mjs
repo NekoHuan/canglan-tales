@@ -687,6 +687,15 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(readFileSync(join(root,"js/core.js"),"utf8").includes("overscan")&&
      html.includes("viewport-fit=cover"),
      "舞台以 visualViewport 填滿＋overscan、viewport-fit=cover");
+  ok(readFileSync(join(root,"js/core.js"),"utf8").includes("vv.scale>1.01")&&
+     !readFileSync(join(root,"js/core.js"),"utf8").includes("vv.height>innerHeight*0.75")&&
+     cssSrc.includes("html,body{height:100dvh}"),
+     "舞台以 inner 尺寸（100dvh）填滿無黑條、僅縮放時用 visualViewport");
+  ok(cssSrc.includes("首頁原神登入式按鈕")&&
+     cssSrc.includes("animation:startBreath")&&
+     cssSrc.includes("#startBtn::after")&&
+     readFileSync(join(root,"js/main/start.js"),"utf8").includes('class=\\"startLv\\"'),
+     "首頁底部中央襯線白字＋細金線呼吸光暈、Lv 小字旁註、無奶油膠囊");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

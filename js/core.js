@@ -134,10 +134,14 @@ function applyLayout(){
      尺寸與中心定位，讓畫面填滿可見範圍而非放大裁切只剩一角；
      正常情況回到 50%/50% 置中。鍵盤彈出 scale=1 不受影響。 */
   var vv=window.visualViewport;
-  /* 以 visualViewport 可見區為準填滿（iOS Safari 工具列使
-     innerHeight 與可見高不一致，差值會露出一條邊框感的底色帶）；
-     鍵盤彈出（可見高驟減）時維持 inner 尺寸不縮舞台。 */
-  if(vv&&vv.height>innerHeight*0.75){
+  /* 舞台必須填滿 layout viewport（innerWidth/innerHeight＝100dvh），
+     不能用 visualViewport 尺寸：iOS Safari 橫式時 vv.height 不含
+     工具列區（約只有螢幕高 82%），拿它定舞台高會在底部露出一條
+     body 深色黑條（2026-12-24 實機截圖）。鍵盤彈出只縮 vv、
+     inner 不變，舞台維持全屏不縮，表單浮層自行避讓鍵盤。
+     只有真的被捏合縮放（scale>1）才改以 vv 可見區定位填滿，
+     避免畫面放大裁切只剩一角。 */
+  if(vv&&vv.scale>1.01){
     vw=Math.round(vv.width);vh=Math.round(vv.height);
     forcedLand=(vh>vw&&(coarse||vw<=920));
     stage.style.left=(vv.offsetLeft+vv.width/2)+"px";

@@ -427,7 +427,7 @@ $("growList").addEventListener("click",function(e){
   },{passive:true});
 })();
 addEventListener("resize",applyLayout);
-addEventListener("orientationchange",function(){setTimeout(applyLayout,60);setTimeout(applyLayout,320);});
+addEventListener("orientationchange",function(){setTimeout(applyLayout,60);setTimeout(applyLayout,320);setTimeout(applyLayout,800);});
 if(window.visualViewport){
   visualViewport.addEventListener("resize",applyLayout);
   /* 縮放後平移可見區也要把舞台拉回填滿（applyLayout 內判 scale） */

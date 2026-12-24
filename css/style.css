@@ -2090,3 +2090,65 @@ body.forced-land #tutorialSnack{right:calc(14px + max(env(safe-area-inset-bottom
   bottom:calc(96px + env(safe-area-inset-right,0px))}
 body.forced-land #bossBar{top:56px}
 body.forced-land #bossRespawn{top:102px}
+
+/* ===== 首頁原神登入式按鈕＋黑條零容忍（2026-12-24 實機截圖） =====
+   黑條：舞台由 core.js 以 innerWidth/innerHeight（100dvh）填滿，
+   html/body 同步 100dvh，不再用 visualViewport 定舞台尺寸。
+   按鈕：撤三顆大奶油膠囊——底部中央襯線白字「繼續冒險」＋細金線
+   ＋呼吸光暈（原神登入畫面點按進入式），次要功能左下小字連結。 */
+html,body{height:100dvh}
+#cardInner{position:relative}
+#startBtn{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);width:auto;min-height:0;margin:0;
+  padding:18px 46px 20px calc(46px + .38em);
+  background:none;border:0;border-radius:0;box-shadow:none;
+  color:#fff;font-family:var(--ui-serif);font-size:21px;font-weight:700;
+  letter-spacing:.38em;text-indent:0;white-space:nowrap;cursor:pointer;
+  text-shadow:0 1px 10px rgba(30,20,50,.85),0 0 22px rgba(255,214,140,.45);
+  animation:startBreath 2.6s ease-in-out infinite}
+#startBtn::after{content:"";position:absolute;left:50%;bottom:9px;
+  width:74%;height:1px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,rgba(232,200,119,.95),transparent)}
+#startBtn .startLv{font-size:12px;font-weight:700;letter-spacing:.08em;
+  color:#ffe9b0;margin-left:12px;vertical-align:3px;
+  text-shadow:0 1px 6px rgba(30,20,50,.9)}
+#startBtn:active{transform:translateX(-50%) scale(.97)}
+#startBtn:disabled{opacity:.55;cursor:wait;animation:none}
+@media(hover:hover){#startBtn:hover:not(:disabled){filter:none;box-shadow:none;
+  text-shadow:0 1px 10px rgba(30,20,50,.9),0 0 30px rgba(255,214,140,.75)}}
+@keyframes startBreath{
+  0%,100%{text-shadow:0 1px 10px rgba(30,20,50,.85),0 0 16px rgba(255,214,140,.35)}
+  50%{text-shadow:0 1px 10px rgba(30,20,50,.85),0 0 30px rgba(255,214,140,.7)}}
+@media (prefers-reduced-motion:reduce){#startBtn{animation:none}}
+#changeCharBtn,#newGameBtn{position:absolute;
+  left:max(10px,env(safe-area-inset-left,0px));
+  width:auto;min-height:0;margin:0;padding:10px 14px;
+  background:none;border:0;border-radius:0;box-shadow:none;
+  color:rgba(255,255,255,.78);font-family:inherit;font-size:13px;font-weight:700;
+  letter-spacing:.18em;text-indent:0;text-align:left;white-space:nowrap;cursor:pointer;
+  text-shadow:0 1px 6px rgba(30,20,50,.9)}
+#changeCharBtn{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+#newGameBtn{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#changeCharBtn:active,#newGameBtn:active{transform:scale(.97);color:#fff}
+#newGameBtn.confirm{background:none;border:0;color:#ffb4a2}
+@media(hover:hover){#changeCharBtn:hover:not(:disabled),#newGameBtn:hover:not(:disabled){
+  filter:none;color:#fff}}
+#cardInner #warmWrap{position:absolute;left:50%;
+  bottom:calc(102px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);width:min(300px,52cqw);margin:0}
+#warmText{text-align:center}
+/* forced-land：舞台底邊＝裝置右側，safe-area 換邊 */
+body.forced-land #startBtn{bottom:calc(30px + env(safe-area-inset-right,0px))}
+body.forced-land #changeCharBtn{left:max(10px,env(safe-area-inset-top,0px));
+  bottom:calc(58px + env(safe-area-inset-right,0px))}
+body.forced-land #newGameBtn{left:max(10px,env(safe-area-inset-top,0px));
+  bottom:calc(16px + env(safe-area-inset-right,0px))}
+body.forced-land #cardInner #warmWrap{bottom:calc(102px + env(safe-area-inset-right,0px))}
+@media (orientation:landscape) and (max-height:540px){
+  #startBtn{font-size:18px;padding:14px 40px 17px calc(40px + .38em);
+    bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+  #changeCharBtn{bottom:calc(50px + env(safe-area-inset-bottom,0px))}
+  #newGameBtn{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  #cardInner #warmWrap{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+body.forced-land #startBtn{font-size:18px;padding:14px 40px 17px calc(40px + .38em)}

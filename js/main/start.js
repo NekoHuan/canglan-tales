@@ -77,7 +77,7 @@ function refreshCardButtons(){
   var s=readSave();
   if(s){
     var def=charById(s.charId),nick=sanitizeNickname(s.nickname);
-    $("startBtn").textContent="繼續冒險（Lv."+Math.max(1,s.level|0||1)+"）";
+    $("startBtn").innerHTML="繼續冒險<span class=\"startLv\">Lv."+Math.max(1,s.level|0||1)+"</span>";
     $("changeCharBtn").style.display="block";
     $("newGameBtn").style.display="block";
     $("cardDesc").textContent=nick+"・"+def.name;
