@@ -126,10 +126,6 @@ function updateHUD(){
   $("uiLv").textContent="Lv."+G.level;
   $("uiShield").style.display=G.shield>0?"block":"none";
   if(G.shield>0)$("uiShield").textContent="🛡️"+Math.ceil(G.shield);
-  $("uiGems").textContent=G.gems;
-  $("uiCoins").textContent=G.coins;
-  $("uiKills").textContent=G.kills;
-  $("uiWave").textContent=G.wave;
   var healCnt=INV.potions.p_heal+INV.potions.p_heal2;
   $("potionCnt").textContent=healCnt;
   $("btnPotion").classList.toggle("empty",healCnt<=0);

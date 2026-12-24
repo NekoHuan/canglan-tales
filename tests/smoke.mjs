@@ -675,5 +675,9 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      readFileSync(join(root,"js/main/init.js"),"utf8").includes("hero.preloadCharacters()"),
      "首頁預載兩位模型、選角載入轉圈");
 
+  ok(!html.includes('id="uiCoins"')&&!html.includes('id="uiKills"')&&
+     cssSrc.includes("HUD 原神式重排")&&cssSrc.includes("#topRight .chip{width:42px"),
+     "頂部無貨幣/波次膠囊、右上小圓圖示鈕");
+
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

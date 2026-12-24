@@ -2015,3 +2015,30 @@ body.forced-land #changeCharBtn,body.forced-land #newGameBtn{min-height:38px;fon
   background:rgba(248,242,225,.82);box-shadow:0 4px 14px rgba(0,15,40,.35)}
 #tutorialSnack.show{transform:none;opacity:.92}
 #tutorialSnack .tutClose{margin-left:6px}
+
+/* HUD 原神式重排：左上小地圖+委託小字、右上小圓圖示鈕，頂部不常駐貨幣/波次 */
+#topLeft,body.forced-land #topLeft{flex-direction:column;gap:6px;align-items:flex-start}
+#minimap,body.forced-land #minimap{width:96px;height:96px;flex:none}
+#quest,body.forced-land #quest{background:none;border:0;box-shadow:none;padding:0 2px;max-width:190px;color:#fff;pointer-events:none}
+#quest b{font-size:12px;color:#ffe9b0;text-shadow:0 1px 4px rgba(20,40,20,.75)}
+#quest div{font-size:11.5px;line-height:1.35;margin-top:1px;color:#fff;text-shadow:0 1px 4px rgba(20,40,20,.8)}
+#quest .prog{color:#c8f7c5;font-weight:800}
+#zoneName{color:#fff;font-size:11px;text-shadow:0 1px 4px rgba(20,40,20,.8)}
+#topRight,body.forced-land #topRight{flex-direction:row;gap:7px;align-items:center}
+#topRight .chip{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;font-size:0;gap:0;justify-content:center;flex:none;
+  background:rgba(248,242,225,.88);border:1px solid var(--ui-line);box-shadow:0 4px 12px rgba(96,76,40,.25);cursor:pointer;pointer-events:auto}
+#topRight .chip svg{width:21px;height:21px;stroke:#6b5836;flex:none}
+#topRight .chip .keyBadge{display:none}
+#topRight .chip:active{transform:scale(.94)}
+@media(hover:hover){#topRight .chip:hover{filter:brightness(1.05)}}
+@media (orientation:landscape) and (max-height:540px){
+  #minimap{width:78px;height:78px}
+  #quest{max-width:168px}
+  #topRight .chip{width:38px;height:38px;min-height:38px}
+  #topRight .chip svg{width:19px;height:19px}
+}
+body.forced-land #minimap{width:78px;height:78px}
+body.forced-land #topRight .chip{width:38px;height:38px;min-height:38px}
+body.forced-land #topRight .chip svg{width:19px;height:19px}
+#bossBar{top:calc(56px + env(safe-area-inset-top,0px))}
+#bossRespawn{top:calc(56px + env(safe-area-inset-top,0px) + 46px)}
