@@ -173,7 +173,12 @@ function buildVrmModel(data){
     var mesh=new THREE.SkinnedMesh(geo,materials);
     mesh.frustumCulled=false;
     mesh.castShadow=true;mesh.receiveShadow=false;
-    mesh.bind(skeleton);
+    /* 必須傳 bindMatrix：不傳時 three 會 calculateInverses() 用
+       尚未 updateMatrixWorld 的骨骼（全 identity）覆蓋瘦身資料的
+       IBM，蒙皮頂點被骨骼世界變換二次拉伸（手臂垂地獵奇）。
+       幾何在模型空間、mesh 節點 identity，故 bindMatrix=identity；
+       bindMode attached 每幀以 mesh.matrixWorld 更新逆矩陣。 */
+    mesh.bind(skeleton,new THREE.Matrix4());
     if(mm.morph!=null){mesh.morphTargetInfluences=[0];
       blinkMeshes.push(mesh);}
     if(nodeIdx>=0)nodes[nodeIdx].add(mesh);else group.add(mesh);
@@ -190,7 +195,7 @@ function buildVrmModel(data){
           return om;
         }));
       shell.frustumCulled=false;
-      shell.bind(skeleton);
+      shell.bind(skeleton,new THREE.Matrix4()); /* 同上，勿覆蓋 IBM */
       if(mm.morph!=null){shell.morphTargetInfluences=[0];
         blinkMeshes.push(shell);}
       if(nodeIdx>=0)nodes[nodeIdx].add(shell);else group.add(shell);

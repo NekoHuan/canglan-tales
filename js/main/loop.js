@@ -15,11 +15,12 @@ function updateCamera(dt){
         previewYaw=angLerp(previewYaw,frontYaw,1-Math.exp(-dt*2.2));
       }
     }
-    /* 角色放大置中偏左：佔畫面高度約 70%（截圖曾太小看不清臉） */
-    var dist=viewW<760?3.45:3.3;
-    camera.fov=50;camera.aspect=viewW/viewH;camera.updateProjectionMatrix();
-    camera.position.set(G.px,G.py+1.42,G.pz+dist);
-    camera.lookAt(G.px+(viewW<760?0.55:0.72),G.py+1.12,G.pz);
+    /* 全身入框：VRM 模型高約 1.67m，fov46/dist2.6 可見高約
+       2.21m，角色佔畫面高約 75%，頭頂與腳底都留邊（勿裁頭） */
+    var dist=viewW<760?2.95:2.6;
+    camera.fov=46;camera.aspect=viewW/viewH;camera.updateProjectionMatrix();
+    camera.position.set(G.px,G.py+1.18,G.pz+dist);
+    camera.lookAt(G.px+(viewW<760?0.5:0.62),G.py+0.92,G.pz);
     hero.group.position.set(G.px,G.py+Math.sin(G.time*2.1)*0.025,G.pz);
     hero.group.rotation.set(0,previewYaw,0);
     hero.hips.position.set(0,0.945+Math.sin(G.time*2.1)*0.015,0);

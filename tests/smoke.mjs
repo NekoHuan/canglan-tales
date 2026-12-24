@@ -412,6 +412,14 @@ ok(html.indexOf("js/characters/xingyao.js") <
 ok(html.indexOf("js/characters/vrm-loader.js") >= 0 &&
    html.indexOf("js/characters/vrm-loader.js") <
    html.indexOf("js/characters/hero.js"), "vrm-loader 先於 hero 載入");
+{
+  /* bind(skeleton) 不傳 bindMatrix 會 calculateInverses 覆蓋 IBM，
+     蒙皮被二次拉伸（手臂垂地獵奇，2026-12-24 實機回報） */
+  const vrmSrc = readFileSync(join(root, "js/characters/vrm-loader.js"), "utf8");
+  const binds = vrmSrc.match(/\.bind\(skeleton[^)]*\)/g) || [];
+  ok(binds.length >= 2 && binds.every(b => b.includes("new THREE.Matrix4()")),
+     `SkinnedMesh bind 皆傳 bindMatrix 不覆蓋 IBM（${binds.join(" / ")}）`);
+}
 ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
    "選角不顯示屬性/親和/被動欄位");
 

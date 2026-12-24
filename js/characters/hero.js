@@ -330,6 +330,7 @@ function buildHero(){
     if(vrmModel&&vrmModel.group.parent)
       vrmModel.group.parent.remove(vrmModel.group);
     vrmModel=null;vrmRetarget=null;vrmForId=null;
+    weaponR.scale.setScalar(1);weaponL.scale.setScalar(1);
     setProxyVisible(true);
   }
   function attachVrm(def,model){
@@ -339,6 +340,9 @@ function buildHero(){
     /* proxy 樞紐世界旋轉需先以目前姿勢建立參考；retarget 內部
        以 A-pose 與 proxy 目前旋轉為參考，選角/待機姿勢接近中立 */
     vrmRetarget=createVrmRetarget(model,rig,group);
+    /* VRM 身形較纖細，武器依程序角色比例會過大（雙短劍全長
+       約 0.89m），縮至 0.82（短劍約 0.73m）較合理 */
+    weaponR.scale.setScalar(0.82);weaponL.scale.setScalar(0.82);
     setProxyVisible(false);
   }
   function tryLoadVrm(def){
@@ -444,14 +448,16 @@ function buildHero(){
       var b=vrmModel.bones;
       syncAttachment(weaponR,b.leftHand,null);
       syncAttachment(weaponL,b.rightHand,null);
-      syncAttachment(orbFloat,b.chest,new THREE.Vector3(0.46,-0.35,0.12));
-      syncAttachment(scabbard,b.hips,new THREE.Vector3(-0.30,-0.02,-0.05));
+      /* 偏移以 VRM 骨骼實測為準：head 骨 y≈1.41、頭頂≈1.64，
+         chest y≈1.25；舊值沿用 proxy 樞紐座標會浮在頭頂上方 */
+      syncAttachment(orbFloat,b.chest,new THREE.Vector3(0.42,-0.15,0.12));
+      syncAttachment(scabbard,b.hips,new THREE.Vector3(-0.20,-0.02,-0.05));
       syncAttachment(glider,b.chest,new THREE.Vector3(0,0.10,-0.20));
-      syncAttachment(accGroups.acc_bow,b.head,new THREE.Vector3(-0.20,0.30,0.08));
-      syncAttachment(accGroups.acc_feather,b.head,new THREE.Vector3(0.22,0.32,0));
-      syncAttachment(accGroups.acc_star,b.head,new THREE.Vector3(-0.23,0.18,0.04));
-      syncAttachment(accGroups.acc_moon,b.head,new THREE.Vector3(0.14,0.33,0.15));
-      syncAttachment(accGroups.acc_bell,b.chest,new THREE.Vector3(0,-0.62,0.02));
+      syncAttachment(accGroups.acc_bow,b.head,new THREE.Vector3(-0.16,0.16,0.04));
+      syncAttachment(accGroups.acc_feather,b.head,new THREE.Vector3(0.18,0.18,0));
+      syncAttachment(accGroups.acc_star,b.head,new THREE.Vector3(-0.19,0.10,0.04));
+      syncAttachment(accGroups.acc_moon,b.head,new THREE.Vector3(0.12,0.20,0.08));
+      syncAttachment(accGroups.acc_bell,b.chest,new THREE.Vector3(0,-0.28,0.10));
     }
   };
   hero.setCharacterVisual(CHARACTERS[0]);
