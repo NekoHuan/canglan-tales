@@ -1153,3 +1153,40 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
 @media (prefers-reduced-motion:reduce){
   .item,.growWeapon,.buyBtn,.growBtn,.abtn{transition:none}
 }
+
+/* ---------- 表單方向自適應：真橫式用寬版面板、直式容器維持直式浮層 ----------
+   版式 class 由 core.js syncFormLayout 依 innerWidth>innerHeight 切換
+   （body.form-land／.form-port，浮層同步 .land／.port）。
+   --vv-h／--vv-top 是 visualViewport 尺寸：手機鍵盤彈出時浮層
+   只佔鍵盤上方可見區，面板內捲，輸入框與送出鈕不被鍵盤遮住。 */
+#fbOverlay,#nickOverlay{height:var(--vv-h,100dvh);top:var(--vv-top,0px);bottom:auto}
+/* 橫式：意見回饋改寬版雙欄面板（左暱稱/狀態/送出、右意見欄） */
+#fbOverlay.land #fbCard{width:min(780px,100%);display:grid;
+  grid-template-columns:minmax(200px,250px) 1fr;
+  column-gap:18px;row-gap:9px;align-content:start}
+#fbOverlay.land #fbHead{grid-column:1/-1}
+#fbOverlay.land label[for="fbName"]{grid-column:1;grid-row:2}
+#fbOverlay.land #fbName{grid-column:1;grid-row:3}
+#fbOverlay.land label[for="fbText"]{grid-column:2;grid-row:2}
+#fbOverlay.land #fbText{grid-column:2;grid-row:3/span 3;min-height:158px;height:100%}
+#fbOverlay.land #fbStatus{grid-column:1;grid-row:4}
+#fbOverlay.land #fbActions{grid-column:1;grid-row:5;align-self:end}
+#fbOverlay.land #btnFeedback{flex:1 1 auto;width:100%}
+#fbOverlay.land .fbNote{grid-column:1/-1}
+/* 橫式：暱稱改寬版雙欄（左角色卡、右輸入） */
+#nickOverlay.land #nickCard{width:min(680px,100%);display:grid;
+  grid-template-columns:minmax(220px,1fr) 1.15fr;
+  column-gap:18px;row-gap:10px;align-content:start}
+#nickOverlay.land #nickCard h2{grid-column:1/-1}
+#nickOverlay.land #nickChar{grid-column:1;grid-row:2/span 3;align-self:start}
+#nickOverlay.land #nickCard label{grid-column:2;grid-row:2}
+#nickOverlay.land #nickInput{grid-column:2;grid-row:3}
+#nickOverlay.land #nickMeta{grid-column:2;grid-row:4}
+#nickOverlay.land #nickActions{grid-column:1/-1;grid-row:5}
+/* 手機橫式矮高度（含鍵盤彈出後的可見區）：壓縮間距、面板內捲 */
+@media (max-height:520px){
+  #fbOverlay.land #fbCard{row-gap:6px;padding:12px 16px}
+  #fbOverlay.land #fbText{min-height:76px}
+  #nickOverlay.land #nickCard{row-gap:7px;padding:14px 18px}
+  #nickOverlay.land #nickAvatar{width:44px;height:44px;font-size:28px}
+}

@@ -146,7 +146,7 @@ $("settings").addEventListener("pointerdown",function(e){
 });
 $("settingsNav").addEventListener("click",function(e){
   var t=e.target.getAttribute&&e.target.getAttribute("data-set");
-  if(t==="feedback"){openFeedback();return;} /* 直式浮層，不進旋轉舞台 */
+  if(t==="feedback"){openFeedback();return;} /* 方向自適應表單，不進旋轉舞台 */
   if(t){settingsTab=t;renderSettings();SFX.equip();}
 });
 $("shopTabs").addEventListener("click",function(e){

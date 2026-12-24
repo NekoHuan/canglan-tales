@@ -1,4 +1,4 @@
-/* 《蒼嵐物語》js/ui/settings.js — 設定與說明（克制表/養成/操作/區域）＋意見回饋直式浮層。
+/* 《蒼嵐物語》js/ui/settings.js — 設定與說明（克制表/養成/操作/區域）＋意見回饋表單（方向自適應）。
    介面模組（自 js/ui.js 拆分）：classic script，依 index.html 順序載入、共享全域；勿改順序。
    對外介面見 hud.js 的 UI_API；設計系統在 css/style.css 檔尾 --ui-* 變數。 */
 /* ===== 設定：說明文件（元素克制表搬到這裡，不占商店版面） ===== */
@@ -113,12 +113,13 @@ function renderSettings(){
   $("settingsContent").scrollTop=0;
   refreshMouseLockUI();
 }
-/* ===== 意見回饋：直式浮層＋按鈕直接送出 =====
-   為什麼獨立浮層：iOS App 是直式容器、遊戲舞台強制旋轉 90 度，
-   系統鍵盤跟隨 App 直式、網頁改不了鍵盤方向；表單若放在舞台裡
-   就會跟鍵盤垂直。浮層放在 #stage 之外不旋轉，與鍵盤同方向，
-   關閉後回到橫式遊戲（設定還開著、遊戲維持暫停）。網頁版同理：
-   桌機置中顯示、手機瀏覽器與鍵盤同向，不受舞台旋轉影響。
+/* ===== 意見回饋：方向自適應表單＋按鈕直接送出 =====
+   表單放在 #stage 之外不旋轉，版式由 core.js syncFormLayout
+   依實際 viewport 方向決定：真橫式（桌機／手機瀏覽器橫放，
+   鍵盤也是橫式）用橫式寬版面板；只有 iOS App 直式容器
+   （舞台強制旋轉、鍵盤跟隨 App 直式、網頁改不了鍵盤方向）
+   才用直式浮層與鍵盤同向。開啟時判斷，旋轉／resize 即時
+   切換且保留已輸入文字。關閉後設定還開著、遊戲維持暫停。
    送出方式：按鈕直接 AJAX POST 到 sendm8 轉寄端點（已實測可用，
    回應 {"ok":true}），不開新分頁、不用手動複製。成功才清空
    文字；失敗保留文字，可直接再按一次重試，不假裝成功。 */
@@ -153,6 +154,7 @@ function fbSync(){
 }
 function openFeedback(){
   exitMouseLock();
+  syncFormLayout(true); /* 開啟時依實際 viewport 方向決定橫式面板／直式浮層 */
   bindFeedback();
   var w=curWeapon();
   $("fbState").textContent="目前狀態："+sanitizeNickname(G.nickname)+"（"+

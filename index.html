@@ -246,8 +246,10 @@
   <div id="charRailWrap"><div id="charRail" role="listbox" aria-label="角色列表"></div></div>
 </div>
 </div>
-<!-- 意見回饋直式浮層：刻意放在旋轉舞台 #stage 之外，永遠不旋轉，
-     跟手機直式鍵盤同方向；關閉後回到橫式遊戲 -->
+<!-- 意見回饋表單：放在旋轉舞台 #stage 之外不旋轉，版式依實際
+     viewport 方向自適應（core.js syncFormLayout）：真橫式（桌機／
+     手機瀏覽器橫放）用橫式寬版面板；直式容器（App 內鍵盤直式）
+     才用直式浮層與鍵盤同向。暱稱輸入同邏輯。 -->
 <div id="fbOverlay" role="dialog" aria-modal="true" aria-label="意見回饋">
   <div id="fbCard">
     <div id="fbHead"><h2>✉️ 意見回饋</h2><button id="fbClose" aria-label="關閉意見回饋" title="關閉">✕</button></div>
@@ -259,7 +261,7 @@
     <div id="fbActions">
       <button id="btnFeedback" disabled>✉️ 送出回饋</button>
     </div>
-    <div class="fbNote">按「送出回饋」就會直接寄到提拉米蘇的信箱，不用開新分頁（會一併附上你的等級、武器與怪物強度，方便了解狀況）。表單是直式的，跟鍵盤同方向；關閉後回到橫式遊戲。</div>
+    <div class="fbNote">按「送出回饋」就會直接寄到提拉米蘇的信箱，不用開新分頁（會一併附上你的等級、武器與怪物強度，方便了解狀況）。</div>
     <div class="fbNote" id="fbState"></div>
   </div>
 </div>

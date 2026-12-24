@@ -579,6 +579,7 @@ function closeCharacterSelect(restore){
 }
 function openNickname(){
   exitMouseLock();
+  syncFormLayout(true); /* 開啟時依實際 viewport 方向決定橫式面板／直式浮層 */
   var def=CHARACTERS[selectIdx];
   $("nickAvatar").textContent=def.icon;
   $("nickAvatar").style.background="linear-gradient(145deg,"+def.accent+","+def.accent2+")";

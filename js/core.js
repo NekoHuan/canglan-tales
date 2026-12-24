@@ -59,6 +59,54 @@ function applyLayout(){
     }
   }
 }
+/* ===== 表單方向自適應（意見回饋／暱稱輸入共用） =====
+   手機瀏覽器橫放／桌機：viewport 本身橫式、系統鍵盤也橫式，
+   表單直接以橫式寬版面板呈現，不必刻意直式。
+   只有 Muse App 直式容器（舞台強制旋轉、鍵盤跟著 App 直式）
+   viewport 是直式，才維持直式浮層與鍵盤同向。
+   判斷基準就是實際 viewport：innerWidth>innerHeight 為真橫式。
+   注意：手機鍵盤彈出只縮高度、不改寬度，不能誤判成翻轉直式——
+   觸控裝置寬度沒變時保留原版式，只更新 visualViewport 尺寸
+   讓面板避開鍵盤；寬度有變（旋轉／視窗縮放）才重新判斷。
+   切換只換 class、不重建 DOM，已輸入文字自然保留。 */
+var formLandState=null,formLastW=0;
+function syncFormLayout(force){
+  var vw=innerWidth,vh=innerHeight;
+  var vv=window.visualViewport;
+  if(vv){
+    document.documentElement.style.setProperty("--vv-h",vv.height+"px");
+    document.documentElement.style.setProperty("--vv-top",(vv.offsetTop||0)+"px");
+  }
+  var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
+  if(force||formLandState===null||vw!==formLastW||!coarse){
+    formLandState=vw>vh;
+  }
+  formLastW=vw;
+  document.body.classList.toggle("form-land",formLandState);
+  document.body.classList.toggle("form-port",!formLandState);
+  ["fbOverlay","nickOverlay"].forEach(function(id){
+    var el=$(id);
+    if(el){el.classList.toggle("land",formLandState);el.classList.toggle("port",!formLandState);}
+  });
+  /* 版式切換／鍵盤彈出後，確保聚焦中的輸入框與送出鈕捲得出來 */
+  var a=document.activeElement;
+  if(a&&(a.id==="fbText"||a.id==="fbName"||a.id==="nickInput")){
+    setTimeout(function(){
+      try{a.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+    },60);
+  }
+  return formLandState;
+}
+addEventListener("resize",function(){syncFormLayout(false);});
+addEventListener("orientationchange",function(){
+  setTimeout(function(){syncFormLayout(true);},60);
+  setTimeout(function(){syncFormLayout(true);},320);
+});
+if(window.visualViewport){
+  visualViewport.addEventListener("resize",function(){syncFormLayout(false);});
+  visualViewport.addEventListener("scroll",function(){syncFormLayout(false);});
+}
+syncFormLayout(true);
 /* 把螢幕座標增量換算成舞台座標增量（搖桿、拖曳視角共用） */
 function stageDelta(dx,dy){
   if(!forcedLand)return {x:dx,y:dy};
