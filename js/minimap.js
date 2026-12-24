@@ -40,7 +40,7 @@ function drawMinimap(){
   var vp2=plot(26,20);
   /* 風鈴村安全區虛線圈 */
   mm.strokeStyle="rgba(46,125,107,.9)";mm.lineWidth=1.6;mm.setLineDash([4,3]);
-  mm.beginPath();mm.arc(vp2[0],vp2[1],VILLAGE_R/range*c,0,TAU);mm.stroke();
+  mm.beginPath();mm.arc(vp2[0],vp2[1],CFG.world.villageR/range*c,0,TAU);mm.stroke();
   mm.setLineDash([]);
   if(vp2[0]>-12&&vp2[0]<S+12&&vp2[1]>-12&&vp2[1]<S+12){
     mm.fillStyle="#b5502e";mm.beginPath();mm.arc(vp2[0],vp2[1],5.5,0,TAU);mm.fill();

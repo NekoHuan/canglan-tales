@@ -1,0 +1,329 @@
+/* 《蒼嵐物語》冒煙測試：node tests/smoke.mjs（無需瀏覽器/套件）
+   保護改版最容易悄悄弄壞的四件事：元素克制表、資料完整性、
+   存檔遷移、招式表；外加 index 資源版本參數一致性。
+   做法：以 vm 載入純資料/純函式檔（config/data/ui-core/save），
+   不碰 DOM/THREE（ui/core 載入期只需 G 與 TEST_MODE 兩個 stub）。 */
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ctx = vm.createContext({ console, TEST_MODE: false,
+  G: { coins: 0, gems: 0, stars: 0, kills: 0, level: 1, zoneId: "plain",
+       zonesVisited: { plain: true }, board: null, tutorial: { done: {} },
+       codex: {}, achievements: {},
+       stats: { chests: 0, bossKills: 0, eliteKills: 0, swims: 0, boardDone: 0 } },
+  toast: () => {}, updateHUD: () => {},
+  rand: (a, b) => a, randi: (a, b) => a });
+for (const f of ["js/config.js", "js/bus.js", "js/data.js", "js/ui/core.js",
+                 "js/save.js", "js/audio.js", "js/progression.js"]) {
+  vm.runInContext(readFileSync(join(root, f), "utf8"), ctx, { filename: f });
+}
+const { CFG, COUNTER, ELEM, ELEM_ORDER, ITEMS, WEAPON_GROW, MONSTER_TYPES,
+        ZONES, PORTALS, ZONE_POOLS, BOSS_ELEM, COMBOS, CHARGE_NAMES,
+        ULT_DUR_BY, QUESTS, elemMatchOne, migrateSave, SAVE_VERSION,
+        MUSIC_ZONES, AUDIO_CFG, setAudioSettings, makeDailyQuests,
+        makeRegionalQuests, ensureBoard, acceptBoardQuest, claimBoardQuest,
+        boardEvent, boardQuestById, exchangeStar, STAR_EXCHANGE,
+        ACHIEVEMENTS, checkAchievements, codexEntries, TUTORIAL_STEPS,
+        Bus, COMBAT_STATS, LAKE } = ctx;
+
+let pass = 0, fail = 0;
+function ok(cond, label) {
+  if (cond) { pass++; }
+  else { fail++; console.error("✗ " + label); }
+}
+function eq(a, b, label) { ok(a === b, `${label}（${a} !== ${b}）`); }
+
+/* ===== 1. 元素克制表：8×8=64 組全查 ===== */
+eq(ELEM_ORDER.length, 8, "元素共 8 種");
+let combos = 0, strongPairs = 0, weakPairs = 0;
+for (const atk of ELEM_ORDER) {
+  ok(COUNTER[atk], `COUNTER 有 ${atk}`);
+  for (const def of ELEM_ORDER) {
+    combos++;
+    const r = elemMatchOne(atk, def);
+    const c = COUNTER[atk];
+    if (atk === def || atk === "light" || def === "light") {
+      eq(r.mul, 1, `${atk}→${def} 應 ×1.0`);
+      eq(r.kind, "even", `${atk}→${def} 應 even`);
+    } else if (c.strong.includes(def)) {
+      strongPairs++;
+      eq(r.mul, CFG.counter.strong, `${atk}→${def} 克制倍率`);
+      eq(r.kind, "strong", `${atk}→${def} 應 strong`);
+    } else if (c.weak.includes(def)) {
+      weakPairs++;
+      eq(r.mul, CFG.counter.weak, `${atk}→${def} 被克倍率`);
+      eq(r.kind, "weak", `${atk}→${def} 應 weak`);
+    } else {
+      eq(r.mul, 1, `${atk}→${def} 無克制應 ×1.0`);
+    }
+    ok(!(c.strong.includes(def) && c.weak.includes(def)),
+       `${atk}→${def} 不可同時克制又被克`);
+  }
+}
+eq(combos, 64, "克制組合共 64 組");
+eq(strongPairs, 14, "克制配對數（改表時同步更新此數）");
+eq(weakPairs, 11, "被克配對數（改表時同步更新此數）");
+eq(CFG.counter.strong, 1.5, "克制傷害 ×1.5");
+eq(CFG.counter.weak, 0.7, "被克傷害 ×0.7");
+
+/* ===== 2. 資料完整性：8 武器 / 怪物 / 五 Boss / 六區域 ===== */
+const weapons = ITEMS.filter(i => i.slot === "weapon");
+eq(weapons.length, 8, "武器共 8 把");
+eq(new Set(weapons.map(w => w.elem)).size, 8, "8 把武器各一元素");
+for (const w of weapons) {
+  ok(ELEM_ORDER.includes(w.elem), `${w.id} 元素合法`);
+  ok(w.atk > 0 && w.name && w.wtype, `${w.id} 有攻擊/名稱/種類`);
+  const g = WEAPON_GROW[w.id];
+  ok(g && g.refineName && g.refinePer > 0, `${w.id} 有精煉被動`);
+  ok(g && g.refineSpec && g.refineSpecPer > 0, `${w.id} 有精煉專屬效果`);
+}
+eq(weapons.find(w => w.id === "w_wind").atk, 24, "疾風雙短劍基礎攻擊 24");
+ok(!ITEMS.some(i => i.id === "w_dual"), "炎嵐雙生劍已移除");
+eq(new Set(ITEMS.map(i => i.id)).size, ITEMS.length, "裝備 id 無重複");
+
+const monsterIds = Object.keys(MONSTER_TYPES);
+ok(monsterIds.length >= 12, `怪物種類充足（${monsterIds.length}）`);
+for (const [id, m] of Object.entries(MONSTER_TYPES)) {
+  ok(m.name && m.hp > 0 && m.atk > 0 && typeof m.build === "function",
+     `怪物 ${id} 資料完整`);
+}
+const bossIds = monsterIds.filter(id => MONSTER_TYPES[id].boss);
+eq(bossIds.length, 5, "區域 Boss 共五隻");
+eq(Object.keys(BOSS_ELEM).sort().join(), bossIds.slice().sort().join(),
+   "BOSS_ELEM 與五 Boss 一致");
+for (const id of bossIds) ok(ELEM_ORDER.includes(BOSS_ELEM[id]), `Boss ${id} 元素合法`);
+
+eq(ZONES.length, 6, "區域共六區");
+eq(PORTALS.length, 6, "傳送門共六座");
+for (const z of ZONES) {
+  ok(ELEM_ORDER.includes(z.elem), `區域 ${z.id} 元素合法`);
+  ok(PORTALS.some(p => p.zoneId === z.id), `區域 ${z.id} 有傳送門`);
+  const pool = ZONE_POOLS[z.id];
+  ok(Array.isArray(pool) && pool.length > 0, `區域 ${z.id} 有怪物池`);
+  for (const mid of pool || []) ok(MONSTER_TYPES[mid], `怪物池 ${z.id} 的 ${mid} 存在`);
+}
+ok(QUESTS.length >= 8, "委託表存在");
+
+/* ===== 3. 招式表：普攻段數/戰技/大招/蓄力齊全 ===== */
+for (const e of ELEM_ORDER) {
+  const cfg = ELEM[e], combo = COMBOS[e];
+  ok(cfg && combo, `${e} 有元素設定與普攻表`);
+  eq(combo.length, cfg.stages.length, `${e} 普攻段數與段名一致`);
+  eq(combo.length, cfg.stageElems.length, `${e} 普攻段數與段元素一致`);
+  combo.forEach((s, i) => {
+    ok(s.mult > 0 && s.dur > 0 && s.pose && s.fx, `${e} 第${i + 1}段招式完整`);
+    eq(!!s.final, i === combo.length - 1, `${e} 終結段只在最後一段`);
+  });
+  ok(cfg.skill.name && cfg.skill.cd > 0 && cfg.skill.mult.length === 4,
+     `${e} 戰技表完整`);
+  ok(cfg.ult.name && cfg.ult.mult.length === 2, `${e} 大招表完整`);
+  ok(CHARGE_NAMES[e], `${e} 有蓄力招名`);
+  ok(ULT_DUR_BY[e] > 0, `${e} 有大招時長`);
+}
+
+/* ===== 4. 存檔遷移模擬（含炎嵐舊存檔） ===== */
+eq(SAVE_VERSION, 2, "存檔現行版 v2");
+{ // v1 存檔 → v2：進度保留＋體驗欄位補預設
+  const s = migrateSave({ v: 1, level: 12, coins: 345,
+    inv: { owned: { w_wind: true }, equip: { weapon: "w_fire" } } });
+  eq(s.v, SAVE_VERSION, "v1 存檔遷移到 v2");
+  eq(s.audio.music, 0.65, "v1→v2 音樂音量預設");
+  eq(s.audio.sfx, 0.9, "v1→v2 音效音量預設");
+  eq(s.audio.muted, false, "v1→v2 靜音預設關");
+  eq(s.board, null, "v1→v2 委託板懶生成");
+  ok(s.tutorial.done && s.codex && s.achievements && s.stats,
+     "v1→v2 教學/圖鑑/成就/統計補齊");
+  eq(s.level, 12, "v1 存檔等級保留");
+  eq(s.inv.equip.weapon, "w_fire", "v1 存檔裝備保留");
+}
+{ // 無版號遠古存檔＋裝備炎嵐雙生劍：逐步遷移、不整包丟棄
+  const s = migrateSave({ level: 7, coins: 99,
+    inv: { owned: { w_dual: true, w_wind: true },
+           equip: { weapon: "w_dual", armor: "a_navy" },
+           grow: { w_dual: { lv: 9 }, w_wind: { lv: 3 } },
+           dup: { w_dual: 2 } } });
+  eq(s.v, SAVE_VERSION, "無版號存檔遷移到現行版");
+  eq(s.level, 7, "舊存檔等級保留（不丟棄）");
+  eq(s.inv.equip.weapon, "w_wind", "炎嵐裝備中→改裝疾風雙短劍");
+  ok(!("w_dual" in s.inv.owned), "炎嵐自 owned 移除");
+  ok(!("w_dual" in s.inv.grow), "炎嵐自 grow 移除");
+  ok(!("w_dual" in s.inv.dup), "炎嵐自 dup 移除");
+  eq(s.inv.grow.w_wind.lv, 3, "其他武器養成保留");
+  ok(Array.isArray(s.chests) && Array.isArray(s.starsTaken), "容器欄位補齊");
+}
+{ // v1 時期殘留炎嵐（移除武器時未升版）：同樣清理
+  const s = migrateSave({ v: 1, inv: { equip: { weapon: "w_dual" } } });
+  eq(s.inv.equip.weapon, "w_wind", "v1 炎嵐存檔改裝疾風雙短劍");
+}
+{ // 比現行版新的存檔：盡力沿用，不丟棄
+  const s = migrateSave({ v: 99, level: 30, inv: {} });
+  ok(s && s.level === 30, "未來版存檔保留進度");
+}
+{ // v2 自訂音量/進度不被遷移洗掉
+  const s = migrateSave({ v: 2, level: 9,
+    audio: { music: 0.2, sfx: 0.3, muted: true },
+    codex: { slime: 4 }, achievements: { firstKill: 123 } });
+  eq(s.audio.music, 0.2, "v2 音量保留");
+  eq(s.audio.muted, true, "v2 靜音保留");
+  eq(s.codex.slime, 4, "v2 圖鑑保留");
+}
+eq(migrateSave(null), null, "空存檔回 null");
+eq(migrateSave("garbage"), null, "損壞存檔回 null");
+eq(migrateSave([1, 2]), null, "陣列存檔回 null");
+{ const s = migrateSave({}); eq(s.v, SAVE_VERSION, "空物件存檔可遷移"); }
+
+/* ===== 5. index 資源：版本參數統一、檔案存在 ===== */
+const html = readFileSync(join(root, "index.html"), "utf8");
+const refs = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m => m[1]);
+ok(refs.length >= 28, `index 引用資源數（${refs.length}）`);
+const versions = new Set();
+for (const r of refs) {
+  const [path, query] = r.split("?");
+  ok(existsSync(join(root, path)), `資源存在 ${path}`);
+  ok(/^v=\d{8}[a-z]$/.test(query || ""), `資源有版本參數 ${r}`);
+  versions.add(query);
+}
+eq(versions.size, 1, "全部資源同一版本參數");
+ok(html.indexOf("css/key-visual.css") < html.indexOf("css/style.css"),
+   "key-visual.css 先於 style.css 載入");
+ok(html.indexOf("js/save.js") < html.indexOf("js/main/loop.js"),
+   "save.js 先於 main/loop.js 載入");
+const style = readFileSync(join(root, "css/style.css"), "utf8");
+ok(!style.includes("data:image"), "style.css 無內嵌主視覺 base64");
+ok(!style.includes("backdrop-filter"), "style.css 無 backdrop-filter");
+ok(style.length < 200000, `style.css 體積受控（${style.length} 字元）`);
+
+/* ===== 6. 第二批體驗：BGM 表/委託板/兌換/成就/圖鑑 ===== */
+for (const z of ZONES) {
+  const mz = MUSIC_ZONES[z.id];
+  ok(mz && mz.root > 0 && mz.scale.length >= 5 && mz.prog.length >= 4 && mz.bar > 0,
+     `區域 ${z.id} 有 BGM 和弦進行`);
+}
+setAudioSettings({ music: 2, sfx: -1, muted: true });
+eq(AUDIO_CFG.music, 1, "音樂音量夾在 0..1");
+eq(AUDIO_CFG.sfx, 0, "音效音量夾在 0..1");
+eq(AUDIO_CFG.muted, true, "靜音可設定");
+setAudioSettings({ music: 0.65, sfx: 0.9, muted: false });
+
+const daily1 = makeDailyQuests("2026-12-24");
+const daily2 = makeDailyQuests("2026-12-24");
+eq(daily1.length, 3, "每日委託 3 條");
+eq(JSON.stringify(daily1), JSON.stringify(daily2), "每日委託同日確定性生成");
+for (const q of daily1) {
+  ok(q.need > 0 && q.coins > 0 && q.gems > 0 && q.state === "available",
+     `每日委託 ${q.id} 獎勵/狀態完整`);
+  if (q.event === "zoneKill")
+    ok(ZONES.some(z => z.id === q.zone), `每日區域委託 ${q.id} 區域合法`);
+}
+const regional = makeRegionalQuests();
+eq(regional.length, 6, "區域委託六區各一");
+for (const q of regional)
+  ok(q.event === "zoneKill" && q.need === 10 && q.coins > 0,
+     `區域委託 ${q.id} 完整`);
+{ // 接取→進度→完成→領獎→可重複接取（區域委託）
+  ctx.G.board = { day: "2026-12-24", daily: makeDailyQuests("2026-12-24"),
+                  regional: makeRegionalQuests() };
+  // ensureBoard 會因日期非今日重置 daily，但 regional 保留
+  const qid = "r_plain";
+  ok(acceptBoardQuest(qid), "區域委託可接取");
+  for (let i = 0; i < 10; i++) boardEvent("kill", { zone: "plain" });
+  eq(boardQuestById(qid).state, "done", "區域委託進度滿→可領獎");
+  const coinsBefore = ctx.G.coins;
+  ok(claimBoardQuest(qid), "區域委託可領獎");
+  ok(ctx.G.coins > coinsBefore, "領獎金幣入帳");
+  eq(boardQuestById(qid).state, "available", "區域委託領獎後可重複接取");
+  eq(ctx.G.stats.boardDone, 1, "委託完成統計 +1");
+  boardEvent("kill", { zone: "forest" });
+  eq(boardQuestById(qid).count, 0, "未接取委託不計進度");
+}
+{ // 星輝兌換出口
+  ctx.G.stars = 3; ctx.G.gems = 0;
+  ok(exchangeStar("gems"), "星輝可換星石");
+  eq(ctx.G.stars, 2, "兌換消耗星輝");
+  eq(ctx.G.gems, 40, "兌換星石入帳");
+  ok(!exchangeStar("core") === false, "2 星輝可換元素核");
+  eq(ctx.G.stars, 0, "元素核兌換消耗 2 星輝");
+  ok(!exchangeStar("gems"), "星輝不足不可兌換");
+  for (const x of STAR_EXCHANGE) ok(x.cost > 0 && x.name, `兌換項 ${x.id} 完整`);
+}
+{ // 成就與圖鑑
+  ctx.G.kills = 50;
+  const got = checkAchievements();
+  ok(got.some(a => a.id === "kills50"), "成就依統計解鎖");
+  eq(checkAchievements().length, 0, "成就不重複解鎖");
+  const entries = codexEntries();
+  eq(entries.length, monsterIds.length, "圖鑑涵蓋全部怪物");
+  eq(ACHIEVEMENTS.find(a => a.id === "codexAll").target, monsterIds.length,
+     "圖鑑全收集成就目標=怪物總數");
+  ctx.G.codex = { slime: 3 };
+  ok(codexEntries().find(e => e.id === "slime").unlocked, "擊敗後圖鑑解鎖");
+  ok(!codexEntries().find(e => e.id === "wolf").unlocked, "未擊敗圖鑑鎖定");
+}
+eq(TUTORIAL_STEPS.map(s => s.id).join(),
+   "move,attack,charge,skillUlt,mouseLock", "教學提示五步依序");
+for (const id of ["board", "boardContent", "deathOverlay", "btnRevive",
+                  "levelBanner", "tutorialSnack", "musicVol", "sfxVol",
+                  "muteBar", "npcOptions", "btnBoard"])
+  ok(html.includes(`id="${id}"`), `index 有 #${id}`);
+ok(html.indexOf("js/progression.js") > html.indexOf("js/ui/hud.js") &&
+   html.indexOf("js/progression.js") < html.indexOf("js/enemies.js"),
+   "progression.js 載入順序正確");
+
+/* ===== 7. 第三批架構：拆分載入順序/CFG 覆蓋/Bus 訂閱/怪物細節 ===== */
+const scriptOrder = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
+const SPLIT_GROUPS = [
+  ["js/world/terrain.js", "js/world/decor.js", "js/world/atmosphere.js",
+   "js/world/village.js"],
+  ["js/characters/hero.js", "js/characters/markers.js",
+   "js/characters/monster-detail.js"],
+  ["js/fx/core.js", "js/fx/particles.js", "js/fx/ribbons.js",
+   "js/fx/signatures.js", "js/fx/composite.js", "js/fx/update.js"],
+  ["js/combat/attack.js", "js/combat/charge.js", "js/combat/skill.js",
+   "js/combat/ult.js", "js/combat/ult-weapons.js"],
+  ["js/player/move.js", "js/player/animate.js"],
+  ["js/main/loop.js", "js/main/charselect.js", "js/main/start.js",
+   "js/main/init.js"]];
+for (const group of SPLIT_GROUPS) {
+  const idx = group.map(f => scriptOrder.indexOf(f));
+  ok(idx.every(i => i >= 0), `拆分子檔都在 index：${group[0]}…`);
+  ok(idx.every((v, i) => i === 0 || v === idx[i - 1] + 1),
+     `拆分子檔連續且原順序：${group[0]}…`);
+}
+for (const old of ["js/combat.js", "js/fx.js", "js/world.js",
+                   "js/characters.js", "js/main.js", "js/player.js"])
+  ok(!scriptOrder.includes(old), `舊巨型檔已移除引用 ${old}`);
+eq(CFG.combat.critMul, 1.8, "CFG 暴擊倍率 ×1.8");
+eq(CFG.combat.critRateNormal, 0.22, "CFG 普攻暴擊率");
+eq(CFG.combat.armorBreakMul, 1.25, "CFG 破防倍率");
+eq(CFG.enemy.bossRespawn, 75, "CFG Boss 重生 75 秒");
+eq(CFG.enemy.eliteHpMul, 4.2, "CFG 精英血量倍率");
+eq(CFG.enemy.waveSize, 14, "CFG 每波擊敗數");
+eq(CFG.world.radius, 252, "CFG 世界半徑");
+eq(CFG.world.safeR, 32, "CFG 安全圈半徑");
+eq(CFG.world.villageR, 20, "CFG 風鈴村半徑");
+eq(LAKE.r, CFG.world.lakeR, "LAKE 半徑走 CFG");
+{ // Bus cast/finale 訂閱：統計計數（audio 音色層在 node 靜默）
+  const c0 = COMBAT_STATS.casts, f0 = COMBAT_STATS.finales;
+  Bus.emit("combat:cast", { elem: "fire", big: false });
+  Bus.emit("combat:finale", { elem: "fire", big: false });
+  eq(COMBAT_STATS.casts, c0 + 1, "Bus combat:cast 有訂閱者（統計）");
+  eq(COMBAT_STATS.finales, f0 + 1, "Bus combat:finale 有訂閱者（統計）");
+  ok(COMBAT_STATS.byElem.fire >= 1, "Bus cast 依元素統計");
+}
+{ // 每種怪物 build 都用了精緻化細節（眼高光為代表）
+  const dataSrc = readFileSync(join(root, "js/data.js"), "utf8");
+  const detailSrc = readFileSync(
+    join(root, "js/characters/monster-detail.js"), "utf8");
+  ok((dataSrc.match(/mEyeHi\(g/g) || []).length >= monsterIds.length,
+     "每種怪物都有眼睛高光");
+  for (const fn of ["mEyeHi", "mCheek", "mSpot", "mGlow", "mClaws", "mTail"])
+    ok(detailSrc.includes("function " + fn), `monster-detail 有 ${fn}`);
+  ok(html.indexOf("js/characters/monster-detail.js") <
+     html.indexOf("js/enemies.js"), "monster-detail 先於 enemies 載入");
+}
+
+console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

@@ -23,7 +23,8 @@ addEventListener("keydown",function(e){
   if((e.code==="KeyI"||e.code==="Tab")&&!e.repeat){e.preventDefault();toggleBag();return;}
   if(e.code==="KeyG"&&!e.repeat){toggleGrow();return;}
   if(e.code==="KeyP"&&!e.repeat){toggleSettings();return;}
-  if(e.code==="Escape"&&anyMenuOpen()){closeShop();closeSettings();closeGrow(false);closeBag();closeMap();return;}
+  if(e.code==="KeyL"&&!e.repeat){toggleBoard();return;}
+  if(e.code==="Escape"&&anyMenuOpen()){closeShop();closeSettings();closeGrow(false);closeBag();closeMap();closeBoard();return;}
   if(anyMenuOpen())return;
   keys[e.code]=true;
   if(e.code==="Space"){e.preventDefault();if(G.playing)doJump();else startButtonAction();}
@@ -416,6 +417,23 @@ $("mouseLockBar").addEventListener("click",function(e){
   refreshMouseLockUI();saveGame();SFX.equip();
   toast(mouseLockEnabled?"滑鼠鎖定視角：開（點畫面鎖定）":"滑鼠鎖定視角：關（拖曳轉視角）");
 });
+/* 音量滑桿/靜音：即時套用＋存檔（AUDIO_CFG，save.js v2） */
+$("musicVol").addEventListener("input",function(e){
+  setAudioSettings({music:(parseInt(e.target.value,10)||0)/100});saveGame();
+});
+$("sfxVol").addEventListener("input",function(e){
+  setAudioSettings({sfx:(parseInt(e.target.value,10)||0)/100});saveGame();
+});
+$("sfxVol").addEventListener("change",function(){SFX.pickup();});
+$("muteBar").addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("button[data-mute]"):null;
+  if(!btn)return;
+  setAudioSettings({muted:btn.getAttribute("data-mute")==="1"});
+  saveGame();
+  toast(AUDIO_CFG.muted?"🔇 已靜音":"🔊 已取消靜音");
+  if(!AUDIO_CFG.muted)SFX.pickup();
+});
+refreshAudioUI();
 $("diffBar").addEventListener("click",function(e){
   var btn=e.target.closest?e.target.closest("button[data-diff]"):null;
   if(btn)setDifficulty(parseInt(btn.getAttribute("data-diff"),10));

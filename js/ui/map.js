@@ -3,7 +3,7 @@
    對外介面見 hud.js 的 UI_API；設計系統在 css/style.css 檔尾 --ui-* 變數。 */
 /* ===== 地圖與傳送門（比照原神：點圖示→下方卡片→傳送） ===== */
 var mapSelZone=null;
-function anyMenuOpen(){return G.shopOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||fbOpen;}
+function anyMenuOpen(){return G.shopOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen;}
 /* ===== 桌機滑鼠鎖定視角（Pointer Lock，類原神）=====
    遊戲中點畫面鎖定滑鼠，移動滑鼠直接轉視角不用按住；
    開任何介面自動解除，關閉後不自動重鎖（瀏覽器限制），
@@ -96,10 +96,10 @@ function drawMap(){
     var wx=c0[0]+Math.cos(wa)*wd,wy=c0[1]+Math.sin(wa)*wd;
     g.beginPath();g.arc(wx,wy,7+hashRand(wi*8.1)*8,Math.PI*1.08,Math.PI*1.72);g.stroke();
   }
-  blobPath(c0[0],c0[1],WORLD_R*scale,1.2,0.045);
+  blobPath(c0[0],c0[1],CFG.world.radius*scale,1.2,0.045);
   g.fillStyle="#f0dfb4";g.fill();
   g.save();
-  blobPath(c0[0],c0[1],WORLD_R*scale,1.2,0.045);
+  blobPath(c0[0],c0[1],CFG.world.radius*scale,1.2,0.045);
   g.clip();
   /* ---- 區域地形色塊：多個羽化色斑疊出自然邊界，不畫圓框 ---- */
   var ZONE_TINT={plain:"150,190,95",forest:"82,138,82",lake:"138,196,158",
@@ -187,16 +187,16 @@ function drawMap(){
   }
   g.restore();
   /* 島嶼岸線 */
-  blobPath(c0[0],c0[1],WORLD_R*scale,1.2,0.045);
+  blobPath(c0[0],c0[1],CFG.world.radius*scale,1.2,0.045);
   g.strokeStyle="rgba(122,90,40,.72)";g.lineWidth=2;g.stroke();
-  blobPath(c0[0],c0[1],(WORLD_R+7)*scale,1.2,0.045);
+  blobPath(c0[0],c0[1],(CFG.world.radius+7)*scale,1.2,0.045);
   g.strokeStyle="rgba(122,90,40,.30)";g.lineWidth=1.2;g.stroke();
   /* ---- 風鈴村安全區虛線圈＋房屋小圖示 ---- */
   var vp=P(26,20);
   g.fillStyle="rgba(46,125,107,.08)";
-  g.beginPath();g.arc(vp[0],vp[1],VILLAGE_R*scale,0,TAU);g.fill();
+  g.beginPath();g.arc(vp[0],vp[1],CFG.world.villageR*scale,0,TAU);g.fill();
   g.strokeStyle="rgba(46,125,107,.85)";g.lineWidth=1.6;g.setLineDash([5,4]);
-  g.beginPath();g.arc(vp[0],vp[1],VILLAGE_R*scale,0,TAU);g.stroke();
+  g.beginPath();g.arc(vp[0],vp[1],CFG.world.villageR*scale,0,TAU);g.stroke();
   g.setLineDash([]);
   function house(x,y,sz,roof){
     g.fillStyle="#fff6e0";g.fillRect(x-sz*0.5,y-sz*0.12,sz,sz*0.72);
@@ -238,8 +238,8 @@ function drawMap(){
   g.strokeText("風之神像",sp[0]-4,sp[1]-11);
   g.fillStyle="#065f46";g.fillText("風之神像",sp[0]-4,sp[1]-11);
   g.font="900 12.5px "+SERIF;
-  g.strokeText("風鈴村",vp[0]+2,vp[1]+VILLAGE_R*scale+15);
-  g.fillStyle="#6b4423";g.fillText("風鈴村",vp[0]+2,vp[1]+VILLAGE_R*scale+15);
+  g.strokeText("風鈴村",vp[0]+2,vp[1]+CFG.world.villageR*scale+15);
+  g.fillStyle="#6b4423";g.fillText("風鈴村",vp[0]+2,vp[1]+CFG.world.villageR*scale+15);
   /* 玩家箭頭＋暱稱 */
   var pp=P(G.px,G.pz);
   g.fillStyle="rgba(37,99,235,.18)";
@@ -297,6 +297,7 @@ function openMap(){
   if(G.shopOpen)closeShop();
   if(G.growOpen)closeGrow(false);
   if(G.bagOpen)closeBag();
+  if(G.boardOpen)closeBoard();
   G.mapOpen=true;
   keys={};joy.active=false;joy.x=0;joy.y=0;
   $("joyKnob").style.transform="translate(-50%,-50%)";

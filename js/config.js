@@ -17,8 +17,39 @@ var CFG={
   },
   combat:{
     hitStopFinal:0.055,hitStopChargeFull:0.06,hitStopUlt:0.05,
+    hitStopFinisher:0.045, /* 終結段命中頓幀 */
     slowMoUlt:0.3,         /* 大招特寫慢動作倍率（平滑進出） */
-    fovPunchFinal:2.2,fovPunchUlt:3.2
+    fovPunchFinal:2.2,fovPunchUlt:3.2,
+    /* 暴擊：倍率全招式共用；基礎率依招式類型（critChance 再疊裝備加成） */
+    critMul:1.8,
+    critRateNormal:0.22,critRateFinal:0.35,critRateCharge:0.28,
+    critRateFinisher:0.3,critRateSkill:0.28,critRateUlt:0.35,
+    critRateProjectile:0.22,
+    /* 傷害隨機浮動區間（rand 下限/上限）依招式類型 */
+    dmgRandProjectile:[0.92,1.1],dmgRandNormal:[0.9,1.12],dmgRandCharge:[0.94,1.1],dmgRandSkill:[0.92,1.12],
+    armorBreakMul:1.25,    /* 破防中受傷倍率 */
+    energyGain:3.2,energyGainCrit:5   /* 命中累積大招能量 */
+  },
+  /* 敵人參數（生成縮放/波次成長/擊退抗性/獎勵/升級/受擊） */
+  enemy:{
+    bossRespawn:75,        /* Boss 重生秒數 */
+    bossScale:1.38,eliteScale:1.72,
+    waveHpBoss:0.15,waveHp:0.22,eliteHpMul:4.2,
+    waveAtk:0.12,eliteAtkMul:1.7,zoneAtkFactor:0.7,
+    knockResistBoss:0.04,knockResistElite:0.18,
+    rewardZoneFactor:0.8,  /* 獎勵隨區域強度係數 */
+    waveSize:14,           /* 每擊敗幾隻進一波 */
+    xpGrowth:1.45,atkPerLevel:16,levelHealFrac:0.45,
+    hurtInvuln:0.45,shieldInvuln:0.3,
+    hurtDmgRand:[0.85,1.15]
+  },
+  /* 世界常數（尺寸/安全區/草叢/環境粒子） */
+  world:{
+    radius:252,            /* 世界半徑 WORLD_R */
+    lakeR:36,
+    safeR:32,villageR:20,  /* 傳送門/神像安全圈、風鈴村半徑 */
+    grassCell:16,grassRad:2,grassCap:440,
+    ambN:1000              /* 環境粒子數 */
   },
   camera:{mouseYaw:0.0028,mousePitch:0.0022,arrowYaw:1.9,arrowPitch:1.15},
   /* 元素克制倍率（資料表在 data.js COUNTER，倍率在此） */

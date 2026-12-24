@@ -20,14 +20,14 @@ classic scripts，依 `index.html` 載入順序共享全域，勿任意改順序
 ```
 index.html          HTML 結構與載入標籤
 css/style.css       全部樣式
-js/config.js        設定層：CFG 具名常數（特效節奏/戰鬥/鏡頭/克制倍率）、畫質檔、難度表
-js/bus.js           事件匯流排 Bus（enemy:hit / combat:cast / combat:finale / player:hurt）
+js/config.js        設定層：CFG 具名常數（特效/戰鬥倍率/敵人/世界/鏡頭/克制）、畫質檔、難度表
+js/bus.js           事件匯流排 Bus（事件清單與訂閱者見檔頭；cast/finale 接音效/統計/鏡頭）
 js/data.js          資料層：區域/傳送門、角色、怪物、元素克制、武器裝備、連段、委託、特效配色
 js/core.js          基礎層：工具/Ease/makePool、renderer/scene/camera、橫式、畫質與難度邏輯
-js/world.js         世界層：地形、安全區、裝飾、氛圍、風鈴村/NPC
-js/characters.js    角色層：主角/武器/怪物模型建構
-js/audio.js         音效層：WebAudio 合成 SFX
-js/fx.js            特效層：shader 柔邊、時間軸編排、粒子/拖尾/法陣/地面殘留/元素附著（FX API）
+js/world/           世界層：terrain 地形安全區 / decor 裝飾 / atmosphere 氛圍 / village 風鈴村NPC
+js/characters/      角色層：hero 主角武器 / markers 怪物標記 / monster-detail 怪物細節零件
+js/audio.js         音效層：WebAudio 合成 SFX＋程序化 BGM/環境音
+js/fx/              特效層：core/particles/ribbons/signatures/composite/update（FX API）
 js/state.js         狀態層：全域狀態 G（所有權在此）、拾取物、HUD
 js/ui/              介面模組（依序載入，共享全域；對外 UI_API 在 hud.js）
   core.js           克制/背包資料/養成數值/狀態效果
@@ -37,26 +37,28 @@ js/ui/              介面模組（依序載入，共享全域；對外 UI_API �
   settings.js       設定說明（克制表等）＋意見回饋浮層
   map.js            全屏地圖/傳送、滑鼠鎖定、snackbar
   hud.js            面板開關、訊息、購買/換裝操作、UI_API
+js/progression.js   成長層：委託板/圖鑑/成就/教學/星輝兌換/戰鬥統計
 js/enemies.js       敵人層：生成、傷害結算、玩家受擊（經 Bus 發事件）
-js/combat.js        戰鬥層：普攻/蓄力/戰技/大招邏輯（COMBAT API；特效只呼叫 FX 入口）
+js/combat/          戰鬥層：attack/charge/skill/ult/ult-weapons（COMBAT API）
 js/input.js         輸入層：鍵鼠/觸控/搖桿
-js/player.js        玩家層：移動與姿勢動畫
+js/player/          玩家層：move 移動 / animate 姿勢動畫
 js/enemy-behavior.js 敵人行為層：狀態機/警戒/攻擊令牌/包圍站位/霸體/專屬技能/Boss 階段
 js/enemy-ai.js      敵人 AI 主迴圈：普攻執行/Boss 絕招/投射物
 js/minimap.js       小地圖
-js/main.js          主程式：主迴圈（時間縮放平滑）、鏡頭、選角、存檔、初始化
+js/main/            主程式：loop 主迴圈鏡頭 / charselect 選角 / start 存檔套用 / init 預熱初始化
+js/save.js          存檔層：收集/讀寫/逐版遷移（v2）
 js/vendor/three.min.js  Three.js（vendored）
 assets/key-visual.webp  開始畫面主視覺（CSS 內嵌 data URI 版同步存在）
 ```
 
 ### 改東西看哪裡
 
-- 改特效：`js/fx.js`＋`js/config.js` 的 `CFG.fx`（錯峰/上限/殘留）；不要在 combat 寫特效細節
+- 改特效：`js/fx/` 對應子檔＋`js/config.js` 的 `CFG.fx`；不要在 combat 寫特效細節
 - 改武器數值/連段/裝備：`js/data.js`（ITEMS/ELEM/COMBOS/WEAPON_GROW）
 - 改怪物血量/區域：`js/data.js`（MONSTER_TYPES/ZONES/ZONE_POOLS）；改怪物行為/招式：`js/enemy-behavior.js`（ENEMY_BEHAVIOR）
 - 改難度/畫質/手感：`js/config.js`
-- 改招式邏輯：`js/combat.js`；改介面：`js/ui/` 對應模組＋`css/style.css`（設計系統 --ui-* 在檔尾）
+- 改招式邏輯：`js/combat/` 對應子檔；改介面：`js/ui/` 對應模組＋`css/style.css`（設計系統 --ui-* 在檔尾）
 - 跨系統通知走 `Bus`（事件清單見 `js/bus.js` 檔頭），不要直接摸別系統內部變數
-- 全域狀態 `G` 由 state.js 建立、main.js 存讀；其他系統只讀寫欄位
+- 全域狀態 `G` 由 state.js 建立、main/start.js 套用存檔；其他系統只讀寫欄位
 
 本地預覽：`python3 -m http.server` 後開啟 `http://localhost:8000/`（勿用 file://）。

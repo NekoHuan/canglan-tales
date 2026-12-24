@@ -1,12 +1,12 @@
 /* 《蒼嵐物語》js/data.js — 資料層（config/bus 之後、core 之前）
    職責：全部靜態資料表——區域/傳送門、角色、怪物、元素克制、
    武器與裝備、普攻連段、怪物池、委託、元素特效配色。
-   依賴：無（MONSTER_TYPES 的 build 函式在呼叫時才用 characters.js
-   的模型輔助函式，載入期不執行）。對外：下方各全域資料表。
+   依賴：無（MONSTER_TYPES 的 build 函式在呼叫時才用 world/decor.js 與
+   characters/monster-detail.js 的模型輔助函式，載入期不執行）。對外：下方各全域資料表。
    改武器數值/怪物血量/區域/裝備只改這裡，邏輯檔不放資料。 */
-var WORLD_R=252;
+/* 世界半徑見 CFG.world.radius（config 先載入） */
 
-var LAKE={x:-128,z:98,r:36};
+var LAKE={x:-128,z:98,r:CFG.world.lakeR};
 
 var ZONES=[
   {id:"plain",elem:"wind",  name:"風之原野", icon:"🌿",x:0,   z:12,  r:108,power:1.0,
@@ -85,6 +85,13 @@ var MONSTER_TYPES={
     g.add(sph(0.3,0x99f6e4,0,0.42,0,1,0.8,1));
     [-1,1].forEach(function(s){var e=sph(0.07,0x134e4a,0.2*s,0.62,0.5,1,1.35,0.5);e.castShadow=false;g.add(e);});
     g.add(cone(0.16,0.4,0x5eead4,0,1.12,0,7));
+    /* 精緻化：眼高光/腮紅/氣泡斑/頭頂嫩芽 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.2*sd,0.62,0.52,0.07);
+      mCheek(g,0.34*sd,0.5,0.46,0.09);});
+    [[-0.3,0.78,0.34],[0.36,0.34,0.4],[0.05,0.9,-0.3]].forEach(function(q){
+      mSpot(g,q[0],q[1],q[2],0.09,0xccfbf1,0.8);});
+    mLeaf(g,-0.09,1.34,0,0.17,0x4ade80,[0,0,0.75]);
+    mLeaf(g,0.09,1.36,0,0.19,0x22c55e,[0,0,-0.7]);
     g.userData.body=body;return g;
   }},
   maskbeast:{name:"面具小獸",hp:430,atk:42,speed:3.6,radius:0.55,range:1.9,xp:30,coins:26,barY:1.95,build:function(){
@@ -101,6 +108,13 @@ var MONSTER_TYPES={
     [-1,1].forEach(function(s){var e=sph(0.05,0x222222,0.11*s,1.4,0.42);e.castShadow=false;g.add(e);});
     g.add(cone(0.09,0.3,0xd97706,0,1.68,0.05,6));
     var club=cyl(0.05,0.11,0.75,0x6b4423,0.62,0.62,0.25,7);club.rotation.z=0.9;g.add(club);
+    /* 精緻化：面具彩繪紋/內耳/眼高光/尾巴/腳爪 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.11*sd,1.4,0.44,0.05);
+      mStripe(g,0.19*sd,1.34,0.4,0.035,0.3,0xd97706,[0.42,0,0.25*sd]);
+      mInnerEar(g,0.24*sd,1.6,0.07,0.11,0xf8a5b8,[0,0,-0.35*sd]);
+      mClaws(g,0.18*sd,0.06,0.1,0.045,0x3f2a18);});
+    mStripe(g,0,1.52,0.38,0.3,0.04,0xb45309,[0.42,0,0]);
+    mTail(g,0,0.72,-0.5,0.62,0.09,fur,0xe8d8b8,[2.25,0,0]);
     g.userData.body=body;return g;
   }},
   wolf:{name:"原野魔狼",hp:360,atk:55,speed:5.6,radius:0.6,range:2.0,xp:34,coins:22,barY:1.5,build:function(){
@@ -119,6 +133,14 @@ var MONSTER_TYPES={
       var fang=cone(0.03,0.14,0xffffff,0.09*s,0.8,1.12,4);fang.rotation.x=Math.PI;g.add(fang);
     });
     var tail=cone(0.14,0.75,fur,0,0.95,-0.85,7);tail.rotation.x=-2.2;g.add(tail);
+    /* 精緻化：眼高光/內耳/背紋/尾尖/爪 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.13*sd,1.1,0.98,0.045);
+      mInnerEar(g,0.16*sd,1.33,0.68,0.1,0xf8a5b8,[0.15,0,0]);
+      mClaws(g,0.24*sd,0.05,0.48,0.04,0xe2e8f0);});
+    [[0,1.12,0.25],[0,1.16,-0.15],[0,1.1,-0.52]].forEach(function(q){
+      mSpot(g,q[0],q[1],q[2],0.17,0x3f4c63,0.45,[0.5,0,0]);});
+    mSpot(g,0,0.72,-1.18,0.13,light,0.9);
+    mStripe(g,0,1.22,0.88,0.3,0.045,0x3f4c63,[0.3,0,0]);
     g.userData.body=body;return g;
   }},
   shroom:{name:"蕈獸",hp:520,atk:48,speed:2.9,radius:0.6,range:2.1,xp:40,coins:34,barY:1.9,build:function(){
@@ -133,6 +155,14 @@ var MONSTER_TYPES={
       var arm=cyl(0.08,0.06,0.5,0xf3e5c8,0.42*s,0.62,0,7);arm.rotation.z=0.7*s;g.add(arm);
       g.add(sph(0.16,0x5b3a8a,0.18*s,0.1,0.08,1,0.55,1.3));
     });
+    /* 精緻化：眼高光/腮紅/傘緣與菌褶環/傘上小菇 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.15*sd,0.72,0.36,0.06);
+      mCheek(g,0.27*sd,0.6,0.3,0.08);});
+    mRing(g,0,1.04,0,0.66,0.055,0x5b21b6);
+    mRing(g,0,0.97,0,0.52,0.045,0xf3e5c8);
+    mPart(g,"cyl",0xf3e5c8,0.42,1.52,-0.28,0.05,0.16,0.05);
+    mSpot(g,0.42,1.62,-0.28,0.13,0xa78bfa,0.6);
+    mGlow(g,-0.5,1.3,0.42,0.045,0xe9d5ff);
     g.userData.body=cap;return g;
   }},
   eye:{name:"浮游魔眼",hp:320,atk:50,speed:3.2,radius:0.55,range:11,xp:44,coins:40,barY:1.15,flying:true,ranged:true,build:function(){
@@ -152,6 +182,14 @@ var MONSTER_TYPES={
       var wing=cone(0.3,0.95,0x8b5cf6,0.72*s,0.18,-0.1,4);
       wing.scale.z=0.22;wing.rotation.z=s*1.85;g.add(wing);
     });
+    /* 精緻化：虹膜高光/眼白血絲/翼膜色塊/睫毛刺 */
+    mEyeHi(g,0,0.02,0.56,0.15);
+    [[-0.22,0.16],[0.24,-0.12],[-0.18,-0.2]].forEach(function(q){
+      mStripe(g,q[0],q[1],0.52,0.16,0.022,0xfda4af,[0,0,q[0]>0?0.5:-0.5]);});
+    [-1,1].forEach(function(sd){
+      mSpot(g,0.74*sd,0.2,-0.02,0.2,0xc4b5fd,0.7,[0,0,sd*1.85]);
+      mShard(g,0.3*sd,0.52,0.18,0.045,0.3,0x4c1d95,[0,0,-0.55*sd]);});
+    mGlow(g,0,0.62,-0.1,0.06,0xd8b4fe);
     g.userData.body=body;return g;
   }},
   boar:{name:"森野野豬",hp:560,atk:62,speed:4.4,radius:0.62,range:7.5,xp:46,coins:38,barY:1.5,attack:"charger",build:function(){
@@ -171,6 +209,14 @@ var MONSTER_TYPES={
       });
     });
     var tail=cyl(0.03,0.03,0.5,dark,0,0.95,-0.82,5);tail.rotation.x=0.9;g.add(tail);
+    /* 精緻化：眼高光/鼻孔/背鬃刺/內耳/蹄環/尾穗 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.16*sd,0.92,1.04,0.05);
+      mSpot(g,0.08*sd,0.72,1.3,0.045,0x8a4a56,0.9);
+      mInnerEar(g,0.26*sd,1.1,0.68,0.11,0xf8a5b8,[0,0,-0.5*sd]);
+      mRing(g,0.3*sd,0.13,0.45,0.085,0.028,0x2b1c10);});
+    [0.42,0.1,-0.22,-0.52].forEach(function(qz,i){
+      mShard(g,0,1.2-Math.abs(i-1.5)*0.05,qz,0.07,0.34,dark,[-0.35,0,0]);});
+    mSpot(g,0,1.08,-1.04,0.1,dark,1);
     g.userData.body=body;return g;
   }},
   spider:{name:"樹冠毒蛛",hp:420,atk:58,speed:3.4,radius:0.58,range:11,xp:52,coins:44,barY:1.35,ranged:true,attack:"ranged",projColor:0x84cc16,keepDist:8,build:function(){
@@ -188,6 +234,16 @@ var MONSTER_TYPES={
     [[0,0.82,0.68],[-0.14,0.74,0.66],[0.14,0.74,0.66]].forEach(function(q){
       var e=sph(0.055,0xa3e635,q[0],q[1],q[2]);e.castShadow=false;g.add(e);
     });
+    /* 精緻化：複眼高光/腹紋斑/腿關節/毒牙尖 */
+    [[0,0.82,0.7],[-0.14,0.74,0.68],[0.14,0.74,0.68]].forEach(function(q){
+      mEyeHi(g,q[0],q[1],q[2],0.055);});
+    [[0,1.18,-0.35],[-0.3,1.05,-0.55],[0.3,1.05,-0.55],[0,1.02,-0.78]]
+      .forEach(function(q){mSpot(g,q[0],q[1],q[2],0.16,0xa3e635,0.5,[0.6,0,0]);});
+    [-1,1].forEach(function(sd){
+      [0.32,-0.32].forEach(function(qz){
+        mPart(g,"sph",green,0.98*sd,0.8,qz,0.075);});
+      mGlow(g,0.14*sd,0.38,0.8,0.04,0xd9f99d);});
+    mShard(g,0,0.68,-0.95,0.09,0.34,dark,[1.9,0,0]);
     g.userData.body=abdomen;return g;
   }},
   crab:{name:"湖畔巨蟹",hp:780,atk:66,speed:2.7,radius:0.72,range:2.4,xp:58,coins:52,barY:1.45,attack:"slam",slamR:3.4,build:function(){
@@ -205,6 +261,13 @@ var MONSTER_TYPES={
         leg.rotation.z=s*1.05;g.add(leg);
       }
     });
+    /* 精緻化：眼高光/殼紋斑/鉗內側色塊/嘴線/泡泡 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.2*sd,1.28,0.55,0.09);
+      mSpot(g,0.95*sd,0.72,0.84,0.24,0xf6a08f,0.75);
+      mGlow(g,1.15*sd,1.35,0.6,0.055,0xbae6fd);});
+    [[-0.42,1.02,-0.1],[0,1.1,-0.18],[0.42,1.02,-0.1]].forEach(function(q){
+      mSpot(g,q[0],q[1],q[2],0.15,dark,0.45,[0.5,0,0]);});
+    mStripe(g,0,0.52,0.62,0.3,0.04,dark,[0.4,0,0]);
     g.userData.body=body;return g;
   }},
   frog:{name:"跳跳蛙",hp:400,atk:54,speed:3.8,radius:0.55,range:6.8,xp:48,coins:40,barY:1.3,attack:"leap",build:function(){
@@ -220,6 +283,13 @@ var MONSTER_TYPES={
       g.add(sph(0.09,0xf8bbd0,0.38*s,0.72,0.48,1,0.7,0.5));
     });
     g.add(sph(0.07,0x2e7d32,0,1.12,-0.1));
+    /* 精緻化：眼高光/背紋/肚斑/腳趾/鼻孔 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.28*sd,1.1,0.5,0.05);
+      mClaws(g,0.5*sd,0.1,0.55,0.05,0x2e7d32);
+      mSpot(g,0.09*sd,0.92,0.52,0.035,0x2e7d32,0.9);});
+    mSpot(g,0,1.02,-0.15,0.2,0x2e7d32,0.4,[0.7,0,0]);
+    [[-0.18,0.55,0.52],[0.2,0.38,0.55]].forEach(function(q){
+      mSpot(g,q[0],q[1],q[2],0.09,0x9ccc65,0.8);});
     g.userData.body=body;return g;
   }},
   snowman:{name:"雪球怪",hp:520,atk:64,speed:2.8,radius:0.6,range:12,xp:62,coins:54,barY:2.1,ranged:true,attack:"spread",projColor:0xbfe6fa,keepDist:9,build:function(){
@@ -239,6 +309,16 @@ var MONSTER_TYPES={
     scarf.rotation.x=Math.PI/2;scarf.position.y=1.72;scarf.castShadow=true;g.add(scarf);
     g.add(box(0.16,0.5,0.05,0xdc2626,0.22,1.42,0.4));
     [1.45,1.2].forEach(function(by){g.add(sph(0.055,0x1a1a1a,0,by,0.44));});
+    /* 精緻化：眼高光/腮紅/帽帶/圍巾條紋/樹枝手指/雪光點 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.12*sd,2.12,0.32,0.05);
+      mCheek(g,0.22*sd,1.94,0.28,0.07);
+      mPart(g,"cyl",0x6b4423,1.08*sd,1.78,0,0.022,0.3,0.022,[0,0,sd*0.9]);
+      mPart(g,"cyl",0x6b4423,1.05*sd,1.66,0.06,0.02,0.26,0.02,[0.5,0,sd*1.2]);});
+    mRing(g,0,2.42,0,0.215,0.04,0xdc2626);
+    [1.58,1.4,1.24].forEach(function(qy){
+      mStripe(g,0.22,qy,0.44,0.17,0.045,0xf8fafc);});
+    mGlow(g,-0.4,0.95,0.42,0.04,0xe0f2fe);
+    mGlow(g,0.45,0.6,0.4,0.035,0xe0f2fe);
     g.userData.body=base;return g;
   }},
   penguin:{name:"冰晶企鵝",hp:470,atk:60,speed:4.6,radius:0.52,range:7,xp:56,coins:48,barY:1.55,attack:"charger",build:function(){
@@ -252,6 +332,14 @@ var MONSTER_TYPES={
       var flip=sph(0.3,dark,0.5*s,0.85,0,0.35,1.15,0.6);flip.rotation.z=0.5*s;g.add(flip);
       g.add(sph(0.16,0xf59e0b,0.2*s,0.08,0.18,1,0.4,1.5));
     });
+    /* 精緻化：眼高光/腮紅/肚皮羽紋/鰭內側/冰晶冠/腳爪 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.15*sd,1.45,0.38,0.055);
+      mCheek(g,0.27*sd,1.3,0.32,0.07);
+      mSpot(g,0.52*sd,0.85,0.14,0.16,0x7dd3fc,0.8,[0,0,0.5*sd]);
+      mShard(g,0.1*sd,1.66,-0.02,0.05,0.3,0xbae6fd,[0,0,-0.4*sd]);
+      mClaws(g,0.2*sd,0.07,0.34,0.045,0xd97706);});
+    [0.98,0.78,0.58].forEach(function(qy){
+      mSpot(g,0,qy,0.5-(0.98-qy)*0.22,0.13,0xbae6fd,0.5);});
     g.userData.body=body;return g;
   }},
   lavaslime:{name:"熔岩史萊姆",hp:640,atk:72,speed:2.9,radius:0.66,range:2.2,xp:68,coins:60,barY:1.5,attack:"slam",slamR:3.2,build:function(){
@@ -267,6 +355,16 @@ var MONSTER_TYPES={
       var spike=cone(0.13,0.42,0x3a2c28,0.3*s,1.12,-0.1,6);spike.rotation.z=-0.3*s;g.add(spike);
     });
     g.add(cone(0.16,0.5,0xff8c3a,0,1.24,0,7));
+    /* 精緻化：眼高光/岩殼片/熔岩裂紋/餘燼點 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.2*sd,0.72,0.54,0.07);});
+    [[-0.42,0.85,0.3],[0.45,0.6,0.32],[-0.2,1.02,-0.25],[0.3,1.0,0.18]]
+      .forEach(function(q){mPart(g,"dode",0x3a2c28,q[0],q[1],q[2],
+        0.17,0.12,0.1,[0.4,0.3,0.2]);});
+    [[-0.28,0.45,0.55,0.5],[0.3,0.32,0.52,-0.6],[0,0.92,0.48,0.2]]
+      .forEach(function(q){mStripe(g,q[0],q[1],q[2],0.26,0.04,0xffc21a,
+        [0.3,0,q[3]],true);});
+    mGlow(g,-0.5,1.25,0.2,0.045,0xff8c3a);
+    mGlow(g,0.55,1.1,-0.15,0.04,0xffc21a);
     g.userData.body=body;g.userData.core=core;return g;
   }},
   imp:{name:"火小惡魔",hp:460,atk:70,speed:3.7,radius:0.52,range:11.5,xp:72,coins:64,barY:1.2,flying:true,ranged:true,attack:"ranged",projColor:0xff7b1c,keepDist:8.5,build:function(){
@@ -284,6 +382,14 @@ var MONSTER_TYPES={
     });
     var tail=cone(0.07,0.7,dark,0,-0.55,-0.35,6);tail.rotation.x=2.4;g.add(tail);
     var flame=cone(0.13,0.4,0xffc21a,0,0.62,0,7);g.add(flame);
+    /* 精緻化：眼高光/獠牙/翼膜色塊/角環/尾箭/肚紋 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.15*sd,0.18,0.4,0.06);
+      mSpot(g,0.74*sd,0.3,-0.02,0.2,0xf59e0b,0.7,[0,0,sd*1.95]);
+      mRing(g,0.3*sd,0.55,0,0.075,0.025,0xf59e0b,[0,0,0.45*sd]);
+      mShard(g,0.09*sd,-0.2,0.38,0.035,0.16,0xfff6e0,[Math.PI,0,0]);});
+    mShard(g,0,-0.88,-0.62,0.13,0.3,dark,[2.4,0,0]);
+    [-0.02,-0.2].forEach(function(qy){
+      mStripe(g,0,qy,0.46,0.3,0.035,0xc2410c,[0.35,0,0]);});
     g.userData.body=body;return g;
   }},
   skeleton:{name:"遺跡骷髏劍士",hp:620,atk:76,speed:4.1,radius:0.52,range:2.3,xp:78,coins:70,barY:2.15,attack:"melee",build:function(){
@@ -307,6 +413,15 @@ var MONSTER_TYPES={
     var swordB=box(0.07,0.95,0.16,0xc9d4ea,0.72,1.15,0.25);swordB.rotation.z=-0.5;g.add(swordB);
     g.add(box(0.3,0.06,0.2,0x9a8a5a,0.58,0.78,0.25));
     var helm=cone(0.3,0.5,0x9a8a5a,0,2.18,-0.04,10);g.add(helm);
+    /* 精緻化：眼高光/牙線/頭骨裂紋/披風/腰帶/劍脊線 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.13*sd,1.82,0.3,0.075);
+      mGlow(g,0.44*sd,1.58,0.16,0.04,0xf6c453);});
+    [-0.09,0,0.09].forEach(function(qx){
+      mStripe(g,qx,1.48,0.22,0.025,0.15,dark);});
+    mStripe(g,0.12,2.02,0.26,0.2,0.03,dark,[0.3,0,0.7]);
+    mPart(g,"box",0x3b2d5c,0,1.02,-0.34,0.56,0.98,0.05,[0.14,0,0]);
+    mRing(g,0,0.92,0,0.3,0.055,0x6b4423);
+    mStripe(g,0.72,1.15,0.34,0.03,0.8,0x8fa3c8,[0,0,-0.5]);
     g.userData.body=skull;return g;
   }},
 
@@ -340,6 +455,17 @@ var MONSTER_TYPES={
     var core=new THREE.Mesh(new THREE.OctahedronGeometry(0.34),
       new THREE.MeshStandardMaterial({color:0xa3e635,emissive:0x65a30d,emissiveIntensity:1.6,roughness:0.25}));
     core.position.set(0,2.18,0.86);g.add(core);
+    /* 精緻化：眼高光/樹皮紋/苔蘚/樹冠果實與葉簇/根爪 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.3*sd,3.02,0.8,0.09);
+      mStripe(g,0.48*sd,1.95,0.72,0.07,1.15,dark,[0.15,0,0.18*sd]);
+      mSpot(g,1.35*sd,2.95,0.3,0.3,0x4da843,0.5);
+      mClaws(g,0.78*sd,0.14,0.95,0.11,dark);});
+    [[-1.2,4.35,0.55],[0.9,4.6,0.5],[0.1,5.25,-0.2],[-0.6,3.95,0.85]]
+      .forEach(function(q){mGlow(g,q[0],q[1],q[2],0.11,0xfacc15);});
+    [[-1.55,4.1,-0.3],[1.6,4.2,0.25],[0.55,5.1,0.45]].forEach(function(q){
+      mSpot(g,q[0],q[1],q[2],0.42,0x65c46a,0.7);});
+    mPart(g,"cyl",0xf3e5c8,-1.05,3.05,0.55,0.07,0.22,0.07);
+    mSpot(g,-1.05,3.2,0.55,0.19,0xdc2626,0.6);
     g.userData.body=belly;g.userData.core=core;return g;
   }},
   tideguard:{name:"星湖潮汐守衛",hp:7500,atk:112,speed:2.7,radius:1.15,range:4.4,xp:350,coins:450,barY:4.2,boss:true,attack:"bossWater",slamR:6.2,build:function(){
@@ -372,6 +498,16 @@ var MONSTER_TYPES={
     var core=new THREE.Mesh(new THREE.OctahedronGeometry(0.34),
       new THREE.MeshStandardMaterial({color:0x7dd3fc,emissive:0x0284c7,emissiveIntensity:1.7,roughness:0.2}));
     core.position.set(0,1.95,0.82);g.add(core);
+    /* 精緻化：眼高光/鱗斑/鰭膜色塊/腹節環/鼻孔/珍珠 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.28*sd,3.4,1.78,0.09);
+      mSpot(g,0.95*sd,2.3,0.3,0.3,0xa5f3fc,0.65,[0,0,sd*2.05]);
+      mSpot(g,0.16*sd,3.22,2.32,0.05,deep,0.9);
+      mGlow(g,1.45*sd,2.75,0.15,0.08,0xe0f2fe);});
+    [[-0.55,2.35,0.35],[0.58,2.3,-0.3],[-0.5,2.15,-0.85],[0.52,2.05,-1.25]]
+      .forEach(function(q){mSpot(g,q[0],q[1],q[2],0.2,crystal,0.5,[0.4,0,0]);});
+    [0.62,0.05,-0.52].forEach(function(qz){
+      mRing(g,0,1.62,qz,0.62,0.045,deep,[0,0,0]);});
+    mSpot(g,0,1.3,-3.62,0.3,0xa5f3fc,0.7,[1.2,0,0]);
     g.userData.body=body;g.userData.core=core;return g;
   }},
   frostqueen:{name:"霜雪女王",hp:8800,atk:124,speed:2.6,radius:1.05,range:4.2,xp:420,coins:520,barY:4.3,boss:true,attack:"bossIce",slamR:6.2,build:function(){
@@ -398,6 +534,16 @@ var MONSTER_TYPES={
     var core=new THREE.Mesh(new THREE.OctahedronGeometry(0.3),
       new THREE.MeshStandardMaterial({color:0x7dd3fc,emissive:0x38bdf8,emissiveIntensity:1.6,roughness:0.2}));
     core.position.set(0,3.05,0.42);g.add(core);
+    /* 精緻化：眼高光/腮紅/裙襬冰晶/髮絲/袖口環/冠寶石/翼紋 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.15*sd,3.9,0.5,0.06);
+      mCheek(g,0.26*sd,3.74,0.42,0.08);
+      mShard(g,0.44*sd,3.55,-0.05,0.09,0.85,ice,[0.15,0,0.35*sd]);
+      mRing(g,1.02*sd,2.58,0.14,0.13,0.045,ice,[0,0,0.85*sd]);
+      mSpot(g,0.88*sd,3.35,-0.3,0.3,0xe0f2fe,0.65,[0,0,sd*2.25]);});
+    for(var hi=-2;hi<=2;hi++)
+      mShard(g,hi*0.42,0.32,0.95-Math.abs(hi)*0.22,0.11,0.55,ice,
+        [0.25,0,-hi*0.16]);
+    mGlow(g,0,4.38,0.2,0.09,0x38bdf8);
     g.userData.body=torso;g.userData.core=core;return g;
   }},
   lavadragon:{name:"熔火巨龍",hp:10200,atk:138,speed:2.9,radius:1.35,range:4.6,xp:520,coins:640,barY:4.6,boss:true,attack:"bossFire",slamR:6.8,build:function(){
@@ -431,6 +577,18 @@ var MONSTER_TYPES={
     var core=new THREE.Mesh(new THREE.OctahedronGeometry(0.36),
       new THREE.MeshStandardMaterial({color:0xffc21a,emissive:0xff6a00,emissiveIntensity:1.7,roughness:0.2}));
     core.position.set(0,1.95,1.05);g.add(core);
+    /* 精緻化：眼高光/腹節環/翼膜與翼骨/鼻孔/牙列/角環 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.3*sd,3.5,1.97,0.09);
+      mSpot(g,1.7*sd,3.15,-0.35,0.52,0xb45309,0.6,[0,0,sd*2.0]);
+      mStripe(g,1.62*sd,3.2,-0.28,0.07,1.9,0xe8dcc0,[0,0,sd*1.05]);
+      mSpot(g,0.16*sd,3.32,2.6,0.055,dark,0.9);
+      mRing(g,0.4*sd,3.95,1.12,0.1,0.035,0xb45309,[0.85,0,0.3*sd]);
+      [2.25,2.5].forEach(function(qz){
+        mShard(g,0.26*sd,2.92,qz,0.045,0.24,0xfff6e0,[Math.PI,0,0]);});});
+    [0.65,0.08,-0.5].forEach(function(qz){
+      mRing(g,0,1.55,qz,0.74,0.055,0xb45309,[0,0,0]);});
+    [[-0.62,2.45,0.4],[0.65,2.4,-0.45]].forEach(function(q){
+      mPart(g,"dode",dark,q[0],q[1],q[2],0.3,0.22,0.24,[0.3,0.4,0.2]);});
     g.userData.body=body;g.userData.core=core;return g;
   }},
   golem:{name:"石像魔像",hp:7800,atk:118,speed:2.2,radius:1.15,range:3.4,xp:380,coins:480,barY:3.9,boss:true,attack:"slam",slamR:5.6,build:function(){
@@ -454,6 +612,18 @@ var MONSTER_TYPES={
       g.add(cyl(0.34,0.44,1.05,dark,0.5*s,0.55,0,8));
       var moss=sph(0.34,0x4da843,0.9*s,3.0,0.1,1,0.45,1);g.add(moss);
     });
+    /* 精緻化：眼高光/石紋裂縫/苔蘚/符文光點/核心環/肩晶/指節 */
+    [-1,1].forEach(function(sd){mEyeHi(g,0.16*sd,3.32,0.42,0.07);
+      mSpot(g,-0.55*sd,2.75,0.62,0.3,0x4da843,0.45,[0.5,0,0]);
+      mShard(g,1.3*sd,3.25,-0.1,0.13,0.62,0xf59e0b,[0,0,-0.35*sd],true);
+      mGlow(g,1.5*sd,1.85,0.42,0.07,0xffb020);
+      [-0.18,0,0.18].forEach(function(qx){
+        mPart(g,"box",dark,1.62*sd+qx,0.55,0.42,0.15,0.34,0.16,[0.3,0,0]);});});
+    [[-0.45,2.35,0.88,0.6],[0.5,1.6,0.85,-0.5],[0.15,2.7,0.8,0.25]]
+      .forEach(function(q){mStripe(g,q[0],q[1],q[2],0.55,0.06,0x333a42,
+        [0.25,0,q[3]]);});
+    mRing(g,0,2.05,0.92,0.5,0.055,0xf59e0b,[0,0,0],true);
+    mSpot(g,0,3.68,-0.05,0.3,0x4da843,0.45);
     g.userData.body=torso;g.userData.core=core;return g;
   }}
 };

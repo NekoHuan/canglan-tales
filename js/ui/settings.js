@@ -21,7 +21,7 @@ function elemChartHtml(){
     var c=COUNTER[e];
     var isMine=(mine===e);
     html+='<div class="elemRow'+(isMine?" mine":"")+'">'+chip(e)+
-      (isMine?'<span style="color:#15803d">目前武器</span>':"")+
+      (isMine?'<span class="mineTag">目前武器</span>':"")+
       '<span class="arrow">克制 →</span>'+
       (c.strong.length?c.strong.map(chip).join(" "):'<span>無（全 ×1.0）</span>')+
       '<span class="arrow">被克制 ←</span>'+
@@ -46,7 +46,7 @@ function growHtml(){
     ["材料","元素核","精英怪・區域 Boss"],
     ["材料","⚔️ 同名武器","Boss・珍貴寶箱・購買"]
   ];
-  var html='<h3>🔨 說明・武器養成</h3><div class="growRows" style="background:#fff;border:2px solid #e2d9bd;border-radius:13px;padding:6px 14px">';
+  var html='<h3>🔨 說明・武器養成</h3><div class="growRows growRowsBox">';
   rows.forEach(function(r){
     html+=growRow(r[0]+"・"+r[1],r[2]);
   });
@@ -66,7 +66,9 @@ function opsHtml(){
     '<div><b>商店 / B</b>買武器、防具、飾品與藥水</div>'+
     '<div><b>背包 / I</b>已擁有裝備、藥水與養成材料</div>'+
     '<div><b>養成 / G</b>武器強化、突破、精煉</div>'+
-    '<div><b>設定 / P</b>元素克制表與本說明</div>'+
+    '<div><b>設定 / P</b>元素克制表與本說明；左欄可調音樂／音效音量與靜音</div>'+
+    '<div><b>委託 / L</b>每日與區域委託板、怪物圖鑑、成就牆、星輝兌換；風鈴村村民對話也有功能選項（商店／委託／圖鑑）</div>'+
+    '<div><b>游泳</b>走進星湖深水自動游泳，Shift 加速、空白躍出，游到岸邊自動上岸</div>'+
     '<div><b>地圖 / M</b>點小地圖或「地圖」展開全圖，點傳送門圖示再按「傳送」前往各區</div>'+
     '<div><b>藥水 / R</b>戰鬥中回復生命</div>'+
     '<div><b>神像 / F</b>靠近風之神像回復，按 F 或點底部小提示祈禱全回復＋攻擊祝福；死亡也會在神像復活</div>'+

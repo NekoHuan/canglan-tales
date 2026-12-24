@@ -52,8 +52,6 @@ var INV=testInventory();
 function itemById(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i];return null;}
 function curWeapon(){return itemById(INV.equip.weapon);}
 function weaponElem(){var w=curWeapon();return w?w.elem:"wind";}
-function skillElemOf(){return ELEM[weaponElem()].skillElem;}
-function ultElemOf(){return ELEM[weaponElem()].ultElem;}
 function stageElem(stage){return ELEM[weaponElem()].stageElems[stage];}
 /* ===== 武器養成系統（比照原神制度的原創簡化版） =====
    強化：精鍛礦＋金幣升 Lv.1→30，每級攻擊力提升（各武器成長率不同）。
@@ -91,11 +89,6 @@ function breakthroughCost(item){
   var n=g.stars===0?2:4,coins=g.stars===0?300:800,cores={};
   cores[item.elem]=n;
   return {cores:cores,coins:coins};
-}
-function coresText(cores){
-  return Object.keys(cores).map(function(e){
-    return ELEM_EMOJI[e]+CORE_NAME[e]+"×"+cores[e];
-  }).join("＋");
 }
 function refineBonusPct(item){
   var wg=WEAPON_GROW[item.id];

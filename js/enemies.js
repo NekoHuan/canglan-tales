@@ -6,7 +6,7 @@ var enemies=[],projectiles=[];
 /* 重生系統：營地小怪約 19–27 秒重生、區域 Boss 75 秒重生（有倒數提示），
    比舊版波次刷新快約一半，但不會瞬間刷在玩家臉上——玩家太靠近重生點時延後。 */
 var respawnQueue=[];
-var BOSS_RESPAWN=75;
+/* Boss 重生秒數見 CFG.enemy.bossRespawn */
 function spawnEnemy(type,x,z,elite,opts){
   opts=opts||{};
   var def=MONSTER_TYPES[type];
@@ -28,8 +28,8 @@ function spawnEnemy(type,x,z,elite,opts){
       }
     });
   }
-  var scale=(isBoss?1.38:(elite?1.72:1))*rand(0.94,1.08);
-  var hpMul=isBoss?(1+(G.wave-1)*0.15):(1+(G.wave-1)*0.22)*(elite?4.2:1);
+  var scale=(isBoss?CFG.enemy.bossScale:(elite?CFG.enemy.eliteScale:1))*rand(0.94,1.08);
+  var hpMul=isBoss?(1+(G.wave-1)*CFG.enemy.waveHpBoss):(1+(G.wave-1)*CFG.enemy.waveHp)*(elite?CFG.enemy.eliteHpMul:1);
   var group=def.build();
   group.scale.setScalar(scale);
   var y=groundH(x,z)+(def.flying?2.3:0);
@@ -61,7 +61,7 @@ function spawnEnemy(type,x,z,elite,opts){
   var e={type:type,def:def,group:group,bar:bar,elem:elem,elemIcon:elemIcon,
     x:x,z:z,y:y,scale:scale,zonePower:zonePower,
     hp:def.hp*hpMul*diff().hp*zonePower,maxHp:def.hp*hpMul*diff().hp*zonePower,
-    atk:def.atk*(1+(G.wave-1)*0.12)*(elite&&!isBoss?1.7:1)*diff().atk*(1+(zonePower-1)*0.7),
+    atk:def.atk*(1+(G.wave-1)*CFG.enemy.waveAtk)*(elite&&!isBoss?CFG.enemy.eliteAtkMul:1)*diff().atk*(1+(zonePower-1)*CFG.enemy.zoneAtkFactor),
     face:rand(0,TAU),state:"idle",t:rand(0,TAU),atkCd:rand(0.4,1.2),windup:0,
     flash:0,knockX:0,knockZ:0,elite:!!elite||isBoss,boss:isBoss,dead:false,deathT:0,
     homeX:x,homeZ:z,camp:!!opts.camp,atkCount:0,chargeT:0,leapT:0,leapVy:0,leapY:0,
@@ -79,7 +79,7 @@ function spawnEnemy(type,x,z,elite,opts){
 }
 /* 每區怪物池：波次增援依玩家所在區域出怪 */
 function clampWorld(x,z){
-  var d=Math.hypot(x,z),max=WORLD_R-22;
+  var d=Math.hypot(x,z),max=CFG.world.radius-22;
   if(d>max){x*=max/d;z*=max/d;}
   return {x:x,z:z};
 }
@@ -146,7 +146,7 @@ function spawnInitial(){
 }
 function scheduleRespawn(e){
   if(e.boss){
-    respawnQueue.push({t:BOSS_RESPAWN,type:e.type,x:e.homeX,z:e.homeZ,boss:true,name:e.def.name});
+    respawnQueue.push({t:CFG.enemy.bossRespawn,type:e.type,x:e.homeX,z:e.homeZ,boss:true,name:e.def.name});
     updateBossRespawnHud();
   }else if(e.camp){
     respawnQueue.push({t:e.elite?45:rand(19,27),type:e.type,x:e.homeX,z:e.homeZ,
@@ -215,7 +215,7 @@ function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
   /* 元素克制結算：克制 ×1.5／被克制 ×0.7，破防中再 ×1.25 */
   var match=weaponMatch(e.elem);
   dmg*=match.mul;
-  if(e.armorBreakT>0)dmg*=1.25;
+  if(e.armorBreakT>0)dmg*=CFG.combat.armorBreakMul;
   e.hp-=dmg;e.flash=0.14;e.hitSquash=1;
   if(!playerInVillage())e.state="chase";
   e.bar.draw(e.hp/e.maxHp,e.elite);
@@ -238,12 +238,12 @@ function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
   hitFx(pos,(typeof wind==="string")?wind:"wind",crit||match.kind==="strong");
   Bus.emit("enemy:hit",{enemy:e,elem:(typeof wind==="string")?wind:"wind",big:crit||match.kind==="strong",crit:crit});
   if(knock){
-    var kb=e.boss?knock*0.04:(e.elite?knock*0.18:knock); /* 霸體抗擊退 */
+    var kb=e.boss?knock*CFG.enemy.knockResistBoss:(e.elite?knock*CFG.enemy.knockResistElite:knock); /* 霸體抗擊退 */
     e.knockX+=Math.sin(fromAngle)*kb;
     e.knockZ+=Math.cos(fromAngle)*kb;
   }
   if(typeof ebOnDamaged==="function")ebOnDamaged(e,dmg,crit,knock,fromAngle);
-  G.energy=clamp(G.energy+(crit?5:3.2)*(G.energyMul||1),0,100);
+  G.energy=clamp(G.energy+(crit?CFG.combat.energyGainCrit:CFG.combat.energyGain)*(G.energyMul||1),0,100);
   if(e.hp<=0)killEnemy(e);
   updateHUD();
 }
@@ -253,7 +253,7 @@ function killEnemy(e){
   if(typeof ebClearSkill==="function")ebClearSkill(e);
   G.kills++;
   /* 獎勵同步區域強度：越強的區域金幣／經驗／星石／材料越多 */
-  var rw=diff().reward*(1+((e.zonePower||1)-1)*0.8);
+  var rw=diff().reward*(1+((e.zonePower||1)-1)*CFG.enemy.rewardZoneFactor);
   G.coins+=Math.round(e.def.coins*(e.boss?2:(e.elite?6:1))*rw);
   G.xp+=Math.round(e.def.xp*(e.boss?2:(e.elite?4:1))*rw);
   SFX.die();
@@ -277,7 +277,7 @@ function killEnemy(e){
     var bossLoot=[grantOre(Math.round(8*rw)),grantCore(e.elem,1+Math.round(rw))];
     if(Math.random()<Math.min(0.95,0.6*rw))bossLoot.push(grantRandomCore());
     if(Math.random()<Math.min(0.7,0.25*rw))bossLoot.push(grantRandomDup());
-    toast("🏆 擊敗區域 Boss「"+e.def.name+"」！星石 +"+bossGems+"・"+bossLoot.join("・")+"，"+BOSS_RESPAWN+" 秒後重生");
+    toast("🏆 擊敗區域 Boss「"+e.def.name+"」！星石 +"+bossGems+"・"+bossLoot.join("・")+"，"+CFG.enemy.bossRespawn+" 秒後重生");
     SFX.chest();
     burst(pos,0xfbbf24,70,5,1.2,0.46,6);
     ringFx(e.group.position,0xfbbf24,8,1);
@@ -296,19 +296,32 @@ function killEnemy(e){
     ringFx(e.group.position,0xf59e0b,4.6,0.8);
   }
   questEvent("kill");
+  if(typeof recordKill==="function")recordKill(e); /* 圖鑑/委託板/成就 */
+  Bus.emit("enemy:kill",{enemy:e});
   scheduleRespawn(e);
+  var leveledTo=0;
   while(G.xp>=G.xpNeed){
-    G.xp-=G.xpNeed;G.level++;G.xpNeed=Math.round(G.xpNeed*1.45);
-    G.atk+=16;recalcStats();
-    G.hp=Math.min(G.maxHp,G.hp+G.maxHp*0.45);
-    toast("升級！Lv."+G.level+"　攻擊與生命提升");
-    SFX.levelup();
+    G.xp-=G.xpNeed;G.level++;G.xpNeed=Math.round(G.xpNeed*CFG.enemy.xpGrowth);
+    G.atk+=CFG.enemy.atkPerLevel;recalcStats();
+    G.hp=Math.min(G.maxHp,G.hp+G.maxHp*CFG.enemy.levelHealFrac);
+    leveledTo=G.level;
+  }
+  if(leveledTo){
+    /* 升級演出：光柱＋螺旋＋金色橫幅＋音效（多級只演一次最終等級） */
+    toast("升級！Lv."+leveledTo+"　攻擊與生命提升");
+    SFX.levelBanner();
+    if(typeof lightBeamFx==="function")lightBeamFx(G.px,G.pz,9,1.5,1.5);
+    if(typeof helixFx==="function")
+      helixFx(G.px,G.py,G.pz,"light",1.15,3.4,1.3,2.6);
     burst(new THREE.Vector3(G.px,G.py+1.4,G.pz),0xfde68a,42,3,1.1,0.38,5);
     ringFx(new THREE.Vector3(G.px,G.py,G.pz),0xfbbf24,4.5,0.8,G.py+0.15);
+    if(typeof showLevelBanner==="function")showLevelBanner(leveledTo);
+    Bus.emit("player:levelup",{level:leveledTo});
+    if(typeof checkAchievements==="function")checkAchievements();
   }
-  /* 波次推進：每擊敗 14 隻進一波，增援從 26 米外接近（不刷臉上） */
+  /* 波次推進：每擊敗 CFG.enemy.waveSize 隻進一波，增援從 26 米外接近（不刷臉上） */
   G.killStreak++;
-  if(G.killStreak>=14&&G.playing){
+  if(G.killStreak>=CFG.enemy.waveSize&&G.playing){
     G.killStreak=0;
     G.wave++;
     toast("第 "+G.wave+" 波怪物接近中！（"+zoneAt(G.px,G.pz).name+"）");
@@ -338,17 +351,17 @@ function hurtPlayer(dmg,fromX,fromZ,src){
     if(m.kind==="strong")dmg*=CFG.counter.strongTaken;
     else if(m.kind==="weak")dmg*=CFG.counter.weakTaken;
   }
-  dmg=Math.max(1,Math.round(dmg*(1-(G.defPct||0))*rand(0.85,1.15)));
+  dmg=Math.max(1,Math.round(dmg*(1-(G.defPct||0))*rand(CFG.enemy.hurtDmgRand[0],CFG.enemy.hurtDmgRand[1])));
   /* 岩錘護盾先吸收傷害 */
   if(G.shield>0){
     var absorbed=Math.min(G.shield,dmg);
     G.shield-=absorbed;dmg-=absorbed;
     dmgNum(new THREE.Vector3(G.px,G.py+2.5,G.pz),"🛡️-"+Math.round(absorbed),"rock");
     if(dmg<=0){
-      G.invuln=0.3;SFX.hit();updateHUD();return;
+      G.invuln=CFG.enemy.shieldInvuln;SFX.hit();updateHUD();return;
     }
   }
-  G.hp-=dmg;G.hurtT=0.35;G.invuln=0.45;hurtVigT=1;Bus.emit("player:hurt",{dmg:dmg});
+  G.hp-=dmg;G.hurtT=0.35;G.invuln=CFG.enemy.hurtInvuln;hurtVigT=1;Bus.emit("player:hurt",{dmg:dmg});
   if(matchKind!=="even"&&G.time-_hurtMatchT>1.1){
     _hurtMatchT=G.time;
     dmgNum(new THREE.Vector3(G.px,G.py+2.75,G.pz),

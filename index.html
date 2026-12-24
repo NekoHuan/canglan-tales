@@ -6,7 +6,10 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>蒼嵐物語</title>
-<link rel="stylesheet" href="css/style.css">
+<!-- 資源版本參數：全站統一 ?v=20261224c（每次更新改此字串，
+     所有 css/js 一起換版，朋友不會吃到舊快取；寫法保持一致） -->
+<link rel="stylesheet" href="css/key-visual.css?v=20261224c">
+<link rel="stylesheet" href="css/style.css?v=20261224c">
 </head>
 <body>
 <div id="stage">
@@ -38,26 +41,38 @@
   <div id="npcDialog" role="dialog" aria-label="村民對話">
     <div id="npcDialogName"></div>
     <div id="npcDialogText"></div>
+    <div id="npcOptions"></div>
     <button type="button" id="npcDialogClose" aria-label="關閉對話">✕</button>
   </div>
   <div id="topRight">
-    <div class="chip plate"><span class="dot" style="background:#c4b5fd"></span>星石 <span id="uiGems">0</span></div>
-    <div class="chip plate"><span class="dot" style="background:#fbbf24"></span>金幣 <span id="uiCoins">0</span></div>
+    <div class="chip plate"><span class="dot dotGem"></span>星石 <span id="uiGems">0</span></div>
+    <div class="chip plate"><span class="dot dotCoin"></span>金幣 <span id="uiCoins">0</span></div>
     <div class="chip plate hudKills">擊敗 <span id="uiKills">0</span> · 第 <span id="uiWave">1</span> 波</div>
     <button class="chip plate" id="btnMap" aria-label="開啟地圖與傳送門"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>地圖<kbd class="keyBadge">M</kbd></button>
     <button class="chip plate" id="btnShop" aria-label="開啟裝備商店"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>商店<kbd class="keyBadge">B</kbd></button>
     <button class="chip plate" id="btnBag" aria-label="開啟背包"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 21v-8.5a5.5 5.5 0 0 1 11 0V21"/><path d="M4.5 21h15"/><path d="M9.5 21v-4.5h5V21"/><path d="M10 7.2V5.6A2.4 2.4 0 0 1 12 3.2a2.4 2.4 0 0 1 2 2.4v1.6"/></svg>背包<kbd class="keyBadge">I</kbd></button>
     <button class="chip plate" id="btnGrow" aria-label="開啟武器養成"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5M11 3l7 7-3.5 3.5-7-7zM10.5 10.5L3 18l3 3 7.5-7.5"/></svg>養成<kbd class="keyBadge">G</kbd></button>
+    <button class="chip plate" id="btnBoard" aria-label="開啟委託板、圖鑑與成就"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2.2L12 21l-3-2.2L6 21z"/><path d="M9 8h6M9 12h6"/></svg>委託<kbd class="keyBadge">L</kbd></button>
     <button class="chip plate" id="btnSettings" aria-label="開啟設定與說明"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>設定<kbd class="keyBadge">P</kbd></button>
   </div>
   <div id="regionBanner" aria-hidden="true"><div id="regionBannerName"></div><div id="regionBannerRule"></div><div id="regionBannerSub"></div></div>
   <div id="keyHints" aria-hidden="true"><span><b>WASD</b> 移動</span><span><b>J</b> 攻擊</span><span><b>E</b> 戰技</span><span><b>Q</b> 大招</span><span><b>M</b> 地圖</span><span><b>F</b> 互動</span></div>
   <div id="toast" class="plate"></div>
+  <div id="tutorialSnack" role="status"><span id="tutorialText"></span><span class="tutClose" aria-hidden="true">✕</span></div>
+  <div id="levelBanner" aria-hidden="true"><div class="lvUp">LEVEL UP</div><div id="levelBannerLv">Lv.2</div><div class="lvSub">攻擊與生命提升</div></div>
+  <div id="deathOverlay" role="dialog" aria-label="倒下了">
+    <div id="deathPanel">
+      <div class="deathTitle">倒下了……</div>
+      <p class="deathText">風之神像的光芒包覆了你，進度全部保留。</p>
+      <button type="button" id="btnRevive">🕊️ 在神像復活</button>
+      <div class="deathHint">稍候也會自動復活</div>
+    </div>
+  </div>
   <div id="status" aria-label="角色生命狀態">
     <span id="uiLv">Lv.1</span>
     <div class="statusBars">
-      <div class="bar"><i id="hpFill" style="width:100%"></i></div>
-      <div class="bar stBar"><i id="stFill" style="width:100%"></i></div>
+      <div class="bar"><i id="hpFill" class="barFillFull"></i></div>
+      <div class="bar stBar"><i id="stFill" class="barFillFull"></i></div>
     </div>
     <span id="uiHp">1200 / 1200</span>
     <span id="uiShield"></span>
@@ -184,9 +199,36 @@
           <button data-lock="0">關（拖曳）</button>
         </div>
         <div class="navHint">開：點遊戲畫面鎖定滑鼠，移動滑鼠直接轉視角，Esc 解除。關：回到按住拖曳轉視角。</div>
+        <div class="oriLabel">音樂音量 <span id="musicVolVal" class="volVal">65%</span></div>
+        <input type="range" id="musicVol" class="volSlider" min="0" max="100" step="1" value="65" aria-label="音樂音量">
+        <div class="oriLabel">音效音量 <span id="sfxVolVal" class="volVal">90%</span></div>
+        <input type="range" id="sfxVol" class="volSlider" min="0" max="100" step="1" value="90" aria-label="音效音量">
+        <div class="oriLabel">靜音</div>
+        <div id="muteBar" class="segBar" role="group" aria-label="靜音開關">
+          <button data-mute="0" class="on">有聲</button>
+          <button data-mute="1">靜音</button>
+        </div>
+        <div class="navHint">背景音樂與環境音依區域、晝夜與戰鬥自動變化；首次點擊或按鍵後開始播放。</div>
       </div>
       <div id="settingsContent"></div>
     </div>
+  </div>
+</div>
+
+<div id="board" role="dialog" aria-label="委託板、圖鑑、成就與星輝兌換">
+  <div id="boardInner">
+    <div id="boardHead">
+      <h2>📋 委託板</h2>
+      <span class="boardSub">每日委託・區域委託・圖鑑・成就</span>
+      <button id="boardClose" aria-label="關閉委託板" title="關閉">✕</button>
+    </div>
+    <div id="boardTabs" role="tablist" aria-label="委託板分類">
+      <button data-btab="quests" class="on">📋 委託</button>
+      <button data-btab="codex">📖 圖鑑</button>
+      <button data-btab="ach">🏅 成就</button>
+      <button data-btab="exchange">✨ 星輝兌換</button>
+    </div>
+    <div id="boardContent"></div>
   </div>
 </div>
 
@@ -202,7 +244,7 @@
         <div><span class="lg">🌀</span>傳送門</div>
         <div><span class="lg">⌂</span>風鈴村（安全區）</div>
         <div><span class="lg">✚</span>風之神像</div>
-        <div><span class="lg" style="color:#2563eb">▲</span>你的位置</div>
+        <div><span class="lg lgYou">▲</span>你的位置</div>
       </div>
     </div>
     <div id="mapEmpty">點地圖上的小漩渦徽章，選擇要前往的區域</div>
@@ -224,10 +266,10 @@
     <div><b id="stGems">0</b><span>星石</span></div>
   </div>
   <button id="startBtn">開始冒險</button>
-  <button id="changeCharBtn" style="display:none">更換角色</button>
-  <button id="newGameBtn" style="display:none">重新開始</button>
+  <button id="changeCharBtn" class="uHidden">更換角色</button>
+  <button id="newGameBtn" class="uHidden">重新開始</button>
   <div id="warmWrap"><div id="warmTrack"><div id="warmFill"></div></div><div id="warmText">正在準備世界… 0%</div></div>
-  <div id="saveHint" style="display:none">進度會自動存檔在這台裝置的瀏覽器裡</div>
+  <div id="saveHint" class="uHidden">進度會自動存檔在這台裝置的瀏覽器裡</div>
 </div></div>
 
 <div id="charSelect" role="dialog" aria-modal="true" aria-label="選擇角色">
@@ -279,30 +321,50 @@
     </div>
   </form>
 </div>
-<script src="js/vendor/three.min.js"></script>
-<script src="js/config.js"></script>
-<script src="js/bus.js"></script>
-<script src="js/data.js"></script>
-<script src="js/core.js"></script>
-<script src="js/world.js"></script>
-<script src="js/characters.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/state.js"></script>
-<script src="js/ui/core.js"></script>
-<script src="js/ui/shop.js"></script>
-<script src="js/ui/bag.js"></script>
-<script src="js/ui/grow.js"></script>
-<script src="js/ui/settings.js"></script>
-<script src="js/ui/map.js"></script>
-<script src="js/ui/hud.js"></script>
-<script src="js/enemies.js"></script>
-<script src="js/combat.js"></script>
-<script src="js/input.js"></script>
-<script src="js/player.js"></script>
-<script src="js/enemy-behavior.js"></script>
-<script src="js/enemy-ai.js"></script>
-<script src="js/minimap.js"></script>
-<script src="js/main.js"></script>
+<script src="js/vendor/three.min.js?v=20261224c"></script>
+<script src="js/config.js?v=20261224c"></script>
+<script src="js/bus.js?v=20261224c"></script>
+<script src="js/data.js?v=20261224c"></script>
+<script src="js/core.js?v=20261224c"></script>
+<script src="js/world/terrain.js?v=20261224c"></script>
+<script src="js/world/decor.js?v=20261224c"></script>
+<script src="js/world/atmosphere.js?v=20261224c"></script>
+<script src="js/world/village.js?v=20261224c"></script>
+<script src="js/characters/hero.js?v=20261224c"></script>
+<script src="js/characters/markers.js?v=20261224c"></script>
+<script src="js/characters/monster-detail.js?v=20261224c"></script>
+<script src="js/audio.js?v=20261224c"></script>
+<script src="js/fx/core.js?v=20261224c"></script>
+<script src="js/fx/particles.js?v=20261224c"></script>
+<script src="js/fx/ribbons.js?v=20261224c"></script>
+<script src="js/fx/signatures.js?v=20261224c"></script>
+<script src="js/fx/composite.js?v=20261224c"></script>
+<script src="js/fx/update.js?v=20261224c"></script>
+<script src="js/state.js?v=20261224c"></script>
+<script src="js/ui/core.js?v=20261224c"></script>
+<script src="js/ui/shop.js?v=20261224c"></script>
+<script src="js/ui/bag.js?v=20261224c"></script>
+<script src="js/ui/grow.js?v=20261224c"></script>
+<script src="js/ui/settings.js?v=20261224c"></script>
+<script src="js/ui/map.js?v=20261224c"></script>
+<script src="js/ui/hud.js?v=20261224c"></script>
+<script src="js/progression.js?v=20261224c"></script>
+<script src="js/enemies.js?v=20261224c"></script>
+<script src="js/combat/attack.js?v=20261224c"></script>
+<script src="js/combat/charge.js?v=20261224c"></script>
+<script src="js/combat/skill.js?v=20261224c"></script>
+<script src="js/combat/ult.js?v=20261224c"></script>
+<script src="js/combat/ult-weapons.js?v=20261224c"></script>
+<script src="js/input.js?v=20261224c"></script>
+<script src="js/player/move.js?v=20261224c"></script>
+<script src="js/player/animate.js?v=20261224c"></script>
+<script src="js/enemy-behavior.js?v=20261224c"></script>
+<script src="js/enemy-ai.js?v=20261224c"></script>
+<script src="js/minimap.js?v=20261224c"></script>
+<script src="js/save.js?v=20261224c"></script>
+<script src="js/main/loop.js?v=20261224c"></script>
+<script src="js/main/charselect.js?v=20261224c"></script>
+<script src="js/main/start.js?v=20261224c"></script>
+<script src="js/main/init.js?v=20261224c"></script>
 </body>
 </html>

@@ -56,7 +56,7 @@ function renderBagMatDetail(m){
     return;
   }
   var preview=m.item?itemPreviewHtml(m.item,true)
-    :'<div class="weaponPreview dPreview stars-1" style="--elem:#d9b96a" role="img" aria-label="'+
+    :'<div class="weaponPreview dPreview stars-1" role="img" aria-label="'+
       m.name+'"><div class="wpHalo"></div><div class="wpEmoji" aria-hidden="true">'+m.icon+
       '</div><div class="wpBadge">×'+m.count+'</div></div>';
   $("bagDetailScroll").innerHTML=preview+

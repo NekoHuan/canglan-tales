@@ -8,6 +8,7 @@ function openSettings(){
   if(G.shopOpen)closeShop();
   if(G.growOpen)closeGrow(false);
   if(G.bagOpen)closeBag();
+  if(G.boardOpen)closeBoard();
   G.settingsOpen=true;
   keys={};joy.active=false;joy.x=0;joy.y=0;
   $("joyKnob").style.transform="translate(-50%,-50%)";
@@ -57,6 +58,7 @@ function openBag(){
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
   if(G.growOpen)closeGrow(false);
+  if(G.boardOpen)closeBoard();
   G.bagOpen=true;
   keys={};joy.active=false;joy.x=0;joy.y=0;
   $("joyKnob").style.transform="translate(-50%,-50%)";
@@ -82,6 +84,7 @@ function openShop(){
   if(G.settingsOpen)closeSettings();
   if(G.growOpen)closeGrow(false);
   if(G.bagOpen)closeBag();
+  if(G.boardOpen)closeBoard();
   G.shopOpen=true;
   keys={};joy.active=false;joy.x=0;joy.y=0;
   $("joyKnob").style.transform="translate(-50%,-50%)";
@@ -107,6 +110,7 @@ function openGrow(itemId){
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
   if(G.bagOpen)closeBag();
+  if(G.boardOpen)closeBoard();
   if(itemId&&INV.owned[itemId])growSelId=itemId;
   else if(!growSelId||!INV.owned[growSelId])
     growSelId=INV.equip.weapon;
@@ -283,4 +287,4 @@ function useQuickPotion(){
 }
 
 /* ===== UI 對外 API ===== */
-var UI_API={openShop:openShop,closeShop:closeShop,anyMenuOpen:anyMenuOpen,weaponMatch:weaponMatch,openBag:openBag,openGrow:openGrow,openSettings:openSettings,openMap:openMap};
+var UI_API={openShop:openShop,closeShop:closeShop,anyMenuOpen:anyMenuOpen,weaponMatch:weaponMatch,openBag:openBag,openGrow:openGrow,openSettings:openSettings,openMap:openMap,openBoard:openBoard,closeBoard:closeBoard};

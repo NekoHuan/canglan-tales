@@ -1,5 +1,5 @@
 /* 《蒼嵐物語》js/state.js — 狀態層：全域狀態 G（所有權在此建立）、拾取物、HUD。
-   依賴：core/world。對外：G、toast、updateHUD、addPickup。存讀在 main.js。
+   依賴：core/world。對外：G、toast、updateHUD、addPickup。存讀在 save.js、套用在 main/start.js。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 拾取物與寶箱 ================= */
 var pickups=[],chests=[],starSeq=0;   /* 星輝編號供存檔記錄已收集 */
@@ -84,7 +84,14 @@ var G={
   bank:0,lean:0,landT:0,fovKick:0,sprinting:false,
   camYaw:Math.PI,camPitch:0.30,camDist:10.2,shake:0,
   questIdx:0,questCount:0,golemDown:false,zoneId:"plain",zonesVisited:{plain:true},killStreak:0,skillDur:1.18,ultElemCur:"fire",
-  shopOpen:false,settingsOpen:false,growOpen:false,bagOpen:false,mapOpen:false,ultDurCur:2.35,ultCineT:0,atkBuffT:0,critBonus:0,defPct:0,speedMul:1,energyMul:1,shield:0,shieldT:0
+  shopOpen:false,settingsOpen:false,growOpen:false,bagOpen:false,mapOpen:false,boardOpen:false,ultDurCur:2.35,ultCineT:0,atkBuffT:0,critBonus:0,defPct:0,speedMul:1,energyMul:1,shield:0,shieldT:0,
+  /* 第二批（體驗）：游泳/委託板/教學/圖鑑/成就（存檔 v2，邏輯在 progression.js） */
+  swimming:false,swimT:0,
+  board:null,                       /* ensureBoard() 懶生成（每日+區域委託） */
+  tutorial:{done:{}},               /* 首次操作提示已看標記 */
+  codex:{},                         /* 怪物 id → 擊敗次數（>0 解鎖圖鑑） */
+  achievements:{},                  /* 成就 id → 解鎖時間戳 */
+  stats:{chests:0,bossKills:0,eliteKills:0,swims:0,boardDone:0}
 };
 G.py=groundH(G.px,G.pz);
 function questEvent(ev){

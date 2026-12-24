@@ -1,0 +1,549 @@
+/* 《蒼嵐物語》js/progression.js — 成長/體驗層（第二批）：
+   每日＋區域委託板、首次操作提示、怪物圖鑑、成就牆、星輝兌換、
+   NPC 功能選項、死亡/升級橫幅。依賴：data/state/ui（執行期才呼叫）。
+   載入期不碰 DOM（node 冒煙測試可直接載入純函式部分）；
+   DOM 綁定在檔尾以 typeof document 防護。
+   存檔：G.board/G.tutorial/G.codex/G.achievements/G.stats（save.js v2）。 */
+
+/* ================= 委託板：每日（依日期種子）＋區域（可重複） =================
+   每日委託每天 3 條、隔日重置（未領獎勵不保留，面板有註明）；
+   區域委託每區 1 條、領獎後可再接（獎勵隨區域強度）。
+   事件來源：boardEvent 由擊殺/開箱/收集星輝/游泳/進入區域等掛點呼叫。 */
+function boardDayStr(d){
+  d=d||new Date();
+  var m=d.getMonth()+1,dd=d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd;
+}
+function boardSeed(str){
+  var h=2166136261;
+  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+  return function(){h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;
+    return ((h>>>0)%100000)/100000;};
+}
+var BOARD_DAILY_POOL=[
+  {event:"kill",need:12,text:"擊敗任意怪物",coins:260,gems:20,ore:3},
+  {event:"kill",need:20,text:"清剿原野上的怪物",coins:420,gems:30,ore:5},
+  {event:"elite",need:1,text:"擊敗任一精英怪（金環皇冠）",coins:380,gems:35,ore:6},
+  {event:"boss",need:1,text:"擊敗任一區域 Boss",coins:700,gems:60,ore:10},
+  {event:"zoneKill",need:8,text:"在指定區域擊敗怪物",coins:340,gems:25,ore:4},
+  {event:"zoneKill",need:10,text:"巡邏指定區域並擊敗怪物",coins:420,gems:30,ore:5},
+  {event:"swim",need:1,text:"到星湖游泳一次",coins:180,gems:15,ore:2},
+  {event:"zoneEnter",need:2,text:"造訪兩個不同區域",coins:260,gems:20,ore:3},
+  {event:"pray",need:1,text:"在風之神像祈禱一次",coins:180,gems:15,ore:2}
+];
+function makeDailyQuests(day){
+  var rnd=boardSeed("canglan-"+day),pool=BOARD_DAILY_POOL.slice(),out=[];
+  for(var i=0;i<3&&pool.length;i++){
+    var t=pool.splice(Math.floor(rnd()*pool.length),1)[0];
+    var q={id:"d"+i+"_"+t.event,kind:"daily",event:t.event,need:t.need,
+      count:0,state:"available",text:t.text,
+      coins:t.coins,gems:t.gems,ore:t.ore,zone:null};
+    if(t.event==="zoneKill"){
+      var zn=ZONES[1+Math.floor(rnd()*(ZONES.length-1))];
+      q.zone=zn.id;q.text=t.text+"（"+zn.icon+" "+zn.name+"）";
+      q.coins=Math.round(q.coins*zn.power);q.gems=Math.round(q.gems*zn.power);
+    }
+    out.push(q);
+  }
+  return out;
+}
+function makeRegionalQuests(){
+  return ZONES.map(function(zn){
+    return {id:"r_"+zn.id,kind:"regional",event:"zoneKill",zone:zn.id,
+      need:10,count:0,state:"available",
+      text:"在"+zn.icon+" "+zn.name+"擊敗怪物",
+      coins:Math.round(220*zn.power),gems:Math.round(16*zn.power),
+      ore:Math.round(3*zn.power)};
+  });
+}
+function ensureBoard(){
+  var today=boardDayStr();
+  if(!G.board||typeof G.board!=="object")
+    G.board={day:today,daily:makeDailyQuests(today),regional:makeRegionalQuests()};
+  if(!Array.isArray(G.board.regional)||!G.board.regional.length)
+    G.board.regional=makeRegionalQuests();
+  if(G.board.day!==today||!Array.isArray(G.board.daily)){
+    G.board.day=today;
+    G.board.daily=makeDailyQuests(today);   /* 每日重置，區域進度保留 */
+  }
+  return G.board;
+}
+function boardAllQuests(){
+  var b=ensureBoard();
+  return b.daily.concat(b.regional);
+}
+function boardQuestById(id){
+  var all=boardAllQuests();
+  for(var i=0;i<all.length;i++)if(all[i].id===id)return all[i];
+  return null;
+}
+function acceptBoardQuest(id){
+  var q=boardQuestById(id);
+  if(!q||q.state!=="available")return false;
+  q.state="active";q.count=0;
+  SFX.equip();renderBoard();saveGame();
+  return true;
+}
+function claimBoardQuest(id){
+  var q=boardQuestById(id);
+  if(!q||q.state!=="done")return false;
+  G.coins+=q.coins;G.gems+=q.gems;
+  if(typeof INV!=="undefined"&&INV.mats)INV.mats.ore+=q.ore;
+  if(!G.stats)G.stats={chests:0,bossKills:0,eliteKills:0,swims:0,boardDone:0};
+  G.stats.boardDone=(G.stats.boardDone||0)+1;
+  /* 區域委託領獎後回到可接取（可重複）；每日委託領完即完成（隔日重置） */
+  q.state=(q.kind==="regional")?"available":"claimed";
+  q.count=0;
+  SFX.questDone();
+  toast("委託獎勵：金幣 +"+q.coins+"・星石 +"+q.gems+"・⛏️精鍛礦 +"+q.ore);
+  updateHUD();renderBoard();checkAchievements();saveGame();
+  return true;
+}
+/* 事件掛點：kill{zone,elite,boss} / chest / star / swim / zoneEnter{zone} */
+function boardEvent(ev,ctx){
+  ctx=ctx||{};
+  var changed=false;
+  boardAllQuests().forEach(function(q){
+    if(q.state!=="active")return;
+    var hit=false;
+    if(q.event==="kill"&&ev==="kill")hit=true;
+    else if(q.event==="zoneKill"&&ev==="kill"&&ctx.zone===q.zone)hit=true;
+    else if(q.event==="elite"&&ev==="kill"&&ctx.elite)hit=true;
+    else if(q.event==="boss"&&ev==="kill"&&ctx.boss)hit=true;
+    else if(q.event===ev&&(ev==="chest"||ev==="star"||ev==="swim"||
+             ev==="pray"||ev==="zoneEnter"))hit=true;
+    if(!hit)return;
+    q.count=Math.min(q.need,q.count+1);changed=true;
+    if(q.count>=q.need){
+      q.state="done";
+      SFX.questDone();
+      toast("📋 委託完成：「"+q.text+"」到委託板領獎勵！");
+    }
+  });
+  if(changed){if(G.boardOpen)renderBoard();saveGame();}
+  return changed;
+}
+function boardReadyCount(){
+  return boardAllQuests().filter(function(q){return q.state==="done";}).length;
+}
+
+/* ================= 圖鑑 / 成就 ================= */
+var ACHIEVEMENTS=[
+  {id:"firstKill",icon:"⚔️",name:"初試身手",desc:"擊敗第一隻怪物",metric:"kills",target:1},
+  {id:"kills50",icon:"🗡️",name:"原野守護者",desc:"累計擊敗 50 隻怪物",metric:"kills",target:50},
+  {id:"kills200",icon:"👑",name:"傳說騎士",desc:"累計擊敗 200 隻怪物",metric:"kills",target:200},
+  {id:"elite1",icon:"✨",name:"精英獵手",desc:"擊敗一隻精英怪",metric:"eliteKills",target:1},
+  {id:"boss1",icon:"🏆",name:"屠龍者之路",desc:"擊敗任一區域 Boss",metric:"bossKills",target:1},
+  {id:"boss5",icon:"🐉",name:"六區霸主",desc:"累計擊敗 Boss 5 次",metric:"bossKills",target:5},
+  {id:"stars5",icon:"🌟",name:"星輝收集者",desc:"收集 5 顆星輝",metric:"stars",target:5},
+  {id:"stars14",icon:"💫",name:"星輝全收集",desc:"收集全部 14 顆星輝",metric:"stars",target:14},
+  {id:"chests3",icon:"🧰",name:"尋寶獵人",desc:"開啟 3 個寶箱",metric:"chests",target:3},
+  {id:"zones6",icon:"🗺️",name:"踏遍六區",desc:"造訪全部六大區域",metric:"zones",target:6},
+  {id:"level10",icon:"📈",name:"嶄露頭角",desc:"等級達到 Lv.10",metric:"level",target:10},
+  {id:"level20",icon:"🔥",name:"名震原野",desc:"等級達到 Lv.20",metric:"level",target:20},
+  {id:"codex10",icon:"📖",name:"怪物學者",desc:"圖鑑解鎖 10 種怪物",metric:"codex",target:10},
+  {id:"codexAll",icon:"🦉",name:"萬物圖鑑",desc:"圖鑑解鎖全部怪物",metric:"codex",target:19},
+  {id:"swim1",icon:"🏊",name:"星湖泳者",desc:"在星湖游泳一次",metric:"swims",target:1},
+  {id:"board5",icon:"📋",name:"委託達人",desc:"完成委託板委託 5 次",metric:"boardDone",target:5},
+  {id:"board20",icon:"🎖️",name:"風鈴村的英雄",desc:"完成委託板委託 20 次",metric:"boardDone",target:20}
+];
+function achSnapshot(){
+  var st=G.stats||{};
+  return {kills:G.kills||0,stars:G.stars||0,level:G.level||1,
+    chests:st.chests||0,bossKills:st.bossKills||0,eliteKills:st.eliteKills||0,
+    swims:st.swims||0,boardDone:st.boardDone||0,
+    zones:Object.keys(G.zonesVisited||{}).length,
+    codex:Object.keys(G.codex||{}).filter(function(k){return G.codex[k]>0;}).length};
+}
+function checkAchievements(){
+  if(!G.achievements)G.achievements={};
+  var snap=achSnapshot(),newOnes=[];
+  ACHIEVEMENTS.forEach(function(a){
+    if(G.achievements[a.id])return;
+    if((snap[a.metric]||0)>=a.target){
+      G.achievements[a.id]=Date.now();
+      newOnes.push(a);
+    }
+  });
+  if(newOnes.length){
+    SFX.achieve();
+    toast("🏅 成就解鎖：「"+newOnes[0].name+"」"+
+      (newOnes.length>1?" 等 "+newOnes.length+" 項":""));
+    if(G.boardOpen)renderBoard();
+    saveGame();
+  }
+  return newOnes;
+}
+/* 擊殺掛點（enemies.killEnemy 呼叫）：圖鑑計數＋統計＋委託＋成就 */
+function recordKill(e){
+  if(!G.codex)G.codex={};
+  if(!G.stats)G.stats={chests:0,bossKills:0,eliteKills:0,swims:0,boardDone:0};
+  var typeId=e.type||e.typeId||e.id||null;
+  if(typeId&&MONSTER_TYPES[typeId]){
+    var first=!G.codex[typeId];
+    G.codex[typeId]=(G.codex[typeId]||0)+1;
+    if(first)toast("📖 圖鑑解鎖：「"+MONSTER_TYPES[typeId].name+"」（委託板→圖鑑）");
+  }
+  if(e.boss)G.stats.bossKills=(G.stats.bossKills||0)+1;
+  if(e.elite&&!e.boss)G.stats.eliteKills=(G.stats.eliteKills||0)+1;
+  var zn=(typeof zoneAt==="function")?zoneAt(e.x,e.z).id:G.zoneId;
+  boardEvent("kill",{zone:zn,elite:!!e.elite,boss:!!e.boss});
+  checkAchievements();
+}
+function codexEntries(){
+  return Object.keys(MONSTER_TYPES).map(function(id){
+    var m=MONSTER_TYPES[id],n=(G.codex&&G.codex[id])||0;
+    var elem=m.boss?(BOSS_ELEM[id]||null):null;
+    if(!elem){   /* 小怪屬性依出沒區域推得（與遊戲內頭頂圖示一致的近似） */
+      for(var z in ZONE_POOLS)
+        if(ZONE_POOLS[z].indexOf(id)>=0){elem=ZONE_ELEM[z];break;}
+    }
+    return {id:id,name:m.name,boss:!!m.boss,count:n,unlocked:n>0,
+      elem:elem,hp:m.hp,atk:m.atk};
+  });
+}
+
+/* ================= 星輝兌換出口 =================
+   星輝（G.stars，收集計數）兌換星石/材料；兌換消耗星輝計數，
+   已收集星輝的實體不會重生（starsTaken 存檔不變），總量 14 顆，
+   兌換表以「出口」為目的、數值保守，不暴改經濟。 */
+var STAR_EXCHANGE=[
+  {id:"gems",icon:"💎",name:"星石 ×40",cost:1,desc:"1 顆星輝換 40 星石"},
+  {id:"ore",icon:"⛏️",name:"精鍛礦 ×12",cost:1,desc:"1 顆星輝換 12 精鍛礦"},
+  {id:"core",icon:"🔮",name:"隨機元素核 ×2",cost:2,desc:"2 顆星輝換 2 顆隨機突破核"},
+  {id:"coins",icon:"🪙",name:"金幣 ×600",cost:1,desc:"1 顆星輝換 600 金幣"}
+];
+function exchangeStar(id){
+  var item=null;
+  STAR_EXCHANGE.forEach(function(x){if(x.id===id)item=x;});
+  if(!item)return false;
+  if((G.stars||0)<item.cost){SFX.deny();toast("星輝不足（目前 "+(G.stars||0)+" 顆）");return false;}
+  G.stars-=item.cost;
+  var got="";
+  if(id==="gems"){G.gems+=40;got="星石 +40";}
+  else if(id==="coins"){G.coins+=600;got="金幣 +600";}
+  else if(id==="ore"){INV.mats.ore+=12;got="⛏️精鍛礦 +12";}
+  else if(id==="core"){
+    var a=grantRandomCore(),b=grantRandomCore();
+    got=a+"・"+b;
+  }
+  SFX.buy();
+  toast("✨ 星輝兌換："+got+"（剩 "+G.stars+" 顆）");
+  updateHUD();renderBoard();saveGame();
+  return true;
+}
+
+/* ================= 首次操作提示（snackbar，依序出現一次、不強制） ================= */
+var TUTORIAL_STEPS=[
+  {id:"move",text:"🧭 移動：WASD／左搖桿（推滿疾跑）"},
+  {id:"attack",text:"⚔️ 普攻：J／左鍵／攻擊鈕，連按接連段"},
+  {id:"charge",text:"💥 蓄力：右鍵按住（手機長按攻擊鈕），放開施放蓄力招"},
+  {id:"skillUlt",text:"✨ 戰技 E、大招 Q：每把武器都有專屬招式"},
+  {id:"mouseLock",text:"🖱️ 點一下畫面鎖定滑鼠轉視角（Esc 解除，設定可關）"}
+];
+var tutorialState={idx:-1,showT:0,waitT:5,active:false};
+function tutorialDone(id){
+  return !!(G.tutorial&&G.tutorial.done&&G.tutorial.done[id]);
+}
+function markTutorial(id){
+  if(!G.tutorial)G.tutorial={done:{}};
+  if(!G.tutorial.done)G.tutorial.done={};
+  if(!G.tutorial.done[id]){G.tutorial.done[id]=true;saveGame();}
+}
+function tutorialPerformed(id){
+  if(id==="move")return Math.hypot(G.vx||0,G.vz||0)>2.2;
+  if(id==="attack")return G.atkAnim>0||G.combo>0;
+  if(id==="charge")
+    return typeof chargeState!=="undefined"&&chargeState.active;
+  if(id==="skillUlt")return G.skillAnim>0||G.ultAnim>0;
+  if(id==="mouseLock")
+    return typeof mouseLocked!=="undefined"&&mouseLocked;
+  return false;
+}
+function hideTutorialSnack(){
+  tutorialState.active=false;tutorialState.idx=-1;
+  if(typeof document!=="undefined"){
+    var el=document.getElementById("tutorialSnack");
+    if(el)el.classList.remove("show");
+  }
+}
+function updateTutorial(dt){
+  if(typeof document==="undefined")return;
+  if(!G.playing||G.over||anyMenuOpen()){
+    if(tutorialState.active)hideTutorialSnack();
+    return;
+  }
+  /* 已做過的動作直接標記完成（不重複教） */
+  TUTORIAL_STEPS.forEach(function(s){
+    if(!tutorialDone(s.id)&&tutorialPerformed(s.id))markTutorial(s.id);
+  });
+  if(tutorialState.active){
+    var cur=TUTORIAL_STEPS[tutorialState.idx];
+    tutorialState.showT-=dt;
+    if(tutorialDone(cur.id)||tutorialState.showT<=0){
+      markTutorial(cur.id);          /* 看過一次就標記，不強制完成 */
+      hideTutorialSnack();
+      tutorialState.waitT=2.2;
+    }
+    return;
+  }
+  tutorialState.waitT-=dt;
+  if(tutorialState.waitT>0)return;
+  for(var i=0;i<TUTORIAL_STEPS.length;i++){
+    var s=TUTORIAL_STEPS[i];
+    if(tutorialDone(s.id))continue;
+    if(s.id==="mouseLock"&&
+       (typeof mouseLockEnabled!=="undefined"&&!mouseLockEnabled)){
+      markTutorial(s.id);continue;
+    }
+    if(s.id==="mouseLock"&&window.matchMedia&&
+       window.matchMedia("(pointer:coarse)").matches&&
+       !window.matchMedia("(pointer:fine)").matches){
+      markTutorial(s.id);continue;   /* 純觸控裝置跳過滑鼠鎖定 */
+    }
+    tutorialState.idx=i;tutorialState.active=true;tutorialState.showT=8;
+    var el=document.getElementById("tutorialSnack");
+    if(el){
+      document.getElementById("tutorialText").textContent=s.text;
+      el.classList.add("show");
+    }
+    return;
+  }
+}
+
+/* ================= 死亡畫面 / 升級橫幅 ================= */
+var levelBannerTimer=null;
+function showLevelBanner(level){
+  if(typeof document==="undefined")return;
+  var el=document.getElementById("levelBanner");
+  if(!el)return;
+  document.getElementById("levelBannerLv").textContent="Lv."+level;
+  el.classList.remove("show");
+  void el.offsetWidth;               /* 重啟 CSS 動畫 */
+  el.classList.add("show");
+  clearTimeout(levelBannerTimer);
+  levelBannerTimer=setTimeout(function(){el.classList.remove("show");},2600);
+}
+function showDeathOverlay(){
+  if(typeof document==="undefined")return;
+  var el=document.getElementById("deathOverlay");
+  if(el)el.classList.add("show");
+}
+function hideDeathOverlay(){
+  if(typeof document==="undefined")return;
+  var el=document.getElementById("deathOverlay");
+  if(el)el.classList.remove("show");
+}
+
+/* ================= 委託板面板（委託／圖鑑／成就／兌換） ================= */
+var boardTab="quests";
+function questCardHtml(q){
+  var zn=q.zone?zoneById(q.zone):null;
+  var btn=q.state==="available"
+    ?'<button class="boardBtn" data-act="accept" data-id="'+q.id+'">接取</button>'
+    :q.state==="active"
+    ?'<button class="boardBtn" disabled>進行中 '+q.count+" / "+q.need+"</button>"
+    :q.state==="done"
+    ?'<button class="boardBtn claim" data-act="claim" data-id="'+q.id+'">領獎勵</button>'
+    :'<button class="boardBtn" disabled>已完成</button>';
+  return '<div class="boardCard'+(q.state==="done"?" ready":"")+'">'+
+    '<div class="boardCardMain"><b>'+q.text+"</b>"+
+    '<span class="boardReward">🪙'+q.coins+"・💎"+q.gems+"・⛏️"+q.ore+"</span>"+
+    (q.state==="active"||q.state==="done"
+      ?'<span class="boardProg">進度 '+q.count+" / "+q.need+"</span>":"")+
+    (zn?'<span class="boardZone">'+zn.icon+" "+zn.name+"</span>":"")+
+    "</div>"+btn+"</div>";
+}
+function renderBoard(){
+  if(typeof document==="undefined")return;
+  var body=document.getElementById("boardContent");
+  if(!body)return;
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#boardTabs button"),function(b){
+      b.classList.toggle("on",b.getAttribute("data-btab")===boardTab);
+    });
+  var html="";
+  if(boardTab==="quests"){
+    var b=ensureBoard();
+    html='<h3>📋 每日委託 <small>'+b.day+"・隔日重置</small></h3>"+
+      b.daily.map(questCardHtml).join("")+
+      "<h3>🗺️ 區域委託 <small>領獎後可重複接取</small></h3>"+
+      b.regional.map(questCardHtml).join("");
+  }else if(boardTab==="codex"){
+    var entries=codexEntries();
+    var got=entries.filter(function(e){return e.unlocked;}).length;
+    html="<h3>📖 怪物圖鑑 <small>已解鎖 "+got+" / "+entries.length+
+      "（擊敗即解鎖）</small></h3><div class=\"codexGrid\">"+
+      entries.map(function(e){
+        if(!e.unlocked)
+          return '<div class="codexCard locked"><div class="codexIcon">？</div>'+
+            "<b>未知的怪物</b><span>擊敗後解鎖</span></div>";
+        return '<div class="codexCard'+(e.boss?" boss":"")+'">'+
+          '<div class="codexIcon">'+(e.elem?ELEM_EMOJI[e.elem]:"👾")+"</div>"+
+          "<b>"+e.name+(e.boss?" 👑":"")+"</b>"+
+          "<span>擊敗 ×"+e.count+"</span>"+
+          "<span>生命 "+e.hp+"・攻擊 "+e.atk+"</span></div>";
+      }).join("")+"</div>";
+  }else if(boardTab==="ach"){
+    var snap=achSnapshot();
+    var doneN=ACHIEVEMENTS.filter(function(a){
+      return G.achievements&&G.achievements[a.id];}).length;
+    html="<h3>🏅 成就牆 <small>已解鎖 "+doneN+" / "+ACHIEVEMENTS.length+
+      "</small></h3><div class=\"achGrid\">"+
+      ACHIEVEMENTS.map(function(a){
+        var done=!!(G.achievements&&G.achievements[a.id]);
+        var cur=Math.min(snap[a.metric]||0,a.target);
+        return '<div class="achCard'+(done?" done":"")+'">'+
+          '<div class="achIcon">'+a.icon+"</div><div><b>"+a.name+"</b>"+
+          "<span>"+a.desc+"</span>"+
+          '<span class="achProg">'+(done?"已解鎖 ✓":cur+" / "+a.target)+
+          "</span></div></div>";
+      }).join("")+"</div>";
+  }else{
+    html="<h3>✨ 星輝兌換 <small>目前星輝 "+(G.stars||0)+
+      " 顆（收集青色晶體獲得）</small></h3>"+
+      STAR_EXCHANGE.map(function(x){
+        var can=(G.stars||0)>=x.cost;
+        return '<div class="boardCard"><div class="boardCardMain"><b>'+
+          x.icon+" "+x.name+"</b><span class=\"boardReward\">"+x.desc+
+          '</span></div><button class="boardBtn'+(can?" claim":"")+
+          '" data-act="exchange" data-id="'+x.id+'"'+(can?"":" disabled")+
+          ">兌換（"+x.cost+" 星輝）</button></div>";
+      }).join("");
+  }
+  body.innerHTML=html;
+}
+function openBoard(tab){
+  if(tab)boardTab=tab;
+  if(G.boardOpen){renderBoard();return;}
+  exitMouseLock();
+  if(G.mapOpen)closeMap();
+  if(G.settingsOpen)closeSettings();
+  if(G.shopOpen)closeShop();
+  if(G.growOpen)closeGrow(false);
+  if(G.bagOpen)closeBag();
+  if(typeof closeNpcDialog==="function")closeNpcDialog();
+  G.boardOpen=true;
+  keys={};joy.active=false;joy.x=0;joy.y=0;
+  document.getElementById("joyKnob").style.transform="translate(-50%,-50%)";
+  renderBoard();
+  document.getElementById("board").classList.add("open");
+  document.body.classList.add("board-open");
+  audio();SFX.equip();
+}
+function closeBoard(){
+  if(!G.boardOpen)return;
+  G.boardOpen=false;
+  document.getElementById("board").classList.remove("open");
+  document.body.classList.remove("board-open");
+  updateHUD();
+}
+function toggleBoard(){if(G.boardOpen)closeBoard();else openBoard("quests");}
+
+/* ================= NPC 功能選項 =================
+   對話框下方按鈕真的開功能：雜貨商→商店/兌換、村長→委託板、
+   學者→圖鑑/克制表、麵包師→回復、巡邏員→地圖/區域委託。 */
+function npcOptions(def){
+  var byName={
+    "阿焰":[{label:"🛒 開啟商店",act:"shop"},
+            {label:"✨ 星輝兌換",act:"exchange"}],
+    "竹翁":[{label:"📋 查看委託板",act:"board"}],
+    "星野":[{label:"📖 怪物圖鑑",act:"codex"},
+            {label:"📖 元素克制表",act:"elem"}],
+    "米菲":[{label:"🍞 吃麵包回復",act:"bread"}],
+    "鈴音":[{label:"🗺️ 開啟地圖",act:"map"},
+            {label:"📋 區域委託",act:"board"}]
+  };
+  return byName[def.name]||[];
+}
+function renderNpcOptions(npc){
+  if(typeof document==="undefined")return;
+  var box=document.getElementById("npcOptions");
+  if(!box)return;
+  var opts=npcOptions(npc.def);
+  box.innerHTML=opts.map(function(o){
+    return '<button type="button" class="npcOptBtn" data-npc-act="'+
+      o.act+'">'+o.label+"</button>";
+  }).join("");
+  box.style.display=opts.length?"flex":"none";
+}
+function npcOptionAction(act){
+  if(typeof closeNpcDialog==="function")closeNpcDialog();
+  if(act==="shop")openShop();
+  else if(act==="exchange")openBoard("exchange");
+  else if(act==="board")openBoard("quests");
+  else if(act==="codex")openBoard("codex");
+  else if(act==="elem"){settingsTab="elem";openSettings();}
+  else if(act==="map")openMap();
+  else if(act==="bread"){
+    var healed=healPlayer(Math.round(G.maxHp*0.5),false);
+    SFX.potion();
+    toast(healed>0?"🍞 米菲的胡蘿蔔麵包，回復 "+Math.round(healed)+" 生命"
+      :"🍞 生命已滿，麵包留著下次吃");
+    updateHUD();
+  }
+}
+
+/* ===== Bus 訂閱：戰鬥統計（第三批接上 combat:cast/finale） =====
+   只做本局統計（不入存檔、不影響玩法數值），供除錯/未來成就使用；
+   同時訂閱第二批的 enemy:kill / player:levelup。 */
+var COMBAT_STATS={casts:0,finales:0,kills:0,levelups:0,byElem:{}};
+if(typeof Bus!=="undefined"){
+  Bus.on("combat:cast",function(d){
+    COMBAT_STATS.casts++;
+    var el=(d&&d.elem)||"wind";
+    COMBAT_STATS.byElem[el]=(COMBAT_STATS.byElem[el]||0)+1;
+  });
+  Bus.on("combat:finale",function(){COMBAT_STATS.finales++;});
+  Bus.on("enemy:kill",function(){COMBAT_STATS.kills++;});
+  Bus.on("player:levelup",function(){COMBAT_STATS.levelups++;});
+}
+
+/* ================= DOM 綁定（瀏覽器限定） ================= */
+if(typeof document!=="undefined"){
+  document.addEventListener("DOMContentLoaded",function(){});
+  var bindBoard=function(){
+    var close=document.getElementById("boardClose");
+    if(close)close.addEventListener("click",function(){closeBoard();SFX.equip();});
+    var panel=document.getElementById("board");
+    if(panel)panel.addEventListener("pointerdown",function(e){
+      if(e.target===panel)closeBoard();
+    });
+    var tabs=document.getElementById("boardTabs");
+    if(tabs)tabs.addEventListener("click",function(e){
+      var btn=e.target.closest?e.target.closest("button[data-btab]"):null;
+      if(!btn)return;
+      boardTab=btn.getAttribute("data-btab");
+      SFX.equip();renderBoard();
+    });
+    var content=document.getElementById("boardContent");
+    if(content)content.addEventListener("click",function(e){
+      var btn=e.target.closest?e.target.closest("button[data-act]"):null;
+      if(!btn||btn.disabled)return;
+      var act=btn.getAttribute("data-act"),id=btn.getAttribute("data-id");
+      if(act==="accept")acceptBoardQuest(id);
+      else if(act==="claim")claimBoardQuest(id);
+      else if(act==="exchange")exchangeStar(id);
+    });
+    var btnBoard=document.getElementById("btnBoard");
+    if(btnBoard)btnBoard.addEventListener("pointerdown",function(e){
+      e.preventDefault();e.stopPropagation();audio();toggleBoard();
+    });
+    var npcBox=document.getElementById("npcOptions");
+    if(npcBox)npcBox.addEventListener("click",function(e){
+      var btn=e.target.closest?e.target.closest("button[data-npc-act]"):null;
+      if(btn)npcOptionAction(btn.getAttribute("data-npc-act"));
+    });
+    var tut=document.getElementById("tutorialSnack");
+    if(tut)tut.addEventListener("click",function(){
+      if(tutorialState.active){
+        markTutorial(TUTORIAL_STEPS[tutorialState.idx].id);
+        hideTutorialSnack();tutorialState.waitT=2.2;
+      }
+    });
+  };
+  /* classic script 在 body 尾端載入，DOM 已就緒；仍防護 readyState */
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",bindBoard);
+  else bindBoard();
+}
