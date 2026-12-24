@@ -429,6 +429,23 @@ for (const id of ["charAffinity", "charPassive"])
   ok(/#game canvas[^{]*\{touch-action:none\}/.test(css),
      "畫布 touch-action:none 防雙指/雙擊縮放");
   ok(/#err\{position:fixed/.test(css), "錯誤條 fixed overlay 不推擠版面");
+  /* 表單永遠橫式＋選角暱稱合併（2026-12-24 定案） */
+  ok(core.includes("formLandState=true") && !core.includes("formLandState=vw>vh"),
+     "表單永遠橫式，不依 viewport 切直式");
+  ok(core.includes("rotate(90deg)"), "直式容器表單旋轉與舞台同向");
+  ok(html.includes('id="charNickInput"') && html.includes("進入世界"),
+     "選角面板含暱稱輸入＋進入世界按鈕");
+  ok(!html.includes('id="nickOverlay"'), "暱稱浮層已移除（合併選角畫面）");
+  const cs = readFileSync(join(root, "js/main/charselect.js"), "utf8");
+  ok(cs.includes("confirmCharacterAndNickname") && !cs.includes("openNickname"),
+     "一顆按鈕確認角色＋暱稱進遊戲");
+  /* 臉部框架：獨立幾何五官，不再整張臉貼圖 */
+  const hum = readFileSync(join(root, "js/characters/humanoid.js"), "utf8");
+  ok(hum.includes("function humFaceParts") && hum.includes("function humEye"),
+     "五官獨立幾何（humEye/humFaceParts）");
+  ok(!hum.includes("humFaceTexture"), "不再球體貼整張臉圖");
+  ok(hum.includes("humAddOutline") && hum.includes("angelRing"),
+     "inverted hull 描邊＋頭髮 angel ring");
 }
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);

@@ -1,9 +1,10 @@
 /* 《蒼嵐物語》js/main/charselect.js — 選角/暱稱流程（由 js/main.js 純切分，載入順序見 index.html；classic script 共享全域） */
-/* ================= 選角＋暱稱流程 =================
-   開始冒險（無存檔）／重新開始 → 選角 → 輸入暱稱 → 進遊戲；
-   繼續冒險直接用存檔角色與暱稱；開始畫面「更換角色」可換角
-   不重置進度。選角預覽即時套用外觀與被動，取消會還原原角色；
-   確認前不寫存檔（saveGame 在選角／暱稱開啟時暫停）。 */
+/* ================= 選角＋暱稱合併流程（2026-12-24 定案） =================
+   開始冒險（無存檔）／重新開始 → 選角畫面（右側資訊面板下方
+   直接輸入暱稱、頭上即時預覽）→「進入世界」一顆按鈕進遊戲，
+   不再跳暱稱浮層。繼續冒險直接用存檔角色與暱稱；「更換角色」
+   同理合併流程、不重置進度。選角預覽即時套用外觀與被動，
+   取消會還原原角色；確認前不寫存檔。 */
 var selectOpen=false,nicknameOpen=false,selectMode="new",selectIdx=0;
 var selectOriginal=null,previewYaw=0,previewDrag=null,previewIdle=0,selectBound=false;
 var pendingNickname="";
@@ -33,11 +34,14 @@ function applyCharacter(id,keepRatio){
 }
 function updateNameTag(){
   var tag=$("nameTag");if(!tag)return;
-  if(!G.playing||G.over||selectOpen||nicknameOpen){tag.style.display="none";return;}
+  if(G.over||(!G.playing&&!selectOpen)){tag.style.display="none";return;}
   var _cd=charById(G.charId);var lift=_cd.nameLift||(2.34*(_cd.scale||1));
   _v.set(G.px,G.py+lift,G.pz).project(camera);
   if(_v.z>1||_v.x<-1.05||_v.x>1.05||_v.y<-1.05||_v.y>1.05){tag.style.display="none";return;}
-  tag.textContent=sanitizeNickname(G.nickname);
+  /* 選角時即時預覽輸入中的暱稱（留空顯示冒險者） */
+  tag.textContent=selectOpen
+    ?sanitizeNickname($("charNickInput")?$("charNickInput").value:"")
+    :sanitizeNickname(G.nickname);
   tag.style.display="block";
   tag.style.left=((_v.x*0.5+0.5)*viewW)+"px";
   tag.style.top=((-_v.y*0.5+0.5)*viewH)+"px";
@@ -269,9 +273,16 @@ function openCharacterSelect(mode){
   CHARACTERS.forEach(function(def,i){if(def.id===G.charId)selectIdx=i;});
   selectOpen=true;nicknameOpen=false;previewYaw=0;previewDrag=null;previewIdle=0;
   keys={};
+  document.body.classList.add("selecting");
+  /* 暱稱預填存檔暱稱（更換角色）或上次輸入（新遊戲），留空=冒險者 */
+  var nickIn=$("charNickInput");
+  if(nickIn){
+    nickIn.value=selectMode==="change"
+      ?sanitizeNickname(G.nickname):pendingNickname;
+    updateCharNickCount();
+  }
   hideWorldForSelect();   /* 背景換主題場景，不顯示遊戲地圖 */
   $("card").style.display="none";
-  $("nickOverlay").classList.remove("open");
   $("charSelect").classList.add("open");
   renderCharSelect();
 }
@@ -283,51 +294,31 @@ function closeCharacterSelect(restore){
     updateHUD();
   }
   selectOpen=false;nicknameOpen=false;previewDrag=null;
+  document.body.classList.remove("selecting");
   restoreWorldAfterSelect();
   $("charSelect").classList.remove("open");
-  $("nickOverlay").classList.remove("open");
   if(!G.playing){
     $("card").style.display="flex";
     refreshCardButtons();
   }
   updateNameTag();
 }
-function openNickname(){
-  exitMouseLock();
-  syncFormLayout(true); /* 開啟時依實際 viewport 方向決定橫式面板／直式浮層 */
+function updateCharNickCount(){
+  var input=$("charNickInput");if(!input)return;
+  if(input.value.length>8)input.value=input.value.slice(0,8);
+  $("charNickCount").textContent=input.value.length+" / 8";
+  updateNameTag(); /* 頭上即時預覽 */
+}
+/* 「進入世界」：選角＋暱稱一次確認，不再跳暱稱浮層 */
+function confirmCharacterAndNickname(){
   var def=CHARACTERS[selectIdx];
-  $("nickAvatar").textContent=def.icon;
-  $("nickAvatar").style.background="linear-gradient(145deg,"+def.accent+","+def.accent2+")";
-  $("nickCharName").textContent=def.name+"・"+charTitle(def);
-  $("nickCharStory").textContent=def.desc.split("。")[0]+"。";
-  var input=$("nickInput");
-  input.value=selectMode==="change"?sanitizeNickname(G.nickname):pendingNickname;
-  updateNickCount();
-  nicknameOpen=true;keys={};
-  $("nickOverlay").classList.add("open");
-  setTimeout(function(){
-    try{input.focus({preventScroll:true});input.select();}
-    catch(e){input.focus();}
-  },60);
-}
-function closeNickname(){
-  nicknameOpen=false;
-  var a=document.activeElement;
-  if(a&&a.blur)a.blur();
-  $("nickOverlay").classList.remove("open");
-}
-function updateNickCount(){
-  var v=$("nickInput").value;
-  if(v.length>8){v=v.slice(0,8);$("nickInput").value=v;}
-  $("nickCount").textContent=v.length+" / 8";
-}
-function confirmNickname(){
-  var def=CHARACTERS[selectIdx];
-  var nick=sanitizeNickname($("nickInput").value);
+  var nick=sanitizeNickname($("charNickInput").value);
   pendingNickname=nick==="冒險者"?"":nick;
   var mode=selectMode;
-  closeNickname();
-  selectOpen=false;
+  var a=document.activeElement;
+  if(a&&a.blur)a.blur();
+  selectOpen=false;nicknameOpen=false;
+  document.body.classList.remove("selecting");
   restoreWorldAfterSelect();
   $("charSelect").classList.remove("open");
   if(mode==="restart"){
@@ -351,7 +342,12 @@ function bindCharacterSelect(){
   $("charPrev").addEventListener("click",function(){switchCharacterTo(selectIdx-1);});
   $("charNext").addEventListener("click",function(){switchCharacterTo(selectIdx+1);});
   $("charBack").addEventListener("click",function(){audio();SFX.equip();closeCharacterSelect(true);});
-  $("charConfirm").addEventListener("click",function(){audio();SFX.equip();openNickname();});
+  $("charConfirm").addEventListener("click",function(){audio();SFX.equip();confirmCharacterAndNickname();});
+  $("charNickInput").addEventListener("input",updateCharNickCount);
+  $("charNickInput").addEventListener("keydown",function(e){
+    e.stopPropagation();
+    if(e.key==="Enter"){e.preventDefault();audio();confirmCharacterAndNickname();}
+  });
   $("charRail").addEventListener("click",function(e){
     var btn=e.target.closest?e.target.closest(".charChoice"):null;
     if(btn)switchCharacterTo(parseInt(btn.dataset.idx,10)||0);
@@ -379,15 +375,6 @@ function bindCharacterSelect(){
   }
   overlay.addEventListener("pointerup",endDrag);
   overlay.addEventListener("pointercancel",endDrag);
-  $("nickInput").addEventListener("input",updateNickCount);
-  $("nickBack").addEventListener("click",function(){audio();SFX.equip();closeNickname();});
-  $("nickCard").addEventListener("submit",function(e){
-    e.preventDefault();audio();confirmNickname();
-  });
-  $("nickOverlay").addEventListener("pointerdown",function(e){
-    e.stopPropagation();
-    if(e.target===$("nickOverlay"))closeNickname();
-  });
 }
 function startButtonAction(){
   if(!warmDone)return;

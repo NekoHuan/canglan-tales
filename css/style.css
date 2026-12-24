@@ -544,7 +544,12 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
 #charAffinity{color:var(--accent)}
 #charStoryLabel{margin-top:12px;font-size:11px;font-weight:900;letter-spacing:.34em;color:var(--accent)}
 #charDesc{margin:7px 1px 0;font-family:'Noto Serif TC','Songti TC',serif;font-size:15px;font-weight:600;line-height:1.9;color:rgba(255,255,255,.94)}
-#charConfirm{width:100%;margin-top:17px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffe08a,#f59e0b);color:#3a2403;font-family:inherit;font-size:17px;font-weight:900;letter-spacing:.24em;text-indent:.24em;cursor:pointer;box-shadow:0 8px 24px rgba(245,158,11,.48)}
+#charNickLabel{display:block;margin-top:14px;font-size:11px;font-weight:900;letter-spacing:.34em;color:var(--accent)}
+#charNickInput{width:100%;margin-top:7px;font-family:inherit;font-size:17px;font-weight:800;line-height:1.5;color:#fff;background:rgba(5,14,30,.62);border:1.5px solid var(--ui-line);border-radius:13px;padding:10px 14px;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#charNickInput:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(125,211,252,.25)}
+#charNickMeta{display:flex;justify-content:space-between;gap:12px;margin-top:5px;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.72)}
+body.selecting #nameTag{z-index:35}
+#charConfirm{width:100%;min-height:52px;margin-top:13px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffe08a,#f59e0b);color:#3a2403;font-family:inherit;font-size:17px;font-weight:900;letter-spacing:.24em;text-indent:.24em;cursor:pointer;box-shadow:0 8px 24px rgba(245,158,11,.48)}
 #charConfirm:active{transform:scale(.98)}
 .charArrow{position:absolute;top:44%;z-index:5;width:44px;height:44px;transform:translateY(-50%);border-radius:50%;border:1.5px solid rgba(255,255,255,.7);font-family:inherit;font-size:30px;font-weight:900;line-height:1;cursor:pointer}
 .charArrow:active{transform:translateY(-50%) scale(.93)}
@@ -581,7 +586,9 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
   #charName{font-size:28px}
   #charStoryLabel{margin-top:7px;font-size:9.5px}
   #charDesc{margin-top:4px;font-size:12.5px;line-height:1.65}
-  #charConfirm{min-height:40px;margin-top:9px;font-size:14.5px}
+  #charConfirm{min-height:42px;margin-top:8px;font-size:14.5px}
+  #charNickLabel{margin-top:8px}
+  #charNickInput{margin-top:5px;padding:7px 12px;font-size:15px}
   #charRailWrap{padding-top:4px}.charChoice{width:88px;min-height:66px;border-radius:16px;padding:5px 4px}
   .charChoice .avatar{width:34px;height:34px;font-size:22px}.charChoice b{font-size:12.5px}
   #charBack{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:7px 12px;font-size:12px}
@@ -1100,11 +1107,10 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
   .item,.growWeapon,.buyBtn,.growBtn,.abtn{transition:none}
 }
 
-/* ---------- 表單方向自適應：真橫式用寬版面板、直式容器維持直式浮層 ----------
-   版式 class 由 core.js syncFormLayout 依 innerWidth>innerHeight 切換
-   （body.form-land／.form-port，浮層同步 .land／.port）。
-   --vv-h／--vv-top 是 visualViewport 尺寸：手機鍵盤彈出時浮層
-   只佔鍵盤上方可見區，面板內捲，輸入框與送出鈕不被鍵盤遮住。 */
+/* ---------- 表單永遠橫式：跟著遊戲舞台方向 ----------
+   core.js syncFormLayout 永遠給 .land 寬版雙欄；手機直式容器時
+   浮層旋轉 90 度與舞台同向（定位由 JS 依 visualViewport 換算，
+   鍵盤彈出只佔鍵盤上方可見區、面板內捲避讓）。 */
 #fbOverlay,#nickOverlay{height:var(--vv-h,100dvh);top:var(--vv-top,0px);bottom:auto}
 /* 橫式：意見回饋改寬版雙欄面板（左暱稱/狀態/送出、右意見欄） */
 #fbOverlay.land #fbCard{width:min(780px,100%);display:grid;
@@ -1136,6 +1142,14 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
   #nickOverlay.land #nickCard{row-gap:7px;padding:14px 18px}
   #nickOverlay.land #nickAvatar{width:44px;height:44px;font-size:28px}
 }
+/* 直式容器旋轉後浮層本地高＝螢幕寬（矮），同樣壓縮；padding 避開瀏海/底欄 */
+body.forced-land #fbOverlay,body.forced-land #nickOverlay{
+  right:auto;bottom:auto;transform-origin:center center;
+  padding:10px calc(16px + max(48px,env(safe-area-inset-bottom,0px))) 10px calc(16px + env(safe-area-inset-top,0px))}
+body.forced-land #fbOverlay.land #fbCard{row-gap:6px;padding:12px 16px;max-height:100%;overflow-y:auto}
+body.forced-land #fbOverlay.land #fbText{min-height:64px}
+body.forced-land #nickOverlay.land #nickCard{row-gap:7px;padding:12px 18px;max-height:100%;overflow-y:auto}
+body.forced-land #nickOverlay.land #nickAvatar{width:42px;height:42px;font-size:26px}
 
 /* ---------- 共用小工具 class（原 inline style 收斂，2026-12-24） ---------- */
 .uHidden{display:none}

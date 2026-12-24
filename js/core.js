@@ -96,43 +96,49 @@ function applyLayout(){
     }
   }
 }
-/* ===== 表單方向自適應（意見回饋／暱稱輸入共用） =====
-   手機瀏覽器橫放／桌機：viewport 本身橫式、系統鍵盤也橫式，
-   表單直接以橫式寬版面板呈現，不必刻意直式。
-   只有 Muse App 直式容器（舞台強制旋轉、鍵盤跟著 App 直式）
-   viewport 是直式，才維持直式浮層與鍵盤同向。
-   判斷基準就是實際 viewport：innerWidth>innerHeight 為真橫式。
-   注意：手機鍵盤彈出只縮高度、不改寬度，不能誤判成翻轉直式——
-   觸控裝置寬度沒變時保留原版式，只更新 visualViewport 尺寸
-   讓面板避開鍵盤；寬度有變（旋轉／視窗縮放）才重新判斷。
-   切換只換 class、不重建 DOM，已輸入文字自然保留。 */
-var formLandState=null,formLastW=0;
+/* ===== 表單永遠橫式（意見回饋／暱稱輸入共用） =====
+   遊戲永遠固定橫式，表單跟著遊戲舞台方向，不再依 viewport
+   直橫切換直式版式（使用者回報：選完角色暱稱變直式輸入框）。
+   桌機／真橫式：橫式寬版雙欄面板置中。
+   手機直式容器（舞台強制旋轉 90 度）：浮層同樣旋轉 90 度與
+   舞台同向，仍是橫式寬版雙欄；尺寸以 visualViewport 可見區
+   換算（旋轉後浮層本地寬＝螢幕可見高、本地高＝螢幕寬），
+   鍵盤彈出時面板只佔鍵盤上方可見區、內捲避讓。
+   切換只換 class／定位、不重建 DOM，已輸入文字自然保留。 */
+var formLandState=true;
 function syncFormLayout(force){
   var vw=innerWidth,vh=innerHeight;
   var vv=window.visualViewport;
-  if(vv){
-    document.documentElement.style.setProperty("--vv-h",vv.height+"px");
-    document.documentElement.style.setProperty("--vv-top",(vv.offsetTop||0)+"px");
-  }
+  var visW=vv?vv.width:vw,visH=vv?vv.height:vh;
+  var visL=vv?(vv.offsetLeft||0):0,visT=vv?(vv.offsetTop||0):0;
+  document.documentElement.style.setProperty("--vv-h",visH+"px");
+  document.documentElement.style.setProperty("--vv-top",visT+"px");
   var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
-  if(force||formLandState===null||vw!==formLastW||!coarse){
-    formLandState=vw>vh;
-  }
-  formLastW=vw;
-  document.body.classList.toggle("form-land",formLandState);
-  document.body.classList.toggle("form-port",!formLandState);
-  ["fbOverlay","nickOverlay"].forEach(function(id){
-    var el=$(id);
-    if(el){el.classList.toggle("land",formLandState);el.classList.toggle("port",!formLandState);}
+  var forced=(vh>vw&&(coarse||vw<=920)); /* 與 applyLayout 同判準 */
+  formLandState=true;
+  document.body.classList.add("form-land");
+  document.body.classList.remove("form-port");
+  ["fbOverlay"].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.classList.add("land");el.classList.remove("port");
+    if(forced){
+      /* 旋轉 90 度與舞台同向：本地寬高與螢幕可見區交換 */
+      el.style.width=visH+"px";el.style.height=visW+"px";
+      el.style.left=(visL+visW/2)+"px";el.style.top=(visT+visH/2)+"px";
+      el.style.transform="translate(-50%,-50%) rotate(90deg)";
+    }else{
+      el.style.width="";el.style.height=visH+"px";
+      el.style.left="0px";el.style.top=visT+"px";
+      el.style.transform="";
+    }
   });
-  /* 版式切換／鍵盤彈出後，確保聚焦中的輸入框與送出鈕捲得出來 */
   var a=document.activeElement;
-  if(a&&(a.id==="fbText"||a.id==="fbName"||a.id==="nickInput")){
+  if(a&&(a.id==="fbText"||a.id==="fbName")){
     setTimeout(function(){
       try{a.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
     },60);
   }
-  return formLandState;
+  return true;
 }
 addEventListener("resize",function(){syncFormLayout(false);});
 addEventListener("orientationchange",function(){

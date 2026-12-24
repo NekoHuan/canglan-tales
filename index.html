@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>蒼嵐物語</title>
-<!-- 資源版本參數：全站統一 ?v=20261224f（每次更新改此字串，
+<!-- 資源版本參數：全站統一 ?v=20261224g（每次更新改此字串，
      所有 css/js 一起換版，朋友不會吃到舊快取；寫法保持一致） -->
-<link rel="stylesheet" href="css/key-visual.css?v=20261224f">
-<link rel="stylesheet" href="css/style.css?v=20261224f">
+<link rel="stylesheet" href="css/key-visual.css?v=20261224g">
+<link rel="stylesheet" href="css/style.css?v=20261224g">
 </head>
 <body>
 <div id="stage">
@@ -283,17 +283,17 @@
     <div id="charPassive" class="charMeta"></div>
     <div id="charStoryLabel">背景故事</div>
     <p id="charDesc"></p>
-    <button type="button" id="charConfirm">確認角色</button>
+    <label id="charNickLabel" for="charNickInput">玩家暱稱</label>
+    <input id="charNickInput" type="text" maxlength="8" placeholder="冒險者" autocomplete="nickname" enterkeyhint="done">
+    <div id="charNickMeta"><span>留空會使用「冒險者」</span><span id="charNickCount">0 / 8</span></div>
+    <button type="button" id="charConfirm">進入世界</button>
   </section>
   <button type="button" id="charBack">← 返回</button>
   <div id="charDragHint">拖曳可旋轉角色</div>
   <div id="charRailWrap"><div id="charRail" role="listbox" aria-label="角色列表"></div></div>
 </div>
 </div>
-<!-- 意見回饋表單：放在旋轉舞台 #stage 之外不旋轉，版式依實際
-     viewport 方向自適應（core.js syncFormLayout）：真橫式（桌機／
-     手機瀏覽器橫放）用橫式寬版面板；直式容器（App 內鍵盤直式）
-     才用直式浮層與鍵盤同向。暱稱輸入同邏輯。 -->
+<!-- 意見回饋／暱稱表單：永遠橫式跟著遊戲舞台（core.js syncFormLayout）；直式容器時浮層旋轉 90 度同向，鍵盤彈出避讓可見區。 -->
 <div id="fbOverlay" role="dialog" aria-modal="true" aria-label="意見回饋">
   <div id="fbCard">
     <div id="fbHead"><h2>✉️ 意見回饋</h2><button id="fbClose" aria-label="關閉意見回饋" title="關閉">✕</button></div>
@@ -310,72 +310,59 @@
   </div>
 </div>
 
-<div id="nickOverlay" role="dialog" aria-modal="true" aria-label="輸入玩家暱稱">
-  <form id="nickCard">
-    <h2>你的暱稱是？</h2>
-    <div id="nickChar"><div id="nickAvatar" aria-hidden="true">🌪️</div><div><b id="nickCharName"></b><span id="nickCharStory"></span></div></div>
-    <label for="nickInput">玩家暱稱</label>
-    <input id="nickInput" type="text" maxlength="8" placeholder="冒險者" autocomplete="nickname" enterkeyhint="done">
-    <div id="nickMeta"><span>留空會使用「冒險者」</span><span id="nickCount">0 / 8</span></div>
-    <div id="nickActions">
-      <button type="button" id="nickBack">← 重選角色</button>
-      <button type="submit" id="nickConfirm">開始冒險</button>
-    </div>
-  </form>
-</div>
-<script src="js/vendor/three.min.js?v=20261224f"></script>
-<script src="js/config.js?v=20261224f"></script>
-<script src="js/bus.js?v=20261224f"></script>
-<script src="js/data.js?v=20261224f"></script>
-<script src="js/core.js?v=20261224f"></script>
-<script src="js/world/terrain.js?v=20261224f"></script>
-<script src="js/world/decor.js?v=20261224f"></script>
-<script src="js/world/atmosphere.js?v=20261224f"></script>
-<script src="js/world/village.js?v=20261224f"></script>
-<script src="js/characters/humanoid.js?v=20261224f"></script>
-<script src="js/characters/lanyin.js?v=20261224f"></script>
-<script src="js/characters/feiying.js?v=20261224f"></script>
-<script src="js/characters/xueling.js?v=20261224f"></script>
-<script src="js/characters/leiyin.js?v=20261224f"></script>
-<script src="js/characters/chaoge.js?v=20261224f"></script>
-<script src="js/characters/senluo.js?v=20261224f"></script>
-<script src="js/characters/yanshou.js?v=20261224f"></script>
-<script src="js/characters/xingyao.js?v=20261224f"></script>
-<script src="js/characters/hero.js?v=20261224f"></script>
-<script src="js/characters/markers.js?v=20261224f"></script>
-<script src="js/characters/monster-detail.js?v=20261224f"></script>
-<script src="js/audio.js?v=20261224f"></script>
-<script src="js/fx/core.js?v=20261224f"></script>
-<script src="js/fx/particles.js?v=20261224f"></script>
-<script src="js/fx/ribbons.js?v=20261224f"></script>
-<script src="js/fx/signatures.js?v=20261224f"></script>
-<script src="js/fx/composite.js?v=20261224f"></script>
-<script src="js/fx/update.js?v=20261224f"></script>
-<script src="js/state.js?v=20261224f"></script>
-<script src="js/ui/core.js?v=20261224f"></script>
-<script src="js/ui/shop.js?v=20261224f"></script>
-<script src="js/ui/bag.js?v=20261224f"></script>
-<script src="js/ui/grow.js?v=20261224f"></script>
-<script src="js/ui/settings.js?v=20261224f"></script>
-<script src="js/ui/map.js?v=20261224f"></script>
-<script src="js/ui/hud.js?v=20261224f"></script>
-<script src="js/progression.js?v=20261224f"></script>
-<script src="js/enemies.js?v=20261224f"></script>
-<script src="js/combat/attack.js?v=20261224f"></script>
-<script src="js/combat/charge.js?v=20261224f"></script>
-<script src="js/combat/skill.js?v=20261224f"></script>
-<script src="js/combat/ult.js?v=20261224f"></script>
-<script src="js/combat/ult-weapons.js?v=20261224f"></script>
-<script src="js/input.js?v=20261224f"></script>
-<script src="js/player/move.js?v=20261224f"></script>
-<script src="js/player/animate.js?v=20261224f"></script>
-<script src="js/enemy-behavior.js?v=20261224f"></script>
-<script src="js/enemy-ai.js?v=20261224f"></script>
-<script src="js/minimap.js?v=20261224f"></script>
-<script src="js/save.js?v=20261224f"></script>
-<script src="js/main/loop.js?v=20261224f"></script>
-<script src="js/main/charselect.js?v=20261224f"></script>
-<script src="js/main/start.js?v=20261224f"></script>
-<script src="js/main/init.js?v=20261224f"></script>
+<script src="js/vendor/three.min.js?v=20261224g"></script>
+<script src="js/config.js?v=20261224g"></script>
+<script src="js/bus.js?v=20261224g"></script>
+<script src="js/data.js?v=20261224g"></script>
+<script src="js/core.js?v=20261224g"></script>
+<script src="js/world/terrain.js?v=20261224g"></script>
+<script src="js/world/decor.js?v=20261224g"></script>
+<script src="js/world/atmosphere.js?v=20261224g"></script>
+<script src="js/world/village.js?v=20261224g"></script>
+<script src="js/characters/humanoid.js?v=20261224g"></script>
+<script src="js/characters/lanyin.js?v=20261224g"></script>
+<script src="js/characters/feiying.js?v=20261224g"></script>
+<script src="js/characters/xueling.js?v=20261224g"></script>
+<script src="js/characters/leiyin.js?v=20261224g"></script>
+<script src="js/characters/chaoge.js?v=20261224g"></script>
+<script src="js/characters/senluo.js?v=20261224g"></script>
+<script src="js/characters/yanshou.js?v=20261224g"></script>
+<script src="js/characters/xingyao.js?v=20261224g"></script>
+<script src="js/characters/hero.js?v=20261224g"></script>
+<script src="js/characters/markers.js?v=20261224g"></script>
+<script src="js/characters/monster-detail.js?v=20261224g"></script>
+<script src="js/audio.js?v=20261224g"></script>
+<script src="js/fx/core.js?v=20261224g"></script>
+<script src="js/fx/particles.js?v=20261224g"></script>
+<script src="js/fx/ribbons.js?v=20261224g"></script>
+<script src="js/fx/signatures.js?v=20261224g"></script>
+<script src="js/fx/composite.js?v=20261224g"></script>
+<script src="js/fx/update.js?v=20261224g"></script>
+<script src="js/state.js?v=20261224g"></script>
+<script src="js/ui/core.js?v=20261224g"></script>
+<script src="js/ui/shop.js?v=20261224g"></script>
+<script src="js/ui/bag.js?v=20261224g"></script>
+<script src="js/ui/grow.js?v=20261224g"></script>
+<script src="js/ui/settings.js?v=20261224g"></script>
+<script src="js/ui/map.js?v=20261224g"></script>
+<script src="js/ui/hud.js?v=20261224g"></script>
+<script src="js/progression.js?v=20261224g"></script>
+<script src="js/enemies.js?v=20261224g"></script>
+<script src="js/combat/attack.js?v=20261224g"></script>
+<script src="js/combat/charge.js?v=20261224g"></script>
+<script src="js/combat/skill.js?v=20261224g"></script>
+<script src="js/combat/ult.js?v=20261224g"></script>
+<script src="js/combat/ult-weapons.js?v=20261224g"></script>
+<script src="js/input.js?v=20261224g"></script>
+<script src="js/player/move.js?v=20261224g"></script>
+<script src="js/player/animate.js?v=20261224g"></script>
+<script src="js/enemy-behavior.js?v=20261224g"></script>
+<script src="js/enemy-ai.js?v=20261224g"></script>
+<script src="js/minimap.js?v=20261224g"></script>
+<script src="js/save.js?v=20261224g"></script>
+<script src="js/main/loop.js?v=20261224g"></script>
+<script src="js/main/charselect.js?v=20261224g"></script>
+<script src="js/main/start.js?v=20261224g"></script>
+<script src="js/main/init.js?v=20261224g"></script>
 </body>
 </html>

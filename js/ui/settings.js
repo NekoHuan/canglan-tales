@@ -115,13 +115,10 @@ function renderSettings(){
   $("settingsContent").scrollTop=0;
   refreshMouseLockUI();
 }
-/* ===== 意見回饋：方向自適應表單＋按鈕直接送出 =====
-   表單放在 #stage 之外不旋轉，版式由 core.js syncFormLayout
-   依實際 viewport 方向決定：真橫式（桌機／手機瀏覽器橫放，
-   鍵盤也是橫式）用橫式寬版面板；只有 iOS App 直式容器
-   （舞台強制旋轉、鍵盤跟隨 App 直式、網頁改不了鍵盤方向）
-   才用直式浮層與鍵盤同向。開啟時判斷，旋轉／resize 即時
-   切換且保留已輸入文字。關閉後設定還開著、遊戲維持暫停。
+/* ===== 意見回饋：永遠橫式表單＋按鈕直接送出 =====
+   表單跟著遊戲舞台方向（core.js syncFormLayout）：桌機／真橫式
+   用橫式寬版面板；手機直式容器時浮層旋轉 90 度與舞台同向，
+   鍵盤彈出避讓可見區。關閉後設定還開著、遊戲維持暫停。
    送出方式：按鈕直接 AJAX POST 到 sendm8 轉寄端點（已實測可用，
    回應 {"ok":true}），不開新分頁、不用手動複製。成功才清空
    文字；失敗保留文字，可直接再按一次重試，不假裝成功。 */
@@ -156,7 +153,7 @@ function fbSync(){
 }
 function openFeedback(){
   exitMouseLock();
-  syncFormLayout(true); /* 開啟時依實際 viewport 方向決定橫式面板／直式浮層 */
+  syncFormLayout(true); /* 表單永遠橫式，跟著舞台方向 */
   bindFeedback();
   var w=curWeapon();
   $("fbState").textContent="目前狀態："+sanitizeNickname(G.nickname)+"（"+

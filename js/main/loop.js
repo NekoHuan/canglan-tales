@@ -15,10 +15,11 @@ function updateCamera(dt){
         previewYaw=angLerp(previewYaw,frontYaw,1-Math.exp(-dt*2.2));
       }
     }
-    var dist=viewW<760?4.85:4.7;
+    /* 角色放大置中偏左：佔畫面高度約 70%（截圖曾太小看不清臉） */
+    var dist=viewW<760?3.45:3.3;
     camera.fov=50;camera.aspect=viewW/viewH;camera.updateProjectionMatrix();
-    camera.position.set(G.px,G.py+1.66,G.pz+dist);
-    camera.lookAt(G.px+(viewW<760?0.62:0.82),G.py+1.38,G.pz);
+    camera.position.set(G.px,G.py+1.42,G.pz+dist);
+    camera.lookAt(G.px+(viewW<760?0.55:0.72),G.py+1.12,G.pz);
     hero.group.position.set(G.px,G.py+Math.sin(G.time*2.1)*0.025,G.pz);
     hero.group.rotation.set(0,previewYaw,0);
     hero.hips.position.set(0,0.945+Math.sin(G.time*2.1)*0.015,0);
@@ -36,6 +37,7 @@ function updateCamera(dt){
     hero.tails[1].rotation.x=0.25+Math.cos(G.time*2.6)*0.08;
     hero.cape.rotation.x=0.2+Math.sin(G.time*2.4)*0.07;
     if(hero.tick)hero.tick(G.time,dt,0,0,false);
+    updateNameTag(); /* 暱稱即時預覽在角色頭上 */
     return;
   }
   if(!G.playing){

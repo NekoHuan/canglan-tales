@@ -116,7 +116,6 @@ function startGame(){
   if(window.__statueFx)window.__statueFx.sign.visible=true;
   $("card").style.display="none";
   $("charSelect").classList.remove("open");
-  $("nickOverlay").classList.remove("open");
   updateCharacterLabels();updateNameTag();
   /* 鏡頭歸位到角色後方 */
   G.camYaw=G.face+Math.PI;

@@ -39,8 +39,8 @@ function buildHero(){
   (function(){
     function dagger(){
       var g=new THREE.Group();
-      var b=bladeMesh(0.085,0.78,0xd9fbe8,0x14b8a6,0.1);b.position.y=0.17;g.add(b);
-      gripParts(g,0x0d9488,0x134e4a,0x2dd4bf,0.3);
+      var b=bladeMesh(0.052,0.56,0x9fd8e8,0x14b8a6,0.07);b.position.y=0.17;b.material.emissiveIntensity=0.22;g.add(b);
+      gripParts(g,0x0d9488,0x134e4a,0x2dd4bf,0.22);
       var rib=H.panel(0.24,0.05,0x0d9488,0x99f6e4,1.2);
       rib.position.set(0.04,-0.15,0);rib.rotation.z=0.3;g.add(rib);
       g.userData.blade=b;return g;
