@@ -267,10 +267,8 @@ function scatterIn(zone,maxD){
   (function(){
     var c=document.createElement("canvas");c.width=512;c.height=128;
     var g=c.getContext("2d");
-    g.fillStyle="rgba(6,60,52,.78)";
-    g.beginPath();if(g.roundRect)g.roundRect(56,8,400,112,28);else g.rect(56,8,400,112);g.fill();
-    g.strokeStyle="rgba(94,234,212,.95)";g.lineWidth=5;g.stroke();
     g.textAlign="center";
+    g.shadowColor="rgba(0,0,0,.85)";g.shadowBlur=8;g.shadowOffsetY=2;
     g.fillStyle="#ecfdf5";g.font="900 52px 'PingFang TC','Microsoft JhengHei',sans-serif";
     g.fillText("🕊️ 風之神像",256,62);
     g.fillStyle="#99f6e4";g.font="800 34px 'PingFang TC','Microsoft JhengHei',sans-serif";

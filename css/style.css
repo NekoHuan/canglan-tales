@@ -2152,3 +2152,102 @@ body.forced-land #cardInner #warmWrap{bottom:calc(102px + env(safe-area-inset-ri
   #cardInner #warmWrap{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 body.forced-land #startBtn{font-size:18px;padding:14px 40px 17px calc(40px + .38em)}
+
+/* ===== 浮動 UI 無邊框化（2026-12-24 使用者實機怒斥舊款膠囊） =====
+   原則：凡浮在世界/畫面上的提示，一律無 border、無實色奶油底；
+   改半透明深色漸層（左右羽化）或純文字＋陰影，照原神浮動 UI。
+   全屏介面內卡片（商店/背包/養成/鍛造/設定/地圖/委託）不在此列，
+   維持奶油卡片風（原神介面內樣式）。本段在檔尾，覆寫歷代舊段。 */
+/* toast：羽化深漸層條，無框無膠囊 */
+#toast{background:linear-gradient(90deg,transparent,rgba(10,14,20,.62) 18%,rgba(10,14,20,.62) 82%,transparent);
+  border:0;border-radius:0;box-shadow:none;color:#fff;padding:7px 44px;
+  text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none}
+/* snackbar 提示（神像/傳送門/NPC）：同款羽化條，kbd 去框 */
+.snackPrompt,#statuePrompt,#portalPrompt,#npcPrompt{
+  background:linear-gradient(90deg,transparent,rgba(10,14,20,.55) 16%,rgba(10,14,20,.55) 84%,transparent);
+  border:0;border-radius:0;box-shadow:none;color:#fff;padding:6px 34px;
+  text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.snackPrompt .snackHint,#statuePrompt .snackHint{color:#ffe9b0}
+.snackPrompt kbd{background:rgba(255,255,255,.18);border:0;border-bottom:0}
+/* 首次提示：純字陰影小字，無膠囊 */
+#tutorialSnack{background:linear-gradient(90deg,transparent,rgba(10,14,20,.5) 20%,rgba(10,14,20,.5) 80%,transparent);
+  border:0;border-radius:0;box-shadow:none;color:#fff;padding:5px 26px;
+  text-shadow:0 1px 4px rgba(0,0,0,.85)}
+#tutorialSnack .tutClose{color:#ffe9b0}
+/* 戰技/大招標籤：純字＋陰影，去膠囊底框 */
+#ultBanner .ultName,#skillBanner .skName{background:none;border:0;border-radius:0;
+  box-shadow:none;padding:0;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 24px rgba(246,211,138,.5)}
+/* Boss 血條/重生/招式警告：無框，半透明深底 */
+#bossBar .name{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.85)}
+#bossTrack{border:0;background:rgba(0,0,0,.45);box-shadow:0 1px 6px rgba(0,0,0,.5)}
+#bossRespawn{background:linear-gradient(90deg,transparent,rgba(10,14,20,.55) 18%,rgba(10,14,20,.55) 82%,transparent);
+  border:0;border-radius:0;box-shadow:none;color:#fff;padding:6px 36px;
+  text-shadow:0 1px 4px rgba(0,0,0,.85)}
+#bossSkill{background:linear-gradient(90deg,transparent,rgba(90,10,10,.68) 18%,rgba(90,10,10,.68) 82%,transparent);
+  border:0;border-radius:0;box-shadow:none;padding:7px 44px;
+  text-shadow:0 1px 5px rgba(0,0,0,.85)}
+/* 血條容器：無底無框，純血條＋文字陰影（原神底部血條式） */
+#status{background:none;border:0;box-shadow:none;color:#fff;padding:4px 6px;
+  text-shadow:0 1px 4px rgba(0,0,0,.85)}
+#uiLv{color:#ffe9b0}
+.bar{border:0;background:rgba(0,0,0,.5);box-shadow:0 1px 5px rgba(0,0,0,.55)}
+/* 藥水/快捷鈕與 buff 標籤：半透明深圓/條，無框 */
+.qbtn{background:rgba(10,14,20,.45);border:0;box-shadow:none;color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.qbtn svg{stroke:#fff}
+.qbtn .cnt{background:rgba(255,255,255,.18)}
+#buffTag{background:linear-gradient(90deg,transparent,rgba(120,45,5,.6) 20%,rgba(120,45,5,.6) 80%,transparent);
+  border:0;border-radius:0;box-shadow:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+/* 右上功能圓鈕/小地圖/搖桿/技能鈕：半透明深底、無框（圖示改白） */
+#topRight .chip{background:rgba(10,14,20,.42);border:0;box-shadow:none;color:#fff}
+#topRight .chip svg{stroke:#fff}
+#btnMap,#btnShop,#btnForge,#btnBag,#btnGrow,#btnSettings,#btnBoard{
+  background:rgba(10,14,20,.42);border:0;box-shadow:none;color:#fff}
+#btnMap svg,#btnShop svg,#btnForge svg,#btnBag svg,#btnGrow svg,
+#btnSettings svg,#btnBoard svg{stroke:#fff}
+.keyBadge{background:rgba(10,14,20,.5);border:0;color:#ffe9b0}
+#minimap{border:0;box-shadow:0 2px 12px rgba(0,0,0,.45)}
+.abtn{border:0;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#joyBase{border:0;background:rgba(255,255,255,.14)}
+#joyKnob{border:0;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(255,255,255,.55));
+  box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#comboPips i{border:0;background:rgba(255,255,255,.35)}
+#keyHints span{background:rgba(10,14,20,.45);border:0;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.8)}
+/* 名牌（選角預覽）：純字陰影 */
+#nameTag{background:none;border:0;box-shadow:none;color:#fff;
+  text-shadow:0 1px 5px rgba(0,0,0,.9)}
+/* NPC 對話：底部羽化深漸層（原神對話式），選項純字列 */
+#npcDialog{background:linear-gradient(180deg,transparent,rgba(8,10,16,.72) 26%,rgba(8,10,16,.82));
+  border:0;border-radius:0;box-shadow:none;color:#fff}
+#npcDialogName{color:#ffe9b0;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+#npcDialogName small{color:rgba(255,255,255,.75)}
+#npcDialogText{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+#npcDialogClose{background:none;border:0;box-shadow:none;color:rgba(255,255,255,.85)}
+.npcOptBtn{background:linear-gradient(90deg,transparent,rgba(10,14,20,.5) 18%,rgba(10,14,20,.5) 82%,transparent);
+  border:0;border-radius:0;box-shadow:none;color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.85)}
+/* 死亡面板：無框，暗幕＋純字＋金線按鈕 */
+#deathOverlay{background:radial-gradient(90% 90% at 50% 45%,rgba(10,8,16,.45),rgba(4,4,10,.88))}
+#deathPanel{background:none;border:0;border-radius:0;box-shadow:none;color:#fff}
+.deathTitle{color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.9)}
+.deathText{color:rgba(255,255,255,.85);text-shadow:0 1px 5px rgba(0,0,0,.9)}
+.deathHint{color:rgba(255,255,255,.6)}
+#btnRevive{background:none;border:0;border-radius:0;box-shadow:none;color:#ffe9b0;
+  font-family:var(--ui-serif);letter-spacing:.3em;text-indent:.3em;
+  text-shadow:0 1px 10px rgba(0,0,0,.9),0 0 22px rgba(255,214,140,.5)}
+/* 選角資訊卡：右側羽化深漸層，無框；暱稱輸入半透明深底無框 */
+#charInfo{background:linear-gradient(90deg,transparent,rgba(8,10,16,.58) 22%,rgba(8,10,16,.72));
+  border:0;border-top:0;border-radius:0;box-shadow:none;color:#fff}
+#charName{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+#charDesc{color:rgba(255,255,255,.88);text-shadow:0 1px 5px rgba(0,0,0,.85)}
+#charNickLabel{color:#ffe9b0}
+#charNickInput{color:#fff;background:rgba(255,255,255,.14);border:0;box-shadow:none}
+#charNickInput:focus{border:0;box-shadow:0 0 0 2px rgba(255,233,176,.55)}
+#charNickMeta{color:rgba(255,255,255,.65)}
+.charChoice{border:0;background:rgba(10,14,20,.42);color:#fff;box-shadow:none}
+.charChoice.on{border:0;background:rgba(120,90,30,.55);
+  box-shadow:0 0 0 2px rgba(255,233,176,.8)}
+.charArrow{border:0;background:rgba(10,14,20,.42);color:#fff;box-shadow:none}
+/* 錯誤條（開發用）：去圓角框感，半透明深紅條 */
+#err{background:rgba(90,10,10,.85);border:0;border-radius:0}

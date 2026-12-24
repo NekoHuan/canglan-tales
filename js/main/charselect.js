@@ -278,7 +278,6 @@ function confirmCharacterAndNickname(){
   updateCharacterLabels();
   saveArmed=true;saveGame();
   startGame();
-  toast("歡迎，"+nick+"！夥伴是"+def.name);
 }
 function bindCharacterSelect(){
   if(selectBound)return;

@@ -309,7 +309,6 @@ function killEnemy(e){
   }
   if(leveledTo){
     /* 升級演出：光柱＋螺旋＋金色橫幅＋音效（多級只演一次最終等級） */
-    toast("升級！Lv."+leveledTo);
     SFX.levelBanner();
     if(typeof lightBeamFx==="function")lightBeamFx(G.px,G.pz,9,1.5,1.5);
     if(typeof helixFx==="function")

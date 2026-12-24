@@ -7,12 +7,8 @@ var villageFlags=[],villageSmoke=[],villageGlows=[],npcs=[],npcNear=null,npcDial
 function nameplateSprite(name,title){
   var c=document.createElement("canvas");c.width=384;c.height=128;
   var g=c.getContext("2d");
-  g.fillStyle="rgba(10,22,42,.72)";
-  g.beginPath();
-  if(g.roundRect)g.roundRect(42,26,300,76,24);else g.rect(42,26,300,76);
-  g.fill();
-  g.strokeStyle="rgba(253,230,138,.9)";g.lineWidth=4;g.stroke();
   g.textAlign="center";
+  g.shadowColor="rgba(0,0,0,.85)";g.shadowBlur=7;g.shadowOffsetY=2;
   g.fillStyle="#ffffff";g.font="900 42px 'PingFang TC','Microsoft JhengHei',sans-serif";
   g.fillText(name,192,70);
   g.fillStyle="#fde68a";g.font="800 27px 'PingFang TC','Microsoft JhengHei',sans-serif";

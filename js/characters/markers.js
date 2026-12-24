@@ -11,7 +11,6 @@ function hpBarSprite(){
       g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,2,96,10);
       g.fillStyle=elite?"#f59e0b":"#ef4444";
       g.fillRect(1.5,3.5,93*clamp(frac,0,1),7);
-      g.strokeStyle="rgba(255,255,255,.85)";g.strokeRect(0.5,2.5,95,9);
       tex.needsUpdate=true;
     }};
 }
@@ -38,9 +37,6 @@ function elemIconSprite(elem,boss){
   var g=c.getContext("2d");
   g.beginPath();g.arc(56,56,48,0,TAU);
   g.fillStyle=(ELEM[elem]?ELEM[elem].css:"#666");g.fill();
-  g.lineWidth=7;g.strokeStyle="rgba(255,255,255,.95)";g.stroke();
-  g.beginPath();g.arc(56,56,40,0,TAU);
-  g.lineWidth=2.5;g.strokeStyle="rgba(0,0,0,.28)";g.stroke();
   g.font="52px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
   g.textAlign="center";g.textBaseline="middle";
   g.fillText(ELEM_EMOJI[elem]||"❔",56,60);
