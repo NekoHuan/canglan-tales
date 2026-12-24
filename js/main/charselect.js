@@ -230,7 +230,7 @@ function openCharacterSelect(mode){
       ?sanitizeNickname(G.nickname):pendingNickname;
     updateCharNickCount();
   }
-  hero.setWeaponsHidden(true); /* 選角只看人，不顯示武器/刀鞘 */
+  hero.setWeaponsHidden(true); /* 選角只看人，不顯示武器 */
   hideWorldForSelect();   /* 背景換主題場景，不顯示遊戲地圖 */
   $("card").style.display="none";
   $("charSelect").classList.add("open");

@@ -1,6 +1,6 @@
 /* 《蒼嵐物語》js/characters/hero.js — 角色組裝層
    職責：把目前角色的人體 rig（humanoid.js＋各角色模組）與持久部件
-   （8 把武器模型/刀鞘/法器/滑翔翼/商店飾品）組裝成 hero 物件，
+   （8 把武器模型/法器/滑翔翼/商店飾品）組裝成 hero 物件，
    供動畫/戰鬥/UI 共用同一介面。切換角色時只重建人體 rig，
    武器與飾品重新掛到新骨架，裝備狀態不丟。
    依賴：humanoid.js 與八位角色模組先載入。對外：hero、buildHero。 */
@@ -102,7 +102,7 @@ function buildHero(){
     g.visible=false;weaponR.add(g);
     weaponModels.spear=g;weaponGlowMats.spear=tip.material;
   })();
-  /* 雷・太刀：細長微彎刀身、圓鍔、纏繩握把＋左腰刀鞘 */
+  /* 雷・太刀：細長微彎刀身、圓鍔、纏繩握把（無刀鞘） */
   (function(){
     var g=new THREE.Group();
     var b=bladeMesh(0.027,1.02,0x8b98a8,0xa855f7,0.09);b.position.y=0.2;b.material.emissiveIntensity=0.10;g.add(b);
@@ -112,16 +112,6 @@ function buildHero(){
     var pom=H.gem(0xa855f7,0.036,0x7e22ce);pom.position.y=-0.18;g.add(pom);
     g.visible=false;weaponR.add(g);
     weaponModels.katana=g;weaponGlowMats.katana=b.material;
-  })();
-  var scabbard=new THREE.Group();
-  (function(){
-    var tube=H.cyl(0.04,0.034,0.78,0x241536,0,0,0,10);scabbard.add(tube);
-    scabbard.add(H.torus(0.043,0.011,gold,0,0.35,0));
-    scabbard.add(H.torus(0.037,0.009,0xa855f7,0,-0.33,0));
-    var sg=H.gem(0xa855f7,0.03,0x7e22ce);sg.position.set(0,0.16,0.045);scabbard.add(sg);
-    scabbard.position.set(-0.3,-0.02,-0.05);
-    scabbard.rotation.z=1.15;scabbard.rotation.x=0.25;
-    scabbard.visible=false;
   })();
   /* 水・法器：浮空水晶球＋金環＋環繞小水滴（掛軀幹，不握在手上） */
   var orbFloat=new THREE.Group();orbFloat.position.set(0.46,0.82,0.12);
@@ -254,7 +244,7 @@ function buildHero(){
     weaponR.scale.setScalar(s);weaponL.scale.setScalar(s);
     orbFloat.scale.setScalar(on?(WEAPON_VRM.orb.scale):1);
   }
-  /* 選角預覽只看人：武器根節點（含法器/刀鞘及其發光材質）全隱藏；
+  /* 選角預覽只看人：武器根節點（含法器及其發光材質）全隱藏；
      切換角色/武器時 setWeaponType 仍尊重此旗標，離開選角才還原。 */
   var weaponsHidden=false;
   function setWeaponType(type){
@@ -265,11 +255,10 @@ function buildHero(){
       if(Array.isArray(m))m.forEach(function(o){o.visible=(k===curWeaponType);});
       else m.visible=(k===curWeaponType);
     });
-    scabbard.visible=(curWeaponType==="katana");
     if(bowArrow)bowArrow.visible=false;
     weaponR.visible=!weaponsHidden;
     weaponL.visible=!weaponsHidden;
-    if(weaponsHidden){orbFloat.visible=false;scabbard.visible=false;}
+    if(weaponsHidden){orbFloat.visible=false;}
   }
 
   var accGroups={};
@@ -359,7 +348,7 @@ function buildHero(){
   var vrmModel=null,vrmRetarget=null,vrmForId=null,vrmToken=0;
   var vrmBuiltCache={};
   function persistentRoots(){
-    var roots=[weaponR,weaponL,orbFloat,scabbard,glider];
+    var roots=[weaponR,weaponL,orbFloat,glider];
     Object.keys(accGroups).forEach(function(k){roots.push(accGroups[k]);});
     return roots;
   }
@@ -470,18 +459,6 @@ function buildHero(){
     obj.quaternion.copy(parentQ.invert().multiply(desiredQ));
   }
 
-  /* 刀鞘貼左髖：鞘口朝前上、鞘身往後下斜，不浮在背後/腿邊
-     （2026-12-24 側面截圖）。世界朝向以 group 朝向為基準，
-     不受 proxy hips 姿勢影響。 */
-  function orientScabbard(){
-    if(!scabbard.parent)return;
-    var gq=group.getWorldQuaternion(new THREE.Quaternion());
-    var desired=gq.multiply(new THREE.Quaternion().setFromEuler(
-      new THREE.Euler(1.18,0,0.28)));
-    scabbard.parent.updateWorldMatrix(true,false);
-    var pq=scabbard.parent.getWorldQuaternion(new THREE.Quaternion());
-    scabbard.quaternion.copy(pq.invert().multiply(desired));
-  }
   var hero={group:group,baseScale:1.05,
     weaponR:weaponR,weaponL:weaponL,orbFloat:orbFloat,orbSpin:orbSpin,
     bowArrow:bowArrow,weaponGlowMats:weaponGlowMats,
@@ -513,7 +490,7 @@ function buildHero(){
       if(rig&&currentId===def.id)return;
       detachVrm();vrmToken++;
       /* 摘下持久部件，重建人體 rig 後重新掛上 */
-      [weaponR,weaponL,orbFloat,scabbard,glider].forEach(function(o){
+      [weaponR,weaponL,orbFloat,glider].forEach(function(o){
         if(o.parent)o.parent.remove(o);});
       Object.keys(accGroups).forEach(function(k){
         var o=accGroups[k];if(o.parent)o.parent.remove(o);});
@@ -521,7 +498,7 @@ function buildHero(){
       rig=buildHumanoid(def);currentId=def.id;
       group.add(rig.group);
       rig.foreR.add(weaponR);rig.foreL.add(weaponL);
-      rig.torso.add(orbFloat);rig.hips.add(scabbard);
+      rig.torso.add(orbFloat);
       rig.torso.add(glider);
       accGroups.acc_bow.position.set(-0.20,0.42,0.08);
       rig.head.add(accGroups.acc_bow);
@@ -559,8 +536,6 @@ function buildHero(){
       /* 偏移以 VRM 骨骼實測為準：head 骨 y≈1.41、頭頂≈1.64，
          chest y≈1.25；舊值沿用 proxy 樞紐座標會浮在頭頂上方 */
       syncAttachment(orbFloat,b.chest,new THREE.Vector3(0.42,-0.15,0.12));
-      syncAttachment(scabbard,b.hips,new THREE.Vector3(-0.17,0.02,0.02));
-      orientScabbard();
       syncAttachment(glider,b.chest,new THREE.Vector3(0,0.10,-0.20));
       syncAttachment(accGroups.acc_bow,b.head,new THREE.Vector3(-0.16,0.16,0.04));
       syncAttachment(accGroups.acc_feather,b.head,new THREE.Vector3(0.18,0.18,0));

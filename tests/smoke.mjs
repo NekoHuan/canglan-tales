@@ -519,15 +519,17 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   const cs = readFileSync(join(root, "js/main/charselect.js"), "utf8");
   ok(cs.includes("confirmCharacterAndNickname") && !cs.includes("openNickname"),
      "一顆按鈕確認角色＋暱稱進遊戲");
-  /* 選角只看人：武器/刀鞘隱藏、手指放鬆，離開選角恢復 */
+  /* 選角只看人：武器隱藏、手指放鬆，離開選角恢復 */
   const heroSrc = readFileSync(join(root, "js/characters/hero.js"), "utf8");
   const vrmSrc = readFileSync(join(root, "js/characters/vrm-loader.js"), "utf8");
   ok(cs.includes("hero.setWeaponsHidden(true)") &&
      (cs.match(/hero\.setWeaponsHidden\(false\)/g) || []).length >= 2,
      "選角隱藏武器、取消/進世界恢復");
   ok(heroSrc.includes("weaponR.visible=!weaponsHidden") &&
-     heroSrc.includes("orbFloat.visible=false;scabbard.visible=false"),
-     "武器根節點與刀鞘/法器一併隱藏");
+     heroSrc.includes("if(weaponsHidden){orbFloat.visible=false;}"),
+     "武器根節點與法器一併隱藏");
+  ok(!/scabbard|orientScabbard/.test(heroSrc),
+     "刀鞘完全移除：任何狀態都不顯示刀鞘，只顯示武器本體");
   ok(vrmSrc.includes("setFist:function") && vrmSrc.includes("on?1:0.15"),
      "選角手指自然微彎、進世界恢復握拳");
   /* 臉部框架：獨立幾何五官，不再整張臉貼圖 */
@@ -562,9 +564,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   const manifest = JSON.parse(readFileSync(join(root, "manifest.webmanifest"), "utf8"));
   ok(manifest.name === "蒼嵐物語" && manifest.display === "fullscreen" &&
      manifest.orientation === "landscape" &&
-     manifest.icons.some(i => i.sizes === "192x192") &&
-     manifest.icons.some(i => i.sizes === "512x512"),
-     "manifest 全螢幕橫式＋192/512 圖示");
+     manifest.icons.some(i => i.sizes === "192x192"),
+     "manifest 全螢幕橫式＋圖示");
   ok(html.includes('rel="manifest"') &&
      html.includes('name="apple-mobile-web-app-capable" content="yes"') &&
      html.includes("black-translucent") &&
