@@ -2255,7 +2255,7 @@ body.forced-land #startBtn{font-size:18px;padding:14px 40px 17px calc(40px + .38
    大招最大（外圈能量環）＞攻擊＞戰技＞跳躍/衝刺；戰技/大招圖示依武器元素色。 */
 #actions{width:236px;height:216px}
 .abtn{background:rgba(232,236,238,.30);border:1.5px solid rgba(255,255,255,.78);
-  box-shadow:inset 0 0 0 3px rgba(255,255,255,.16),0 2px 10px rgba(0,0,0,.28);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.16),0 2px 10px rgba(0,0,0,.28)}
 .abtn svg{width:46%;height:46%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 .abtn .actKey{display:none}
 @media(hover:hover) and (pointer:fine){
@@ -2282,3 +2282,30 @@ body.forced-land #startBtn{font-size:18px;padding:14px 40px 17px calc(40px + .38
   #btnSkill{right:80px;bottom:104px;width:58px;height:58px}
   #btnJump{right:12px;bottom:98px;width:48px;height:48px}
   #btnDash{right:150px;bottom:80px;width:44px;height:44px}}
+
+/* 右上功能 icon（原神式）：無底圓，純白線條圖示＋drop-shadow，hover 微亮放大。
+   觸控區維持 42px（矮高度 38px，見上方媒體查詢）。 */
+#topRight .chip,#topRight .chip.plate,
+#btnMap,#btnShop,#btnForge,#btnBag,#btnGrow,#btnSettings,#btnBoard{
+  background:none;border:0;box-shadow:none;color:#fff;border-radius:0;
+  transition:transform .15s ease,filter .15s ease}
+#topRight .chip svg{width:24px;height:24px;stroke:#fff;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.65)) drop-shadow(0 0 6px rgba(0,0,0,.35))}
+@media(hover:hover){#topRight .chip:hover{filter:brightness(1.25);transform:scale(1.12)}}
+#topRight .chip:active{transform:scale(.94)}
+@media(max-height:450px){#topRight .chip svg{width:22px;height:22px}}
+/* 右下技能鈕統一（原神式）：五顆全半透明白灰底＋細白環＋白色圖示，
+   無彩色底、無彩色光暈；元素色只極淡出現在大招能量環（--elemColor 帶 alpha）。
+   ID 選擇器逐一覆寫舊實色底與 elem-* 塗底。 */
+#btnAtk,#btnSkill,#btnUlt,#btnJump,#btnDash,
+#btnAtk[class*="elem-"],#btnSkill[class*="elem-"],#btnUlt[class*="elem-"]{
+  background:rgba(232,236,238,.30);
+  border:1.5px solid rgba(255,255,255,.78);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.16),0 2px 10px rgba(0,0,0,.28)}
+#actions .abtn svg{stroke:#fff;fill:#fff;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+#btnSkill.ready,#btnUlt.ready{
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.28),
+    0 0 16px 3px rgba(255,255,255,.5)}
+#btnUlt.ready{box-shadow:inset 0 0 0 3px rgba(255,255,255,.32),
+  0 0 20px 5px rgba(255,255,255,.55)}

@@ -374,9 +374,12 @@ function updatePortals(dt){
   (window.__portals||[]).forEach(function(p){
     p.ring.rotation.z+=dt*1.6;
     var pulse=0.5+Math.sin(G.time*2.8+p.x)*0.5;
-    p.disc.material.opacity=0.22+pulse*0.18;
-    p.pillar.material.opacity=0.09+pulse*0.09;
-    p.gring.material.opacity=0.6+pulse*0.35;
+    p.disc.material.uniforms.uOpacity.value=0.34+pulse*0.2;
+    p.disc.material.uniforms.uTime.value=G.time;
+    p.pillar.material.uniforms.uOpacity.value=0.24+pulse*0.16;
+    p.pillar.material.uniforms.uTime.value=G.time;
+    if(p.motes)p.motes.material.uniforms.uTime.value=G.time;
+    p.gring.material.uniforms.uOpacity.value=0.55+pulse*0.35;
     p.crys.forEach(function(cry,i){
       cry.rotation.y+=dt*2.2;
       cry.position.y=5.05+Math.sin(G.time*2.4+i*2.1+p.x)*0.12;

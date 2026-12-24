@@ -198,10 +198,12 @@ function updateAmbient(dt){
   /* 神像光圈呼吸脈動＋上升光粒（回復邏輯在 updateStatue） */
   if(window.__statueFx){
     var sf=window.__statueFx,pulse=0.5+Math.sin(G.time*2.6)*0.5;
-    sf.ring.material.opacity=0.65+pulse*0.35;
-    sf.ring2.material.opacity=0.45+pulse*0.4;
-    sf.disc.material.opacity=0.11+pulse*0.09;
-    sf.pillar.material.opacity=0.09+pulse*0.09;
+    sf.ring.material.uniforms.uOpacity.value=0.6+pulse*0.35;
+    sf.ring2.material.uniforms.uOpacity.value=0.42+pulse*0.38;
+    sf.disc.material.uniforms.uOpacity.value=0.13+pulse*0.1;
+    sf.pillar.material.uniforms.uOpacity.value=0.26+pulse*0.16;
+    sf.pillar.material.uniforms.uTime.value=G.time;
+    if(sf.motes)sf.motes.material.uniforms.uTime.value=G.time;
     var rs=1+Math.sin(G.time*2.6)*0.035;
     sf.ring.scale.set(rs,rs,1);
     if(Math.random()<dt*9)

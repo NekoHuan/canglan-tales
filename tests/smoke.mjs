@@ -725,5 +725,26 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8").includes("relQuatT"),
      "角色：步頻對齊步幅不滑步、retarget 軀幹頸部分攤＋零配置暫存");
 
+  ok(cssSrc.includes("右上功能 icon（原神式）：無底圓")&&
+     cssSrc.includes("#topRight .chip svg{width:24px")&&
+     cssSrc.includes("drop-shadow(0 1px 3px rgba(0,0,0,.65))"),
+     "右上 icon 無黑底圓、純白圖示＋drop-shadow、觸控區 42px");
+  const uiCore=readFileSync(join(root,"js/ui/core.js"),"utf8");
+  ok(cssSrc.includes("五顆全半透明白灰底")&&
+     cssSrc.includes('#btnAtk,#btnSkill,#btnUlt,#btnJump,#btnDash,')&&
+     cssSrc.includes("#actions .abtn svg{stroke:#fff;fill:#fff;")&&
+     uiCore.includes('setAttribute("fill","#fff")')&&
+     uiCore.includes('ue.css+"8c"')&&
+     !uiCore.includes('"--skillGlow",se.css')&&
+     !uiCore.includes("se.css+\"b3\"")&&!uiCore.includes("ue.css+\"cc\""),
+     "技能鈕統一白灰底白圖示、無彩色底/光暈、元素色只淡留大招能量環");
+  const decorSrc=readFileSync(join(root,"js/world/decor.js"),"utf8");
+  ok(decorSrc.includes("function softPillarMat")&&decorSrc.includes("fres=pow(abs(dot")&&
+     decorSrc.includes("function softDiscMat")&&decorSrc.includes("function pillarMotes")&&
+     !decorSrc.includes("RingGeometry(4.85,5.2")&&!decorSrc.includes("RingGeometry(2.5,2.85")&&
+     readFileSync(join(root,"js/main/loop.js"),"utf8").includes("sf.pillar.material.uniforms.uTime")&&
+     readFileSync(join(root,"js/ui/map.js"),"utf8").includes("p.pillar.material.uniforms.uTime"),
+     "神像/傳送門光柱 fresnel 羽化＋地面徑向羽化＋上升光粒、無硬邊光圈");
+
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

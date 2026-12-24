@@ -278,14 +278,14 @@ function updateSkillButtons(){
   var cfg=ELEM[weaponElem()],se=ELEM[cfg.skillElem],ue=ELEM[cfg.ultElem];
   var bs=$("btnSkill"),bu=$("btnUlt");
   bs.style.removeProperty("background");bu.style.removeProperty("background");
-  bs.style.setProperty("--elemColor",se.css);
-  bu.style.setProperty("--elemColor",ue.css);
-  bs.style.setProperty("--skillGlow",se.css+"b3");
-  bu.style.setProperty("--ultGlow",ue.css+"cc");
-  $("skillIcon").innerHTML=ELEM_ICON[cfg.skillElem].split('stroke="#fff"').join('stroke="'+se.css+'"');
-  $("skillIcon").setAttribute("fill",se.css);
-  $("ultIcon").innerHTML=ELEM_ICON[cfg.ultElem].split('stroke="#fff"').join('stroke="'+ue.css+'"');
-  $("ultIcon").setAttribute("fill",ue.css);
+  /* 技能鈕統一半透明白灰底＋白色圖示（原神式）；元素色只極淡留在大招能量環 */
+  bu.style.setProperty("--elemColor",ue.css+"8c");
+  bs.style.setProperty("--skillGlow","rgba(255,255,255,.55)");
+  bu.style.setProperty("--ultGlow","rgba(255,255,255,.6)");
+  $("skillIcon").innerHTML=ELEM_ICON[cfg.skillElem];
+  $("skillIcon").setAttribute("fill","#fff");
+  $("ultIcon").innerHTML=ELEM_ICON[cfg.ultElem];
+  $("ultIcon").setAttribute("fill","#fff");
   bs.setAttribute("aria-label","戰技");
   bu.setAttribute("aria-label","大招");
 }

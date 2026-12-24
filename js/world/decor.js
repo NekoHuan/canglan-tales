@@ -19,6 +19,89 @@ function cyl(rt,rb,h,color,x,y,z,seg){
   m.position.set(x||0,y||0,z||0);m.castShadow=true;return m;
 }
 
+/* ================= 世界光柱/光幕羽化（原神式溶散，無硬邊分界） =================
+   光柱：alpha 依視角 fresnel（正對鏡頭最亮、輪廓邊緣→0）＋上下漸層溶散
+   ＋緩慢上流的明暗帶；地面光圈/光盤：徑向羽化；門內光幕：徑向羽化＋旋流。
+   全部 additive、depthWrite:false；uOpacity/uTime 由主迴圈脈動更新。 */
+function softPillarMat(color,opacity){
+  return new THREE.ShaderMaterial({
+    uniforms:{uColor:{value:new THREE.Color(color)},uOpacity:{value:opacity},uTime:{value:0}},
+    vertexShader:"varying vec2 vUv;varying vec3 vN;varying vec3 vV;"+
+      "void main(){vUv=uv;vec4 wp=modelMatrix*vec4(position,1.0);"+
+      "vN=normalize(mat3(modelMatrix)*normal);vV=normalize(cameraPosition-wp.xyz);"+
+      "gl_Position=projectionMatrix*viewMatrix*wp;}",
+    fragmentShader:"uniform vec3 uColor;uniform float uOpacity;uniform float uTime;"+
+      "varying vec2 vUv;varying vec3 vN;varying vec3 vV;"+
+      "void main(){"+
+      " float fres=pow(abs(dot(normalize(vN),normalize(vV))),1.7);"+
+      " float vert=smoothstep(0.0,0.30,vUv.y)*(1.0-smoothstep(0.45,1.0,vUv.y));"+
+      " float flow=0.78+0.34*sin((vUv.y*7.0-uTime*0.55+vUv.x*6.2831)*2.0)"+
+      "              *sin(vUv.x*12.566+uTime*0.35);"+
+      " vec3 col=mix(uColor,vec3(1.0),fres*0.45);"+
+      " gl_FragColor=vec4(col,fres*vert*flow*uOpacity);}",
+    transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    blending:THREE.AdditiveBlending});
+}
+/* mode:0=光盤(中心亮→邊緣溶散) 1=光圈(環帶兩側羽化) 2=門內光幕(徑向+旋流) */
+function softDiscMat(color,opacity,mode){
+  return new THREE.ShaderMaterial({
+    uniforms:{uColor:{value:new THREE.Color(color)},uOpacity:{value:opacity},
+      uTime:{value:0},uMode:{value:mode||0}},
+    vertexShader:"varying vec2 vUv;void main(){vUv=uv;"+
+      "gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+    fragmentShader:"uniform vec3 uColor;uniform float uOpacity;uniform float uTime;"+
+      "uniform float uMode;varying vec2 vUv;"+
+      "void main(){vec2 c=vUv-0.5;float r=length(c)*2.0;float a;"+
+      " if(uMode<0.5){a=1.0-smoothstep(0.35,1.0,r);}"+
+      " else if(uMode<1.5){a=smoothstep(0.72,0.92,r)*(1.0-smoothstep(0.94,1.0,r));}"+
+      " else{float ang=atan(c.y,c.x);"+
+      "  float swirl=0.75+0.45*sin(ang*3.0+r*7.0-uTime*1.6);"+
+      "  a=(1.0-smoothstep(0.45,1.0,r))*swirl;}"+
+      " vec3 col=mix(uColor,vec3(1.0),a*0.35);"+
+      " gl_FragColor=vec4(col,a*uOpacity);}",
+    transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    blending:THREE.AdditiveBlending});
+}
+var _softDotTex=null;
+function softDotTex(){
+  if(_softDotTex)return _softDotTex;
+  var c=document.createElement("canvas");c.width=c.height=64;
+  var g=c.getContext("2d"),gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(0.4,"rgba(255,255,255,.55)");
+  gr.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=gr;g.fillRect(0,0,64,64);
+  _softDotTex=new THREE.CanvasTexture(c);return _softDotTex;
+}
+/* 光柱內上升光粒：shader 以 uTime 循環上升，零 CPU 更新（只餵 uTime） */
+function pillarMotes(color,radius,height,count){
+  count=count||42;
+  var pos=new Float32Array(count*3),seed=new Float32Array(count);
+  for(var i=0;i<count;i++){
+    var a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*radius;
+    pos[i*3]=Math.cos(a)*d;pos[i*3+1]=Math.random()*height;pos[i*3+2]=Math.sin(a)*d;
+    seed[i]=0.5+Math.random();
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  geo.setAttribute("aSeed",new THREE.BufferAttribute(seed,1));
+  var mat=new THREE.ShaderMaterial({
+    uniforms:{uColor:{value:new THREE.Color(color)},uTime:{value:0},
+      uHeight:{value:height},uTex:{value:softDotTex()}},
+    vertexShader:"attribute float aSeed;uniform float uTime;uniform float uHeight;"+
+      "varying float vFade;"+
+      "void main(){vec3 p=position;float t=fract(p.y/uHeight+uTime*0.045*aSeed);"+
+      " p.y=t*uHeight;vFade=sin(t*3.14159);"+
+      " vec4 mv=modelViewMatrix*vec4(p,1.0);"+
+      " gl_PointSize=(140.0*aSeed)/max(1.0,-mv.z);gl_Position=projectionMatrix*mv;}",
+    fragmentShader:"uniform vec3 uColor;uniform sampler2D uTex;varying float vFade;"+
+      "void main(){vec4 tx=texture2D(uTex,gl_PointCoord);"+
+      " gl_FragColor=vec4(mix(uColor,vec3(1.0),0.5),tx.a*vFade*0.75);}",
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+  var pts=new THREE.Points(geo,mat);
+  pts.frustumCulled=false;pts.renderOrder=10;
+  return pts;
+}
+
 /* ================= 場景裝飾（InstancedMesh 批量繪製） =================
    地圖變大後裝飾數量翻倍，全部改用 InstancedMesh：樹幹／樹冠／岩石／
    草花／水晶各一個 draw call，手機也跑得動。每區植被不同：
@@ -279,23 +362,22 @@ function scatterIn(zone,maxD){
     sp.visible=false;   /* 開場畫面不露場景標籤，開始冒險後才顯示 */
     scene.add(sp);
     var gy=groundH(0,-9);
-    var disc=new THREE.Mesh(new THREE.CircleGeometry(5.2,44),
-      new THREE.MeshBasicMaterial({color:0x2dd4bf,transparent:true,opacity:0.16,depthWrite:false,blending:THREE.AdditiveBlending}));
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(5.2,48),softDiscMat(0x2dd4bf,0.20,0));
     disc.rotation.x=-Math.PI/2;disc.position.set(0,gy+0.14,-9);disc.renderOrder=7;
     scene.add(disc);
-    var ring=new THREE.Mesh(new THREE.RingGeometry(4.85,5.2,48),
-      new THREE.MeshBasicMaterial({color:0x5eead4,transparent:true,opacity:0.9,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    var ring=new THREE.Mesh(new THREE.CircleGeometry(5.2,56),softDiscMat(0x5eead4,0.85,1));
     ring.rotation.x=-Math.PI/2;ring.position.set(0,gy+0.16,-9);ring.renderOrder=8;
     scene.add(ring);
-    var ring2=new THREE.Mesh(new THREE.RingGeometry(2.5,2.72,40),
-      new THREE.MeshBasicMaterial({color:0xecfdf5,transparent:true,opacity:0.75,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    var ring2=new THREE.Mesh(new THREE.CircleGeometry(2.72,48),softDiscMat(0xecfdf5,0.7,1));
     ring2.rotation.x=-Math.PI/2;ring2.position.set(0,gy+0.16,-9);ring2.renderOrder=8;
     scene.add(ring2);
-    var pillar=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.7,11,18,1,true),
-      new THREE.MeshBasicMaterial({color:0x99f6e4,transparent:true,opacity:0.14,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    var pillar=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.7,11,36,1,true),
+      softPillarMat(0x99f6e4,0.34));
     pillar.position.set(0,gy+5.5,-9);pillar.renderOrder=9;
     scene.add(pillar);
-    window.__statueFx={disc:disc,ring:ring,ring2:ring2,pillar:pillar,sign:sp};
+    var motes=pillarMotes(0x5eead4,1.5,10.5,46);
+    motes.position.set(0,gy+0.2,-9);scene.add(motes);
+    window.__statueFx={disc:disc,ring:ring,ring2:ring2,pillar:pillar,motes:motes,sign:sp};
   })();
   /* ---- 傳送門（每區一座）：石柱門框＋發光圓環＋光柱（不掛名稱牌，
      靠近時畫面下方有小字提示，見 updatePortals） ---- */
@@ -318,18 +400,18 @@ function scatterIn(zone,maxD){
     var ring=new THREE.Mesh(new THREE.TorusGeometry(1.55,0.13,12,40),
       new THREE.MeshStandardMaterial({color:pt.color,emissive:pt.color,emissiveIntensity:1.1,roughness:0.3}));
     ring.position.set(0,2.45,0);gate.add(ring);
-    var disc=new THREE.Mesh(new THREE.CircleGeometry(1.45,36),
-      new THREE.MeshBasicMaterial({color:pt.color,transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(1.5,44),softDiscMat(pt.color,0.42,2));
     disc.position.set(0,2.45,0);disc.renderOrder=8;gate.add(disc);
-    var pillar=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.1,13,18,1,true),
-      new THREE.MeshBasicMaterial({color:pt.color,transparent:true,opacity:0.13,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    var pillar=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.1,13,36,1,true),
+      softPillarMat(pt.color,0.32));
     pillar.position.set(0,6.5,0);pillar.renderOrder=9;gate.add(pillar);
-    var gring=new THREE.Mesh(new THREE.RingGeometry(2.5,2.85,44),
-      new THREE.MeshBasicMaterial({color:pt.color,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    var motes=pillarMotes(pt.color,1.8,12.5,46);
+    motes.position.set(0,0.2,0);gate.add(motes);
+    var gring=new THREE.Mesh(new THREE.CircleGeometry(2.85,52),softDiscMat(pt.color,0.8,1));
     gring.rotation.x=-Math.PI/2;gring.position.set(0,0.16,0);gring.renderOrder=8;gate.add(gring);
     scene.add(gate);
     window.__portals.push({zoneId:pt.zoneId,x:pt.x,z:pt.z,gy:gy,color:pt.color,
-      ring:ring,disc:disc,pillar:pillar,gring:gring,crys:gate.userData.crys});
+      ring:ring,disc:disc,pillar:pillar,motes:motes,gring:gring,crys:gate.userData.crys});
   });
   /* 雲（共用材質，顏色跟著區域氛圍走） */
   window.__clouds=[];
