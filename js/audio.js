@@ -50,7 +50,7 @@ function audio(){
     startAmbience();
     startMusicScheduler();
   }
-  if(AC.state==="suspended")AC.resume();
+  if(AC.state==="suspended"){var rp=AC.resume();if(rp&&rp.catch)rp.catch(function(){});}
   return AC;
 }
 function applyAudioGains(){

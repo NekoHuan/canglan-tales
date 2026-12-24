@@ -6,11 +6,24 @@
    不要常駐擋畫面（曾因 openBoard 載入順序錯誤整條紅字擋住 HUD） */
 var __errTimer=null;
 window.addEventListener("error",function(e){
+  var msg=e.message||(e.error&&e.error.message)||"";
+  /* 「Script error.」是 WebKit 對跨來源/注入腳本錯誤的遮罩訊息，
+     無 filename/lineno、玩家無從處理（iPhone Safari 分享時實測跳出），
+     只記 console 不顯示紅條；同源真正錯誤有訊息與位置，照常顯示 */
+  if(!msg||/^Script error\.?$/.test(msg)){
+    if(window.console)console.warn("[masked script error]",msg,e.filename||"",e.lineno||0);
+    return;
+  }
   var d=document.getElementById("err");if(!d)return;
   d.style.display="block";
-  d.textContent="發生錯誤："+(e.message||e.error)+"（點此關閉）";
+  d.textContent="發生錯誤："+msg+"（點此關閉）";
   if(__errTimer)clearTimeout(__errTimer);
   __errTimer=setTimeout(function(){d.style.display="none";},6000);
+});
+/* 未處理 promise rejection（iOS 上 audio resume 等）只記 console，
+   不跳紅條嚇玩家；各呼叫處仍應自行 catch */
+window.addEventListener("unhandledrejection",function(e){
+  if(window.console)console.warn("[unhandledrejection]",e.reason);
 });
 document.addEventListener("DOMContentLoaded",function(){
   var d=document.getElementById("err");

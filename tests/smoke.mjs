@@ -599,6 +599,13 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   const animSrc = readFileSync(join(root, "js/player/animate.js"), "utf8");
   ok(animSrc.includes("_stowBlend") && animSrc.includes("idleArmW"),
      "收納時待機手臂自然垂放、不套握持姿勢");
+  /* 錯誤條：無資訊的遮罩「Script error.」只記 console 不顯示給玩家 */
+  ok(core.includes("Script error") && core.includes("masked script error") &&
+     core.includes("unhandledrejection"),
+     "Script error 遮罩訊息不跳紅條、unhandledrejection 只記 console");
+  const audioSrc = readFileSync(join(root, "js/audio.js"), "utf8");
+  ok(audioSrc.includes("rp.catch"),
+     "AudioContext resume rejection 已 catch（iOS）");
 }
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
