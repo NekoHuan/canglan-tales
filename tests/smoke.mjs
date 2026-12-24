@@ -419,6 +419,22 @@ ok(html.indexOf("js/characters/vrm-loader.js") >= 0 &&
   const binds = vrmSrc.match(/\.bind\(skeleton[^)]*\)/g) || [];
   ok(binds.length >= 2 && binds.every(b => b.includes("new THREE.Matrix4()")),
      `SkinnedMesh bind 皆傳 bindMatrix 不覆蓋 IBM（${binds.join(" / ")}）`);
+  /* retarget 參考姿勢須 canonical 擷取，否則載入時機決定姿勢，
+     選角垂放變平舉/舉過頭（2026-12-24 實機回報） */
+  ok(vrmSrc.includes("setRest(proxy.armR,0,0,0.13)"),
+     "retarget 以 canonical rest 擷取 proxy 參考姿勢");
+  ok(vrmSrc.includes("ThumbProximal") && vrmSrc.includes("0.95"),
+     "手指握拳捲曲包住握把");
+  const heroSrc = readFileSync(join(root, "js/characters/hero.js"), "utf8");
+  ok(heroSrc.includes("function syncWeapon") &&
+     heroSrc.includes("MiddleProximal"),
+     "武器握把對齊掌心並同步 hand 座標系旋轉");
+  const daggerScale = /daggers:\{scale:([\d.]+)/.exec(heroSrc);
+  ok(daggerScale && parseFloat(daggerScale[1]) <= 0.5,
+     `雙短劍 VRM 縮放 <=0.5（全長約 0.5m，現 ${daggerScale && daggerScale[1]}）`);
+  const loopSrc = readFileSync(join(root, "js/main/loop.js"), "utf8");
+  ok(!loopSrc.includes("hero.legR.rotation.x=-0.2"),
+     "選角/主畫面待機不抬腳，自然站立");
 }
 ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
    "選角不顯示屬性/親和/被動欄位");

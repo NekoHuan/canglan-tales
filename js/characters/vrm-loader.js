@@ -236,6 +236,24 @@ function createVrmRetarget(model,proxy,heroGroup){
   if(b.rightUpperArm)b.rightUpperArm.rotation.z-=1.12;
   if(b.leftLowerArm)b.leftLowerArm.rotation.z+=0.10;
   if(b.rightLowerArm)b.rightLowerArm.rotation.z-=0.10;
+  /* 手指握拳包住握把：指骨局部 Y 軸捲曲（左手 +、右手 -，
+     node 量測四位一致：指尖向掌心靠近）。拇指輕捲。 */
+  [["left",1],["right",-1]].forEach(function(sd){
+    ["Index","Middle","Ring","Little"].forEach(function(f){
+      [[f+"Proximal",0.95],[f+"Intermediate",1.05],[f+"Distal",0.70]]
+      .forEach(function(seg){
+        var bone=b[sd[0]+seg[0]];
+        if(bone)bone.quaternion.multiply(new THREE.Quaternion()
+          .setFromEuler(new THREE.Euler(0,sd[1]*seg[1],0)));
+      });
+    });
+    [["ThumbProximal",0.45],["ThumbIntermediate",0.55],
+     ["ThumbDistal",0.35]].forEach(function(seg){
+      var bone=b[sd[0]+seg[0]];
+      if(bone)bone.quaternion.multiply(new THREE.Quaternion()
+        .setFromEuler(new THREE.Euler(0,sd[1]*seg[1],0)));
+    });
+  });
   model.group.updateMatrixWorld(true);
   var invGroup=new THREE.Quaternion();
   function relQuat(obj){
@@ -244,11 +262,33 @@ function createVrmRetarget(model,proxy,heroGroup){
     return invGroup.clone().multiply(q);
   }
   heroGroup.getWorldQuaternion(invGroup);invGroup.invert();
+  /* 參考姿勢必須 canonical：模型載入完成的時刻 proxy 可能在
+     選角/待機/戰鬥任意姿勢，直接擷取會讓 delta 帶入當下角度，
+     垂放變平舉甚至舉過頭。暫時把 proxy 樞紐設回 humanoid
+     預設 rest（雙臂垂放、雙腿直立）擷取後還原。 */
+  var saved=[];
+  function setRest(obj,rx,ry,rz){
+    if(!obj)return;
+    saved.push([obj,obj.rotation.x,obj.rotation.y,obj.rotation.z]);
+    obj.rotation.set(rx,ry,rz);
+  }
+  var savedHipsY=proxy.hips?proxy.hips.position.y:null;
+  if(proxy.hips)proxy.hips.position.y=0.98;
+  setRest(proxy.hips,0,0,0);setRest(proxy.torso,0,0,0);
+  setRest(proxy.head,0,0,0);
+  setRest(proxy.armR,0,0,0.13);setRest(proxy.armL,0,0,-0.13);
+  setRest(proxy.foreR,0,0,0);setRest(proxy.foreL,0,0,0);
+  setRest(proxy.legR,0,0,0);setRest(proxy.legL,0,0,0);
+  setRest(proxy.shinR,0,0,0);setRest(proxy.shinL,0,0,0);
+  heroGroup.updateMatrixWorld(true);
   var pairs=VRM_BONE_MAP.map(function(pair){
     return {proxy:proxy[pair[0]],bone:b[pair[1]],
       refVrm:b[pair[1]]?relQuat(b[pair[1]]):null,
       refProxy:proxy[pair[0]]?relQuat(proxy[pair[0]]):null};
   }).filter(function(p){return p.proxy&&p.bone;});
+  saved.forEach(function(s){s[0].rotation.set(s[1],s[2],s[3]);});
+  if(proxy.hips&&savedHipsY!=null)proxy.hips.position.y=savedHipsY;
+  heroGroup.updateMatrixWorld(true);
   var restHipsPos=model.restHips?model.restHips.clone():null;
   var blinkT=0;
   return {

@@ -214,8 +214,31 @@ function buildHero(){
     weaponModels.mace=g;weaponGlowMats.mace=maceMat;
   })();
   var curWeaponType="daggers";
+  /* VRM 模式逐把校正：scale 把原始模型（雙短劍全長 1.13m、
+     大劍 2.01m、長槍 2.74m…）縮到合理尺寸（短劍約 0.50m、
+     大劍/錘約 1.05m 不過身高 2/3、長槍約 1.44m、弓高約
+     1.10m）；gripY 是握把中心在武器局部 Y 的位置，同步時
+     對齊掌心。tweak 為額外旋轉（弓弦朝向射手）。 */
+  var WEAPON_VRM={
+    daggers:{scale:0.46,gripY:0},
+    greatsword:{scale:0.55,gripY:0},
+    spear:{scale:0.55,gripY:-0.05},
+    katana:{scale:0.57,gripY:0},
+    orb:{scale:0.73,gripY:0},
+    bow:{scale:0.68,gripY:0,tweak:[0,Math.PI,0]},
+    hammer:{scale:0.59,gripY:-0.02},
+    mace:{scale:0.57,gripY:0}
+  };
+  function applyWeaponScale(){
+    var on=(typeof vrmModel!=="undefined"&&vrmModel);
+    var cfg=WEAPON_VRM[curWeaponType]||{scale:0.6};
+    var s=on?cfg.scale:1;
+    weaponR.scale.setScalar(s);weaponL.scale.setScalar(s);
+    orbFloat.scale.setScalar(on?(WEAPON_VRM.orb.scale):1);
+  }
   function setWeaponType(type){
     curWeaponType=type||"daggers";
+    applyWeaponScale();
     Object.keys(weaponModels).forEach(function(k){
       var m=weaponModels[k];
       if(Array.isArray(m))m.forEach(function(o){o.visible=(k===curWeaponType);});
@@ -330,7 +353,7 @@ function buildHero(){
     if(vrmModel&&vrmModel.group.parent)
       vrmModel.group.parent.remove(vrmModel.group);
     vrmModel=null;vrmRetarget=null;vrmForId=null;
-    weaponR.scale.setScalar(1);weaponL.scale.setScalar(1);
+    applyWeaponScale();
     setProxyVisible(true);
   }
   function attachVrm(def,model){
@@ -340,9 +363,8 @@ function buildHero(){
     /* proxy 樞紐世界旋轉需先以目前姿勢建立參考；retarget 內部
        以 A-pose 與 proxy 目前旋轉為參考，選角/待機姿勢接近中立 */
     vrmRetarget=createVrmRetarget(model,rig,group);
-    /* VRM 身形較纖細，武器依程序角色比例會過大（雙短劍全長
-       約 0.89m），縮至 0.82（短劍約 0.73m）較合理 */
-    weaponR.scale.setScalar(0.82);weaponL.scale.setScalar(0.82);
+    /* 武器逐把縮放至合理尺寸（見 WEAPON_VRM） */
+    applyWeaponScale();
     setProxyVisible(false);
   }
   function tryLoadVrm(def){
@@ -379,6 +401,40 @@ function buildHero(){
     }
     obj.parent.updateWorldMatrix(true,false);
     obj.position.copy(obj.parent.worldToLocal(desired));
+  }
+  /* 武器握持同步：握把中心對齊掌心（手腕->中指根 55%），
+     刃向（武器局部 +Y）沿拇指方向、刃面法線（+Z）沿掌面
+     法線、刃寬（+X）沿手指方向。只同步位置會讓武器浮在
+     手旁且方向與手無關（截圖的詭異握持），故位置＋旋轉
+     一起以 VRM hand 骨骼座標系為準。side 為 VRM 側別：
+     proxy weaponR（+x 側）對 VRM leftHand，weaponL 對 right。 */
+  function syncWeapon(obj,side){
+    if(!obj||!obj.parent||!vrmModel)return;
+    var b=vrmModel.bones;
+    var hand=b[side+"Hand"],mid=b[side+"MiddleProximal"],
+        thumb=b[side+"ThumbProximal"];
+    if(!hand||!mid||!thumb)return;
+    var wrist=hand.getWorldPosition(new THREE.Vector3());
+    var midP=mid.getWorldPosition(new THREE.Vector3());
+    var palm=wrist.clone().lerp(midP,0.55);
+    var a=midP.clone().sub(wrist).normalize(); /* 手指方向 */
+    var t=thumb.getWorldPosition(new THREE.Vector3()).sub(palm);
+    t.addScaledVector(a,-t.dot(a)).normalize(); /* 拇指方向 */
+    if(t.lengthSq()<0.5)return;
+    var z=new THREE.Vector3().crossVectors(a,t).normalize();
+    var m=new THREE.Matrix4().makeBasis(a,t,z);
+    var desiredQ=new THREE.Quaternion().setFromRotationMatrix(m);
+    var cfg=WEAPON_VRM[curWeaponType]||{scale:0.6,gripY:0};
+    if(cfg.tweak)desiredQ.multiply(new THREE.Quaternion()
+      .setFromEuler(new THREE.Euler(cfg.tweak[0],cfg.tweak[1],cfg.tweak[2])));
+    var gs=group.getWorldScale(new THREE.Vector3()).x||1;
+    var bladeDir=new THREE.Vector3(0,1,0).applyQuaternion(desiredQ);
+    var origin=palm.addScaledVector(bladeDir,
+      -(cfg.gripY||0)*obj.scale.x*gs);
+    obj.parent.updateWorldMatrix(true,false);
+    obj.position.copy(obj.parent.worldToLocal(origin));
+    var parentQ=obj.parent.getWorldQuaternion(new THREE.Quaternion());
+    obj.quaternion.copy(parentQ.invert().multiply(desiredQ));
   }
 
   var hero={group:group,baseScale:1.05,
@@ -445,9 +501,10 @@ function buildHero(){
     updateVrm:function(dt){
       if(!vrmModel||!vrmRetarget)return;
       vrmRetarget.update(dt,null);
+      group.updateMatrixWorld(true);
       var b=vrmModel.bones;
-      syncAttachment(weaponR,b.leftHand,null);
-      syncAttachment(weaponL,b.rightHand,null);
+      syncWeapon(weaponR,"left");
+      syncWeapon(weaponL,"right");
       /* 偏移以 VRM 骨骼實測為準：head 骨 y≈1.41、頭頂≈1.64，
          chest y≈1.25；舊值沿用 proxy 樞紐座標會浮在頭頂上方 */
       syncAttachment(orbFloat,b.chest,new THREE.Vector3(0.42,-0.15,0.12));
