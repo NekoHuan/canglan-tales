@@ -29,7 +29,14 @@ js/characters.js    角色層：主角/武器/怪物模型建構
 js/audio.js         音效層：WebAudio 合成 SFX
 js/fx.js            特效層：shader 柔邊、時間軸編排、粒子/拖尾/法陣/地面殘留/元素附著（FX API）
 js/state.js         狀態層：全域狀態 G（所有權在此）、拾取物、HUD
-js/ui.js            介面層：商店/背包/養成/設定/地圖/回饋/滑鼠鎖定（UI_API）
+js/ui/              介面模組（依序載入，共享全域；對外 UI_API 在 hud.js）
+  core.js           克制/背包資料/養成數值/狀態效果
+  shop.js           裝備商店（列表靜態縮圖＋詳情漂浮預覽）
+  bag.js            背包（裝備/藥水/材料，與商店養成不連動）
+  grow.js           武器養成（列表＋3D 預覽＋數據列）
+  settings.js       設定說明（克制表等）＋意見回饋浮層
+  map.js            全屏地圖/傳送、滑鼠鎖定、snackbar
+  hud.js            面板開關、訊息、購買/換裝操作、UI_API
 js/enemies.js       敵人層：生成、傷害結算、玩家受擊（經 Bus 發事件）
 js/combat.js        戰鬥層：普攻/蓄力/戰技/大招邏輯（COMBAT API；特效只呼叫 FX 入口）
 js/input.js         輸入層：鍵鼠/觸控/搖桿
@@ -47,7 +54,7 @@ assets/key-visual.webp  開始畫面主視覺（CSS 內嵌 data URI 版同步存
 - 改武器數值/連段/裝備：`js/data.js`（ITEMS/ELEM/COMBOS/WEAPON_GROW）
 - 改怪物血量/區域：`js/data.js`（MONSTER_TYPES/ZONES/ZONE_POOLS）
 - 改難度/畫質/手感：`js/config.js`
-- 改招式邏輯：`js/combat.js`；改介面：`js/ui.js`＋`css/style.css`
+- 改招式邏輯：`js/combat.js`；改介面：`js/ui/` 對應模組＋`css/style.css`（設計系統 --ui-* 在檔尾）
 - 跨系統通知走 `Bus`（事件清單見 `js/bus.js` 檔頭），不要直接摸別系統內部變數
 - 全域狀態 `G` 由 state.js 建立、main.js 存讀；其他系統只讀寫欄位
 

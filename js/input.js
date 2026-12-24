@@ -405,8 +405,6 @@ $("camBar").addEventListener("click",function(e){
   Array.prototype.forEach.call($("camBar").children,function(b){
     var on=b===btn;
     b.classList.toggle("on",on);
-    b.style.background=on?"#14532d":"transparent";
-    b.style.color=on?"#fff":"#6b5518";
   });
   SFX.equip();
 });

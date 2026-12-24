@@ -793,3 +793,363 @@ body.forced-land #map{padding:10px calc(28px + max(72px,env(safe-area-inset-bott
 
 @media (prefers-reduced-motion:reduce){#btnUlt.ready{animation:none}#ultBanner.show{animation-duration:.4s}}
 
+
+/* ================================================================
+   《蒼嵐物語》UI 設計系統 v2（2026-12-24 全面介面更新）
+   語言：深藍＋白＋金（配主角蒼嵐與主視覺），參考原神/魔獸的
+   版面語言原創實作——半透明深色面板、金色細邊、襯線標題、
+   按鈕三態、稀有度/元素色標、鍵位徽章。
+   改色只改下面 --ui-* 變數；本區在檔尾覆蓋舊淺色羊皮紙樣式。
+   響應式：桌機橫式優先；手機橫式不破版（強制橫式旋轉舞台保留，
+   不另做直式版面；回饋/暱稱直式浮層配合鍵盤，僅換色）。
+   ================================================================ */
+:root{
+  --ui-navy-950:#070f26; --ui-navy-900:#0b1736; --ui-navy-800:#10204a;
+  --ui-navy-700:#16295c; --ui-navy-600:#1e3570;
+  --ui-panel:linear-gradient(180deg,rgba(16,32,74,.96),rgba(9,19,48,.96));
+  --ui-panel-soft:rgba(22,41,92,.55);
+  --ui-card:linear-gradient(180deg,rgba(30,53,112,.72),rgba(16,32,74,.72));
+  --ui-card-hover:linear-gradient(180deg,rgba(42,68,138,.85),rgba(22,41,92,.85));
+  --ui-gold:#d9b96a; --ui-gold-bright:#f6d38a; --ui-gold-deep:#a97f2f;
+  --ui-ink:#eef3ff; --ui-ink-dim:#b9cdf5; --ui-ink-faint:#8fa8d8;
+  --ui-line:rgba(217,185,106,.55); --ui-line-soft:rgba(159,216,255,.22);
+  --ui-accent:#38bdf8; --ui-good:#4ade80; --ui-bad:#f87171; --ui-warn:#fbbf24;
+  --ui-radius:16px; --ui-radius-s:11px;
+  --ui-shadow:0 18px 50px rgba(2,8,30,.6);
+  --ui-serif:'Noto Serif TC','Songti TC','PMingLiU',serif;
+  --ui-touch:44px;
+}
+/* ---------- 共用：面板外殼 ---------- */
+#shop,#settings,#grow,#bag,#map{background:radial-gradient(120% 120% at 50% 0%,rgba(16,32,74,.55),rgba(4,10,28,.78))}
+#shopInner,#settingsInner,#growInner,#bagInner,#mapInner{
+  background:var(--ui-panel);border:1.5px solid var(--ui-gold);border-radius:20px;
+  box-shadow:var(--ui-shadow),inset 0 0 0 1px rgba(246,211,138,.18),inset 0 1px 0 rgba(255,255,255,.14);
+  color:var(--ui-ink);max-width:100%;max-height:100%}
+#shopInner,#growInner,#bagInner{width:min(1180px,100%)}
+#settingsInner{width:min(1020px,100%)}
+#mapInner{width:min(1180px,100%)}
+/* 標題列：襯線標題＋金色飾線 */
+#shopHead,#settingsHead,#growHead,#bagHead,#mapHead{
+  border-bottom:1px solid var(--ui-line);
+  background:linear-gradient(180deg,rgba(246,211,138,.10),transparent)}
+#shopHead h2,#settingsHead h2,#growHead h2,#bagHead h2,#mapHead h2{
+  font-family:var(--ui-serif);color:var(--ui-gold-bright);letter-spacing:.14em;
+  text-shadow:0 2px 10px rgba(0,0,0,.5);overflow:hidden;text-overflow:ellipsis}
+#shopHead h2,#bagHead h2{font-size:clamp(15px,2cqw,19px)}
+#settingsHead h2,#growHead h2,#mapHead h2{font-size:clamp(16px,2.2cqw,21px)}
+#growHead .growSub{color:var(--ui-ink-dim)}
+#mapHead .mapHint{color:var(--ui-ink-dim)}
+/* 貨幣膠囊 */
+#shopHead .cur span,#growHead .cur span,#bagHead .cur span{
+  background:rgba(7,15,38,.72);border:1px solid var(--ui-line);color:var(--ui-ink)}
+#shopHead .cur b,#growHead .cur b,#bagHead .cur b{color:var(--ui-gold-bright)}
+#shopHead .cur .gems,#growHead .cur .gems,#bagHead .cur .gems{background:rgba(76,29,149,.55);border-color:rgba(196,181,253,.6)}
+#shopHead .cur .ore,#growHead .cur .ore,#bagHead .cur .ore{background:rgba(146,64,14,.5);border-color:rgba(251,191,36,.55)}
+/* 關閉鈕：圓形金邊，三態明確 */
+#shopClose,#settingsClose,#growClose,#bagClose,#mapClose,#fbClose{
+  width:var(--ui-touch);height:var(--ui-touch);min-width:var(--ui-touch);
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),transparent 55%),var(--ui-navy-700);
+  border:1.5px solid var(--ui-gold);color:var(--ui-gold-bright);
+  transition:transform .12s,background .15s,box-shadow .15s}
+#shopHead #shopClose,#bagHead #bagClose{width:38px;height:38px;min-width:38px}
+@media(hover:hover){
+  #shopClose:hover,#settingsClose:hover,#growClose:hover,#bagClose:hover,#mapClose:hover,#fbClose:hover{
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.3),transparent 55%),var(--ui-navy-600);
+    box-shadow:0 0 0 3px rgba(246,211,138,.28)}
+}
+/* 裝備總覽列 */
+#shopBar,#bagBar{color:var(--ui-ink-dim)}
+#shopBar b,#bagBar b{color:var(--ui-gold-bright)}
+/* ---------- 共用：分類欄（左） ---------- */
+#shopBody,#bagBody,#growBody,#settingsBody{border-top:0;background:transparent}
+#shopTabs,#bagTabs,#settingsNav{
+  background:linear-gradient(180deg,rgba(7,15,38,.55),rgba(7,15,38,.25));
+  border-right:1px solid var(--ui-line)}
+#shopTabs button,#bagTabs button,#settingsNav>button{
+  background:transparent;border:1.5px solid transparent;color:var(--ui-ink-dim);
+  min-height:var(--ui-touch);transition:background .15s,color .15s,border-color .15s}
+@media(hover:hover){
+  #shopTabs button:hover,#bagTabs button:hover,#settingsNav>button:hover{
+    background:rgba(56,189,248,.14);color:#fff}
+}
+#shopTabs button.on,#bagTabs button.on,#settingsNav>button.on{
+  background:linear-gradient(180deg,rgba(246,211,138,.28),rgba(217,185,106,.16));
+  border-color:var(--ui-gold);color:var(--ui-gold-bright);
+  box-shadow:inset 0 0 0 1px rgba(246,211,138,.25),0 4px 14px rgba(0,0,0,.35)}
+#settingsNav .navHint{color:var(--ui-ink-faint)}
+.oriLabel{color:var(--ui-gold-bright)}
+#diffHint{color:var(--ui-ink-dim)}
+/* 分段選擇器（怪物強度/畫質/視角距離/滑鼠鎖定）統一 */
+#qualityBar,#diffBar,.segBar{flex:none;display:flex;gap:4px;padding:4px;border-radius:14px;
+  background:rgba(7,15,38,.6);border:1.5px solid var(--ui-line)}
+#qualityBar button,#diffBar button,.segBar button{
+  flex:1 1 0;min-width:0;min-height:40px;border:0;background:transparent;color:var(--ui-ink-dim);
+  font-family:inherit;font-size:12.5px;font-weight:800;padding:8px 2px;border-radius:10px;
+  cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:background .15s,color .15s}
+@media(hover:hover){#qualityBar button:hover,#diffBar button:hover,.segBar button:hover{color:#fff;background:rgba(56,189,248,.16)}}
+#qualityBar button.on,#diffBar button.on,.segBar button.on{
+  background:linear-gradient(180deg,#f6c453,#d97706);color:#3a2403;
+  box-shadow:0 3px 10px rgba(217,119,6,.45)}
+#diffBar button.on[data-diff="2"]{background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff}
+#diffBar button.on[data-diff="3"]{background:linear-gradient(180deg,#ea580c,#c2410c);color:#fff}
+#diffBar button.on[data-diff="4"]{background:linear-gradient(180deg,#dc2626,#991b1b);color:#fff}
+#qualityBar button:active,#diffBar button:active,.segBar button:active{transform:scale(.95)}
+/* ---------- 商店/背包：卡片網格（背包格子化＋品質邊框） ---------- */
+#shopList,#bagList{
+  grid-template-columns:repeat(auto-fill,minmax(min(168px,100%),1fr));
+  align-content:start;scrollbar-color:var(--ui-gold-deep) transparent}
+.item{
+  background:var(--ui-card);border:1.5px solid var(--ui-line-soft);border-radius:var(--ui-radius-s);
+  color:var(--ui-ink);box-shadow:0 4px 14px rgba(2,8,30,.35);
+  transition:border-color .15s,box-shadow .15s,transform .12s}
+@media(hover:hover){.item:hover{background:var(--ui-card-hover);border-color:rgba(246,211,138,.75);transform:translateY(-1px)}}
+.item:active{transform:scale(.98)}
+.item.sel{border-color:var(--ui-gold-bright);box-shadow:0 0 0 2px rgba(246,211,138,.55),0 8px 20px rgba(2,8,30,.5)}
+.item.equipped{border-color:rgba(74,222,128,.8);background:linear-gradient(180deg,rgba(21,128,61,.34),rgba(16,32,74,.72))}
+.item .icon{border:1.5px solid rgba(246,211,138,.45);background:rgba(7,15,38,.55)}
+.item .nm{color:#fff}
+.item .stat{color:var(--ui-gold-bright)}
+.item .stat.grow{color:#fcd9a0}
+.item .stat .up{color:var(--ui-good)}.item .stat .down{color:var(--ui-bad)}
+.item .counter{color:var(--ui-ink);background:rgba(7,15,38,.55);border-color:var(--ui-line-soft)}
+.item .counter .up{color:var(--ui-good)}.item .counter .down{color:var(--ui-bad)}
+.item .icon.matIcon{background:radial-gradient(circle at 50% 40%,rgba(246,211,138,.35),rgba(7,15,38,.6) 85%)}
+.tag{border:1px solid rgba(255,255,255,.35)}
+.tag.slotTag{background:rgba(30,53,112,.9);color:var(--ui-ink-dim)}
+/* 已擁有小綠勾（保留，不畫方格） */
+.item .ownTick,#detailFoot .own,#bagDetailFoot .own{color:var(--ui-good)}
+.item .ownTick{margin-left:4px}
+.item .eqMark,.growWeapon .eqMark{background:var(--ui-good);color:#052e16;box-shadow:0 1px 6px rgba(74,222,128,.6)}
+/* ---------- 詳情欄（右） ---------- */
+#shopDetail,#bagDetail{
+  width:clamp(210px,26cqw,300px);border-left:1px solid var(--ui-line);
+  background:linear-gradient(180deg,rgba(7,15,38,.5),rgba(7,15,38,.22))}
+#detailScroll,#bagDetailScroll{scrollbar-color:var(--ui-gold-deep) transparent}
+#detailScroll .dName,#bagDetailScroll .dName{font-family:var(--ui-serif);color:#fff}
+#detailScroll .dStat,#bagDetailScroll .dStat{color:var(--ui-gold-bright)}
+#detailScroll .dStat .up,#bagDetailScroll .dStat .up{color:var(--ui-good)}
+#detailScroll .dStat .down,#bagDetailScroll .dStat .down{color:var(--ui-bad)}
+#detailScroll .dSkill,#bagDetailScroll .dSkill{
+  background:rgba(56,189,248,.12);border:1.5px solid rgba(56,189,248,.45);color:#d8f3ff}
+#detailScroll .dDesc,#bagDetailScroll .dDesc{color:var(--ui-ink-dim)}
+#detailScroll .dDesc b,#bagDetailScroll .dDesc b{color:var(--ui-gold-bright)}
+#detailFoot,#bagDetailFoot{border-top:1px solid var(--ui-line)}
+#detailFoot .price,#bagDetailFoot .price{color:var(--ui-gold-bright)}
+#detailFoot .price.gem,#bagDetailFoot .price.gem{color:#c4b5fd}
+#detailFoot .price.lack,#bagDetailFoot .price.lack{color:var(--ui-bad)}
+/* 按鈕三態：可點=金/藍實心＋hover 亮起；disabled=灰且明確不可點 */
+.buyBtn,.growBtn,#btnTeleport,#charConfirm,#nickConfirm,#btnFeedback{
+  min-height:var(--ui-touch);transition:transform .12s,filter .15s,box-shadow .15s}
+.buyBtn{background:linear-gradient(180deg,#f6c453,#d97706);color:#3a2403;
+  box-shadow:0 4px 14px rgba(217,119,6,.45)}
+.buyBtn.equip{background:linear-gradient(180deg,#38bdf8,#2563eb);color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.45)}
+.buyBtn.unequip{background:rgba(7,15,38,.6);color:var(--ui-ink-dim);border:1.5px solid var(--ui-line-soft);box-shadow:none}
+.buyBtn.use{background:linear-gradient(180deg,#f472b6,#db2777);color:#fff}
+@media(hover:hover){
+  .buyBtn:hover:not(:disabled),.growBtn:hover:not(:disabled),#btnTeleport:hover,
+  #charConfirm:hover,#nickConfirm:hover,#btnFeedback:hover:not(:disabled){filter:brightness(1.12)}
+}
+.buyBtn:disabled,.growBtn:disabled,#btnFeedback:disabled{
+  background:rgba(100,116,139,.35);color:#94a3b8;border:1.5px solid rgba(148,163,184,.4);
+  box-shadow:none;cursor:not-allowed;filter:grayscale(.7)}
+/* ---------- 養成：左列表＋中預覽＋右數據 ---------- */
+#growList{width:clamp(200px,24cqw,280px);background:linear-gradient(180deg,rgba(7,15,38,.55),rgba(7,15,38,.25));
+  border-right:1px solid var(--ui-line);scrollbar-color:var(--ui-gold-deep) transparent}
+.growWeapon{background:var(--ui-card);border:1.5px solid var(--ui-line-soft);color:var(--ui-ink);
+  min-height:var(--ui-touch);transition:border-color .15s,background .15s}
+@media(hover:hover){.growWeapon:hover{background:var(--ui-card-hover);border-color:rgba(246,211,138,.75)}}
+.growWeapon.sel{border-color:var(--ui-gold-bright);background:linear-gradient(180deg,rgba(246,211,138,.24),rgba(16,32,74,.72));
+  box-shadow:0 0 0 2px rgba(246,211,138,.45)}
+.growWeapon .icon{border:1.5px solid rgba(246,211,138,.45);background:rgba(7,15,38,.55)}
+.growWeapon .nm{color:#fff}
+.growWeapon .meta{color:#fcd9a0}
+.growWeapon .atk{color:var(--ui-ink-faint)}
+.growWeapon .atk b{color:var(--ui-gold-bright)}
+#growMain{scrollbar-color:var(--ui-gold-deep) transparent}
+.growHero{background:var(--ui-card);border:1.5px solid var(--ui-line-soft);box-shadow:0 6px 20px rgba(2,8,30,.4)}
+.weaponPreview{background:radial-gradient(circle at 50% 42%,rgba(56,189,248,.28),rgba(7,15,38,.72) 62%,rgba(7,15,38,.9));
+  border:1.5px solid var(--ui-line)}
+.weaponPreview .wpBadge{background:rgba(7,15,38,.8);border:1px solid var(--ui-line);color:var(--ui-gold-bright)}
+.growHeroName{font-family:var(--ui-serif);color:#fff;white-space:normal;overflow-wrap:break-word}
+.growPassive{color:var(--ui-ink-dim)}
+.growPassive b{color:var(--ui-gold-bright)}
+.eqBadgeBig{background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;border-color:#bbf7d0}
+.growStats{background:rgba(7,15,38,.55);border:1.5px solid var(--ui-line-soft)}
+.growStat{border-bottom:1px dashed rgba(159,216,255,.18)}
+.growStat span{color:var(--ui-ink-faint)}
+.growStat b{color:var(--ui-gold-bright)}
+.growOp{background:var(--ui-card);border:1.5px solid var(--ui-line-soft);box-shadow:0 6px 20px rgba(2,8,30,.4)}
+.growOpTitle{color:#fff}
+.growOpTitle .state{background:rgba(7,15,38,.7);border:1px solid var(--ui-line);color:var(--ui-gold-bright)}
+.growOpDesc{color:var(--ui-ink-dim)}
+.growOpDesc b{color:var(--ui-gold-bright)}
+.growOpDesc .lack,.growRow .vl .lack{color:var(--ui-bad)}
+.growRow{border-bottom:1px dashed rgba(159,216,255,.18)}
+.growRow .lb{color:var(--ui-ink-faint)}
+.growRow .vl{color:var(--ui-ink)}
+.growRow .vl .arr{color:var(--ui-gold)}
+.growRow .vl .next{color:var(--ui-good)}
+.matChip{background:rgba(7,15,38,.6);border:1.5px solid var(--ui-line-soft);color:var(--ui-ink)}
+.matChip.lack{background:rgba(127,29,29,.4);border-color:rgba(248,113,113,.6);color:#fecaca}
+.growBtn{background:linear-gradient(180deg,#f6c453,#d97706);color:#3a2403;box-shadow:0 4px 14px rgba(217,119,6,.4)}
+.growBtn.bt{background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fff}
+.growBtn.rf{background:linear-gradient(180deg,#f472b6,#db2777);color:#fff}
+.growBtn.mini{background:linear-gradient(180deg,#fbbf24,#d97706);color:#3a2403}
+.growBtn.mini.buy{background:linear-gradient(180deg,#2dd4bf,#0f766e);color:#fff}
+.growBtn.mini.dup{background:linear-gradient(180deg,#f472b6,#db2777);color:#fff}
+/* 訊息浮條 */
+#shopMsg,#growMsg,#bagMsg{background:rgba(11,23,54,.96);border:1.5px solid var(--ui-gold);
+  color:var(--ui-gold-bright);box-shadow:var(--ui-shadow);max-width:min(92%,560px);
+  white-space:normal;text-align:center;line-height:1.5}
+/* ---------- 設定內容 ---------- */
+#settingsContent{scrollbar-color:var(--ui-gold-deep) transparent;color:var(--ui-ink)}
+#settingsContent h3{font-family:var(--ui-serif);color:var(--ui-gold-bright)}
+.elemChart .rules,.elemRow,.opsGrid div,.zoneRow{
+  background:var(--ui-card);border:1.5px solid var(--ui-line-soft);color:var(--ui-ink)}
+.elemChart .rules b{color:var(--ui-gold-bright)}
+.elemRow.mine{border-color:var(--ui-good);background:linear-gradient(180deg,rgba(21,128,61,.32),rgba(16,32,74,.72));
+  box-shadow:0 0 0 2px rgba(74,222,128,.3)}
+.elemRow .arrow{color:var(--ui-gold)}
+.elemRow .zoneTag{color:var(--ui-ink-faint)}
+.opsGrid b{background:rgba(7,15,38,.85);border:1px solid var(--ui-line);color:var(--ui-gold-bright)}
+.zoneRow b{color:var(--ui-gold-bright)}
+/* ---------- 地圖（保留羊皮紙地圖本體，外框統一深藍金） ---------- */
+#mapWrap{border:1.5px solid var(--ui-gold);border-radius:var(--ui-radius-s)}
+#mapLegend{background:rgba(11,23,54,.88);border:1px solid var(--ui-line);color:var(--ui-ink);
+  box-shadow:0 6px 20px rgba(2,8,30,.45)}
+#mapLegend h3{color:var(--ui-gold-bright)}
+#mapCard{background:rgba(11,23,54,.9);border:1.5px solid var(--ui-line)}
+#mapCardName{font-family:var(--ui-serif);color:#fff}
+#mapCardDesc{color:var(--ui-ink-dim)}
+#mapCardIcon{border:1.5px solid var(--ui-line);background:rgba(7,15,38,.6)}
+#mapEmpty{color:var(--ui-ink-dim);background:rgba(7,15,38,.45);border:1.5px dashed var(--ui-line)}
+#btnTeleport{background:linear-gradient(180deg,#2dd4bf,#0f766e);color:#fff;box-shadow:0 4px 16px rgba(13,148,136,.5)}
+/* ---------- HUD 四角分工 ---------- */
+.plate{background:rgba(9,19,48,.72);border:1px solid var(--ui-line);border-radius:14px;
+  box-shadow:0 6px 20px rgba(2,8,30,.4)}
+#minimap{border-color:var(--ui-gold)}
+#quest b{color:var(--ui-gold-bright)}
+#quest .prog{color:var(--ui-good)}
+#zoneName{color:#a7f3e8}
+.chip{color:var(--ui-ink)}
+#topRight .chip{min-height:36px}
+#btnMap,#btnShop,#btnBag,#btnGrow,#btnSettings{
+  background:linear-gradient(180deg,rgba(30,53,112,.92),rgba(16,32,74,.92));
+  border:1px solid var(--ui-line);color:#fff;min-height:40px;
+  transition:filter .15s,transform .12s}
+@media(hover:hover){#btnMap:hover,#btnShop:hover,#btnBag:hover,#btnGrow:hover,#btnSettings:hover{filter:brightness(1.25)}}
+/* 鍵位徽章（桌機顯示，觸控隱藏） */
+.keyBadge{display:none}
+@media(pointer:fine){
+  .keyBadge{display:inline-flex;align-items:center;justify-content:center;flex:none;
+    min-width:17px;height:17px;padding:0 4px;border-radius:5px;
+    background:rgba(7,15,38,.75);border:1px solid var(--ui-gold);border-bottom-width:2px;
+    color:var(--ui-gold-bright);font-family:inherit;font-size:10px;font-weight:900;line-height:1}
+  .abtn .actKey{position:absolute;top:-4px;right:-4px;z-index:2;pointer-events:none}
+}
+/* 血條列（左下精簡→底部中央細列保留位置，換深藍金） */
+#status{background:rgba(9,19,48,.72);border:1px solid var(--ui-line)}
+#uiLv{color:var(--ui-gold-bright)}
+.bar{border-color:rgba(246,211,138,.5)}
+/* 技能圓鈕：金邊＋元素色 */
+.abtn{border:2px solid rgba(246,211,138,.8);box-shadow:0 6px 18px rgba(2,8,30,.5),inset 0 0 0 1px rgba(255,255,255,.18)}
+@media(hover:hover){.abtn:hover{filter:brightness(1.15)}}
+#joyBase{border-color:rgba(246,211,138,.55);background:rgba(16,32,74,.28)}
+#joyKnob{background:radial-gradient(circle at 35% 30%,#fff,rgba(185,205,245,.85));border-color:var(--ui-gold)}
+.qbtn{background:linear-gradient(180deg,rgba(219,39,119,.9),rgba(157,23,77,.9));border-color:rgba(246,211,138,.75);min-height:40px}
+#toast{background:rgba(11,23,54,.94);border:1.5px solid var(--ui-gold);color:var(--ui-gold-bright);
+  max-width:min(92cqw,640px);white-space:normal;text-align:center;line-height:1.5}
+.snackPrompt{background:rgba(9,19,48,.82);border:1px solid var(--ui-line);color:var(--ui-ink);min-height:36px}
+.snackPrompt .snackHint{color:var(--ui-gold-bright)}
+#npcDialog{background:rgba(9,19,48,.92);border:1.5px solid var(--ui-gold)}
+#npcDialogName{color:var(--ui-gold-bright)}
+#npcDialogName small{color:var(--ui-ink-dim)}
+#npcDialogClose{width:36px;height:36px;background:rgba(30,53,112,.8);border:1px solid var(--ui-line);color:var(--ui-gold-bright)}
+#bossBar .name{color:#fecaca;font-family:var(--ui-serif)}
+#bossTrack{border-color:var(--ui-gold)}
+#bossRespawn{color:var(--ui-gold-bright);white-space:normal;text-align:center;max-width:92cqw}
+#nameTag{border-color:var(--ui-line);background:rgba(9,19,48,.72)}
+/* ---------- 開始畫面 / 選角（極簡保留，統一金邊） ---------- */
+#cardInner{border:1.5px solid var(--ui-gold);border-radius:20px}
+#cardInner h1{font-family:var(--ui-serif);color:#fff}
+#startBtn{background:linear-gradient(180deg,#f6c453,#d97706);color:#3a2403}
+@media(hover:hover){#startBtn:hover:not(:disabled),#changeCharBtn:hover:not(:disabled),#newGameBtn:hover:not(:disabled){filter:brightness(1.12)}}
+#charInfo{border:1.5px solid var(--ui-line);background:linear-gradient(180deg,rgba(16,32,74,.88),rgba(9,19,48,.9))}
+#charName{font-family:var(--ui-serif)}
+.charChoice{border-color:var(--ui-line-soft);background:rgba(9,19,48,.62)}
+.charChoice.on{border-color:var(--ui-gold-bright);box-shadow:0 10px 24px rgba(2,8,30,.4),0 0 0 2px rgba(246,211,138,.55)}
+.charArrow{border-color:var(--ui-line);background:rgba(9,19,48,.65);color:var(--ui-gold-bright)}
+/* ---------- 暱稱 / 意見回饋直式浮層（保留直式，僅換深藍金） ---------- */
+#nickCard,#fbCard{background:var(--ui-panel);border:1.5px solid var(--ui-gold);color:var(--ui-ink);
+  box-shadow:var(--ui-shadow);max-height:100%;overflow-y:auto}
+#nickCard h2,#fbHead h2{font-family:var(--ui-serif);color:var(--ui-gold-bright)}
+#nickChar{background:rgba(56,189,248,.12);border:1.5px solid rgba(56,189,248,.4)}
+#nickChar b{color:#fff}
+#nickChar span{color:var(--ui-ink-dim)}
+#nickCard label,#fbCard label{color:var(--ui-ink-dim)}
+#nickInput,#fbCard input,#fbCard textarea{
+  background:rgba(7,15,38,.72);border:1.5px solid var(--ui-line-soft);color:#fff}
+#nickInput:focus,#fbCard input:focus,#fbCard textarea:focus{
+  border-color:var(--ui-accent);box-shadow:0 0 0 4px rgba(56,189,248,.22);background:rgba(7,15,38,.9)}
+#nickMeta,.fbNote{color:var(--ui-ink-faint)}
+#nickBack{background:rgba(7,15,38,.6);border:1.5px solid var(--ui-line-soft);color:var(--ui-ink-dim)}
+#fbStatus{color:var(--ui-ink-dim)}
+#fbStatus.ok{color:var(--ui-good)}#fbStatus.warn{color:var(--ui-warn)}#fbStatus.err{color:var(--ui-bad)}
+#btnFeedback{background:linear-gradient(180deg,#f6c453,#d97706);color:#3a2403}
+/* ---------- 響應式護欄：桌機橫式優先、手機橫式不破版 ---------- */
+/* 文字永不溢出/逐字直排：面板內長字串一律可斷行或省略 */
+#shopInner,#settingsInner,#growInner,#bagInner,#mapInner{overflow:hidden}
+#shopInner *,#settingsInner *,#growInner *,#bagInner *,#mapInner *{min-width:0}
+.item .nm,.growWeapon .nm{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.item .stat{white-space:normal;overflow-wrap:break-word}
+#shopHead .cur,#growHead .cur,#bagHead .cur{flex-wrap:wrap;justify-content:flex-end}
+/* 桌機大螢幕：面板放大、卡片更大（8 把武器一屏全見） */
+@container (min-width:1100px){
+  #shopList,#bagList{grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:12px;padding:14px}
+  .item .icon{width:52px;height:52px;border-radius:13px}
+  .item .nm{font-size:14px}
+  #shopTabs,#bagTabs{width:76px}
+  #settingsNav{width:228px}
+}
+/* 手機橫式（矮高度）：壓縮標題列、觸控目標仍 ≥40px、內容內捲 */
+@container (max-height:450px){
+  #shopClose,#settingsClose,#growClose,#bagClose,#mapClose{width:40px;height:40px;min-width:40px}
+  #shopHead #shopClose,#bagHead #bagClose{width:36px;height:36px;min-width:36px}
+  #shopList,#bagList{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+  #shopDetail,#bagDetail{width:clamp(180px,30cqw,240px)}
+  #settingsNav>button{min-height:40px}
+  #qualityBar button,#diffBar button,.segBar button{min-height:36px}
+  .buyBtn,.growBtn{min-height:38px}
+  #topRight .chip{min-height:32px}
+  #btnMap,#btnShop,#btnBag,#btnGrow,#btnSettings{min-height:36px}
+}
+/* 窄橫式（手機橫式寬度不足）：詳情欄收窄、分類欄收窄，不改直式堆疊 */
+@container (max-width:900px){
+  #shopTabs,#bagTabs{width:48px;padding:6px 4px}
+  #shopDetail,#bagDetail{width:clamp(168px,32cqw,220px)}
+  #growList{width:clamp(158px,28cqw,220px)}
+  #settingsNav{width:clamp(150px,28cqw,196px)}
+  #quest{max-width:170px}
+}
+@container (max-width:700px){
+  /* 覆蓋舊版窄螢幕直式堆疊：橫式小寬度仍維持左分類+中列表+右詳情 */
+  #shopBody,#bagBody{flex-direction:row}
+  #shopTabs,#bagTabs{width:46px;flex-direction:column;border-right:1px solid var(--ui-line);border-bottom:0;padding:6px 4px;overflow-y:auto}
+  #shopTabs button,#bagTabs button{flex:1 1 0;min-height:44px;font-size:12px}
+  #shopList,#bagList{grid-template-columns:repeat(auto-fill,minmax(min(128px,100%),1fr));padding:8px;gap:7px}
+  #shopDetail,#bagDetail{width:clamp(150px,34cqw,200px);border-left:1px solid var(--ui-line);border-top:0;max-height:none}
+  .weaponPreview.dPreview{float:none;width:100%;height:96px;margin:0 0 8px}
+  #settingsBody{flex-direction:row}
+  #settingsNav{width:clamp(138px,32cqw,180px);flex-direction:column;flex-wrap:nowrap;border-right:1px solid var(--ui-line);border-bottom:0;overflow-y:auto}
+  #settingsNav>button{flex:none;min-height:42px;text-align:left;font-size:12.5px}
+  .oriLabel{display:block}
+  #growBody{flex-direction:row}
+  #growList{width:clamp(140px,30cqw,190px);max-height:none;display:flex;border-right:1px solid var(--ui-line);border-bottom:0}
+  .growOps{grid-template-columns:1fr}
+  .growHero{flex-direction:column;align-items:stretch}
+  .weaponPreview{width:100%;min-height:120px}
+}
+@media (prefers-reduced-motion:reduce){
+  .item,.growWeapon,.buyBtn,.growBtn,.abtn{transition:none}
+}

@@ -44,11 +44,11 @@
     <div class="chip plate"><span class="dot" style="background:#c4b5fd"></span>星石 <span id="uiGems">0</span></div>
     <div class="chip plate"><span class="dot" style="background:#fbbf24"></span>金幣 <span id="uiCoins">0</span></div>
     <div class="chip plate hudKills">擊敗 <span id="uiKills">0</span> · 第 <span id="uiWave">1</span> 波</div>
-    <button class="chip plate" id="btnMap" aria-label="開啟地圖與傳送門"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>地圖</button>
-    <button class="chip plate" id="btnShop" aria-label="開啟裝備商店"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>商店</button>
-    <button class="chip plate" id="btnBag" aria-label="開啟背包"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 21v-8.5a5.5 5.5 0 0 1 11 0V21"/><path d="M4.5 21h15"/><path d="M9.5 21v-4.5h5V21"/><path d="M10 7.2V5.6A2.4 2.4 0 0 1 12 3.2a2.4 2.4 0 0 1 2 2.4v1.6"/></svg>背包</button>
-    <button class="chip plate" id="btnGrow" aria-label="開啟武器養成"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5M11 3l7 7-3.5 3.5-7-7zM10.5 10.5L3 18l3 3 7.5-7.5"/></svg>養成</button>
-    <button class="chip plate" id="btnSettings" aria-label="開啟設定與說明"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>設定</button>
+    <button class="chip plate" id="btnMap" aria-label="開啟地圖與傳送門"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>地圖<kbd class="keyBadge">M</kbd></button>
+    <button class="chip plate" id="btnShop" aria-label="開啟裝備商店"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>商店<kbd class="keyBadge">B</kbd></button>
+    <button class="chip plate" id="btnBag" aria-label="開啟背包"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 21v-8.5a5.5 5.5 0 0 1 11 0V21"/><path d="M4.5 21h15"/><path d="M9.5 21v-4.5h5V21"/><path d="M10 7.2V5.6A2.4 2.4 0 0 1 12 3.2a2.4 2.4 0 0 1 2 2.4v1.6"/></svg>背包<kbd class="keyBadge">I</kbd></button>
+    <button class="chip plate" id="btnGrow" aria-label="開啟武器養成"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5M11 3l7 7-3.5 3.5-7-7zM10.5 10.5L3 18l3 3 7.5-7.5"/></svg>養成<kbd class="keyBadge">G</kbd></button>
+    <button class="chip plate" id="btnSettings" aria-label="開啟設定與說明"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>設定<kbd class="keyBadge">P</kbd></button>
   </div>
   <div id="regionBanner" aria-hidden="true"><div id="regionBannerName"></div><div id="regionBannerRule"></div><div id="regionBannerSub"></div></div>
   <div id="keyHints" aria-hidden="true"><span><b>WASD</b> 移動</span><span><b>J</b> 攻擊</span><span><b>E</b> 戰技</span><span><b>Q</b> 大招</span><span><b>M</b> 地圖</span><span><b>F</b> 互動</span></div>
@@ -64,16 +64,16 @@
   </div>
   <div id="joyBase" aria-label="移動搖桿"><div id="joyKnob"></div></div>
   <div id="actions">
-    <button class="abtn" id="btnDash" aria-label="衝刺閃避"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 8h9M2 12h12M4 16h8M15 5l6 7-6 7"/></svg><span>衝刺</span></button>
-    <button class="abtn" id="btnJump" aria-label="跳躍與滑翔"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg><span>跳躍</span></button>
-    <button class="abtn" id="btnSkill" data-elem="wind" aria-label="元素戰技"><svg id="skillIcon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 9c5-4 12-4 15 0-2 3-6 3-8 1M3 15c6-3 13-3 18 1-3 3-8 3-10 0"/></svg><span id="skillBtnLabel">旋風斬</span><div class="cd" id="skillCd"></div></button>
-    <button class="abtn" id="btnUlt" aria-label="元素爆發 蒼嵐颶風劍陣，大招"><svg id="ultIcon" viewBox="0 0 24 24" fill="#fff"><path d="M3 8c6-4 13-4 16 0-2.5 3.4-7 3.4-9.4 1M2.5 13.5c6.5-3.4 14-3.4 19 1-3.4 3.4-9 3.4-11.4 0M4 19c4.5-2.4 10-2.4 13.5.5-2.4 2.4-6.4 2.4-8.3 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span id="ultBtnLabel">颶風大招</span></button>
-    <button class="abtn" id="btnAtk" aria-label="普通攻擊：點按連擊、長按蓄力攻擊；桌機左鍵按住連招、右鍵蓄力"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L17 7M14 3l7 7-3 1-5-5zM4 15l5 5-2 2-5-5z"/></svg><span>攻擊</span></button>
+    <button class="abtn" id="btnDash" aria-label="衝刺閃避"><kbd class="keyBadge actKey">⇧</kbd><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 8h9M2 12h12M4 16h8M15 5l6 7-6 7"/></svg><span>衝刺</span></button>
+    <button class="abtn" id="btnJump" aria-label="跳躍與滑翔"><kbd class="keyBadge actKey">␣</kbd><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg><span>跳躍</span></button>
+    <button class="abtn" id="btnSkill" data-elem="wind" aria-label="元素戰技"><kbd class="keyBadge actKey">E</kbd><svg id="skillIcon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 9c5-4 12-4 15 0-2 3-6 3-8 1M3 15c6-3 13-3 18 1-3 3-8 3-10 0"/></svg><span id="skillBtnLabel">旋風斬</span><div class="cd" id="skillCd"></div></button>
+    <button class="abtn" id="btnUlt" aria-label="元素爆發 蒼嵐颶風劍陣，大招"><kbd class="keyBadge actKey">Q</kbd><svg id="ultIcon" viewBox="0 0 24 24" fill="#fff"><path d="M3 8c6-4 13-4 16 0-2.5 3.4-7 3.4-9.4 1M2.5 13.5c6.5-3.4 14-3.4 19 1-3.4 3.4-9 3.4-11.4 0M4 19c4.5-2.4 10-2.4 13.5.5-2.4 2.4-6.4 2.4-8.3 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span id="ultBtnLabel">颶風大招</span></button>
+    <button class="abtn" id="btnAtk" aria-label="普通攻擊：點按連擊、長按蓄力攻擊；桌機左鍵按住連招、右鍵蓄力"><kbd class="keyBadge actKey">J</kbd><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L17 7M14 3l7 7-3 1-5-5zM4 15l5 5-2 2-5-5z"/></svg><span>攻擊</span></button>
   </div>
   <div id="comboHud" aria-hidden="true"><div id="comboName"></div><div id="comboPips"></div><div id="comboBar"><i id="comboBarFill"></i></div></div>
   <div id="quickBar">
     <div id="buffTag">力量藥劑 <span id="buffT">20</span>s</div>
-    <button class="qbtn" id="btnPotion" aria-label="使用回復藥水"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3h4M11 3v5l-4.5 8A3.4 3.4 0 0 0 9.4 21h5.2a3.4 3.4 0 0 0 2.9-5L13 8V3"/><path d="M8.5 15h7"/></svg>藥水<span class="cnt" id="potionCnt">1</span></button>
+    <button class="qbtn" id="btnPotion" aria-label="使用回復藥水"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M10 3h4M11 3v5l-4.5 8A3.4 3.4 0 0 0 9.4 21h5.2a3.4 3.4 0 0 0 2.9-5L13 8V3"/><path d="M8.5 15h7"/></svg>藥水<kbd class="keyBadge">R</kbd><span class="cnt" id="potionCnt">1</span></button>
   </div>
 </div>
 <div id="shop" role="dialog" aria-label="裝備商店">
@@ -172,16 +172,16 @@
         </div>
         <div class="navHint">覺得卡頓選「流暢」；「自動」會依幀率即時升降解析度與陰影。</div>
         <div class="oriLabel">視角距離</div>
-        <div id="camBar" style="flex:none;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(20,83,45,.1);border:1.5px solid #d9b96a">
-          <button data-cam="8" style="flex:1;border:0;background:transparent;color:#6b5518;font-family:inherit;font-size:12.5px;font-weight:800;padding:9px 2px;border-radius:10px;cursor:pointer">近</button>
-          <button data-cam="10.2" class="on" style="flex:1;border:0;background:#14532d;color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;padding:9px 2px;border-radius:10px;cursor:pointer">標準</button>
-          <button data-cam="12.8" style="flex:1;border:0;background:transparent;color:#6b5518;font-family:inherit;font-size:12.5px;font-weight:800;padding:9px 2px;border-radius:10px;cursor:pointer">遠</button>
+        <div id="camBar" class="segBar" role="group" aria-label="視角距離">
+          <button data-cam="8">近</button>
+          <button data-cam="10.2" class="on">標準</button>
+          <button data-cam="12.8">遠</button>
         </div>
         <div class="navHint">電腦也能用滑鼠滾輪即時拉近拉遠。</div>
         <div class="oriLabel">滑鼠鎖定視角（電腦）</div>
-        <div id="mouseLockBar" role="group" aria-label="滑鼠鎖定視角" style="flex:none;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(20,83,45,.1);border:1.5px solid #d9b96a">
-          <button data-lock="1" class="on" style="flex:1;border:0;background:#14532d;color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;padding:9px 2px;border-radius:10px;cursor:pointer">開</button>
-          <button data-lock="0" style="flex:1;border:0;background:transparent;color:#6b5518;font-family:inherit;font-size:12.5px;font-weight:800;padding:9px 2px;border-radius:10px;cursor:pointer">關（拖曳）</button>
+        <div id="mouseLockBar" class="segBar" role="group" aria-label="滑鼠鎖定視角">
+          <button data-lock="1" class="on">開</button>
+          <button data-lock="0">關（拖曳）</button>
         </div>
         <div class="navHint">開：點遊戲畫面鎖定滑鼠，移動滑鼠直接轉視角，Esc 解除。關：回到按住拖曳轉視角。</div>
       </div>
@@ -287,7 +287,13 @@
 <script src="js/audio.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/state.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/ui/core.js"></script>
+<script src="js/ui/shop.js"></script>
+<script src="js/ui/bag.js"></script>
+<script src="js/ui/grow.js"></script>
+<script src="js/ui/settings.js"></script>
+<script src="js/ui/map.js"></script>
+<script src="js/ui/hud.js"></script>
 <script src="js/enemies.js"></script>
 <script src="js/combat.js"></script>
 <script src="js/input.js"></script>
