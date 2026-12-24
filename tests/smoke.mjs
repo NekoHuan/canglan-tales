@@ -822,5 +822,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      vrmSrc.includes("model load timeout")&&vrmSrc.includes("if(!isFinite(dx))dx=0"),
      "淡入保證完成opacity回原值、模型載入逾時回呼、hips位移NaN防護");
 
+  /* 選角背景統一（20261225o）：兩位共用晨光藍金，切換不變 */
+  ok(charSrc.includes("var CHAR_BACKDROP={")&&charSrc.includes("#7fb2e0")&&
+     charSrc.includes("setCharBackdrop();")&&
+     !charSrc.includes("CHAR_BACKDROPS")&&!charSrc.includes("#2e3a5c"),
+     "選角兩位共用同一晨光藍金背景，切換角色背景不變");
+
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

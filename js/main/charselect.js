@@ -77,7 +77,7 @@ function renderCharSelect(){
   var overlay=$("charSelect");
   overlay.style.setProperty("--accent",def.accent);
   overlay.style.setProperty("--accent2",def.accent2);
-  setCharBackdrop(def.id);   /* 每位角色專屬元素背景，平滑交叉淡入 */
+  setCharBackdrop();   /* 兩位角色共用同一晨光藍金背景，切換不變 */
   $("charName").textContent=def.name;
   $("charDesc").textContent=def.desc;
   refreshCharConfirmBtn();
@@ -92,46 +92,21 @@ function renderCharSelect(){
     }
   });
 }
-/* ===== 選角主題背景：每位角色專屬元素場景（非遊戲地圖）=====
-   雪鈴冰藍粉雪花、
-   森蘿翠綠竹林光斑、星曜紫金星空月亮。全屏漸層＋大剪影＋漂浮粒子，兩層交叉淡入；
+/* ===== 選角背景：兩位角色共用同一晨光藍金場景（非遊戲地圖）=====
+   全屏藍金漸層＋遠山剪影＋漂浮粒子；切換角色不換背景、不交叉淡入。
    選角期間隱藏整個世界場景，只留角色 3D 本體站在前景。 */
 function bdSvg(inner){
   return '<svg class="bdArt" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+inner+'</svg>';
 }
-function bdBamboo(x,h,w,color,op){
-  var s='<g opacity="'+op+'"><rect x="'+x+'" y="'+(810-h)+'" width="'+w+'" height="'+h+'" rx="'+(w/2)+'" fill="'+color+'"/>';
-  for(var y=810-h+70;y<790;y+=86)
-    s+='<rect x="'+(x-2)+'" y="'+y+'" width="'+(w+4)+'" height="7" rx="3.5" fill="rgba(2,24,12,.55)"/>';
-  for(var i=0;i<6;i++){
-    var ly=810-h+40+i*(h/6.5),dir=i%2?1:-1;
-    s+='<ellipse cx="'+(x+w/2+dir*(34+((i*29)%26)))+'" cy="'+ly+'" rx="'+(46+((i*17)%22))+
-      '" ry="11" fill="'+color+'" transform="rotate('+(dir*-24)+' '+(x+w/2)+' '+ly+')"/>';
-  }
-  return s+'</g>';
-}
-var CHAR_BACKDROPS={
-  lanyin:{bg:"radial-gradient(ellipse 58% 66% at 42% 40%,rgba(255,224,150,.42),rgba(255,224,150,0) 65%),radial-gradient(ellipse 120% 105% at 50% 46%,transparent 58%,rgba(80,52,10,.45) 100%),linear-gradient(180deg,#7fb2e0 0%,#cfe4f5 38%,#f7e3b0 74%,#fff6e0 118%)",
-    sun:0xfff0d0,sunI:1.9,hemiSky:0xfff2d8,hemiGnd:0xb08a4a,hemiI:1.0,expo:1.14,
-    art:bdSvg(
-      '<g fill="rgba(224,242,254,.34)"><polygon points="90,810 150,470 215,810"/><polygon points="190,810 235,560 285,810"/>'+
-      '<polygon points="1250,810 1315,440 1385,810"/><polygon points="1155,810 1200,575 1250,810"/></g>'+
-      '<g fill="rgba(255,255,255,.30)"><polygon points="150,470 178,640 150,810 122,640"/><polygon points="1315,440 1346,630 1315,810 1286,630"/></g>'+
-      '<path d="M0 810 L0 748 C240 700, 480 764, 760 728 C1040 692, 1260 744, 1440 716 L1440 810 Z" fill="rgba(255,241,247,.88)"/>'+
-      '<path d="M0 810 L0 782 C320 742, 700 792, 1040 762 C1240 746, 1360 766, 1440 756 L1440 810 Z" fill="rgba(255,255,255,.95)"/>'),
-    parts:[["pDot pFall",48,3,9,["#ffffff","#ffe9b0","#fff6e0"]],["pStar",18,6,12,["#ffffff","#f2d492"]]]},
-  lanya:{bg:"radial-gradient(ellipse 58% 66% at 42% 40%,rgba(242,197,110,.38),rgba(242,197,110,0) 65%),radial-gradient(ellipse 120% 105% at 50% 46%,transparent 56%,rgba(40,24,4,.55) 100%),linear-gradient(180deg,#2e3a5c 0%,#7a5a34 48%,#c08a2d 78%,#f2d492 118%)",
-    sun:0xffe2b0,sunI:1.85,hemiSky:0xf5deb0,hemiGnd:0x6b4a2a,hemiI:0.95,expo:1.12,
-    art:bdSvg(
-      '<circle cx="330" cy="185" r="118" fill="rgba(251,191,36,.18)"/>'+
-      '<path d="M392 84 A118 118 0 1 0 392 286 A94 94 0 1 1 392 84 Z" fill="#fcd34d" opacity=".92"/>'+
-      '<g stroke="rgba(221,214,254,.45)" stroke-width="2"><polyline points="880,150 960,105 1045,150 1115,95" fill="none"/>'+
-      '<polyline points="1050,300 1140,255 1225,300" fill="none"/></g>'+
-      '<g fill="#fde68a"><circle cx="880" cy="150" r="5"/><circle cx="960" cy="105" r="6"/><circle cx="1045" cy="150" r="5"/>'+
-      '<circle cx="1115" cy="95" r="6"/><circle cx="1050" cy="300" r="5"/><circle cx="1140" cy="255" r="6"/><circle cx="1225" cy="300" r="5"/></g>'+
-      '<path d="M0 810 L0 752 C300 706, 620 770, 940 730 C1180 702, 1340 736, 1440 720 L1440 810 Z" fill="rgba(58,38,12,.62)"/>'),
-    parts:[["pStar",48,5,13,["#ffffff","#fde68a","#ffe9b0"]],["pDot",30,2,4,["#fff0d0"]],["pStreak",3,80,150,null]]}
-};
+var CHAR_BACKDROP={bg:"radial-gradient(ellipse 58% 66% at 42% 40%,rgba(255,224,150,.42),rgba(255,224,150,0) 65%),radial-gradient(ellipse 120% 105% at 50% 46%,transparent 58%,rgba(80,52,10,.45) 100%),linear-gradient(180deg,#7fb2e0 0%,#cfe4f5 38%,#f7e3b0 74%,#fff6e0 118%)",
+  sun:0xfff0d0,sunI:1.9,hemiSky:0xfff2d8,hemiGnd:0xb08a4a,hemiI:1.0,expo:1.14,
+  art:bdSvg(
+    '<g fill="rgba(224,242,254,.34)"><polygon points="90,810 150,470 215,810"/><polygon points="190,810 235,560 285,810"/>'+
+    '<polygon points="1250,810 1315,440 1385,810"/><polygon points="1155,810 1200,575 1250,810"/></g>'+
+    '<g fill="rgba(255,255,255,.30)"><polygon points="150,470 178,640 150,810 122,640"/><polygon points="1315,440 1346,630 1315,810 1286,630"/></g>'+
+    '<path d="M0 810 L0 748 C240 700, 480 764, 760 728 C1040 692, 1260 744, 1440 716 L1440 810 Z" fill="rgba(255,241,247,.88)"/>'+
+    '<path d="M0 810 L0 782 C320 742, 700 792, 1040 762 C1240 746, 1360 766, 1440 756 L1440 810 Z" fill="rgba(255,255,255,.95)"/>'),
+  parts:[["pDot pFall",48,3,9,["#ffffff","#ffe9b0","#fff6e0"]],["pStar",18,6,12,["#ffffff","#f2d492"]]]};
 function bdParticlesHtml(theme){
   var html="";
   theme.parts.forEach(function(spec){
@@ -157,11 +132,11 @@ function bdParticlesHtml(theme){
   return html;
 }
 var bdLayerIdx=0,bdThemeId=null,bdTheme=null,bdWorldHidden=null;
-function setCharBackdrop(id){
-  var theme=CHAR_BACKDROPS[id]||CHAR_BACKDROPS.lanyin;
+function setCharBackdrop(){
+  var theme=CHAR_BACKDROP;
   bdTheme=theme;
-  if(bdThemeId===id)return;
-  bdThemeId=id;
+  if(bdThemeId==="shared")return;
+  bdThemeId="shared";
   var layers=$("charBackdrop").children;
   var next=layers[1-bdLayerIdx],cur=layers[bdLayerIdx];
   next.style.background=theme.bg;
@@ -197,7 +172,7 @@ function updateCharBackdrop(dt){
     if(!known)bdWorldHidden.push([o,o.visible]);
     o.visible=false;
   });
-  /* 主題光照：角色在每種背景下都清晰明亮，切換時平滑過渡 */
+  /* 共用背景光照：兩位角色同一晨光，切換時不變 */
   if(bdTheme){
     var k=1-Math.exp(-dt*3.5);
     sun.color.lerp(_bdCol.setHex(bdTheme.sun),k);
