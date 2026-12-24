@@ -12,19 +12,18 @@ function openSettings(){
   if(G.bagOpen)closeBag();
   if(G.boardOpen)closeBoard();
   G.settingsOpen=true;
-  keys={};joy.active=false;joy.x=0;joy.y=0;
-  $("joyKnob").style.transform="translate(-50%,-50%)";
-  renderSettings();
+  if(typeof clearAllInput==="function")clearAllInput();
   $("settings").classList.add("open");
   document.body.classList.add("settings-open");
+  renderSettings();
+
   audio();SFX.equip();
 }
 function closeSettings(){
-  closeFeedback();
-  if(!G.settingsOpen)return;
   G.settingsOpen=false;
   $("settings").classList.remove("open");
   document.body.classList.remove("settings-open");
+  if(typeof resumeGameInput==="function")resumeGameInput();
   updateHUD();
 }
 function toggleSettings(){if(G.settingsOpen)closeSettings();else openSettings();}
@@ -71,20 +70,19 @@ function openBag(){
   if(G.growOpen)closeGrow(false);
   if(G.boardOpen)closeBoard();
   G.bagOpen=true;
-  keys={};joy.active=false;joy.x=0;joy.y=0;
-  $("joyKnob").style.transform="translate(-50%,-50%)";
+  if(typeof clearAllInput==="function")clearAllInput();
   bagMsg("");
-  renderBag();
-  $("bagList").scrollTop=0;
   $("bag").classList.add("open");
   document.body.classList.add("bag-open");
+  renderBag();
+  $("bagList").scrollTop=0;
   audio();SFX.equip();
 }
 function closeBag(){
-  if(!G.bagOpen)return;
   G.bagOpen=false;
   $("bag").classList.remove("open");
   document.body.classList.remove("bag-open");
+  if(typeof resumeGameInput==="function")resumeGameInput();
   updateHUD();
 }
 function toggleBag(){if(G.bagOpen)closeBag();else openBag();}
@@ -99,20 +97,19 @@ function openShop(){
   if(G.bagOpen)closeBag();
   if(G.boardOpen)closeBoard();
   G.shopOpen=true;
-  keys={};joy.active=false;joy.x=0;joy.y=0;
-  $("joyKnob").style.transform="translate(-50%,-50%)";
+  if(typeof clearAllInput==="function")clearAllInput();
   shopMsg("");
-  renderShop();
-  $("shopList").scrollTop=0;
   $("shop").classList.add("open");
   document.body.classList.add("shop-open");
+  renderShop();
+  $("shopList").scrollTop=0;
   audio();SFX.equip();
 }
 function closeShop(){
-  if(!G.shopOpen)return;
   G.shopOpen=false;
   $("shop").classList.remove("open");
   document.body.classList.remove("shop-open");
+  if(typeof resumeGameInput==="function")resumeGameInput();
   updateHUD();
 }
 function toggleShop(){if(G.shopOpen)closeShop();else openShop();}
@@ -130,20 +127,19 @@ function openForge(itemId){
   if(G.boardOpen)closeBoard();
   if(itemId){var it2=itemById(itemId);if(it2){forgeSelId=itemId;forgeTab=it2.slot;}}
   G.forgeOpen=true;
-  keys={};joy.active=false;joy.x=0;joy.y=0;
-  $("joyKnob").style.transform="translate(-50%,-50%)";
+  if(typeof clearAllInput==="function")clearAllInput();
   forgeMsg("");
-  renderForge();
-  $("forgeList").scrollTop=0;
   $("forge").classList.add("open");
   document.body.classList.add("forge-open");
+  renderForge();
+  $("forgeList").scrollTop=0;
   audio();SFX.equip();
 }
 function closeForge(){
-  if(!G.forgeOpen)return;
   G.forgeOpen=false;
   $("forge").classList.remove("open");
   document.body.classList.remove("forge-open");
+  if(typeof resumeGameInput==="function")resumeGameInput();
   updateHUD();
 }
 function toggleForge(){if(G.forgeOpen)closeForge();else openForge();}
@@ -161,21 +157,20 @@ function openGrow(itemId){
   else if(!growSelId||!INV.owned[growSelId])
     growSelId=INV.equip.weapon;
   G.growOpen=true;
-  keys={};joy.active=false;joy.x=0;joy.y=0;
-  $("joyKnob").style.transform="translate(-50%,-50%)";
+  if(typeof clearAllInput==="function")clearAllInput();
   growMsg("");
+  $("grow").classList.add("open");
+  document.body.classList.add("grow-open");
   renderGrow();
   $("growList").scrollTop=0;
   $("growMain").scrollTop=0;
-  $("grow").classList.add("open");
-  document.body.classList.add("grow-open");
   audio();SFX.equip();
 }
 function closeGrow(){
-  if(!G.growOpen)return;
   G.growOpen=false;
   $("grow").classList.remove("open");
   document.body.classList.remove("grow-open");
+  if(typeof resumeGameInput==="function")resumeGameInput();
   updateHUD();
 }
 function toggleGrow(){
@@ -243,15 +238,6 @@ function refineWeapon(item){
   SFX.levelup();growFlashPending=true;
   uiMsg(item.name+"　精煉 R"+g.rank+"・被動提升 "+refineBonusPct(item)+"%");
   afterGrow(item);
-}
-function buyOre(item,n){
-  var cost=ORE_PRICE*n;
-  if(G.coins<cost){SFX.deny();uiMsg("金幣不足，精鍛礦一個金幣 "+ORE_PRICE+"。");return;}
-  G.coins-=cost;INV.mats.ore+=n;
-  SFX.buy();
-  uiMsg("⛏️ 精鍛礦 "+INV.mats.ore);
-  updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();if(G.forgeOpen)renderForge();
-  saveGame();
 }
 function equipItem(item){
   INV.equip[item.slot]=item.id;

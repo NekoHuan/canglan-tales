@@ -3,7 +3,6 @@
 /* ================= 輸入 ================= */
 var keys={},joy={x:0,y:0,active:false,id:null};
 addEventListener("keydown",function(e){
-  if(fbOpen){if(e.code==="Escape")closeFeedback();return;} /* 回饋浮層開著：只處理 Esc，不觸發遊戲快捷鍵 */
   if(typeof nicknameOpen!=="undefined"&&nicknameOpen){
     if(e.code==="Escape"){e.preventDefault();closeNickname();}
     return; /* 暱稱輸入中：Enter 由表單送出，不觸發遊戲快捷鍵 */
@@ -45,10 +44,23 @@ addEventListener("keydown",function(e){
   if(e.code==="Enter"&&!G.playing)startButtonAction();
 });
 addEventListener("keyup",function(e){keys[e.code]=false;if(e.code==="KeyJ"&&holdAttack.source==="key"){holdAttack.active=false;holdAttack.source=null;}});
-/* 失焦/切分頁清輸入：按鍵卡住會讓角色自己一直跑/轉視角 */
-function clearAllInput(){keys={};joy.active=false;joy.x=0;joy.y=0;
+/* 輸入重置：開/關任何介面都清掉殘留按鍵、搖桿、按住攻擊與蓄力。
+   關閉時另 blur 焦點，避免 WASD 被已關閉介面的輸入框/滑桿/按鈕吃掉，
+   造成角色看似不能活動。 */
+function clearAllInput(){keys={};joy.active=false;joy.id=null;joy.x=0;joy.y=0;
   var k=$("joyKnob");if(k)k.style.transform="translate(-50%,-50%)";
-  if(holdAttack.source==="key"){holdAttack.active=false;holdAttack.source=null;}}
+  if(typeof holdAttack!=="undefined"){
+    holdAttack.active=false;holdAttack.source=null;
+    holdAttack.pendingSince=0;holdAttack.pendingMoved=0;
+  }
+  if(typeof btnPress!=="undefined")btnPress=null;
+  if(typeof cancelCharge==="function")cancelCharge();
+}
+function resumeGameInput(){
+  clearAllInput();
+  var a=document.activeElement;
+  if(a&&a!==document.body&&a.blur)a.blur();
+}
 addEventListener("blur",clearAllInput);
 document.addEventListener("visibilitychange",function(){if(document.hidden)clearAllInput();});
 function bindBtn(id,fn){
@@ -172,7 +184,6 @@ $("settings").addEventListener("pointerdown",function(e){
 });
 $("settingsNav").addEventListener("click",function(e){
   var t=e.target.getAttribute&&e.target.getAttribute("data-set");
-  if(t==="feedback"){openFeedback();return;} /* 方向自適應表單，不進旋轉舞台 */
   if(t){settingsTab=t;renderSettings();SFX.equip();}
 });
 $("shopTabs").addEventListener("click",function(e){
@@ -189,19 +200,24 @@ $("shopTabs").addEventListener("click",function(e){
    stageDelta()（搖桿同一套換算）轉成舞台座標來捲，強制橫式與
    一般橫式方向都正確；放手帶慣性，拖曳過就不觸發購買按鈕的 click。 */
 var shopDragSuppressClickAt=0;
-function attachDragScroll(list,onSuppress){
+function attachDragScroll(list,onSuppress,axis){
+  if(!list||list.__dragScrollBound)return;
+  list.__dragScrollBound=true;
+  axis=axis||"y";
   var suppressAt=0;
-  var pid=null,startX=0,startY=0,startTop=0,dragging=false;
+  var pid=null,startX=0,startY=0,startTop=0,startLeft=0,dragging=false;
   var samples=[],momRaf=0,momV=0,momLast=0;
   function stopMomentum(){if(momRaf)cancelAnimationFrame(momRaf);momRaf=0;momV=0;}
-  function maxTop(){return Math.max(0,list.scrollHeight-list.clientHeight);}
+  function maxTop(){return axis==="x"?Math.max(0,list.scrollWidth-list.clientWidth):Math.max(0,list.scrollHeight-list.clientHeight);}
+  function scrollPos(){return axis==="x"?list.scrollLeft:list.scrollTop;}
+  function setScrollPos(v){if(axis==="x")list.scrollLeft=v;else list.scrollTop=v;}
   function momentumStep(now){
     momRaf=0;
     var dt=Math.min(50,now-momLast);momLast=now;
     if(dt>0){
-      list.scrollTop+=momV*dt;
+      setScrollPos(scrollPos()+momV*dt);
       momV*=Math.exp(-dt/190);
-      if((list.scrollTop<=0&&momV<0)||(list.scrollTop>=maxTop()&&momV>0))momV=0;
+      if((scrollPos()<=0&&momV<0)||(scrollPos()>=maxTop()&&momV>0))momV=0;
     }
     if(Math.abs(momV)>0.02)momRaf=requestAnimationFrame(momentumStep);
     else momV=0;
@@ -217,11 +233,14 @@ function attachDragScroll(list,onSuppress){
     if(e.isPrimary===false)return;
     if(e.pointerType==="mouse"&&e.button!==0)return;
     /* 桌機拖原生捲軸時不接管（offsetX 是清單本地座標，旋轉也正確） */
-    if(e.pointerType==="mouse"&&e.target===list&&e.offsetX>list.clientWidth)return;
+    if(e.target&&e.target.closest&&e.target.closest("input,textarea,select"))return;
+    if(e.pointerType==="mouse"&&e.target===list&&axis==="y"&&e.offsetX>list.clientWidth)return;
+    if(e.pointerType==="mouse"&&e.target===list&&axis==="x"&&e.offsetY>list.clientHeight)return;
+    e.stopPropagation();
     stopMomentum();
     pid=e.pointerId;startX=e.clientX;startY=e.clientY;
-    startTop=list.scrollTop;dragging=false;
-    samples=[{t:performance.now(),top:list.scrollTop}];
+    startTop=list.scrollTop;startLeft=list.scrollLeft;dragging=false;
+    samples=[{t:performance.now(),top:scrollPos()}];
   });
   list.addEventListener("pointermove",function(e){
     if(pid===null||e.pointerId!==pid)return;
@@ -233,9 +252,9 @@ function attachDragScroll(list,onSuppress){
       try{list.setPointerCapture(pid);}catch(err){}
     }
     e.preventDefault();
-    list.scrollTop=startTop-sd.y;
+    if(axis==="x")list.scrollLeft=startLeft-sd.x;else list.scrollTop=startTop-sd.y;
     var now=performance.now();
-    samples.push({t:now,top:list.scrollTop});
+    samples.push({t:now,top:scrollPos()});
     while(samples.length>2&&now-samples[0].t>120)samples.shift();
   });
   function endDrag(e,withMomentum){
@@ -255,7 +274,13 @@ function attachDragScroll(list,onSuppress){
   list.addEventListener("pointerup",function(e){endDrag(e,true);});
   list.addEventListener("pointercancel",function(e){endDrag(e,false);});
   /* 滑鼠滾輪仍走原生捲動；滾輪介入時取消慣性避免互相打架 */
-  list.addEventListener("wheel",stopMomentum,{passive:true});
+  list.addEventListener("wheel",function(e){
+    stopMomentum();
+    if(axis==="x"&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){
+      e.preventDefault();
+      list.scrollLeft+=e.deltaY*(e.deltaMode===1?16:1);
+    }
+  },{passive:false});
   /* 拖曳後的 click 在捕獲階段就吞掉，購買／裝備按鈕不會誤觸 */
   list.addEventListener("click",function(e){
     if(Date.now()-suppressAt<400){
@@ -265,22 +290,36 @@ function attachDragScroll(list,onSuppress){
 }
 attachDragScroll($("shopList"),function(){shopDragSuppressClickAt=Date.now();});
 attachDragScroll($("forgeList"),function(){shopDragSuppressClickAt=Date.now();});
-attachDragScroll($("forgeTabs"),null);
+attachDragScroll($("forgeTabs"),null,"x");
 attachDragScroll($("forgeDetailScroll"),null);
-attachDragScroll($("shopTabs"),null);   /* 分類欄保底可拖曳捲動（旋轉座標換算） */
+attachDragScroll($("shopTabs"),null,"x");
 attachDragScroll($("detailScroll"),null);
-attachDragScroll($("settingsContent"),null);
+attachDragScroll($("settingsMain"),null);
 attachDragScroll($("settingsNav"),null);
-attachDragScroll($("growList"),null);
-attachDragScroll($("growMain"),null);
+attachDragScroll($("growList"),null,"x");
 attachDragScroll($("bagList"),function(){shopDragSuppressClickAt=Date.now();});
-attachDragScroll($("bagTabs"),null);
+attachDragScroll($("bagTabs"),null,"x");
 attachDragScroll($("bagDetailScroll"),null);
+attachDragScroll($("boardContent"),null);
+attachDragScroll($("boardTabs"),null,"x");
+attachDragScroll($("charInfo"),null);
+attachDragScroll($("charRail"),null,"x");
+/* 委託左右欄是 renderBoard 動態重建：每次渲染後綁定（__dragScrollBound 防重複） */
+function bindBoardScroll(){
+  var ql=document.querySelector(".questList"),qd=document.querySelector(".questDetail");
+  if(ql)attachDragScroll(ql,null);
+  if(qd)attachDragScroll(qd,null);
+  document.querySelectorAll(".growPanel").forEach(function(el){attachDragScroll(el,null);});
+}
 /* SHOP-DRAG-SCROLL-END */
 function shopActionClick(e){
   var btn=e.target.closest?e.target.closest("button[data-act]"):null;
   if(!btn||btn.disabled)return true;
   var act=btn.getAttribute("data-act");
+  /* 功能分開：商店只買、背包裝備/卸下/使用、鍛造只鍛造、養成只強化/突破/精煉 */
+  var allowed=G.shopOpen?["buy","buymat"]:G.bagOpen?["equip","unequip","use"]:
+    G.forgeOpen?["forge"]:G.growOpen?["enhance","enhance10","breakthrough","refine"]:[];
+  if(allowed.indexOf(act)<0)return true;
   if(act==="buymat"){var m=shopMatById(btn.getAttribute("data-id"));
     if(m)buyShopMat(m);return true;}
   var item=itemById(btn.getAttribute("data-id"));
@@ -293,9 +332,7 @@ function shopActionClick(e){
   else if(act==="enhance10")enhanceWeapon(item,10);
   else if(act==="breakthrough")breakthroughWeapon(item);
   else if(act==="refine")refineWeapon(item);
-  else if(act==="forge"){if(G.forgeOpen)forgeItem(item);else openForge(item.id);}
-  else if(act==="buyore")buyOre(item,1);
-  else if(act==="buyore10")buyOre(item,10);
+  else if(act==="forge")forgeItem(item);
   return true;
 }
 $("shopList").addEventListener("click",function(e){
@@ -368,7 +405,7 @@ $("growList").addEventListener("click",function(e){
   base.addEventListener("pointermove",move);
   function end(e){
     if(e.pointerId!==joy.id)return;
-    joy.active=false;joy.x=0;joy.y=0;setKnob(0,0);
+    joy.active=false;joy.id=null;joy.x=0;joy.y=0;setKnob(0,0);
   }
   base.addEventListener("pointerup",end);
   base.addEventListener("pointercancel",end);

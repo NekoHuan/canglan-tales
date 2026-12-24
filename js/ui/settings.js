@@ -1,4 +1,4 @@
-/* 《蒼嵐物語》js/ui/settings.js — 設定與操作說明＋意見回饋表單（方向自適應）。
+/* 《蒼嵐物語》js/ui/settings.js — 設定與操作說明＋設定頁內嵌意見回饋。
    介面模組（自 js/ui.js 拆分）：classic script，依 index.html 順序載入、共享全域；勿改順序。
    對外介面見 hud.js 的 UI_API；設計系統在 css/style.css 檔尾 --ui-* 變數。 */
 /* ===== 設定：只留操作方式說明，其餘玩家開介面自己看 ===== */
@@ -28,20 +28,28 @@ function renderSettings(){
   nav.forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-set")===settingsTab);
   });
-  $("settingsContent").innerHTML=opsHtml();
-  $("settingsContent").scrollTop=0;
+  var feedback=settingsTab==="feedback";
+  $("settingsOptions").hidden=feedback;
+  $("settingsContent").hidden=feedback;
+  $("feedbackInline").hidden=!feedback;
+  if(feedback){
+    bindFeedback();
+    if(!fbDraft.name)fbDraft.name=sanitizeNickname(G.nickname);
+    if(document.activeElement!==$("fbName"))$("fbName").value=fbDraft.name;
+    if(document.activeElement!==$("fbText"))$("fbText").value=fbDraft.text;
+    fbSync();
+  }else{
+    $("settingsContent").innerHTML=opsHtml();
+  }
+  $("settingsMain").scrollTop=0;
   refreshMouseLockUI();
 }
-/* ===== 意見回饋：永遠橫式表單＋按鈕直接送出 =====
-   表單跟著遊戲舞台方向（core.js syncFormLayout）：桌機／真橫式
-   用橫式寬版面板；手機直式容器時浮層旋轉 90 度與舞台同向，
-   鍵盤彈出避讓可見區。關閉後設定還開著、遊戲維持暫停。
-   送出方式：按鈕直接 AJAX POST 到 sendm8 轉寄端點（已實測可用，
-   回應 {"ok":true}），不開新分頁、不用手動複製。成功才清空
-   文字；失敗保留文字，可直接再按一次重試，不假裝成功。 */
+/* ===== 意見回饋：直接內嵌設定頁，不開額外彈窗 =====
+   按鈕直接 AJAX POST 到 sendm8 轉寄端點，不開新分頁。
+   成功才清空文字；失敗保留文字，可直接再按一次重試。 */
 var FB_ENDPOINT="https://sendm8.com/f/7ey8ytkxky";
 var fbDraft={name:"",text:""};
-var fbSending=false,fbOpen=false,fbBound=false;
+var fbSending=false,fbBound=false;
 function fbFields(){
   var w=curWeapon();
   return {
@@ -68,36 +76,11 @@ function fbSync(){
   var has=!!$("fbText").value.trim();
   $("btnFeedback").disabled=fbSending||!has;
 }
-function openFeedback(){
-  exitMouseLock();
-  syncFormLayout(true); /* 表單永遠橫式，跟著舞台方向 */
-  bindFeedback();
-  if(!fbDraft.name)fbDraft.name=sanitizeNickname(G.nickname);
-  $("fbName").value=fbDraft.name;$("fbText").value=fbDraft.text;
-  fbSync();
-  fbOpen=true;
-  $("fbOverlay").classList.add("open");
-  keys={};
-  audio();SFX.equip();
-  try{$("fbText").focus({preventScroll:true});}catch(e){$("fbText").focus();}
-}
-function closeFeedback(){
-  if(!fbOpen)return;
-  fbOpen=false;
-  var a=document.activeElement;
-  if(a&&a.blur)a.blur(); /* 收起鍵盤，回到橫式遊戲 */
-  $("fbOverlay").classList.remove("open");
-}
 function bindFeedback(){
   if(fbBound)return;
   fbBound=true;
   $("fbName").addEventListener("input",fbSync);
   $("fbText").addEventListener("input",fbSync);
-  $("fbClose").addEventListener("click",function(){closeFeedback();SFX.equip();});
-  $("fbOverlay").addEventListener("pointerdown",function(e){
-    e.stopPropagation();
-    if(e.target===$("fbOverlay"))closeFeedback();
-  });
   $("btnFeedback").addEventListener("click",sendFeedback);
 }
 function sendFeedback(){

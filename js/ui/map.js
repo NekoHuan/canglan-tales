@@ -4,7 +4,7 @@
 /* ===== 地圖與傳送門（比照原神：點錨點→圖示旁小彈窗→傳送，點地圖其他處關閉） ===== */
 var mapSelZone=null;
 /* 世界暫停判定：任一全屏介面或 NPC 對話開啟，主迴圈只渲染不推進世界 */
-function anyMenuOpen(){return G.shopOpen||G.forgeOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen||
+function anyMenuOpen(){return G.shopOpen||G.forgeOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||
   (typeof npcDialogNpc!=="undefined"&&!!npcDialogNpc);}
 /* ===== 桌機滑鼠鎖定視角（Pointer Lock，類原神）=====
    遊戲中點畫面鎖定滑鼠，移動滑鼠直接轉視角不用按住；
@@ -324,19 +324,18 @@ function openMap(){
   if(G.boardOpen)closeBoard();
   G.mapOpen=true;
   mapSelZone=null;$("mapPop").classList.remove("show");
-  keys={};joy.active=false;joy.x=0;joy.y=0;
-  $("joyKnob").style.transform="translate(-50%,-50%)";
+  if(typeof clearAllInput==="function")clearAllInput();
   $("map").classList.add("open");
   document.body.classList.add("map-open");
   drawMap();
   audio();SFX.equip();
 }
 function closeMap(){
-  if(!G.mapOpen)return;
   G.mapOpen=false;
   mapSelZone=null;$("mapPop").classList.remove("show");
   $("map").classList.remove("open");
   document.body.classList.remove("map-open");
+  if(typeof resumeGameInput==="function")resumeGameInput();
   updateHUD();
 }
 function toggleMap(){if(G.mapOpen)closeMap();else openMap();}

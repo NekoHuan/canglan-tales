@@ -51,8 +51,7 @@ function growMainHtml(item){
     '<div class="growPanel"><div class="growPanelHead">'+
     '<div class="growTitleWrap"><span class="growHeroName">'+item.name+'</span>'+
     '<span class="growStars" aria-label="突破 '+starText(g)+'">'+starText(g)+'</span></div>'+
-    (equipped?'<span class="eqBadgeBig" role="status">✓ 裝備中</span>'
-      :'<button type="button" class="buyBtn equip growEquipBtn" data-act="equip" data-id="'+item.id+'">裝備</button>')+
+    (equipped?'<span class="eqBadgeBig" role="status">✓ 裝備中</span>':"")+
     '</div><div class="tags">'+itemTags(item)+'</div>'+
     '<div class="growStatRows">'+
     growRow("基礎攻擊力",'<span class="growAtkBig">'+weaponAtk(item)+'</span>')+
@@ -84,8 +83,6 @@ function growMainHtml(item){
     '<div class="growOpActions">'+
     '<button type="button" class="growBtn" data-act="enhance" data-id="'+item.id+'"'+(canEnh?"":" disabled")+'>強化</button>'+
     '<button type="button" class="growBtn mini" data-act="enhance10" data-id="'+item.id+'"'+(canEnh?"":" disabled")+'>強化 ×10</button>'+
-    '<button type="button" class="growBtn mini buy" data-act="buyore" data-id="'+item.id+'"'+(G.coins>=ORE_PRICE?"":" disabled")+'>買礦 ×1・'+ORE_PRICE+'金</button>'+
-    '<button type="button" class="growBtn mini buy" data-act="buyore10" data-id="'+item.id+'"'+(G.coins>=ORE_PRICE*10?"":" disabled")+'>買礦 ×10・'+(ORE_PRICE*10)+'金</button>'+
     '</div></div>';
   /* 突破卡 */
   var bc=breakthroughCost(item),btRows,canBt=false;
@@ -134,7 +131,7 @@ function growMainHtml(item){
     '<div class="growOpActions">'+
     '<button type="button" class="growBtn rf" data-act="refine" data-id="'+item.id+'"'+
     ((g.rank<5&&dup>0)?"":" disabled")+'>精煉</button>'+
-    (g.rank<5?'<button type="button" class="growBtn mini dup" data-act="forge" data-id="'+item.id+'">鍛造同名</button>':"")+
+
     '</div></div>';
   var tabs=[["enhance","強化"],["break","突破"],["refine","精煉"]].map(function(t){
     return '<button type="button" class="growTab'+(growTab===t[0]?" on":"")+
@@ -425,6 +422,7 @@ function renderGrow(){
   mainEl.innerHTML=sel?growMainHtml(sel):
     '<div class="growEmpty">還沒有可養成的武器，先去鐵匠鋪鍛造一把吧</div>';
   if(sel)setupWeaponPreview(sel);
+  if(typeof bindBoardScroll==="function")bindBoardScroll();
   listEl.scrollTop=keepListTop;
   mainEl.scrollTop=keepMainTop;
 }

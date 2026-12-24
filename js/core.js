@@ -168,60 +168,6 @@ function applyLayout(){
     }
   }
 }
-/* ===== 表單永遠橫式（意見回饋／暱稱輸入共用） =====
-   遊戲永遠固定橫式，表單跟著遊戲舞台方向，不再依 viewport
-   直橫切換直式版式（使用者回報：選完角色暱稱變直式輸入框）。
-   桌機／真橫式：橫式寬版雙欄面板置中。
-   手機直式容器（舞台強制旋轉 90 度）：浮層同樣旋轉 90 度與
-   舞台同向，仍是橫式寬版雙欄；尺寸以 visualViewport 可見區
-   換算（旋轉後浮層本地寬＝螢幕可見高、本地高＝螢幕寬），
-   鍵盤彈出時面板只佔鍵盤上方可見區、內捲避讓。
-   切換只換 class／定位、不重建 DOM，已輸入文字自然保留。 */
-var formLandState=true;
-function syncFormLayout(force){
-  var vw=innerWidth,vh=innerHeight;
-  var vv=window.visualViewport;
-  var visW=vv?vv.width:vw,visH=vv?vv.height:vh;
-  var visL=vv?(vv.offsetLeft||0):0,visT=vv?(vv.offsetTop||0):0;
-  document.documentElement.style.setProperty("--vv-h",visH+"px");
-  document.documentElement.style.setProperty("--vv-top",visT+"px");
-  var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
-  var forced=(vh>vw&&(coarse||vw<=920)); /* 與 applyLayout 同判準 */
-  formLandState=true;
-  document.body.classList.add("form-land");
-  document.body.classList.remove("form-port");
-  ["fbOverlay"].forEach(function(id){
-    var el=$(id);if(!el)return;
-    el.classList.add("land");el.classList.remove("port");
-    if(forced){
-      /* 旋轉 90 度與舞台同向：本地寬高與螢幕可見區交換 */
-      el.style.width=visH+"px";el.style.height=visW+"px";
-      el.style.left=(visL+visW/2)+"px";el.style.top=(visT+visH/2)+"px";
-      el.style.transform="translate(-50%,-50%) rotate(90deg)";
-    }else{
-      el.style.width="";el.style.height=visH+"px";
-      el.style.left="0px";el.style.top=visT+"px";
-      el.style.transform="";
-    }
-  });
-  var a=document.activeElement;
-  if(a&&(a.id==="fbText"||a.id==="fbName")){
-    setTimeout(function(){
-      try{a.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
-    },60);
-  }
-  return true;
-}
-addEventListener("resize",function(){syncFormLayout(false);});
-addEventListener("orientationchange",function(){
-  setTimeout(function(){syncFormLayout(true);},60);
-  setTimeout(function(){syncFormLayout(true);},320);
-});
-if(window.visualViewport){
-  visualViewport.addEventListener("resize",function(){syncFormLayout(false);});
-  visualViewport.addEventListener("scroll",function(){syncFormLayout(false);});
-}
-syncFormLayout(true);
 /* 把螢幕座標增量換算成舞台座標增量（搖桿、拖曳視角共用） */
 function stageDelta(dx,dy){
   if(!forcedLand)return {x:dx,y:dy};

@@ -507,9 +507,10 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      "畫布 touch-action:none 防雙指/雙擊縮放");
   ok(/#err\{position:fixed/.test(css), "錯誤條 fixed overlay 不推擠版面");
   /* 表單永遠橫式＋選角暱稱合併（2026-12-24 定案） */
-  ok(core.includes("formLandState=true") && !core.includes("formLandState=vw>vh"),
-     "表單永遠橫式，不依 viewport 切直式");
-  ok(core.includes("rotate(90deg)"), "直式容器表單旋轉與舞台同向");
+  ok(!html.includes('id="fbOverlay"') && html.includes('id="feedbackInline"') &&
+     html.indexOf('id="feedbackInline"') > html.indexOf('id="settingsMain"') &&
+     html.indexOf('id="feedbackInline"') < html.indexOf('id="board"'),
+     "意見回饋內嵌設定頁，不開額外彈窗");
   ok(html.includes('id="charNickInput"') && html.includes("進入世界"),
      "選角面板含暱稱輸入＋進入世界按鈕");
   ok(!html.includes('id="nickOverlay"'), "暱稱浮層已移除（合併選角畫面）");
@@ -619,9 +620,9 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      "方形格子網格、名稱不進格、NPC 底部羽化對話");
   /* 世界暫停：anyMenuOpen 涵蓋全部面板＋NPC 對話，主迴圈開啟時只渲染 */
   const mapUiSrc = readFileSync(join(root, "js/ui/map.js"), "utf8");
-  ok(mapUiSrc.includes("G.shopOpen||G.forgeOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen") &&
+  ok(mapUiSrc.includes("G.shopOpen||G.forgeOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen") &&
      mapUiSrc.includes("npcDialogNpc"),
-     "anyMenuOpen 涵蓋商店/鍛造/設定/養成/背包/地圖/委託/回饋/NPC 對話");
+     "anyMenuOpen 涵蓋商店/鍛造/設定/養成/背包/地圖/委託/NPC 對話（回饋內嵌設定）");
   ok(readFileSync(join(root,"js/main/loop.js"),"utf8").includes("if(menuOpen){renderer.render(scene,camera);return;}"),
      "介面開啟時主迴圈暫停世界推進");
   /* 裝備取得原神式（2026-12-24）：雜貨商店只賣藥水/材料、鐵匠鍛造、掉落 */
@@ -655,7 +656,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("--u-ink:#3c3a36") && uiSrc.includes("--u-deep:#e9e7e1"),
      "淺灰白底＋白面板＋深灰字（原神背包式）");
   ok(uiSrc.includes(".item.sel{box-shadow:inset 0 0 0 2.5px #f3d27a") &&
-     uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:none;width:auto;min-width:148px") &&
+     uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:0 1 auto;width:auto;min-width:min(148px,100%)") &&
      !uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:1"),
      "格子選中金框、按鈕正常膠囊尺寸不拉全寬");
   ok(uiSrc.includes(".item.r-legend{background:linear-gradient(180deg,#f2c96b,#d99a35 62%,#a96f1c)}") &&
@@ -848,6 +849,36 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      decorSrc.includes("r:0.4*s,h:1.5*s")&&villagePSrc.includes("r:0.34,h:1.05")&&
      moveSrc.includes("NPC 與怪物身體")&&moveSrc.includes("resolveOneCollider"),
      "石頭/菇/晶體/柵欄/NPC/怪物全有碰撞，滑牆不卡死");
+
+  /* q 版：回饋內嵌、關介面恢復移動、全介面捲動、功能分開、商店填滿 */
+  const hudSrc=readFileSync(join(root,"js/ui/hud.js"),"utf8");
+  const bagSrc=readFileSync(join(root,"js/ui/bag.js"),"utf8");
+  ok(inputSrc.includes("function resumeGameInput")&&inputSrc.includes("a.blur()")&&
+     inputSrc.includes("joy.id=null")&&inputSrc.includes("cancelCharge()")&&
+     (hudSrc.match(/resumeGameInput/g)||[]).length>=5&&
+     mapUiSrc.includes("resumeGameInput")&&progSrc.includes("resumeGameInput")&&
+     villagePSrc.includes("resumeGameInput"),
+     "關閉任何介面清殘留輸入+blur焦點，角色恢復移動");
+  ok(uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y")&&
+     uiSrc.includes(".questList{min-height:0;overflow-y:auto")&&
+     uiSrc.includes(".questDetail{min-height:0;overflow-y:auto")&&
+     inputSrc.includes('attachDragScroll($("boardContent"),null)')&&
+     inputSrc.includes("function bindBoardScroll")&&progSrc.includes("bindBoardScroll()")&&
+     inputSrc.includes('attachDragScroll($("settingsMain"),null)')&&
+     inputSrc.includes('attachDragScroll($("growList"),null,"x")'),
+     "全介面捲動：pan-y/pan-x+overflow，委託左右欄各自可滑、滾輪可捲");
+  ok(!growSrc.includes('data-act="equip"')&&!growSrc.includes("buyore")&&
+     !growSrc.includes("鍛造同名")&&!shopSrc.includes('data-act="use"')&&
+     bagSrc.includes('data-act="equip"')&&bagSrc.includes('data-act="unequip"')&&
+     bagSrc.includes('data-act="use"')&&forgeSrc.includes('data-act="forge"')&&
+     inputSrc.includes("功能分開：商店只買"),
+     "功能分開：養成只強化突破精煉、背包裝備卸下使用、商店只買、鍛造只鍛造");
+  ok(uiSrc.includes("#shopBody{grid-template-columns:minmax(0,1fr) clamp(300px,34cqw,460px)}")&&
+     uiSrc.includes("grid-auto-rows:minmax(150px,1fr);align-content:stretch")&&
+     uiSrc.includes("min-width:min(148px,100%);max-width:100%"),
+     "商店格子撐滿左區、詳情按鈕不溢出面板");
+  ok(html.includes("20261225q")&&!html.includes("20261225p"),
+     "版本參數 20261225q");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

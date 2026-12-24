@@ -341,6 +341,7 @@ NPC_DEFS.forEach(function(def,i){
 function talkToNpc(npc){
   if(!npc||typeof G==="undefined"||!G.playing)return;
   exitMouseLock();
+  if(typeof clearAllInput==="function")clearAllInput();
   npcDialogNpc=npc;
   $("npcDialogName").innerHTML=npc.def.name+"<small>"+npc.def.title+"</small>";
   $("npcDialogText").textContent=npc.def.lines[npc.lineIdx%npc.def.lines.length];
@@ -351,8 +352,10 @@ function talkToNpc(npc){
   if(typeof SFX!=="undefined")SFX.pickup();
 }
 function closeNpcDialog(){
+  var wasOpen=!!npcDialogNpc;
   npcDialogNpc=null;
   var d=$("npcDialog");if(d)d.classList.remove("show");
+  if(wasOpen&&typeof resumeGameInput==="function")resumeGameInput();
 }
 function updateVillage(dt){
   var t=(typeof G!=="undefined"&&G)?G.time:0;

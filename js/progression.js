@@ -461,6 +461,7 @@ function renderBoard(){
       }).join("");
   }
   body.innerHTML=html;
+  if(typeof bindBoardScroll==="function")bindBoardScroll();
 }
 function openBoard(tab){
   if(tab)boardTab=tab;
@@ -474,18 +475,17 @@ function openBoard(tab){
   if(G.bagOpen)closeBag();
   if(typeof closeNpcDialog==="function")closeNpcDialog();
   G.boardOpen=true;
-  keys={};joy.active=false;joy.x=0;joy.y=0;
-  document.getElementById("joyKnob").style.transform="translate(-50%,-50%)";
-  renderBoard();
+  if(typeof clearAllInput==="function")clearAllInput();
   document.getElementById("board").classList.add("open");
   document.body.classList.add("board-open");
+  renderBoard();
   audio();SFX.equip();
 }
 function closeBoard(){
-  if(!G.boardOpen)return;
   G.boardOpen=false;
   document.getElementById("board").classList.remove("open");
   document.body.classList.remove("board-open");
+  if(typeof resumeGameInput==="function")resumeGameInput();
   updateHUD();
 }
 function toggleBoard(){if(G.boardOpen)closeBoard();else openBoard("quests");}

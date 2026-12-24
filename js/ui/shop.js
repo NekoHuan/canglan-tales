@@ -132,12 +132,9 @@ function itemCard(item,selId){
     '<span class="stat">'+cardStatText(item)+'</span>'+growLine+'</span>'+
     (cnt!==""?'<span class="cntBadge">'+cnt+'</span>':"")+'</button>';
 }
-/* 雜貨商店底部：藥水買/使用（裝備不在商店賣，見鐵匠鋪 forge.js） */
+/* 雜貨商店底部：只購買（使用在背包、裝備在背包、鍛造在鐵匠鋪） */
 function detailFootHtml(item){
-  var actions="";
-  if(INV.potions[item.id]>0)
-    actions+='<button type="button" class="buyBtn use" data-act="use" data-id="'+item.id+'">使用</button>';
-  actions+='<button type="button" class="buyBtn" data-act="buy" data-id="'+item.id+'"'+
+  var actions='<button type="button" class="buyBtn" data-act="buy" data-id="'+item.id+'"'+
     (canAfford(item)?"":" disabled")+'>'+(canAfford(item)?"購買":"金幣不足")+'</button>';
   return '<div class="footMeta">'+priceHtml(item)+
     '<span class="own">擁有 ×'+INV.potions[item.id]+'</span></div>'+
