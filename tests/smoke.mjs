@@ -812,21 +812,42 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(!heroSrc.includes("setProxyVisible(true)")&&
      heroSrc.includes("程序人偶永遠不可見")&&
      heroSrc.includes("if(proxyShown)setProxyVisible(false)")&&
-     heroSrc.includes("else m.opacity=1"),
+     heroSrc.includes("vrmFade=1;vrmFadeMats=[]"),
      "程序人偶永遠不可見，世界中只顯示正式模型");
   ok(heroSrc.includes("whenModelReady")&&heroSrc.includes("modelReady")&&
      charSrc.includes("載入中…")&&charSrc.includes("refreshCharConfirmBtn")&&
      startSrc.includes("正式模型未就緒不進世界"),
      "進世界前等待正式模型就緒，進入按鈕顯示載入中");
-  ok(heroSrc.includes("vrmFade=Math.min(1,vrmFade+fdt/0.28)")&&
+  ok(heroSrc.includes("不做淡入")&&
      vrmSrc.includes("model load timeout")&&vrmSrc.includes("if(!isFinite(dx))dx=0"),
-     "淡入保證完成opacity回原值、模型載入逾時回呼、hips位移NaN防護");
+     "模型就緒直接完整顯示不淡入、載入逾時回呼、hips位移NaN防護");
 
-  /* 選角背景統一（20261225o）：兩位共用晨光藍金，切換不變 */
+  /* 選角背景統一（20261225p）：兩位共用晨光藍金，切換不變 */
   ok(charSrc.includes("var CHAR_BACKDROP={")&&charSrc.includes("#7fb2e0")&&
      charSrc.includes("setCharBackdrop();")&&
      !charSrc.includes("CHAR_BACKDROPS")&&!charSrc.includes("#2e3a5c"),
      "選角兩位共用同一晨光藍金背景，切換角色背景不變");
+
+  /* p 版：沉地/斑點/養成固定高/方向鍵/全面碰撞 */
+  const villagePSrc=readFileSync(join(root,"js/world/village.js"),"utf8");
+  const animQSrc=readFileSync(join(root,"js/player/animate.js"),"utf8");
+  ok(moveSrc.includes("最終地面保證")&&moveSrc.includes("gy>G.py?gy:")&&
+     animQSrc.includes("hero.hips.position.y,0.70")&&
+     vrmSrc.includes("dy=Math.max(-0.35")&&vrmSrc.includes("mat.depthWrite=true")&&
+     vrmSrc.includes('m.alpha==="MASK"&&m.tex>=0'),
+     "角色Y不低於地形、hips下壓有下限、材質不斑點");
+  ok(uiSrc.includes(".growOpWrap{padding-top:14px;height:196px")&&
+     uiSrc.includes("grid-template-rows:auto minmax(0,1fr)")&&
+     uiSrc.includes("width:92px;height:92px;aspect-ratio:1/1")&&
+     uiSrc.includes("linear-gradient(170deg,#f7f1df"),
+     "養成操作區固定高、頂部方形格、淺色預覽底");
+  ok(loopSrc.includes("camera.position.set(cx,cy,cz)")&&
+     moveSrc.includes("只按方向鍵轉視角時站穩"),
+     "方向鍵只轉視角，鏡頭軌道不切弦、角色不漂移繞圈");
+  ok(decorSrc.includes("所有石頭都有碰撞")&&decorSrc.includes("r:0.44*ms")&&
+     decorSrc.includes("r:0.4*s,h:1.5*s")&&villagePSrc.includes("r:0.34,h:1.05")&&
+     moveSrc.includes("NPC 與怪物身體")&&moveSrc.includes("resolveOneCollider"),
+     "石頭/菇/晶體/柵欄/NPC/怪物全有碰撞，滑牆不卡死");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

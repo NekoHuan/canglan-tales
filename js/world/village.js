@@ -98,7 +98,7 @@ function glowSprite(color,scale,opacity){
       g.add(sph(0.17,fc,0.62+fi*0.36,1.78,2.2));
     });
     scene.add(g);
-    colliders.push({x:h.x,z:h.z,r:2.85*h.s});
+    colliders.push({x:h.x,z:h.z,r:2.85*h.s,h:6.2*h.s});
   }
   houses.forEach(house);
   /* 廣場水井 */
@@ -119,7 +119,7 @@ function glowSprite(color,scale,opacity){
     var gl=glowSprite(0xffc46b,2.0,0.55);gl.position.set(0,2.2,0);g.add(gl);
     villageGlows.push({sp:gl,base:0.55,phase:0.6});
     scene.add(g);
-    colliders.push({x:VILLAGE.x,z:VILLAGE.z,r:1.55});
+    colliders.push({x:VILLAGE.x,z:VILLAGE.z,r:1.55,h:3.6});
   })();
   /* 市集攤位（條紋遮棚＋貨物） */
   function stall(x,z,ry,c1,c2){
@@ -142,7 +142,7 @@ function glowSprite(color,scale,opacity){
     g.add(cyl(0.42,0.48,0.85,0x9a6b3f,1.75,0.43,0.35,11));    /* 木桶 */
     g.add(box(0.8,0.8,0.8,0xb08a56,-1.8,0.4,0.3));            /* 木箱 */
     scene.add(g);
-    colliders.push({x:x,z:z,r:1.65});
+    colliders.push({x:x,z:z,r:1.72,h:3.0});
   }
   stall(20.5,15.5,0.85,"#d94f3d","#fff3e0");
   stall(31.5,24.5,-2.2,"#2e7d7b","#fff3e0");
@@ -161,7 +161,7 @@ function glowSprite(color,scale,opacity){
     var gl=glowSprite(0xffc46b,3.1,0.6);gl.position.y=3.35;g.add(gl);
     villageGlows.push({sp:gl,base:0.6,phase:x*0.7+z});
     scene.add(g);
-    colliders.push({x:x,z:z,r:0.32});
+    colliders.push({x:x,z:z,r:0.34,h:4.1});
   }
   lampPost(20.5,14.5);lampPost(31.5,14.5);lampPost(20.5,25.5);lampPost(31.5,25.5);
   lampPost(12.5,1.5);lampPost(18,8.5);
@@ -176,7 +176,7 @@ function glowSprite(color,scale,opacity){
     g.add(flag);
     villageFlags.push({mesh:flag,phase:x+z,base:flag.geometry.attributes.position.array.slice()});
     scene.add(g);
-    colliders.push({x:x,z:z,r:0.3});
+    colliders.push({x:x,z:z,r:0.32,h:5.8});
   }
   flagPole(21,20,0x2dd4bf);
   flagPole(31,20,0xf59e0b);
@@ -203,6 +203,8 @@ function glowSprite(color,scale,opacity){
         var t=i/n,x=lerp(x1,x2,t),z=lerp(z1,z2,t);
         posts.push({x:x,y:groundH(x,z)+0.42,z:z,ry:Math.atan2(x2-x1,z2-z1),color:0xa87c50});
       }
+      for(var ci=0;ci<=n;ci++){var ct=ci/n;
+        colliders.push({x:lerp(x1,x2,ct),z:lerp(z1,z2,ct),r:0.34,h:1.05});}
       var mx=(x1+x2)/2,mz=(z1+z2)/2;
       [0.62,0.32].forEach(function(hy){
         rails.push({x:mx,y:groundH(mx,mz)+hy,z:mz,
@@ -226,13 +228,13 @@ function glowSprite(color,scale,opacity){
     inst(new THREE.BoxGeometry(0.14,0.88,0.14),posts);
     inst(new THREE.BoxGeometry(0.09,0.13,1),rails);
     var hay=cyl(0.85,0.95,1.15,0xe3c878,36.5,groundH(36.5,24)+0.58,24,12);
-    scene.add(hay);colliders.push({x:36.5,z:24,r:1.05});
+    scene.add(hay);colliders.push({x:36.5,z:24,r:1.05,h:1.5});
     var sign=new THREE.Group();
     sign.position.set(10.5,groundH(10.5,-1),-1);sign.rotation.y=0.7;
     sign.add(cyl(0.09,0.11,2.5,0x6b4a2e,0,1.25,0,8));
     sign.add(box(1.7,0.42,0.1,0xa87c50,0.55,2.15,0));
     sign.add(box(1.45,0.42,0.1,0x96703f,-0.45,1.62,0));
-    scene.add(sign);colliders.push({x:10.5,z:-1,r:0.3});
+    scene.add(sign);colliders.push({x:10.5,z:-1,r:0.34,h:2.8});
   })();
   /* 村莊暖光 */
   var vLight=new THREE.PointLight(0xffc46b,2.3,36,1.5);

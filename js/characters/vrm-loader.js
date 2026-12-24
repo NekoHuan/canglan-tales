@@ -75,7 +75,8 @@ function buildVrmModel(data){
     tex.flipY=false;
     if("colorSpace" in tex&&THREE.SRGBColorSpace)
       tex.colorSpace=THREE.SRGBColorSpace;
-    tex.anisotropy=4;
+    tex.anisotropy=8;tex.generateMipmaps=true;
+    tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;
     var img=new Image();
     img.onload=function(){tex.image=img;tex.needsUpdate=true;
       URL.revokeObjectURL(url);};
@@ -94,7 +95,7 @@ function buildVrmModel(data){
       emissive:new THREE.Color(m.shade[0],m.shade[1],m.shade[2])
         .multiplyScalar(0.03)});
     if(m.alpha==="MASK")mat.alphaTest=m.cutoff||0.5;
-    if(m.alpha==="BLEND"){mat.transparent=true;mat.depthWrite=false;
+    if(m.alpha==="BLEND"){mat.transparent=true;mat.depthWrite=true;mat.alphaTest=0.03; /* 寫深度防透明排序白色斑點 */
       mat.opacity=c[3]==null?1:c[3];}
     mat.userData.vrmName=m.name;
     return mat;
@@ -196,7 +197,9 @@ function buildVrmModel(data){
         mm.prims.map(function(p){
           var m=meta.materials[p.mat];
           var om=outlineMat(m);
-          if(m.tex>=0)om.map=textures[m.tex];
+          /* 描邊殼只在 MASK 材質貼圖（裁切形狀）；不透明材質貼圖
+             會把貼圖透明/白底區透成白色斑點，故不貼 */
+          if(m.alpha==="MASK"&&m.tex>=0)om.map=textures[m.tex];
           if(m.alpha==="BLEND"){om.visible=false;}
           return om;
         }));
@@ -358,7 +361,7 @@ function createVrmRetarget(model,proxy,heroGroup){
             dz=proxy.hips.position.z;
         if(!isFinite(dx))dx=0;if(!isFinite(dy))dy=0;if(!isFinite(dz))dz=0;
         dx=Math.max(-0.6,Math.min(0.6,dx));
-        dy=Math.max(-0.7,Math.min(0.7,dy));
+        dy=Math.max(-0.35,Math.min(0.35,dy)); /* 下壓上限防沉地 */
         dz=Math.max(-0.6,Math.min(0.6,dz));
         var ms=model.group.scale.x||1;
         _v1.set(restHipsPos.x-dx/ms,restHipsPos.y+dy/ms,restHipsPos.z-dz/ms);

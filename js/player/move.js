@@ -3,10 +3,11 @@
 /* ================= 更新：玩家 ================= */
 var walkPhase=0,moveBlend=0;
 /* 碰撞推出＋沿牆滑動：消掉朝牆速度分量，不彈跳、不卡死 */
-function resolveColliders(){
-  colliders.forEach(function(c){
+function resolveOneCollider(c){
     var dx=G.px-c.x,dz=G.pz-c.z,d=Math.hypot(dx,dz),min=c.r+0.42;
-    if(d>=min||G.py>=groundH(c.x,c.z)+2.2)return;
+    if(d>=min)return;
+    if(c.y==null)c.y=groundH(c.x,c.z);
+    if(G.py>=c.y+(c.h||2.6))return;
     var nx,nz;
     if(d>0.001){nx=dx/d;nz=dz/d;}
     else{nx=Math.sin(G.face);nz=Math.cos(G.face);} /* 正中心：朝面朝推出 */
@@ -15,6 +16,24 @@ function resolveColliders(){
     if(vn<0){G.vx-=vn*nx;G.vz-=vn*nz;}
     var in2=(G.ix||0)*nx+(G.iz||0)*nz;
     if(in2<0){G.ix-=in2*nx;G.iz-=in2*nz;}
+}
+function resolveColliders(){
+  colliders.forEach(resolveOneCollider);
+  /* NPC 與怪物身體：動態碰撞，推出玩家並沿身體滑開，不穿越、不卡死 */
+  if(typeof npcs!=="undefined")npcs.forEach(function(n){
+    if(!n.group)return;
+    resolveOneCollider({x:n.group.position.x,z:n.group.position.z,r:0.52,y:groundH(n.group.position.x,n.group.position.z),h:2.2});
+  });
+  if(typeof enemies!=="undefined")enemies.forEach(function(e){
+    if(e.dead||!e.group)return;
+    var er=Math.max(0.42,(e.def.radius||0.7)*e.scale*0.82);
+    var beforeX=G.px,beforeZ=G.pz;
+    resolveOneCollider({x:e.x,z:e.z,r:er,y:groundH(e.x,e.z),h:3.2*e.scale});
+    /* 怪物也退開一半，避免持續把玩家推著走；Boss 體型大只退玩家 */
+    if(!e.boss&&(G.px!==beforeX||G.pz!==beforeZ)){
+      e.x-=(G.px-beforeX)*0.45;e.z-=(G.pz-beforeZ)*0.45;
+      e.group.position.x=e.x;e.group.position.z=e.z;
+    }
   });
 }
 function updatePlayer(dt){
@@ -59,11 +78,11 @@ function updatePlayer(dt){
     /* 目標速度 → 以加速度趨近：起步漸快、停步滑行、轉彎畫弧 */
     var tx=dir?dir.x*topSpeed*mag:0;
     var tz=dir?dir.z*topSpeed*mag:0;
-    var accel=G.swimming?3.4:(G.grounded?(dir?7.5:8.5):(dir?3.4:0.6)); /* 空中無輸入保留動量，不煞停滑落 */
+    var accel=G.swimming?3.4:(G.grounded?(dir?7.5:14):(dir?3.4:0.6)); /* 空中無輸入保留動量，不煞停滑落 */
     var k=1-Math.exp(-dt*accel);
     G.vx=lerp(G.vx,tx,k);
     G.vz=lerp(G.vz,tz,k);
-    if(Math.hypot(G.vx,G.vz)<0.04&&!dir){G.vx=0;G.vz=0;}
+    if(Math.hypot(G.vx,G.vz)<0.28&&!dir&&G.grounded&&G.dashT<=0){G.vx=0;G.vz=0;} /* 只按方向鍵轉視角時站穩，不殘留漂移 */
   }
   /* 速度硬上限（衝刺除外）：任何倍率/累積都不能超速瞬移 */
   if(G.dashT<=0){var vCap=topSpeed*1.12,vNow=Math.hypot(G.vx,G.vz);
@@ -177,7 +196,7 @@ function updatePlayer(dt){
       burst(new THREE.Vector3(G.px,G.py+0.12,G.pz),0xffffff,7,1.4,0.35,0.24,1);
     }
   }else{
-    G.py=lerp(G.py,gy,1-Math.exp(-dt*(gy>G.py?20:11.5))); /* 上坡緊貼不陷地、下坡平滑 */
+    G.py=gy>G.py?gy:lerp(G.py,gy,1-Math.exp(-dt*11.5)); /* 上坡直接貼地不沉入、下坡平滑 */
     if(gy<G.py-1.6){G.grounded=false;G.vy=0;} /* 走下懸崖 */
   }
   /* 土狼時間＋跳躍預輸入：邊緣晚按/落地前先按都不吃跳 */
@@ -272,5 +291,8 @@ function updatePlayer(dt){
       if(typeof checkAchievements==="function")checkAchievements();
     }
   }
+  /* 最終地面保證：任何技能/衝量/碰撞推出後都不低於地形 */
+  var gyFinal=groundH(G.px,G.pz);
+  if(G.py<gyFinal){G.py=gyFinal;if(G.vy<0)G.vy=0;if(!G.swimming)G.grounded=true;}
   animateHero(dt);
 }

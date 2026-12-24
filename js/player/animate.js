@@ -824,5 +824,8 @@ function animateHero(dt){
   var hurtK=G.hurtT>0?Math.sin(Math.min(1,G.hurtT/0.35)*Math.PI):0;
   var bs=hero.baseScale||1.05;
   hero.group.scale.set(bs*(1+hurtK*0.06),bs*(1-hurtK*0.09),bs*(1+hurtK*0.06));
+  /* 姿勢下壓不得把角色埋進地面：group 與 hips 都有下限 */
+  hero.group.position.y=Math.max(hero.group.position.y,groundH(G.px,G.pz));
+  if(!G.swimming)hero.hips.position.y=Math.max(hero.hips.position.y,0.70);
   if(hero.updateVrm)hero.updateVrm(dt);
 }

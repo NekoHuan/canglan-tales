@@ -35,7 +35,7 @@ function addChest(x,z,rich){
   g.add(box(0.16,0.24,0.08,0xfbbf24,0,0.52,0.39));
   g.add(box(1.09,0.1,0.76,0xd9a441,0,0.58,0));
   g.position.set(x,y,z);g.rotation.y=rand(0,TAU);
-  scene.add(g);colliders.push({x:x,z:z,r:0.75,chest:true});
+  scene.add(g);colliders.push({x:x,z:z,r:0.75,h:1.2,chest:true});
   chests.push({group:g,lid:lid,x:x,z:z,rich:!!rich,opened:false,anim:0,
     cid:chests.length});   /* 編號供存檔記錄已開寶箱 */
 }

@@ -84,11 +84,9 @@ function updateCamera(dt){
   var cy=G.py+1.7+Math.sin(camPitch)*dist;
   cy=Math.max(cy,groundH(cx,cz)+0.7);
   /* 衝刺時鏡頭微微滯後，營造速度感；平時緊跟；大招依腳本 */
-  var follow=ultCam?ultCam.follow:(G.dashT>0?7:14);
-  var k=1-Math.exp(-dt*follow);
-  camera.position.x=lerp(camera.position.x,cx,k);
-  camera.position.y=lerp(camera.position.y,cy,1-Math.exp(-dt*10));
-  camera.position.z=lerp(camera.position.z,cz,k);
+  /* 鏡頭位置直接落在軌道上（距離已平滑）：方向鍵輪流轉時
+     不因位置 lerp 切弦縮距而看起來角色繞圈漂浮；角色位置/朝向不受影響 */
+  camera.position.set(cx,cy,cz);
   if(G.shake>0){
     G.shake=Math.max(0,G.shake-dt*1.6);
     G.shakeT=(G.shakeT||0)+dt;
@@ -109,7 +107,7 @@ function updateCamera(dt){
   var lookAhead=G.dashT>0?1.6:0.55;
   /* 注視點平滑：瞬身/衝刺時鏡頭不硬切 */
   if(!G.camLook)G.camLook={x:G.px,y:G.py+1.5,z:G.pz};
-  var lk=1-Math.exp(-dt*16);
+  var lk=1-Math.exp(-dt*24);
   G.camLook.x=lerp(G.camLook.x,G.px+G.vx*0.06*lookAhead,lk);
   G.camLook.y=lerp(G.camLook.y,G.py+(ultCam?ultCam.lookY:1.5),lk);
   G.camLook.z=lerp(G.camLook.z,G.pz+G.vz*0.06*lookAhead,lk);

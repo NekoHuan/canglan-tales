@@ -189,7 +189,7 @@ function scatterIn(zone,maxD){
       roundCanopy.push({x:x+0.65*s,y:y+3.55*s,z:z+0.6*s,s:0.5*s,color:cLight});
       roundCanopy.push({x:x-0.7*s,y:y+3.4*s,z:z+0.45*s,s:0.46*s,color:cMid});
     }
-    colliders.push({x:x,z:z,r:0.55*s});
+    colliders.push({x:x,z:z,r:0.55*s,h:6*s});
   }
   var i,p;
   for(i=0;i<58;i++){p=scatterIn(Z.plain);tree(p.x,p.z,rand(0.85,1.7),false,[0x3f9e4d,0x55b84a,0x2e8b57,0xf2a7c3,0xf2a7c3]);}
@@ -227,7 +227,7 @@ function scatterIn(zone,maxD){
       var q=scatterIn(zn),r=rand(0.5,2.1);
       rocks.push({x:q.x,y:groundH(q.x,q.z)+r*0.35,z:q.z,
         sx:r,sy:r*0.75,sz:r,rx:rand(0,3),ry:rand(0,3),rz:rand(0,3),color:rockCols[zn.id]});
-      if(r>0.95)colliders.push({x:q.x,z:q.z,r:r*0.85});
+      colliders.push({x:q.x,z:q.z,r:Math.max(0.34,r*0.85),h:r*1.5}); /* 所有石頭都有碰撞 */
     }
   });
   instanced(new THREE.DodecahedronGeometry(1,0),
@@ -261,6 +261,7 @@ function scatterIn(zone,maxD){
     mushStem.push({x:p.x,y:my+0.42*ms,z:p.z,s:ms,color:0xf3e5c8});
     mushCap.push({x:p.x,y:my+0.92*ms,z:p.z,sx:ms,sy:0.55*ms,sz:ms,
       color:[0x7c3aed,0xdc2626,0x0d9488][randi(0,2)]});
+    colliders.push({x:p.x,z:p.z,r:0.44*ms,h:1.5*ms});
   }
   instanced(new THREE.CylinderGeometry(0.3,0.42,0.85,9),lam(0xffffff),mushStem,true);
   instanced(new THREE.SphereGeometry(0.72,9,7),lam(0xffffff),mushCap,true);
@@ -282,6 +283,7 @@ function scatterIn(zone,maxD){
       var q=scatterIn(cfg[0]),s=rand(0.35,1.25);
       crystals.push({x:q.x,y:groundH(q.x,q.z)+0.55*s,z:q.z,sx:s,sy:s*1.9,sz:s,
         rx:rand(-0.3,0.3),ry:rand(0,TAU),rz:rand(-0.3,0.3),color:cfg[1]});
+      colliders.push({x:q.x,z:q.z,r:0.4*s,h:1.5*s});
     }
   });
   instanced(new THREE.OctahedronGeometry(0.5),
@@ -293,12 +295,13 @@ function scatterIn(zone,maxD){
     p=scatterIn(Z.volcano);var ss=rand(0.8,2.6);
     spikes.push({x:p.x,y:groundH(p.x,p.z)+1.1*ss,z:p.z,sx:ss,sy:ss,sz:ss,
       rx:rand(-0.22,0.22),rz:rand(-0.22,0.22),color:0x2b2126});
-    if(ss>1.7)colliders.push({x:p.x,z:p.z,r:0.7*ss});
+    colliders.push({x:p.x,z:p.z,r:0.62*ss,h:2.4*ss});
   }
   for(i=0;i<44;i++){
     p=scatterIn(Z.volcano,64);var ls=rand(0.3,0.9);
     lavaRocks.push({x:p.x,y:groundH(p.x,p.z)+0.3*ls,z:p.z,s:ls,
       rx:rand(0,3),ry:rand(0,3),color:0xff6a00});
+    colliders.push({x:p.x,z:p.z,r:0.6*ls,h:1.0*ls});
   }
   instanced(new THREE.ConeGeometry(0.85,2.6,6),lam(0xffffff),spikes,true);
   instanced(new THREE.DodecahedronGeometry(0.7,0),
@@ -310,18 +313,19 @@ function scatterIn(zone,maxD){
     var ph=rand(2.6,6.2),py2=groundH(px2,pz2);
     pillars.push({x:px2,y:py2+ph/2,z:pz2,sx:1,sy:ph/4.4,sz:1,ry:rand(0,TAU),color:0xd8d2c2});
     caps.push({x:px2,y:py2+ph+0.2,z:pz2,s:1,ry:rand(0,TAU),color:0xcac2ae});
-    colliders.push({x:px2,z:pz2,r:0.9});
+    colliders.push({x:px2,z:pz2,r:0.9,h:7});
   }
   for(i=0;i<12;i++){ /* 散落的斷柱 */
     p=scatterIn(Z.ruins);var bh=rand(0.8,2.4);
     pillars.push({x:p.x,y:groundH(p.x,p.z)+bh/2,z:p.z,sx:0.9,sy:bh/4.4,sz:0.9,
       rz:Math.random()<0.4?Math.PI/2.2:0,ry:rand(0,TAU),color:0xcfc6ae});
+    colliders.push({x:p.x,z:p.z,r:0.78,h:Math.max(1.1,bh)});
   }
   instanced(new THREE.CylinderGeometry(0.55,0.68,4.4,10),lam(0xffffff),pillars,true);
   instanced(new THREE.BoxGeometry(1.5,0.4,1.5),lam(0xffffff),caps,true);
   var altarY=groundH(ruinX,ruinZ);
   var altar=cyl(3.2,3.7,0.7,0xd8d2c2,ruinX,altarY+0.35,ruinZ,20);
-  altar.receiveShadow=true;scene.add(altar);
+  altar.receiveShadow=true;scene.add(altar);colliders.push({x:ruinX,z:ruinZ,r:3.45,h:1.6});
   /* 雪原冰柱群（霜雪女王王座） */
   var icePillars=[];
   for(i=0;i<8;i++){
@@ -329,7 +333,7 @@ function scatterIn(zone,maxD){
     var ih=rand(3,6.5);
     icePillars.push({x:ix,y:groundH(ix,iz)+ih/2,z:iz,sx:1,sy:ih/4,sz:1,
       rx:rand(-0.12,0.12),rz:rand(-0.12,0.12),color:0xbfe6fa});
-    colliders.push({x:ix,z:iz,r:0.8});
+    colliders.push({x:ix,z:iz,r:0.8,h:7});
   }
   instanced(new THREE.ConeGeometry(0.8,4,6),
     new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.25,transparent:true,opacity:0.9}),
@@ -344,7 +348,7 @@ function scatterIn(zone,maxD){
   statue.add(cone(0.5,1.1,0xe6e0cf,-0.95,2.9,0,6));
   statue.add(cone(0.5,1.1,0xe6e0cf,0.95,2.9,0,6));
   statue.position.set(0,groundH(0,-9),-9);
-  scene.add(statue);colliders.push({x:0,z:-9,r:1.7});
+  scene.add(statue);colliders.push({x:0,z:-9,r:1.7,h:4.6});
   window.__statueOrb=orb;
   /* 回復神像標示：名稱牌＋地面回復光圈＋光柱，一看就知道用途 */
   (function(){
@@ -392,7 +396,7 @@ function scatterIn(zone,maxD){
       var cry=new THREE.Mesh(new THREE.OctahedronGeometry(0.42),
         new THREE.MeshStandardMaterial({color:pt.color,emissive:pt.color,emissiveIntensity:0.85,roughness:0.25}));
       cry.position.set(off,5.05,0);gate.add(cry);
-      colliders.push({x:pt.x+off,z:pt.z,r:0.75});
+      colliders.push({x:pt.x+off,z:pt.z,r:0.78,h:5.2});
       if(!gate.userData.crys)gate.userData.crys=[];
       gate.userData.crys.push(cry);
     });

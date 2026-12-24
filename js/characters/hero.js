@@ -403,8 +403,9 @@ function buildHero(){
     /* 武器逐把縮放至合理尺寸（見 WEAPON_VRM） */
     applyWeaponScale();
     setProxyVisible(false);
-    /* 就緒淡入（已載入切換回來也短淡入，不閃） */
-    vrmFade=0;vrmFadeMats=[];
+    /* 不做淡入：半透明材質先隱形、描邊殼先露會變白色斑點；
+       模型就緒直接完整顯示 */
+    vrmFade=1;vrmFadeMats=[];
     model.group.traverse(function(o){
       var mats=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
       mats.forEach(function(m){
@@ -412,8 +413,7 @@ function buildHero(){
           m.userData._fadeTransparent=m.transparent;
           m.userData._fadeOpacity=m.opacity;
           /* 不透明材質不開 transparent：開了會深度排序破圖變白色幽靈斑點 */
-          if(m.transparent){m.opacity=0;vrmFadeMats.push(m);}
-          else m.opacity=1; /* 不透明材質永遠全不透明 */
+          m.opacity=m.userData._fadeOpacity==null?1:m.userData._fadeOpacity;
         }
       });
     });

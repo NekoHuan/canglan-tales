@@ -161,7 +161,7 @@ body.forced-land #mapInner{
 .weaponPreview.flash .wpFlash{animation:wpFlash .85s ease-out}
 @keyframes wpFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 /* ===== 養成（原神武器介面）：左大預覽場景底＋右資訊面板＋底部分頁籤操作＋底部武器格列 ===== */
-#growBody{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;
+#growBody{flex:1 1 auto;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr); /* 頂部方形格列固定高、主區填滿，不再高卡空白 */
   gap:10px;padding:6px 18px 14px}
 #growMain{min-height:0;display:grid;grid-template-columns:minmax(280px,37%) minmax(0,1fr);
   border-radius:var(--u-radius);overflow:hidden;color:var(--u-ink);
@@ -172,11 +172,11 @@ body.forced-land #mapInner{
     radial-gradient(ellipse 75% 55% at 50% 42%,rgba(232,207,150,.34),transparent 70%),
     radial-gradient(ellipse 60% 45% at 18% 92%,rgba(120,150,160,.22),transparent 70%),
     repeating-linear-gradient(45deg,rgba(232,207,150,.05) 0 1px,transparent 1px 26px),
-    linear-gradient(170deg,#3d3a33,#26241f 58%,#171512);
-  box-shadow:inset 0 0 90px rgba(0,0,0,.55)}
+    linear-gradient(170deg,#f7f1df,#e9e2cf 58%,#d9d2bd);
+  box-shadow:inset 0 0 70px rgba(176,141,79,.28)}
 .growStage .weaponPreview{width:min(340px,88%);aspect-ratio:1/1;background:transparent;border:0}
 .growStage .wpBadge{display:none}
-.growStageMeta{margin-top:6px;color:#e8cf96;font-size:13px;font-weight:800;letter-spacing:.22em}
+.growStageMeta{margin-top:6px;color:#7a5c22;font-size:13px;font-weight:800;letter-spacing:.22em}
 .growPanel{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
   display:flex;flex-direction:column;padding:22px 28px 18px;scrollbar-width:thin;
   background:
@@ -202,7 +202,8 @@ body.forced-land #mapInner{
 .growTab.on{color:var(--u-ink);background:rgba(255,253,247,.75)}
 .growTab.on::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2.5px;
   border-radius:3px;background:linear-gradient(90deg,var(--u-gold2),var(--u-gold))}
-.growOpWrap{padding-top:14px}
+.growOpWrap{padding-top:14px;height:196px;flex:none} /* 操作區固定高度，切換分頁不跳 */
+.growOp{height:100%;display:flex;flex-direction:column}.growOpActions{margin-top:auto}
 .growOpTitle{font-weight:900;font-size:15px;letter-spacing:.08em;margin-bottom:8px}
 .growOpTitle .state{color:var(--u-gold2);margin-left:10px;font-variant-numeric:tabular-nums}
 .growRows{display:flex;flex-direction:column;gap:5px;font-size:14px;max-width:560px}
@@ -220,7 +221,7 @@ body.forced-land #mapInner{
 /* 底部武器切換格列：方形格＋完整名稱 */
 #growList{flex:none;display:flex;flex-direction:row;gap:9px;overflow-x:auto;
   padding:2px 2px 4px;scrollbar-width:thin}
-.growWeapon{position:relative;flex:none;width:92px;padding:7px 5px 6px;border:0;border-radius:10px;
+.growWeapon{position:relative;flex:none;width:92px;height:92px;aspect-ratio:1/1;justify-content:center;padding:7px 5px 6px;border:0;border-radius:10px;
   cursor:pointer;font-family:inherit;color:#fff;text-align:center;
   display:flex;flex-direction:column;align-items:center;gap:3px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -16px 20px rgba(0,0,0,.22),0 3px 9px rgba(84,68,40,.28)}
@@ -229,9 +230,9 @@ body.forced-land #mapInner{
 .growWeapon.r-epic{background:linear-gradient(180deg,#c09ae8,#8a5cc0 62%,#5f3d94)}
 .growWeapon.r-legend{background:linear-gradient(180deg,#f2c96b,#d99a35 62%,#a96f1c)}
 .growWeapon.sel{box-shadow:inset 0 0 0 2.5px #f3d27a,0 5px 16px rgba(0,0,0,.35)}
-.growWeapon .icon{width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+.growWeapon .icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;
   border-radius:7px;overflow:hidden}
-.growWeapon .icon svg{width:40px;height:40px}
+.growWeapon .icon svg{width:32px;height:32px}
 .growWeapon .nm{display:block;width:100%;font-weight:800;font-size:11.5px;line-height:1.3;
   white-space:normal;word-break:keep-all;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .growWeapon .meta{display:block;font-size:10.5px;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.55)}
@@ -415,8 +416,8 @@ body.forced-land #mapInner{
   .growStatRows{margin-top:8px}.growStatRows .growRow{padding:5px 2px;font-size:13px}
   .growPassive{margin-top:8px;padding:8px 11px;font-size:12.5px}
   .growTabs{margin-top:10px}.growTab{padding:6px 18px;font-size:13.5px}
-  .growOpWrap{padding-top:8px}.growOpActions{margin-top:10px}
-  .growWeapon{width:72px}.growWeapon .icon{width:38px;height:38px}
+  .growOpWrap{padding-top:8px;height:168px}.growOpActions{margin-top:auto}
+  .growWeapon{width:72px;height:72px}.growWeapon .icon{width:30px;height:30px}
   .growWeapon .nm{font-size:10.5px}
 }
 @media(prefers-reduced-motion:reduce){.weaponPreview .wpParticles{display:none}}
