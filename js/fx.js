@@ -1234,6 +1234,100 @@ function groundSig(elem,x,z,radius,life){
     ribbonMat:ribbonMat,discMat:discMat});
   return m;
 }
+/* 線條狀地面裂紋（火/岩大招專用，取代圓形法陣）：扇形放射鋸齒裂縫＋分叉，
+   ribbon 條帶橫向羽化、貼合地形（FX_CONFORM），擴散生長後溶散。 */
+function crackLinesFx(elem,x,z,angle,len,life,spread){
+  var C={fire:[new THREE.Color(0xff5a00),new THREE.Color(0xffd166)],
+    rock:[new THREE.Color(0xb45309),new THREE.Color(0xfcd34d)],
+    ice:[new THREE.Color(0x38bdf8),new THREE.Color(0xe0f2fe)]}[elem]||
+    [new THREE.Color(0xffffff),new THREE.Color(0xffffff)];
+  var segs=[];
+  var n=spread>2?9:7;
+  for(var i=0;i<n;i++){
+    var a=angle+(n===1?0:(i/(n-1)-0.5)*(spread||1.5))+rand(-0.08,0.08);
+    var px=0,pz=0,total=len*rand(0.72,1.05);
+    var steps=4;
+    for(var k=0;k<steps;k++){
+      var d=total/steps*(0.8+0.45*Math.random());
+      var aa=a+rand(-0.24,0.24);
+      var nx=px+Math.sin(aa)*d,nz=pz+Math.cos(aa)*d;
+      segs.push([px,pz,nx,nz,k%2]);
+      if(k===1||k===2){ /* 分叉小裂縫 */
+        var ba=aa+rand(0.55,1.0)*(Math.random()<0.5?-1:1);
+        segs.push([nx,nz,nx+Math.sin(ba)*len*0.2,nz+Math.cos(ba)*len*0.2,1]);
+      }
+      px=nx;pz=nz;
+    }
+  }
+  var rp=[],rc=[],ruv=[],ra=[],ridx=[],rw=0.09;
+  segs.forEach(function(sg){
+    var x1=sg[0],z1=sg[1],x2=sg[2],z2=sg[3];
+    var dx=x2-x1,dz=z2-z1,dl=Math.hypot(dx,dz)||1;
+    var qx=-dz/dl*rw,qz=dx/dl*rw,base=rp.length/3;
+    rp.push(x1+qx,0,z1+qz, x1-qx,0,z1-qz, x2+qx,0,z2+qz, x2-qx,0,z2-qz);
+    for(var vi=0;vi<4;vi++){
+      rc.push(C[sg[4]].r,C[sg[4]].g,C[sg[4]].b);
+      var vx=vi<2?x1:x2,vz=vi<2?z1:z2;
+      ra.push(1-0.75*Math.min(1,Math.hypot(vx,vz)/Math.max(0.1,len)));
+    }
+    ruv.push(0,0, 0,1, 1,0, 1,1);
+    ridx.push(base,base+1,base+2, base+1,base+3,base+2);
+  });
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(rp,3));
+  geo.setAttribute("color",new THREE.Float32BufferAttribute(rc,3));
+  geo.setAttribute("uv",new THREE.Float32BufferAttribute(ruv,2));
+  geo.setAttribute("aAlpha",new THREE.Float32BufferAttribute(ra,1));
+  geo.setIndex(ridx);
+  var mat=new THREE.ShaderMaterial({
+    uniforms:{uOpacity:{value:0},uTime:{value:0},uHeight:{value:fxHeightTex()},
+      uConform:{value:1},uLift:{value:0.16}},
+    vertexShader:"attribute float aAlpha;varying vec2 vUv;varying vec3 vCol;varying float vA;"+
+      FX_CONFORM_VERT+
+      "void main(){vUv=uv;vCol=color;vA=aAlpha;"+
+      "gl_Position=projectionMatrix*viewMatrix*fxWorldPos(position);}",
+    fragmentShader:"uniform float uOpacity;uniform float uTime;varying vec2 vUv;varying vec3 vCol;varying float vA;"+
+      "void main(){float side=pow(sin(3.14159*vUv.y),1.3);"+
+      "float flow=0.75+0.45*sin(vUv.x*14.0-uTime*9.0+vA*8.0);"+
+      "vec3 col=mix(vCol,vec3(1.0),side*0.4)*flow;"+
+      "gl_FragColor=vec4(col,side*vA*uOpacity*flow);}",
+    vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2});
+  var m=new THREE.Mesh(geo,mat);
+  m.position.set(x,groundH(x,z)+0.16,z);
+  m.renderOrder=13;m.frustumCulled=false;
+  scene.add(m);
+  effects.push({obj:m,t:0,life:life||1.6,kind:"groundsig",rot:0,
+    ribbonMat:mat,discMat:null});
+  return m;
+}
+/* 花苞綻放（草大招專用）：六片花瓣 sprite 由合攏到張開＋花心星芒，
+   多點散布構圖，不用中央大物。 */
+function bloomFx(x,z,scale,life){
+  var gy=groundH(x,z);
+  var g=new THREE.Group();
+  var petals=[],petalMats=[];
+  for(var i=0;i<6;i++){
+    var petalMat=new THREE.SpriteMaterial({map:FX_TEX.leaf,
+      color:i%2?0xf9a8d4:0xfbcfe8,transparent:true,opacity:0.95,depthWrite:false});
+    petalMats.push(petalMat);
+    var p=new THREE.Sprite(petalMat);
+    p.scale.set(0.55,0.95,1);
+    p.userData.a=i/6*TAU;
+    g.add(p);petals.push(p);
+  }
+  var coreMat=new THREE.SpriteMaterial({map:FX_TEX.star,color:0xfde68a,
+    transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending});
+  var core=new THREE.Sprite(coreMat);
+  core.scale.set(0.7,0.7,1);core.position.y=0.25;
+  g.add(core);
+  g.position.set(x,gy+0.55,z);
+  g.renderOrder=15;
+  scene.add(g);
+  effects.push({obj:g,t:0,life:life||1.5,kind:"bloom",petals:petals,
+    mats:petalMats.concat([coreMat]),baseScale:scale||1,gy:gy});
+  return g;
+}
 /* 螺旋柱：單螺旋（風／光／冰）或火風雙螺旋（雙生），繞身上升 */
 var helixGeoCache={};
 function helixFx(x,y,z,elem,radius,height,life,turns){
@@ -1913,6 +2007,18 @@ function updateEffects(dt){
       if(!e.flat)e.obj.position.y+=dt*0.55*(1-f*0.6);
       e.mat.uniforms.uProgress.value=f;
       e.mat.uniforms.uOpacity.value=0.95*fxEnvelope(f,0.08,0.6)*(0.9+0.1*Math.sin(e.t*11));
+    }else if(e.kind==="bloom"){
+      var bf=fxEaseOutBack(Math.min(1,f*2.4));
+      var open=0.16+0.62*bf;
+      e.petals.forEach(function(p){
+        p.position.set(Math.cos(p.userData.a)*open,0.1+0.22*bf,Math.sin(p.userData.a)*open);
+        p.material.rotation=p.userData.a+ (1-bf)*0.9;
+      });
+      e.obj.scale.setScalar(Math.max(0.01,e.baseScale*(0.35+0.85*bf)*(1-0.25*fxSmooth(0.7,1,f))));
+      e.obj.position.y=e.gy+0.55+Math.sin(e.t*3.2)*0.07;
+      e.obj.rotation.y+=dt*0.9;
+      var bo=0.95*fxEnvelope(f,0.12,0.6);
+      e.mats.forEach(function(m){m.opacity=bo;});
     }else if(e.kind==="feather"){
       e.obj.position.y-=dt*0.85;
       var fgy2=groundH(e.obj.position.x,e.obj.position.z);
