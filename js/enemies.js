@@ -1,4 +1,5 @@
-/* 《蒼嵐物語》js/enemies.js — 敵人：生成、傷害判定、玩家受擊
+/* 《蒼嵐物語》js/enemies.js — 敵人層：生成、傷害結算、玩家受擊；經 Bus 發 enemy:hit/player:hurt。
+   依賴：data(MONSTER_TYPES/ZONE_POOLS)、fx。對外：enemies、damageEnemy、spawnEnemy。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 敵人 ================= */
 var enemies=[],projectiles=[];
@@ -76,14 +77,6 @@ function spawnEnemy(type,x,z,elite,opts){
   return e;
 }
 /* 每區怪物池：波次增援依玩家所在區域出怪 */
-var ZONE_POOLS={
-  plain:["slime","slime","maskbeast","wolf","shroom"],
-  forest:["boar","boar","spider","shroom","maskbeast"],
-  lake:["crab","frog","frog","slime","eye"],
-  snow:["penguin","penguin","snowman","wolf","eye"],
-  volcano:["lavaslime","lavaslime","imp","maskbeast","eye"],
-  ruins:["skeleton","skeleton","eye","shroom","wolf"]
-};
 function clampWorld(x,z){
   var d=Math.hypot(x,z),max=WORLD_R-22;
   if(d>max){x*=max/d;z*=max/d;}
@@ -240,6 +233,7 @@ function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
   else burst(pos,crit?0xffd34d:0xffffff,crit?14:7,2.6,0.4,0.26,2.6);
   /* 命中複合層：閃光＋形狀碎片＋衝擊環＋光源（暴擊/克制加大） */
   hitFx(pos,(typeof wind==="string")?wind:"wind",crit||match.kind==="strong");
+  Bus.emit("enemy:hit",{enemy:e,elem:(typeof wind==="string")?wind:"wind",big:crit||match.kind==="strong",crit:crit});
   if(knock&&!e.def.boss){
     e.knockX+=Math.sin(fromAngle)*knock;
     e.knockZ+=Math.cos(fromAngle)*knock;
@@ -334,8 +328,8 @@ function hurtPlayer(dmg,fromX,fromZ,src){
   if(src&&src.elem){
     var m=weaponMatch(src.elem);
     matchKind=m.kind;
-    if(m.kind==="strong")dmg*=0.8;
-    else if(m.kind==="weak")dmg*=1.3;
+    if(m.kind==="strong")dmg*=CFG.counter.strongTaken;
+    else if(m.kind==="weak")dmg*=CFG.counter.weakTaken;
   }
   dmg=Math.max(1,Math.round(dmg*(1-(G.defPct||0))*rand(0.85,1.15)));
   /* 岩錘護盾先吸收傷害 */
@@ -347,7 +341,7 @@ function hurtPlayer(dmg,fromX,fromZ,src){
       G.invuln=0.3;SFX.hit();updateHUD();return;
     }
   }
-  G.hp-=dmg;G.hurtT=0.35;G.invuln=0.45;hurtVigT=1;
+  G.hp-=dmg;G.hurtT=0.35;G.invuln=0.45;hurtVigT=1;Bus.emit("player:hurt",{dmg:dmg});
   if(matchKind!=="even"&&G.time-_hurtMatchT>1.1){
     _hurtMatchT=G.time;
     dmgNum(new THREE.Vector3(G.px,G.py+2.75,G.pz),

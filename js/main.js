@@ -1,4 +1,5 @@
-/* 《蒼嵐物語》js/main.js — 主迴圈：鏡頭、神像、選角、存檔、開始/重置、預熱、初始化
+/* 《蒼嵐物語》js/main.js — 主程式層：主迴圈（時間縮放平滑）、鏡頭、選角、存檔、初始化。
+   依賴：全部系統。對外：loop、saveGame/readSave。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 鏡頭與主迴圈 ================= */
 function updateCamera(dt){
@@ -99,7 +100,9 @@ function updateCamera(dt){
   }
   /* FOV 衝擊：衝刺／疾跑／大招爆發時短暫拉寬 */
   G.fovKick=Math.max(0,G.fovKick-dt*26);
-  var fovTarget=baseFov()+G.fovKick+(G.sprinting?3.2:0)+(G.ultAnim>0?4:0);
+  /* FOV punch-in：終結/滿蓄命中瞬間微推近再回彈（與拉寬的 fovKick 相反） */
+  G.fovPunch=Math.max(0,(G.fovPunch||0)-dt*14);
+  var fovTarget=baseFov()+G.fovKick-G.fovPunch+(G.sprinting?3.2:0)+(G.ultAnim>0?4:0);
   if(Math.abs(camera.fov-fovTarget)>0.02){
     camera.fov=lerp(camera.fov,fovTarget,1-Math.exp(-dt*9));
     camera.updateProjectionMatrix();
@@ -247,10 +250,15 @@ function loop(now){
       }
     }
     if(menuOpen){renderer.render(scene,camera);return;} /* 商店／養成／設定開啟時暫停遊戲 */
-    if(G.hitStop>0){G.hitStop-=dt;dt*=0.14;}   /* 終結命中頓幀 */
+    /* 時間縮放平滑進出：hitstop/大招慢動作不再瞬間切換速度 */
+    if(G.hitStop>0)G.hitStop-=dt;
+    if(G.ultCineT>0)G.ultCineT-=dt;
+    var tsTarget=G.hitStop>0?0.14:(G.ultCineT>0?CFG.combat.slowMoUlt:1);
+    G.timeScale=lerp(G.timeScale==null?1:G.timeScale,tsTarget,
+      1-Math.exp(-dt*(tsTarget<1?26:9)));   /* 進入快、回復緩 */
+    dt*=G.timeScale;
     G.time+=dt;
     var wdt=dt;
-    if(G.ultCineT>0){G.ultCineT-=dt;wdt=dt*0.3;}  /* 大招特寫慢動作 */
     if(G.playing&&!G.over){
       updateCharge(dt);
       updatePlayer(dt);
@@ -276,10 +284,10 @@ function loop(now){
        介面開啟時主迴圈已提早 return，不會轉。速度適中不暈。 */
     /* camYaw 增大＝視線往左轉（與拖曳 camYaw-=dx 一致）：
        按 → 要往右看所以減、按 ← 往左看所以加；↑↓ 與拖曳上下同向（↑抬頭、↓低頭） */
-    if(keys.ArrowLeft)G.camYaw+=dt*1.9;
-    if(keys.ArrowRight)G.camYaw-=dt*1.9;
-    if(keys.ArrowUp)G.camPitch=clamp(G.camPitch-dt*1.15,0.06,1.15);
-    if(keys.ArrowDown)G.camPitch=clamp(G.camPitch+dt*1.15,0.06,1.15);
+    if(keys.ArrowLeft)G.camYaw+=dt*CFG.camera.arrowYaw;
+    if(keys.ArrowRight)G.camYaw-=dt*CFG.camera.arrowYaw;
+    if(keys.ArrowUp)G.camPitch=clamp(G.camPitch-dt*CFG.camera.arrowPitch,0.06,1.15);
+    if(keys.ArrowDown)G.camPitch=clamp(G.camPitch+dt*CFG.camera.arrowPitch,0.06,1.15);
     updateCamera(dt);
     if(typeof updateNameTag==="function")updateNameTag();
     updateDmg(dt);

@@ -1,4 +1,6 @@
-/* 《蒼嵐物語》js/fx.js — 特效：柔邊融合、地面貼合、複合特效層、拖尾、shader
+/* 《蒼嵐物語》js/fx.js — 特效層：柔邊 shader、複合時間軸、粒子/拖尾/法陣/地面殘留/元素附著。
+   依賴：core、data(ELEM_FX)、bus。對外：FX API（檔尾）＋ hitFx/castFx/finaleFx/swingFx。
+   改特效只改本檔與 config.js CFG.fx；不要在 combat 裡寫特效細節。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 特效 ================= */
 var effects=[];
@@ -545,11 +547,14 @@ function fxArcMaterial(core){
   return new THREE.ShaderMaterial({
     uniforms:{uColor:{value:new THREE.Color(0xffffff)},uOpacity:{value:1},
       uProgress:{value:0},uSeed:{value:Math.random()*10},uCore:{value:core?1:0},
-      uNoise:{value:FX_TEX.noise},uGroundY:{value:-999}},
-    vertexShader:"uniform float uProgress;varying vec2 vUv;varying float vWorldY;"+
+      uNoise:{value:FX_TEX.noise},uGroundY:{value:-999},uTime:{value:0}},
+    vertexShader:"uniform float uProgress;uniform float uTime;varying vec2 vUv;varying float vWorldY;"+
       "void main(){vUv=uv;vec3 p=position;"+
       /* 弧面輕微扭曲：依 uv 與進度彎折，不是剛性平面旋轉 */
       "p.z+=sin(uv.x*3.14159)*(uv.y-0.5)*0.55*(0.4+uProgress);"+
+      /* 時間噪聲扭曲輪廓：弧面隨時間呼吸形變，非剛性平面 */
+      "p.z+=sin(uv.x*12.0-uTime*22.0+uv.y*5.0)*0.09*sin(uv.x*3.14159);"+
+      "p.xy*=1.0+0.05*sin(uTime*17.0+uv.x*9.0)*(uv.y-0.5);"+
       "p.xy*=1.0+0.06*sin(uv.x*6.2831+uProgress*4.0);"+
       "vec4 wp=modelMatrix*vec4(p,1.0);vWorldY=wp.y;"+
       "gl_Position=projectionMatrix*viewMatrix*wp;}",
@@ -580,12 +585,12 @@ function fxRingMaterial(){
     uniforms:{uColor:{value:new THREE.Color(0xffffff)},uOpacity:{value:1},
       uProgress:{value:0},uSeed:{value:Math.random()*10},uNoise:{value:FX_TEX.noise},
       uHeight:{value:fxHeightTex()},uConform:{value:0},uLift:{value:0.16},
-      uGroundY:{value:-999}},
+      uGroundY:{value:-999},uTime:{value:0}},
     vertexShader:"varying vec2 vUv;"+FX_CONFORM_VERT+
       "void main(){vUv=uv;"+
       "gl_Position=projectionMatrix*viewMatrix*fxWorldPos(position);}",
     fragmentShader:[
-      "uniform vec3 uColor;uniform float uOpacity,uProgress,uSeed;",
+      "uniform vec3 uColor;uniform float uOpacity,uProgress,uSeed,uTime;",
       "uniform sampler2D uNoise;varying vec2 vUv;",
       "uniform float uGroundY;varying float vWorldY;",
       "void main(){",
@@ -593,8 +598,10 @@ function fxRingMaterial(){
       " float e=1.0-pow(1.0-uProgress,3.0);",                      /* easeOutCubic 擴散 */
       " float center=mix(0.12,0.9,e);",
       " float width=mix(0.4,0.08,uProgress);",                      /* 環寬變薄 */
-      " float band=exp(-pow((r-center)/width,2.0));",
-      " float n=texture2D(uNoise,vUv*3.0+uSeed).r;",
+      " float band=exp(-pow((r*wob-center)/width,2.0));",
+      " float ang=atan(c.y,c.x);",
+      " float n=texture2D(uNoise,vUv*3.0+uSeed+vec2(uTime*0.06,-uTime*0.045)).r;",
+      " float wob=1.0+0.07*sin(ang*7.0+uTime*9.0+uSeed);", /* 環邊界波動形變 */
       " float dissolve=smoothstep(0.15,0.75,n+(1.0-uProgress)*0.85);",
       " float disc=pow(max(0.0,1.0-r),2.2)*0.16*(1.0-uProgress);", /* 盤面柔光 */
       " float edge=1.0-smoothstep(0.82,1.0,r);",                   /* 外圈羽化歸零 */
@@ -616,18 +623,19 @@ function fxDiscMaterial(){
     uniforms:{uColor:{value:new THREE.Color(0xffffff)},uOpacity:{value:0},
       uSeed:{value:Math.random()*10},uNoise:{value:FX_TEX.noise},
       uHeight:{value:fxHeightTex()},uConform:{value:1},uLift:{value:0.14},
-      uGroundY:{value:-999}},
+      uGroundY:{value:-999},uTime:{value:0}},
     vertexShader:"varying vec2 vUv;"+FX_CONFORM_VERT+
       "void main(){vUv=uv;"+
       "gl_Position=projectionMatrix*viewMatrix*fxWorldPos(position);}",
     fragmentShader:[
-      "uniform vec3 uColor;uniform float uOpacity,uSeed;",
+      "uniform vec3 uColor;uniform float uOpacity,uSeed,uTime;",
       "uniform sampler2D uNoise;varying vec2 vUv;",
       "uniform float uGroundY;varying float vWorldY;",
       "void main(){",
       " vec2 c=vUv-0.5;float r=length(c)*2.0;",
       " float disc=pow(max(0.0,1.0-r),1.8);",
-      " float n=texture2D(uNoise,vUv*2.6+uSeed).r;",
+      /* 圖案流動：噪聲 uv 隨時間捲動，殘留不靜止 */
+      " float n=texture2D(uNoise,vUv*2.6+uSeed+vec2(uTime*0.035,uTime*0.02)).r;",
       " float dissolve=smoothstep(0.05,0.8,n+disc*0.75);",
       " float gf=smoothstep(uGroundY-0.15,uGroundY+0.55,vWorldY);",
       " vec3 col=mix(uColor,vec3(1.0),disc*0.35);",
@@ -916,16 +924,18 @@ function groundSig(elem,x,z,radius,life){
   geo.setAttribute("aAlpha",new THREE.Float32BufferAttribute(ra,1));
   geo.setIndex(ridx);
   var ribbonMat=new THREE.ShaderMaterial({
-    uniforms:{uOpacity:{value:0},uHeight:{value:fxHeightTex()},
+    uniforms:{uOpacity:{value:0},uTime:{value:0},uHeight:{value:fxHeightTex()},
       uConform:{value:1},uLift:{value:0.17}},
     vertexShader:"attribute float aAlpha;varying vec2 vUv;varying vec3 vCol;varying float vA;"+
       FX_CONFORM_VERT+
       "void main(){vUv=uv;vCol=color;vA=aAlpha;"+
       "gl_Position=projectionMatrix*viewMatrix*fxWorldPos(position);}",
-    fragmentShader:"uniform float uOpacity;varying vec2 vUv;varying vec3 vCol;varying float vA;"+
+    fragmentShader:"uniform float uOpacity;uniform float uTime;varying vec2 vUv;varying vec3 vCol;varying float vA;"+
+      /* 法陣圖案流動：能量沿線條方向流動＋呼吸 */
       "void main(){float side=pow(sin(3.14159*vUv.y),1.4);"+
-      "vec3 col=mix(vCol,vec3(1.0),side*0.35);"+
-      "gl_FragColor=vec4(col,side*vA*uOpacity);}",
+      "float flow=0.72+0.28*sin(vUv.x*18.0-uTime*10.0+vA*6.0);"+
+      "vec3 col=mix(vCol,vec3(1.0),side*0.35)*flow;"+
+      "gl_FragColor=vec4(col,side*vA*uOpacity*flow);}",
     vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,
     blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2});
   var m=new THREE.Group();
@@ -1149,18 +1159,6 @@ function zigzagFx(from,to,color,jitter,life){
    碎片同時上限、特效總量上限、低畫質檔粒子減半；
    光源只有固定 2 盞池化燈，絕不 per-effect 新建燈
    （避免燈數變化觸發 shader 重編譯卡頓）。 */
-var ELEM_FX={
-  fire:{main:0xff7b1c,light:0xffd166,shape:"ember",grav:-2.6,add:true},
-  wind:{main:0x2dd4bf,light:0xecfdf5,shape:"leaf",grav:0.2,add:true},
-  ice:{main:0x7dd3fc,light:0xf0f9ff,shape:"octa",grav:3.2,add:true},
-  thunder:{main:0xfacc15,light:0xa78bfa,shape:"tetra",grav:1.2,add:true},
-  water:{main:0x3b82f6,light:0xbfdbfe,shape:"drop",grav:-1.6,add:true},
-  grass:{main:0x22c55e,light:0xbbf7d0,shape:"leaf",grav:1.4,add:true},
-  rock:{main:0xb45309,light:0xe8b06a,shape:"tetra",grav:9.5,add:false},
-  light:{main:0xfbbf24,light:0xfffbeb,shape:"star",grav:-1.2,add:true},
-  fusion:{main:0xff7b1c,light:0x2dd4bf,shape:"ember",grav:-1.6,add:true},
-  dual:{main:0xff7b1c,light:0x2dd4bf,shape:"ember",grav:-1.6,add:true}
-};
 function fxDensityScale(){
   var d=(typeof fxDensity==="number")?fxDensity:1;
   return d<0.6?0.5:d;   /* 自動畫質低檔：特效粒子減半 */
@@ -1326,6 +1324,95 @@ function updateFxLights(dt){
 }
 /* 命中複合回饋：閃光球＋放射碎片＋地面衝擊環＋光源脈衝。
    同幀多目標（大招 AoE）自動節流，避免洗版與效能尖峰。 */
+
+/* ===== 時間軸編排（去僵硬核心）=====
+   每招分 anticipation（蓄勢/匯聚）→ burst（爆發）→ linger（殘留），
+   層與層錯峰 30-140ms 依序觸發，不再全部同幀齊發。
+   排程以遊戲時間推進（吃 hitstop/慢動作縮放，與演出同步）。 */
+var fxQueue=[];
+function fxAfter(delay,fn){
+  if(delay<=0){fn();return;}
+  if(fxQueue.length>160)return;
+  fxQueue.push({t:delay,fn:fn});
+}
+function fxProcessQueue(dt){
+  for(var i=fxQueue.length-1;i>=0;i--){
+    fxQueue[i].t-=dt;
+    if(fxQueue[i].t<=0){var fn=fxQueue[i].fn;fxQueue.splice(i,1);fn();}
+  }
+}
+/* 全域風場：方向緩慢漂移，粒子受風與局部渦流影響（次級運動） */
+var fxWindAngle=0.8;
+function fxWindVec(out){
+  out.set(Math.cos(fxWindAngle),0,Math.sin(fxWindAngle))
+     .multiplyScalar(CFG.fx.windStrength);
+  return out;
+}
+var _fxWind=new THREE.Vector3();
+/* 地面元素殘留 decal（魔獸式）：焦痕/結霜/水漬貼合地形、徑向羽化溶散，池化上限 */
+var decalPool=[],decalAlive=0;
+function groundDecalFx(x,z,elem,radius){
+  if(decalAlive>=CFG.fx.decalCap||effects.length>CFG.fx.effectCap)return;
+  var cfg=ELEM_FX[elem]||ELEM_FX.light;
+  var entry=decalPool.pop();
+  if(!entry){
+    if(!fxPlaneGeo)fxPlaneGeo=new THREE.PlaneGeometry(2,2,28,28);
+    var mesh=new THREE.Mesh(fxPlaneGeo,fxDiscMaterial());
+    mesh.rotation.x=-Math.PI/2;mesh.renderOrder=11;mesh.userData.sharedGeo=true;
+    entry={mesh:mesh,mat:mesh.material};
+  }
+  entry.mat.uniforms.uColor.value.setHex(cfg.main);
+  entry.mat.uniforms.uSeed.value=Math.random()*10;
+  entry.mat.uniforms.uLift.value=0.1;
+  entry.mat.uniforms.uOpacity.value=0;
+  entry.mesh.position.set(x,groundH(x,z)+0.1,z);
+  entry.mesh.rotation.z=rand(0,TAU);
+  var r=(radius||1.6)*rand(0.85,1.2);
+  entry.mesh.scale.set(r*rand(0.85,1.15),r,1);   /* 非等比，殘留形狀不規則 */
+  scene.add(entry.mesh);decalAlive++;
+  effects.push({obj:entry.mesh,t:0,life:CFG.fx.decalLife*rand(0.8,1.25),
+    kind:"decal",entry:entry});
+}
+/* 範圍圈（魔獸式地面預警/範圍感）：柔和脈動邊界，非硬圈 */
+function rangeRingFx(x,z,elem,radius,life){
+  if(effects.length>CFG.fx.effectCap)return;
+  var cfg=ELEM_FX[elem]||ELEM_FX.light;
+  var entry=ringPool.pop();
+  if(!entry){var m0=fxRingMesh();entry={mesh:m0,mat:m0.material};}
+  entry.mat.uniforms.uColor.value.setHex(cfg.main);
+  entry.mat.uniforms.uSeed.value=Math.random()*10;
+  entry.mat.uniforms.uConform.value=1;
+  entry.mat.uniforms.uLift.value=0.15;
+  entry.mat.uniforms.uGroundY.value=-999;
+  entry.mesh.rotation.set(-Math.PI/2,0,rand(0,TAU));
+  entry.mesh.position.set(x,groundH(x,z)+0.15,z);
+  entry.mesh.scale.setScalar(radius||4);
+  scene.add(entry.mesh);
+  effects.push({obj:entry.mesh,t:0,life:life||0.85,kind:"range",entry:entry,
+    radius:radius||4});
+}
+/* 元素附著（原神式）：命中後怪物身上元素色光暈＋繞身小粒子，約 0.65 秒溶散 */
+var attachPool=[];
+function attachFx(enemy,elem,big){
+  if(!enemy||enemy.dead||effects.length>CFG.fx.effectCap)return;
+  var cfg=ELEM_FX[elem]||ELEM_FX.light;
+  var entry=attachPool.pop();
+  if(!entry){
+    var g=new THREE.Group(),mats=[];
+    for(var i=0;i<3;i++){
+      var mat=new THREE.SpriteMaterial({map:FX_TEX.glow,transparent:true,
+        opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+      var sp=new THREE.Sprite(mat);sp.renderOrder=16;g.add(sp);mats.push(mat);
+    }
+    entry={group:g,mats:mats};
+  }
+  entry.mats.forEach(function(m,i){m.color.setHex(i===0?cfg.light:cfg.main);});
+  scene.add(entry.group);
+  effects.push({obj:entry.group,t:0,life:CFG.fx.attachLife,kind:"attach",
+    entry:entry,enemy:enemy,elem:elem,big:!!big,phase:rand(0,TAU)});
+}
+Bus.on("enemy:hit",function(d){attachFx(d.enemy,d.elem,d.big);});
+
 var hitFxWindow={t:-9,n:0};
 function hitFx(pos,elem,big){
   var cfg=ELEM_FX[elem]||ELEM_FX.light;
@@ -1333,10 +1420,16 @@ function hitFx(pos,elem,big){
   if(now-hitFxWindow.t>0.09){hitFxWindow.t=now;hitFxWindow.n=0;}
   hitFxWindow.n++;
   if(hitFxWindow.n>6&&!big)return;
-  flashFx(pos,cfg.light,big?1.6:0.85,big?0.32:0.22);
-  spawnShards(pos,elem,big?15:7,big?4.4:3.1,0.6,big?1.25:0.95,3.4,"radial");
-  shockRingFx(pos.x,pos.z,cfg.main,big?2.9:1.7,0.42);
-  if(hitFxWindow.n<=3||big)pulseLight(pos,cfg.main,big?2.6:1.25,big?0.42:0.28);
+  /* 時間軸：閃光(0) → 碎片(+35ms) → 衝擊環(+75ms) → 地面殘留(+110ms) */
+  var p0=pos.clone();
+  flashFx(p0,cfg.light,big?1.6:0.85,big?0.32:0.22);
+  if(hitFxWindow.n<=3||big)pulseLight(p0,cfg.main,big?2.6:1.25,big?0.42:0.28);
+  fxAfter(CFG.fx.staggerHit,function(){
+    spawnShards(p0,elem,big?15:7,big?4.4:3.1,0.6,big?1.25:0.95,3.4,"radial");});
+  fxAfter(CFG.fx.staggerRing,function(){
+    shockRingFx(p0.x,p0.z,cfg.main,big?2.9:1.7,0.42);});
+  if(big||Math.random()<0.35)fxAfter(CFG.fx.staggerDecal,function(){
+    groundDecalFx(p0.x,p0.z,elem,big?2.2:1.4);});
   if(elem==="thunder"&&(big||Math.random()<0.5))
     zigzagFx(new THREE.Vector3(pos.x+rand(-0.5,0.5),pos.y+2.6,pos.z+rand(-0.5,0.5)),
              pos.clone(),0xfde047,0.4,0.2);
@@ -1348,32 +1441,50 @@ function swingFx(elem,final,frontPos){
   spawnShards(frontPos,elem,final?16:8,final?4.2:3.2,0.55,final?1.2:0.9,3.0,
     elem==="wind"||elem==="fusion"?"spiral":"radial");
   if(final){
-    flashFx(frontPos,cfg.light,1.5,0.3);
-    shockRingFx(frontPos.x,frontPos.z,cfg.main,3.2,0.5);
-    pulseLight(frontPos,cfg.main,2.4,0.4);
+    var fp=frontPos.clone();
+    flashFx(fp,cfg.light,1.5,0.3);
+    pulseLight(fp,cfg.main,2.4,0.4);
+    fxAfter(CFG.fx.staggerRing,function(){shockRingFx(fp.x,fp.z,cfg.main,3.2,0.5);});
+    fxAfter(CFG.fx.staggerDecal,function(){groundDecalFx(fp.x,fp.z,elem,1.9);});
   }
 }
 /* 起手複合層（戰技／大招／蓄力釋放）：向心匯聚＋爆發環＋閃光＋光源 */
 function castFx(elem,x,y,z,big){
   var cfg=ELEM_FX[elem]||ELEM_FX.light;
   var c=new THREE.Vector3(x,y+1.15,z);
+  Bus.emit("combat:cast",{elem:elem,big:!!big});
+  /* anticipation：向心匯聚＋地面範圍圈先行；burst 錯峰後爆發 */
   spawnShards(c,elem,big?30:18,big?4.6:3.8,0.62,1.1,1.2,"inward");
-  flashFx(c,cfg.light,big?2.3:1.5,big?0.4:0.3);
-  shockRingFx(x,z,cfg.main,big?5.6:3.8,big?0.7:0.55);
-  shockRingFx(x,z,cfg.light,big?3.8:2.6,big?0.55:0.45,(y||0)+0.3);
-  pulseLight(c,cfg.main,big?3.4:2.2,big?0.55:0.42);
+  rangeRingFx(x,z,elem,big?6.4:4.4,big?1.0:0.8);
+  var dly=big?CFG.fx.staggerCastBig:CFG.fx.staggerCast;
+  fxAfter(dly,function(){
+    flashFx(c,cfg.light,big?2.3:1.5,big?0.4:0.3);
+    pulseLight(c,cfg.main,big?3.4:2.2,big?0.55:0.42);
+    shockRingFx(x,z,cfg.main,big?5.6:3.8,big?0.7:0.55);
+  });
+  fxAfter(dly+0.07,function(){
+    shockRingFx(x,z,cfg.light,big?3.8:2.6,big?0.55:0.45,(y||0)+0.3);});
 }
 /* 收尾複合層（大招結束／蓄力滿階）：雙衝擊波＋地面法陣＋粒子雨＋光源 */
 function finaleFx(elem,x,z,big){
   var cfg=ELEM_FX[elem]||ELEM_FX.light;
   var gy=groundH(x,z);
-  shockRingFx(x,z,cfg.main,big?8.5:6.2,0.85,gy+0.2);
-  shockRingFx(x,z,cfg.light,big?6:4.4,0.65,gy+0.34);
-  groundSig(elem,x,z,big?6.6:5.2,1.7);
-  spawnShards(new THREE.Vector3(x,gy+0.4,z),elem,big?34:22,2.2,1.15,1.1,1,"rain");
-  spawnShards(new THREE.Vector3(x,gy+1.2,z),elem,big?24:16,5.2,0.8,1.15,5,"radial");
+  Bus.emit("combat:finale",{elem:elem,big:!!big});
+  /* burst：閃光＋主衝擊波 → 法陣/副波(+90ms) → 粒子雨/放射(+180ms) → 殘留 decal */
   flashFx(new THREE.Vector3(x,gy+1.5,z),cfg.light,big?3:2.2,0.45);
   pulseLight(new THREE.Vector3(x,gy+1.6,z),cfg.main,big?4:2.8,0.6);
+  shockRingFx(x,z,cfg.main,big?8.5:6.2,0.85,gy+0.2);
+  fxAfter(CFG.fx.staggerFinale,function(){
+    shockRingFx(x,z,cfg.light,big?6:4.4,0.65,gy+0.34);
+    groundSig(elem,x,z,big?6.6:5.2,1.7);
+    rangeRingFx(x,z,elem,big?7.2:5.4,1.1);
+  });
+  fxAfter(CFG.fx.staggerFinale*2,function(){
+    spawnShards(new THREE.Vector3(x,gy+0.4,z),elem,big?34:22,2.2,1.15,1.1,1,"rain");
+    spawnShards(new THREE.Vector3(x,gy+1.2,z),elem,big?24:16,5.2,0.8,1.15,5,"radial");
+  });
+  fxAfter(CFG.fx.staggerFinale*3,function(){
+    groundDecalFx(x,z,elem,big?4.6:3.4);});
 }
 /* 蓄力匯聚：粒子向角色向心流動，蓄越久越密（由 updateCharge 節流呼叫） */
 function chargeGatherFx(elem,chK){
@@ -1381,6 +1492,8 @@ function chargeGatherFx(elem,chK){
     3+Math.round(chK*7),3.2+chK*2.2,0.5,0.8+chK*0.6,1.0,"inward");
 }
 function updateEffects(dt){
+  fxProcessQueue(dt);            /* 時間軸排程（吃慢動作縮放） */
+  fxWindAngle+=dt*0.07;          /* 風向緩慢漂移 */
   updateFxLights(dt);
   sweepConstructs();   /* 構裝看門狗：到期未回收的一律淡出移除 */
   for(var i=effects.length-1;i>=0;i--){
@@ -1397,6 +1510,9 @@ function updateEffects(dt){
       else if(e.kind==="slash2"){if(e.entry&&slashPool.length<28)slashPool.push(e.entry);}
       else if(e.kind==="ring"){if(e.entry&&ringPool.length<24)ringPool.push(e.entry);}
       else if(e.kind==="trail"){trailAlive--;if(e.entry&&trailPool.length<8)trailPool.push(e.entry);}
+      else if(e.kind==="decal"){decalAlive--;if(e.entry&&decalPool.length<24)decalPool.push(e.entry);}
+      else if(e.kind==="range"){if(e.entry&&ringPool.length<24)ringPool.push(e.entry);}
+      else if(e.kind==="attach"){if(e.entry&&attachPool.length<16)attachPool.push(e.entry);}
       else disposeObj(e.obj);
       effects.splice(i,1);continue;
     }
@@ -1411,6 +1527,7 @@ function updateEffects(dt){
         v.x+=Math.sin(tt+p.getY(j)*1.7)*dt*2.6;
         v.z+=Math.cos(tt*0.9+p.getX(j)*0.4)*dt*2.6;
         v.y+=Math.sin(tt*1.3)*dt*1.1;
+        fxWindVec(_fxWind);v.x+=_fxWind.x*dt;v.z+=_fxWind.z*dt;
         var nx=p.getX(j)+v.x*dt,ny=p.getY(j)+v.y*dt,nz=p.getZ(j)+v.z*dt;
         var pgy=groundH(nx,nz)+0.07;
         if(ny<pgy){ /* 落地：彈跳＋貼地滑散，不穿地被切 */
@@ -1426,6 +1543,7 @@ function updateEffects(dt){
       e.obj.material.size=e.baseSize*(0.55+0.75*fxEaseOutCubic(Math.min(1,f*2.4)))
         *(1-0.4*fxSmooth(0.6,1,f));
     }else if(e.kind==="ring"){
+      e.entry.mat.uniforms.uTime.value=e.t;
       e.entry.mat.uniforms.uProgress.value=f;
       e.entry.mat.uniforms.uOpacity.value=0.9*fxEnvelope(f,0.06,0.62);
     }else if(e.kind==="slash"){
@@ -1439,7 +1557,8 @@ function updateEffects(dt){
     }else if(e.kind==="tornado"){
       e.obj.rotation.y+=11*dt;
       var grow=fxEaseOutBack(Math.min(1,f*4))*(1-0.5*fxSmooth(0.72,1,f));
-      e.obj.scale.set(Math.max(0.01,grow),1,Math.max(0.01,grow));
+      e.obj.scale.set(Math.max(0.01,grow*(1+0.08*Math.sin(e.t*13))),1,Math.max(0.01,grow*(1-0.08*Math.sin(e.t*13))));
+      e.obj.rotation.z=Math.sin(e.t*5.1)*0.05*(1-f);e.obj.rotation.x=Math.cos(e.t*4.3)*0.05*(1-f);
     }else if(e.kind==="pillar"){
       /* 快速竄起 → 搖曳 → 收縮消散 */
       var up=fxEaseOutQuart(Math.min(1,f/0.16));
@@ -1447,6 +1566,7 @@ function updateEffects(dt){
       var flick=1+Math.sin(e.t*34+e.spin*7)*0.08;
       e.obj.scale.set(flick*(0.55+0.45*up),Math.max(0.01,up*(0.35+0.65*down)),flick*(0.55+0.45*up));
       e.obj.rotation.y+=e.spin*(1-f*0.6)*dt;
+      e.obj.rotation.z=Math.sin(e.t*9+e.spin)*0.045;e.obj.rotation.x=Math.cos(e.t*7.4+e.spin)*0.045;
       e.obj.children.forEach(function(c,ci){
         c.material.opacity=(ci===1?0.95:0.75)*fxEnvelope(f,0.1,0.55);});
     }else if(e.kind==="ghost"){
@@ -1489,6 +1609,8 @@ function updateEffects(dt){
       e.obj.scale.set(gs,1,gs);
       e.obj.rotation.y+=(e.rot||0)*(1-f*0.65)*dt;
       var genv=fxEnvelope(f,0.16,0.52);
+      if(e.ribbonMat)e.ribbonMat.uniforms.uTime.value=e.t;
+      if(e.discMat)e.discMat.uniforms.uTime.value=e.t;
       if(e.ribbonMat)e.ribbonMat.uniforms.uOpacity.value=
         0.95*genv*(0.9+0.1*Math.sin(e.t*7.1));   /* 呼吸脈動 */
       if(e.discMat)e.discMat.uniforms.uOpacity.value=0.42*genv*(0.88+0.12*Math.sin(e.t*6.3));
@@ -1551,6 +1673,13 @@ function updateEffects(dt){
       e.vel.x+=Math.sin(ct+e.obj.position.y*1.4)*dt*3.0;
       e.vel.z+=Math.cos(ct*0.87+e.obj.position.x*0.35)*dt*3.0;
       e.vel.y+=Math.sin(ct*1.31+e.phase)*dt*1.3;
+      fxWindVec(_fxWind);e.vel.addScaledVector(_fxWind,dt*(e.entry.solid?0.25:1));
+      /* 局部渦流：繞玩家切線擾動，碎片有被氣流捲動感 */
+      if(typeof G!=="undefined"){
+        var vdx=e.obj.position.x-G.px,vdz=e.obj.position.z-G.pz;
+        var vd=Math.hypot(vdx,vdz);
+        if(vd>0.4&&vd<7){e.vel.x+=(-vdz/vd)*dt*1.1;e.vel.z+=(vdx/vd)*dt*1.1;}
+      }
       e.obj.position.addScaledVector(e.vel,dt);
       if(e.sway){
         e.obj.position.x+=Math.sin(e.t*7+e.phase)*dt*1.5*(1-f*0.5);
@@ -1577,14 +1706,16 @@ function updateEffects(dt){
         e.obj.rotation.y+=e.spinY*spinDecay*dt;
       }else e.entry.mat.rotation+=e.spinX*0.45*spinDecay*dt;
       var sCurve=fxScaleCurve(f);
-      e.obj.scale.set(e.baseSX*sCurve,e.baseSY*sCurve,(e.baseScale||1)*sCurve);
+      var spdStretch=1+Math.min(0.55,e.vel.length()*0.045)*(1-f*0.6);
+      e.obj.scale.set(e.baseSX*sCurve,e.baseSY*sCurve*spdStretch,(e.baseScale||1)*sCurve*spdStretch);
       if(e.colHot)fxColorRamp(e.entry.mat,e.colHot,e.colMain,f);
       e.entry.mat.opacity=0.95*fxEnvelope(f,0.1,0.52)*(e.groundFade==null?1:e.groundFade);
     }else if(e.kind==="flash"){
       /* scale overshoot 彈性爆發 */
       var fr=e.maxR*(0.2+1.2*fxEaseOutBack(Math.min(1,f*1.7)))*(1-0.25*fxSmooth(0.6,1,f));
-      e.entry.core.scale.setScalar(Math.max(0.01,fr));
-      e.entry.halo.scale.setScalar(Math.max(0.01,fr*2.6));
+      var fStretch=1+0.16*Math.sin(e.t*31);
+      e.entry.core.scale.set(Math.max(0.01,fr*fStretch),Math.max(0.01,fr/fStretch),1);
+      e.entry.halo.scale.set(Math.max(0.01,fr*2.6/fStretch),Math.max(0.01,fr*2.6*fStretch),1);
       var fenv=fxEnvelope(f,0.05,0.35);
       var fgy=groundH(e.obj.position.x,e.obj.position.z);
       var fgfade=0.25+0.75*fxGroundAlphaJS(e.obj.position.y,fgy,e.maxR*0.7);
@@ -1594,13 +1725,19 @@ function updateEffects(dt){
         e.entry.coreMat.color.copy(e.entry.colMain)
           .lerp(new THREE.Color(0xffffff),0.65*(1-f));
     }else if(e.kind==="shockring"){
+      e.entry.mat.uniforms.uTime.value=e.t;
       e.entry.mat.uniforms.uProgress.value=f;
       e.entry.mat.uniforms.uOpacity.value=0.95*fxEnvelope(f,0.05,0.6);
     }else if(e.kind==="slash2"){
       e.obj.rotation.z+=e.spin*Math.pow(1-f,1.6)*dt;
       var sc2=(e.baseScale||1)*(0.82+0.5*fxEaseOutCubic(f));
-      e.obj.scale.set(sc2*(e.baseSX||1),sc2*(e.baseSY||1),sc2);
+      /* 沿掃掠方向拉伸、垂直壓縮（形變），軸微傾斜搖擺 */
+      var stretch=1+0.22*Math.sin(Math.min(1,f*1.4)*Math.PI);
+      e.obj.scale.set(sc2*(e.baseSX||1)*stretch,sc2*(e.baseSY||1)/Math.sqrt(stretch),sc2);
+      e.obj.rotation.x=Math.sin(e.t*19)*0.06*(1-f);
       var sweep=fxEaseInOut(Math.min(1,f));   /* 先慢後快再緩 */
+      e.entry.outerMat.uniforms.uTime.value=e.t;
+      e.entry.innerMat.uniforms.uTime.value=e.t;
       e.entry.outerMat.uniforms.uProgress.value=sweep;
       e.entry.innerMat.uniforms.uProgress.value=Math.min(1,fxEaseInOut(Math.min(1,f*1.12)));
       var senv=fxEnvelope(f,0.05,0.7);
@@ -1608,6 +1745,39 @@ function updateEffects(dt){
       e.entry.innerMat.uniforms.uOpacity.value=0.95*senv;
     }else if(e.kind==="trail"){
       updateTrail(e,dt,f);
+    }else if(e.kind==="decal"){
+      e.entry.mat.uniforms.uTime.value=e.t;
+      /* linger：緩浮現、長時間停留、末段溶散（呼吸微顫） */
+      e.entry.mat.uniforms.uOpacity.value=
+        0.5*fxEnvelope(f,0.12,0.55)*(0.9+0.1*Math.sin(e.t*5.3));
+    }else if(e.kind==="range"){
+      e.entry.mat.uniforms.uTime.value=e.t;
+      /* 範圍圈：邊界停在半徑附近脈動（progress 停在 0.82 附近呼吸） */
+      e.entry.mat.uniforms.uProgress.value=0.82+0.05*Math.sin(e.t*10);
+      e.entry.mat.uniforms.uOpacity.value=0.75*fxEnvelope(f,0.1,0.62)
+        *(0.82+0.18*Math.sin(e.t*10));
+      var rPulse=e.radius*(1+0.02*Math.sin(e.t*10));
+      e.obj.scale.set(rPulse,rPulse,1);
+    }else if(e.kind==="attach"){
+      var en=e.enemy;
+      if(!en||en.dead){e.t=e.life;}
+      else{
+        var aEnv=fxEnvelope(f,0.12,0.5);
+        for(var ai=0;ai<3;ai++){
+          var sp=e.obj.children[ai];
+          var aa=e.phase+e.t*(3.2+ai*0.9)+ai*TAU/3;
+          var rr=(en.def.radius||0.6)*(1.15+0.18*Math.sin(e.t*7+ai*2));
+          sp.position.set(en.x+Math.cos(aa)*rr,
+            en.y+(en.def.barY||1.2)*en.scale*(0.45+0.22*Math.sin(e.t*5+ai*2.1)),
+            en.z+Math.sin(aa)*rr);
+          var asc=(e.big?1.5:1.05)*(0.8+0.35*Math.sin(e.t*11+ai*2.4));
+          sp.scale.set(asc,asc*1.25,1);
+          e.entry.mats[ai].opacity=(ai===0?0.34:0.5)*aEnv;
+        }
+        if(Math.random()<dt*(e.big?10:6))
+          spawnShards(new THREE.Vector3(en.x,en.y+0.9*en.scale,en.z),
+            e.elem||"light",1,0.7,0.45,0.7,1.6,"radial");
+      }
     }else if(e.kind==="fadeObj"){
       /* 構裝淡出：透明度歸零＋微微上升縮小，結束由上方統一移除 dispose */
       var fo=1-fxSmooth(0.05,1,f);
@@ -1642,3 +1812,10 @@ function updateDmg(dt){
     d.el.style.transform="translate(-50%,-50%) scale("+s+")";
   }
 }
+
+/* ===== FX 對外 API（其他系統只經此入口，不摸特效內部池/佇列） ===== */
+var FX={
+  hit:hitFx,swing:swingFx,cast:castFx,finale:finaleFx,
+  gather:chargeGatherFx,decal:groundDecalFx,range:rangeRingFx,
+  attach:attachFx,after:fxAfter,update:updateEffects
+};

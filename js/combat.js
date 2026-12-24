@@ -1,4 +1,5 @@
-/* 《蒼嵐物語》js/combat.js — 戰鬥：普攻連擊、蓄力、戰技、大招
+/* 《蒼嵐物語》js/combat.js — 戰鬥層：普攻/蓄力/戰技/大招邏輯（連段資料在 data.js COMBOS）。
+   依賴：fx（只呼叫 FX 時間軸入口）、enemies。對外：COMBAT API（檔尾）。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 玩家招式 ================= */
 function nearestEnemy(maxD){
@@ -41,79 +42,6 @@ function startDash(dirX,dirZ,dur,peak){
    疾刺旋身（最快）；烈焰長劍四段沉重下劈（每段最痛）；霜華冰劍五段
    優雅橫掃＋冰晶迴旋；雷霆之刃五段瞬身殘影＋落雷；星輝聖劍五段
    聖光圓環＋光柱。連續點擊在時間窗內銜接，揮劍中先按會預輸入。 */
-var COMBOS={
-  /* 炎嵐雙生劍：火（垂直火浪）→ 風（水平風痕）→ 雙螺旋終結，保留招牌五段 */
-  dual:[
-    {mult:1.00,dur:0.30,range:3.3,arc:1.45,knock:3.4,lunge:4.6,pose:"dualFire1",fx:"dualFire1",flourish:1},
-    {mult:1.18,dur:0.32,range:3.3,arc:1.30,knock:4.0,lunge:4.2,pose:"dualFire2",fx:"dualFire2",flourish:-1},
-    {mult:1.28,dur:0.34,range:3.7,arc:Math.PI,knock:4.2,lunge:3.0,pose:"dualWindSpin",fx:"dualWindSpin",pull:0.3,flourish:1},
-    {mult:1.42,dur:0.30,range:4.2,arc:0.85,knock:5.5,lunge:9.5,pose:"dualWindThrust",fx:"dualWindThrust",lock:8.5,flourish:-1},
-    {mult:2.35,dur:0.56,range:4.5,arc:1.80,knock:11,lunge:6.0,pose:"dualFin",fx:"dualCross",final:true,flourish:0.7}
-  ],
-  /* 烈焰長劍：四段慢而沉重——跳劈、拖地火浪上撩、重旋、雙手砸地 */
-  fire:[
-    {mult:1.25,dur:0.46,range:3.5,arc:1.35,knock:6.0,lunge:4.4,pose:"fireLeapChop",fx:"flameWallFx",move:"heavy",flourish:1},
-    {mult:1.45,dur:0.50,range:3.7,arc:1.15,knock:7.0,lunge:3.2,pose:"fireDragUpper",fx:"flameUpperFx",move:"heavy",flourish:-1},
-    {mult:1.60,dur:0.58,range:4.1,arc:Math.PI,knock:8.0,lunge:2.2,pose:"fireHeavySpin",fx:"flameRingFx",move:"heavy",flourish:1},
-    {mult:2.75,dur:0.74,range:4.7,arc:1.85,knock:14,lunge:5.6,pose:"fireSlamFin",fx:"fireCross",final:true,move:"heavy",flourish:0.7}
-  ],
-  /* 疾風短劍：六段最快——低身連刺、貼地旋、三連刺、躍空龍捲、貫風、鑽頭終結 */
-  wind:[
-    {mult:0.78,dur:0.18,range:3.2,arc:0.95,knock:2.0,lunge:6.0,pose:"windStab",fx:"windStreakFx",lock:7.5,move:"hop",flourish:1},
-    {mult:0.85,dur:0.20,range:3.5,arc:Math.PI,knock:2.5,lunge:3.2,pose:"windLowSpin",fx:"windSpiralFx",pull:0.35,move:"hop",flourish:-1},
-    {mult:0.98,dur:0.20,range:3.3,arc:0.85,knock:2.5,lunge:6.4,pose:"windTriple",fx:"windStreak3Fx",lock:7.5,move:"hop",flourish:1},
-    {mult:1.08,dur:0.26,range:3.7,arc:Math.PI,knock:3.5,lunge:4.2,pose:"windCyclone",fx:"windCycloneFx",pull:0.38,move:"hop",flourish:-1},
-    {mult:1.28,dur:0.24,range:4.3,arc:0.82,knock:5.0,lunge:10.5,pose:"windDashThrust",fx:"windPierceFx",lock:8.5,move:"hop",flourish:1},
-    {mult:2.15,dur:0.48,range:4.5,arc:1.70,knock:11,lunge:6.4,pose:"windDrillFin",fx:"windCross",final:true,flourish:0.7}
-  ],
-  /* 霜華冰劍：冰上滑行迴旋——單腳橫掃、芭蕾迴旋、新月上撩、優雅突刺、雪花砸落 */
-  ice:[
-    {mult:1.00,dur:0.36,range:3.6,arc:1.70,knock:3.0,lunge:3.4,pose:"iceGlideSweep",fx:"iceFanFx",move:"glide",flourish:1},
-    {mult:1.14,dur:0.44,range:3.9,arc:Math.PI,knock:3.5,lunge:2.4,pose:"icePirouette",fx:"iceOrbitFx",move:"glide",flourish:-1},
-    {mult:1.24,dur:0.36,range:3.5,arc:1.20,knock:4.0,lunge:3.8,pose:"iceCrescent",fx:"iceCrescentFx",move:"glide",flourish:1},
-    {mult:1.40,dur:0.34,range:4.3,arc:0.80,knock:5.0,lunge:8.2,pose:"iceLunge",fx:"icePierceFx",lock:8.5,move:"glide",flourish:-1},
-    {mult:2.35,dur:0.62,range:4.6,arc:1.80,knock:10,lunge:5.2,pose:"iceSnowFin",fx:"iceCross",final:true,flourish:0.7}
-  ],
-  /* 雷霆之刃：折線瞬移——閃到敵人側面交替斬、電網旋身、穿身突刺、天雷砸落 */
-  thunder:[
-    {mult:1.08,dur:0.21,range:3.4,arc:1.35,knock:3.0,lunge:7.0,pose:"boltBlink1",fx:"boltSlashFx",lock:10,move:"blink",flourish:1},
-    {mult:1.18,dur:0.21,range:3.4,arc:1.35,knock:3.5,lunge:7.0,pose:"boltBlink2",fx:"boltSlash2Fx",lock:10,move:"blink",flourish:-1},
-    {mult:1.34,dur:0.30,range:3.9,arc:Math.PI,knock:5.0,lunge:3.0,pose:"boltStormSpin",fx:"boltWebFx",flourish:1},
-    {mult:1.55,dur:0.25,range:4.4,arc:0.85,knock:6.0,lunge:11.0,pose:"boltBlinkThrust",fx:"boltPierceFx",lock:10.5,move:"blink",flourish:-1},
-    {mult:2.50,dur:0.58,range:4.7,arc:1.85,knock:12,lunge:6.0,pose:"boltSkyFin",fx:"boltCross",final:true,flourish:0.7}
-  ],
-  /* 星輝聖劍：浮空祈禱——祈禱橫斬、頭頂聖環、升天斬、聖槍、審判光柱 */
-  light:[
-    {mult:1.04,dur:0.38,range:3.5,arc:1.50,knock:3.5,lunge:3.2,pose:"holyPraySlash",fx:"holyHaloFx",move:"float",flourish:1},
-    {mult:1.18,dur:0.46,range:4.0,arc:Math.PI,knock:4.0,lunge:1.8,pose:"holyHaloRing",fx:"holyOrbitFx",move:"float",flourish:-1},
-    {mult:1.30,dur:0.38,range:3.6,arc:1.25,knock:4.5,lunge:3.6,pose:"holyAscend",fx:"holyAscendFx",move:"float",flourish:1},
-    {mult:1.45,dur:0.36,range:4.3,arc:0.85,knock:5.5,lunge:8.0,pose:"holySpear",fx:"holyPierceFx",lock:8.5,move:"float",flourish:-1},
-    {mult:2.40,dur:0.64,range:4.7,arc:1.85,knock:11,lunge:5.2,pose:"holyJudgeFin",fx:"holyCross",final:true,flourish:0.7}
-  ],
-  /* 潮汐法器：遠程水泡——單發、雙發、水環推怪、水龍彈、海嘯水球 */
-  water:[
-    {mult:0.95,dur:0.34,range:3.4,arc:1.2,knock:3.0,lunge:0.6,pose:"orbPush",fx:"orbBubbleFx",lock:17,proj:{kind:"bubble",count:1,speed:25},flourish:1},
-    {mult:1.05,dur:0.36,range:3.4,arc:1.2,knock:3.0,lunge:0.6,pose:"orbPush2",fx:"orbBubble2Fx",lock:17,proj:{kind:"bubble",count:2,speed:25,spread:0.13},flourish:-1},
-    {mult:1.18,dur:0.44,range:4.4,arc:Math.PI,knock:6.5,lunge:0,pose:"orbRing",fx:"orbRingFx",pull:-0.35,flourish:1},
-    {mult:1.42,dur:0.42,range:3.6,arc:1.1,knock:7.0,lunge:0.8,pose:"orbDragon",fx:"orbDragonFx",lock:18,proj:{kind:"bubble",count:1,speed:27,big:true,splash:2.4},flourish:-1},
-    {mult:2.25,dur:0.62,range:4.6,arc:1.8,knock:11,lunge:1.2,pose:"orbFin",fx:"waterCross",final:true,lock:18,flourish:0.7}
-  ],
-  /* 翠藤長弓：遠程藤蔓箭——速射、雙箭、散射、貫穿蓄力、箭雨終結 */
-  grass:[
-    {mult:1.00,dur:0.32,range:3.4,arc:1.1,knock:2.5,lunge:0.2,pose:"bowShot",fx:"bowShotFx",lock:19,proj:{kind:"arrow",count:1,speed:36},flourish:1},
-    {mult:1.10,dur:0.36,range:3.4,arc:1.1,knock:2.5,lunge:0.2,pose:"bowDouble",fx:"bowDoubleFx",lock:19,proj:{kind:"arrow",count:2,speed:36,spread:0.11},flourish:-1},
-    {mult:1.20,dur:0.40,range:3.4,arc:1.1,knock:3.0,lunge:0.2,pose:"bowFan",fx:"bowFanFx",lock:19,proj:{kind:"arrow",count:3,speed:35,spread:0.2},flourish:1},
-    {mult:1.55,dur:0.54,range:3.8,arc:0.9,knock:8.0,lunge:0.4,pose:"bowCharge",fx:"bowChargeFx",lock:20,proj:{kind:"arrow",count:1,speed:44,pierce:true,big:true},flourish:-1},
-    {mult:2.30,dur:0.64,range:4.6,arc:1.8,knock:10,lunge:1.0,pose:"bowFin",fx:"grassCross",final:true,lock:19,flourish:0.7}
-  ],
-  /* 崩岩大錘：四段最慢最重——扛肩砸地、橫掃、旋風錘、崩山裂地 */
-  rock:[
-    {mult:1.38,dur:0.52,range:3.9,arc:1.4,knock:10,lunge:3.8,pose:"hammerSlam",fx:"rockSlamFx",move:"heavy",flourish:1},
-    {mult:1.58,dur:0.56,range:4.1,arc:1.7,knock:11,lunge:2.8,pose:"hammerSweep",fx:"rockSweepFx",move:"heavy",flourish:-1},
-    {mult:1.75,dur:0.66,range:4.5,arc:Math.PI,knock:12,lunge:2.0,pose:"hammerSpin",fx:"rockSpinFx",move:"heavy",flourish:1},
-    {mult:2.95,dur:0.82,range:5.1,arc:1.9,knock:18,lunge:5.4,pose:"hammerFin",fx:"rockCross",final:true,move:"heavy",flourish:0.7}
-  ]
-};
 function curCombo(){return COMBOS[weaponElem()]||COMBOS.dual;}
 var finisherState=null;
 /* 收招過渡：攻擊結束姿勢平滑混合回持劍待機，不再瞬間跳回預設姿勢 */
@@ -672,7 +600,7 @@ function doAttack(){
     SFX.hit();
     if(!reduced){
       G.shake=Math.max(G.shake,clamp(st.mult*0.09,0.07,0.26));
-      if(st.final)G.hitStop=Math.max(G.hitStop,0.05);
+      if(st.final){G.hitStop=Math.max(G.hitStop,CFG.combat.hitStopFinal);if(!reduced)G.fovPunch=Math.max(G.fovPunch||0,CFG.combat.fovPunchFinal);}
     }
   }
   updateComboHud();
@@ -684,9 +612,6 @@ function doAttack(){
    蓄力 0.6 秒一階（×2.6）、1.2 秒滿階（×4.0），未滿一階放開 ×1.7；
    蓄力時移速降至 38%。畫面不放進度圈與階段文字，玩家看角色狀態：
    武器發光與匯聚粒子隨蓄力變亮變密，滿階武器明顯閃光一下。 */
-var CHARGE_NAMES={dual:"炎嵐十字斬",wind:"交叉疾風突進斬",fire:"熔岩跳劈",
-  ice:"霜華貫穿突刺",thunder:"居合瞬影斬",water:"巨型潮汐泡",
-  grass:"貫穿藤蔓蓄力箭",rock:"崩岩震地波",light:"聖光審判光束"};
 var chargeState={active:false,t:0,tier:0,full:false,source:null,fxT:0,flash:0};
 var chargeFlashT=0;   /* 滿階釋放閃光計時（借用 ultFlash 覆蓋層淡出） */
 /* 蓄力光源：跟著角色，蓄越久照亮角色與腳邊地面越明顯（滿階閃一下） */
@@ -1000,7 +925,7 @@ function doChargeAttack(tier){
   }
   if(full)finaleFx(dmgElem,G.px,G.pz,false);   /* 滿階收尾層：雙衝擊波＋法陣＋粒子雨 */
   else castFx(dmgElem,G.px,G.py,G.pz,false);
-  if(hit){SFX.hit();if(!reduced&&full)G.hitStop=Math.max(G.hitStop,0.06);}
+  if(hit){SFX.hit();if(!reduced&&full){G.hitStop=Math.max(G.hitStop,CFG.combat.hitStopChargeFull);G.fovPunch=Math.max(G.fovPunch||0,CFG.combat.fovPunchFinal);}}
   updateComboHud();
   $("comboName").textContent=CHARGE_NAMES[elem];   /* 只留招式名，不標階段 */
   $("comboHud").classList.add("show");
@@ -1706,8 +1631,6 @@ function buildPhoenix(elem){
    水=水晶球升空巨泡包敵＋治癒雨、草=向天射箭箭雨＋藤蔓竄出綁怪、
    岩=砸地石柱陣＋護盾結界、光=權杖高舉聖環＋光柱逐一落下、
    炎嵐雙生=火鳳與龍捲雙螺旋衝天。 */
-var ULT_DUR_BY={wind:2.7,fire:3.0,ice:3.1,thunder:2.3,water:3.1,
-  grass:2.9,rock:2.8,light:3.2,dual:3.3};
 function ultSeg(ut,a,b){
   var f=clamp((ut-a)/(b-a),0,1);
   return f*f*(3-2*f);
@@ -2703,3 +2626,6 @@ function updateSkillCd(){
   else el.style.display="none";
   $("btnSkill").classList.toggle("ready",(TEST_MODE||G.skillCd<=0)&&G.playing);
 }
+
+/* ===== COMBAT 對外 API（輸入層只經此入口觸發招式） ===== */
+var COMBAT={doAttack:doAttack,startCharge:startCharge,releaseCharge:releaseCharge,doSkill:doSkill,doUlt:doUlt,updateCharge:updateCharge,updateSkill:updateSkill,updateUlt:updateUlt,curCombo:curCombo};

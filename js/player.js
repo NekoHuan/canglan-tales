@@ -1,4 +1,4 @@
-/* 《蒼嵐物語》js/player.js — 玩家更新：移動、姿勢混合、動畫
+/* 《蒼嵐物語》js/player.js — 玩家層：移動與姿勢動畫更新。依賴：core/state/combat 狀態。對外：updatePlayer。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 更新：玩家 ================= */
 var walkPhase=0,moveBlend=0;

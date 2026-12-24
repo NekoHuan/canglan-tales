@@ -1,4 +1,5 @@
-/* 《蒼嵐物語》js/ui.js — 介面：商店、背包、養成、設定、回饋、地圖、滑鼠鎖定
+/* 《蒼嵐物語》js/ui.js — 介面層：商店/背包/養成/設定/地圖/回饋/滑鼠鎖定（資料在 data.js）。
+   依賴：core/state/data。對外：UI_API（檔尾）、anyMenuOpen、weaponMatch。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 裝備與商店系統 =================
    武器決定屬性：普攻五段、元素戰技、大招的名稱／顏色／狀態效果
@@ -11,29 +12,14 @@ var idleGlowColor=0x1f8fa8;
    玩家克制怪物：玩家傷害 ×1.5、怪物打玩家 ×0.8；
    玩家被克制：玩家傷害 ×0.7、怪物打玩家 ×1.3；同屬性 ×1.0。
    炎嵐雙生劍（火＋風）取兩屬性中較優的結果，永遠不會被克制。 */
-var COUNTER={
-  fire:{strong:["grass","ice"],weak:["water"]},
-  water:{strong:["fire","rock"],weak:["grass","thunder"]},
-  grass:{strong:["water","rock"],weak:["fire","ice"]},
-  thunder:{strong:["water","wind"],weak:["rock"]},
-  ice:{strong:["grass","thunder"],weak:["fire"]},
-  wind:{strong:["grass"],weak:["thunder","rock"]},
-  rock:{strong:["thunder","ice","wind"],weak:["water","grass"]},
-  light:{strong:[],weak:[]}
-};
-var ELEM_EMOJI={fire:"🔥",water:"💧",grass:"🌿",thunder:"⚡",ice:"❄️",
-  wind:"🌪️",rock:"🪨",light:"✨",dual:"⚔️",fusion:"🔥"};
-var ELEM_ORDER=["fire","water","grass","thunder","ice","wind","rock","light"];
-var ZONE_ELEM={plain:"wind",forest:"grass",lake:"water",snow:"ice",volcano:"fire",ruins:"rock"};
-var BOSS_ELEM={frostqueen:"ice",lavadragon:"fire",golem:"rock"};
 /* 單一攻擊屬性 vs 防禦屬性 → 倍率與種類 */
 function elemMatchOne(atkElem,defElem){
   if(!atkElem||!defElem||atkElem===defElem||atkElem==="light"||defElem==="light")
     return {mul:1,kind:"even"};
   var c=COUNTER[atkElem];
   if(!c)return {mul:1,kind:"even"};
-  if(c.strong.indexOf(defElem)>=0)return {mul:1.5,kind:"strong"};
-  if(c.weak.indexOf(defElem)>=0)return {mul:0.7,kind:"weak"};
+  if(c.strong.indexOf(defElem)>=0)return {mul:CFG.counter.strong,kind:"strong"};
+  if(c.weak.indexOf(defElem)>=0)return {mul:CFG.counter.weak,kind:"weak"};
   return {mul:1,kind:"even"};
 }
 /* 目前武器（可能是雙屬性）vs 怪物屬性，取較優 */
@@ -45,136 +31,6 @@ function weaponMatch(defElem){
   }
   return elemMatchOne(we,defElem);
 }
-var ELEM={
-  fusion:{name:"炎嵐",css:"#f59e0b",color:0xff8c3a,light:0x99f6e4},
-  dual:{name:"火＋風",css:"#d97706",color:0xff8c3a,light:0xffd166,
-    stageElems:["fire","fire","wind","wind","fusion"],
-    stages:["一段・炎牙火浪斬（火）","二段・炎牙掀浪斬（火）","三段・雙螺旋旋身（風）","四段・疾風貫風突刺（風）","五段・炎凰雙螺旋終結（火＋風）"],
-    skillElem:"wind",ultElem:"fire",
-    skill:{name:"疾風斬",short:"疾風斬",cd:5,dur:1.12,pull:0.3,mult:[1.25,0.75,0.75,1.55]},
-    ult:{name:"焚天炎凰劍域",short:"炎凰大招",mult:[3.5,2.2],toast:"焚天炎凰劍域！敵人陷入燃燒"}},
-  wind:{name:"風",css:"#0d9488",color:0x2dd4bf,light:0x99f6e4,
-    stageElems:["wind","wind","wind","wind","wind","wind"],
-    stages:["一段・雙牙疾刺（風）","二段・貼地雙螺旋（風）","三段・雙劍三連刺（風）","四段・躍空雙龍捲（風）","五段・貫風雙刺（風）","六段・鑽頭颶風終結（風・終結）"],
-    skillElem:"wind",ultElem:"wind",
-    skill:{name:"旋風聚怪斬",short:"旋風斬",cd:3.6,dur:0.98,pull:0.45,mult:[1.25,0.75,0.75,1.55]},
-    ult:{name:"蒼嵐颶風劍陣",short:"颶風大招",mult:[3.2,2.0],toast:"蒼嵐颶風劍陣！敵人被捲入颶風"}},
-  fire:{name:"火",css:"#ea580c",color:0xff7b1c,light:0xffd166,
-    stageElems:["fire","fire","fire","fire"],
-    stages:["一段・跳劈裂地（火）","二段・拖地掀浪（火）","三段・熔岩大迴旋（火）","四段・雙手砸地裂天（火・終結）"],
-    skillElem:"fire",ultElem:"fire",
-    skill:{name:"炎爆突進斬",short:"炎爆斬",cd:5,dur:1.05,pull:0,mult:[1.5,0.85,0.85,1.8]},
-    ult:{name:"烈焰鳳凰天翔",short:"炎凰大招",mult:[3.5,2.2],toast:"烈焰鳳凰天翔！敵人陷入強力燃燒"}},
-  ice:{name:"冰",css:"#0284c7",color:0x38bdf8,light:0xa5f3fc,
-    stageElems:["ice","ice","ice","ice","ice"],
-    stages:["一段・滑行橫掃槍（冰）","二段・雪花迴旋槍（冰）","三段・新月挑槍（冰）","四段・霜華貫刺（冰）","五段・冰晶天墜槍（冰・終結）"],
-    skillElem:"ice",ultElem:"ice",
-    skill:{name:"霜華冰晶槍陣",short:"冰晶槍",cd:5.5,dur:1.38,pull:0,mult:[1.35,0.8,0.8,1.7]},
-    ult:{name:"極寒冰晶天墜",short:"冰晶大招",mult:[3.3,2.1],toast:"極寒冰晶天墜！敵人被凍結"}},
-  thunder:{name:"雷",css:"#a16207",color:0xfacc15,light:0xfde68a,
-    stageElems:["thunder","thunder","thunder","thunder","thunder"],
-    stages:["一段・居合瞬斬（雷）","二段・逆袈裟瞬斬（雷）","三段・電網旋身（雷）","四段・穿身拔刀（雷）","五段・天雷居合終結（雷・終結）"],
-    skillElem:"thunder",ultElem:"thunder",
-    skill:{name:"雷光居合連斬",short:"居合斬",cd:4.5,dur:0.95,pull:0,mult:[1.4,0.8,0.8,1.75]},
-    ult:{name:"雷霆萬鈞・居合領域",short:"雷霆大招",mult:[3.5,2.2],toast:"雷霆萬鈞！敵人被雷電麻痺"}},
-  water:{name:"水",css:"#2563eb",color:0x3b82f6,light:0x93c5fd,
-    stageElems:["water","water","water","water","water"],
-    stages:["一段・水泡連彈（水）","二段・雙生水泡（水）","三段・潮汐水環（水）","四段・水龍彈（水）","五段・海嘯水球終結（水・終結）"],
-    skillElem:"water",ultElem:"water",
-    skill:{name:"潮汐治癒環",short:"潮汐環",cd:5.5,dur:1.35,pull:0.25,mult:[1.3,0.8,0.8,1.65]},
-    ult:{name:"深海潮汐・海嘯降臨",short:"海嘯大招",mult:[3.2,2.0],toast:"海嘯降臨！蒼嵐回復了生命"}},
-  grass:{name:"草",css:"#16a34a",color:0x22c55e,light:0x86efac,
-    stageElems:["grass","grass","grass","grass","grass"],
-    stages:["一段・藤蔓速射（草）","二段・雙箭齊發（草）","三段・散射藤箭（草）","四段・貫穿蓄力箭（草）","五段・萬箭藤雨終結（草・終結）"],
-    skillElem:"grass",ultElem:"grass",
-    skill:{name:"藤蔓纏繞箭",short:"纏繞箭",cd:5,dur:1.15,pull:0,mult:[1.35,0.8,0.8,1.7]},
-    ult:{name:"翠綠箭雨・森羅萬象",short:"箭雨大招",mult:[3.3,2.1],toast:"森羅萬象！箭雨與藤蔓齊發"}},
-  rock:{name:"岩",css:"#92400e",color:0xd97706,light:0xfcd34d,
-    stageElems:["rock","rock","rock","rock"],
-    stages:["一段・扛肩砸地（岩）","二段・橫掃崩岩（岩）","三段・旋風錘擊（岩）","四段・崩山裂地終結（岩・終結）"],
-    skillElem:"rock",ultElem:"rock",
-    skill:{name:"崩岩震地錘",short:"震地錘",cd:5.5,dur:1.2,pull:0,mult:[1.55,0.9,0.9,1.9]},
-    ult:{name:"崩山裂地・隕石錘",short:"隕石大招",mult:[3.6,2.3],toast:"隕石錘落下！大地崩裂"}},
-  light:{name:"光",css:"#d97706",color:0xfbbf24,light:0xfde68a,
-    stageElems:["light","light","light","light","light"],
-    stages:["一段・聖錘橫掃（光）","二段・聖環迴旋（光）","三段・升天聖錘（光）","四段・聖光貫錘（光）","五段・聖錘審判終結（光・終結）"],
-    skillElem:"light",ultElem:"light",
-    skill:{name:"聖光治癒錘",short:"聖光錘",cd:6,dur:1.48,pull:0,mult:[1.3,0.75,0.75,1.6]},
-    ult:{name:"聖光審判・星輝降臨",short:"聖光大招",mult:[3.0,1.9],toast:"聖光審判！蒼嵐回復了生命"}}
-};
-var ELEM_ICON={
-  fire:'<path d="M12.6 1.8c.4 3.2-.7 5-2.2 6.7C9 10.2 7.8 11.6 7.8 13.6a4.4 4.4 0 0 0 8.8 0c0-1.2-.5-2.3-1.2-3.3-.2 1-.7 1.7-1.5 2.2.3-2.7-.4-5.4-1.3-7.7zM12 22.4A6.9 6.9 0 0 1 5.1 15.5c0-2.5 1.2-4.5 2.5-6.2C9 7.5 10.4 5.6 10.6 2.6c2.9 1.9 4.3 4.4 4.6 7 .7-.6 1.2-1.4 1.5-2.5 1.4 1.7 2.2 3.9 2.2 6.2A6.9 6.9 0 0 1 12 22.4z"/>',
-  wind:'<path d="M3 8c6-4 13-4 16 0-2.5 3.4-7 3.4-9.4 1M2.5 13.5c6.5-3.4 14-3.4 19 1-3.4 3.4-9 3.4-11.4 0M4 19c4.5-2.4 10-2.4 13.5.5-2.4 2.4-6.4 2.4-8.3 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
-  ice:'<path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-3 3.5M12 2l3 3.5M12 22l-3-3.5M12 22l3-3.5M4 6l4.6.6M4 6l.6 4.6M20 18l-4.6-.6M20 18l-.6-4.6M20 6l-4.6.6M20 6l-.6 4.6M4 18l4.6-.6M4 18l.6-4.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
-  thunder:'<path d="M13.5 1.5L4 14h6l-1.8 8.5L18.5 10h-6.2z"/>',
-  light:'<path d="M12 2l2.4 6.2L21 9.3l-5 4.4 1.6 6.5L12 16.7l-5.6 3.5L8 13.7 3 9.3l6.6-1.1z"/>',
-  water:'<path d="M12 2.5c3.2 4.6 6.5 8.6 6.5 12.3a6.5 6.5 0 1 1-13 0C5.5 11.1 8.8 7.1 12 2.5z"/><path d="M9 15.5a3 3 0 0 0 2.6 3.4" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>',
-  grass:'<path d="M20 4C11 4.5 5.5 9.5 4.8 18.2c-.1 1 .2 1.8.2 1.8s.8.3 1.8.2C15.5 19.5 20.5 13 20 4z"/><path d="M5 20C8 14 12.5 9.5 18 6" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round"/>',
-  rock:'<path d="M3 20L9.5 7l3.5 5L15.5 8 21 20z"/><path d="M9.5 7l1.8 3.4L9.2 12" fill="none" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>'
-};
-var RARITY={common:"普通",rare:"稀有",epic:"史詩",legend:"傳說"};
-var ITEMS=[
- {id:"w_dual",slot:"weapon",name:"炎嵐雙生劍",elem:"dual",wtype:"dual",rarity:"legend",atk:29,price:null,
-  desc:"火＋風雙屬性招牌長劍。普攻<b>垂直火浪→水平風痕→雙螺旋終結</b>（小炎凰繞飛），戰技<b>疾風斬</b>，大招<b>焚天炎凰劍域</b>。雙屬性取克制較優者，<b>永遠不會被克制</b>。🧪測試期無CD無消耗。",
-  vis:{blade:0xf4fbff,glow:0x1f8fa8,gems:[0xff7b1c,0x2dd4bf],wing:0xc9d4ea,wing2:0x1c2c72,ribbons:[[0x1c2c72,0x2f7bff],[0x2f7bff,0x7db4ff]],sx:1,sy:1}},
- {id:"w_wind",slot:"weapon",name:"疾風雙短劍",elem:"wind",wtype:"daggers",rarity:"rare",atk:16,speed:0.08,price:{coins:80},
-  desc:"風屬性<b>雙短劍</b>，左右手各一把（左手反握）。普攻<b>六段低身連刺＋水平風痕</b>（全武器最快、繞圈打），戰技<b>旋風聚怪斬</b>繞龍捲螺旋飛行聚怪，大招<b>蒼嵐颶風劍陣</b>。移速 +8%。🧪測試期無CD無消耗。",
-  vis:{glow:0x14b8a6}},
- {id:"w_fire",slot:"weapon",name:"烈焰雙手大劍",elem:"fire",wtype:"greatsword",rarity:"rare",atk:34,price:{coins:180},
-  desc:"火屬性<b>雙手大劍</b>，寬厚巨刃扛在肩上。普攻<b>四段跳劈裂地＋垂直火浪牆</b>、地面熔岩裂紋；戰技<b>炎爆突進斬</b>直線衝鋒，大招<b>烈焰鳳凰天翔</b>。慢但每下超痛、強力燃燒。🧪測試期無CD無消耗。",
-  vis:{glow:0xff5a00}},
- {id:"w_ice",slot:"weapon",name:"霜華長槍",elem:"ice",wtype:"spear",rarity:"epic",atk:42,price:{coins:340},
-  desc:"冰屬性<b>長槍</b>，攻擊距離最長的近戰。普攻<b>滑行橫掃槍＋雪花迴旋＋霜華貫刺</b>，命中<b>減速</b>；戰技<b>霜華冰晶槍陣</b>冰面擴散<b>凍結</b>，大招<b>極寒冰晶天墜</b>。控場最強。🧪測試期無CD無消耗。",
-  vis:{glow:0x38bdf8}},
- {id:"w_thunder",slot:"weapon",name:"雷霆太刀",elem:"thunder",wtype:"katana",rarity:"epic",atk:50,crit:0.08,price:{gems:55},
-  desc:"雷屬性<b>太刀</b>，腰間掛刀鞘。普攻<b>居合瞬移拔刀斬</b>閃到敵人側面交替斬＋<b>連鎖閃電</b>；戰技<b>雷光居合連斬</b>四段瞬移逐隻連斬，大招<b>雷霆萬鈞・居合領域</b>。暴擊 +8%。🧪測試期無CD無消耗。",
-  vis:{glow:0xfacc15}},
- {id:"w_water",slot:"weapon",name:"潮汐法器",elem:"water",wtype:"orb",rarity:"epic",atk:38,energy:0.15,price:{coins:300},
-  desc:"水屬性<b>法器</b>，水晶球浮在身邊不用手握。<b>遠程</b>普攻發射會追蹤的<b>水泡</b>、命中回血，三段潮汐水環推開敵人；戰技<b>潮汐治癒環</b>邊打邊回血，大招<b>深海潮汐・海嘯降臨</b>。🧪測試期無CD無消耗。",
-  vis:{glow:0x2563eb}},
- {id:"w_grass",slot:"weapon",name:"翠藤長弓",elem:"grass",wtype:"bow",rarity:"epic",atk:36,crit:0.1,price:{coins:260},
-  desc:"草屬性<b>長弓</b>，左手持弓右手拉弦。<b>遠程</b>普攻射<b>藤蔓箭</b>自動瞄準最近敵人、命中<b>綁住</b>怪物，四段貫穿蓄力箭穿透整排；戰技<b>藤蔓纏繞箭</b>，大招<b>翠綠箭雨・森羅萬象</b>。暴擊 +10%。🧪測試期無CD無消耗。",
-  vis:{glow:0x16a34a}},
- {id:"w_rock",slot:"weapon",name:"崩岩大錘",elem:"rock",wtype:"hammer",rarity:"epic",atk:58,def:0.08,price:{gems:70},
-  desc:"岩屬性<b>大錘</b>，石錘頭比貓頭還大。普攻<b>四段扛肩砸地</b>震波超大、命中<b>破防</b>（敵人受傷 +25%）並累積<b>護盾</b>；戰技<b>崩岩震地錘</b>，大招<b>崩山裂地・隕石錘</b>。防禦 +8%。🧪測試期無CD無消耗。",
-  vis:{glow:0xb45309}},
- {id:"w_light",slot:"weapon",name:"星輝聖錘權杖",elem:"light",wtype:"mace",rarity:"legend",atk:64,crit:0.06,energy:0.2,price:{gems:120},
-  desc:"光屬性<b>聖錘權杖</b>，攻擊最高。普攻<b>浮空祈禱＋聖錘橫掃與同心聖環</b>、命中<b>回復</b>；戰技<b>聖光治癒錘</b>，大招<b>聖光審判・星輝降臨</b>。光對所有屬性 ×1.0、<b>永不被克制</b>。暴擊 +6%。🧪測試期無CD無消耗。",
-  vis:{glow:0xf59e0b}},
- {id:"a_navy",slot:"armor",name:"深藍騎士斗篷",rarity:"common",hp:0,def:0,price:null,
-  desc:"蒼嵐的初始小斗篷，深藍漸層配白毛領。沒有額外加成，但很可愛。",
-  vis:{top:0x1c2c72,bot:0x2f7bff,inTop:0x2c439e,inBot:0x7db4ff,gem:0x2f7bff,sx:1,sy:1}},
- {id:"a_green",slot:"armor",name:"翠綠旅人斗篷",rarity:"rare",hp:240,def:0.06,price:{coins:90},
-  desc:"原野旅人的翠綠斗篷。生命上限 +240，受到傷害 -6%。",
-  vis:{top:0x14532d,bot:0x22c55e,inTop:0x166534,inBot:0x86efac,gem:0x22c55e,sx:1.04,sy:1.03}},
- {id:"a_red",slot:"armor",name:"緋紅炎紋斗篷",rarity:"epic",hp:460,def:0.12,price:{coins:260},
-  desc:"繡著火焰紋路的緋紅斗篷。生命上限 +460，受到傷害 -12%。",
-  vis:{top:0x7f1d1d,bot:0xef4444,inTop:0x991b1b,inBot:0xfca5a5,gem:0xff7b1c,sx:1.08,sy:1.06}},
- {id:"a_white",slot:"armor",name:"雪白聖羽斗篷",rarity:"epic",hp:760,def:0.18,price:{gems:70},
-  desc:"像翅膀一樣潔白的聖羽斗篷。生命上限 +760，受到傷害 -18%。",
-  vis:{top:0xf8fafc,bot:0xfde68a,inTop:0xffffff,inBot:0xfef3c7,gem:0xf59e0b,sx:1.12,sy:1.1}},
- {id:"a_star",slot:"armor",name:"星夜斗篷",rarity:"legend",hp:1150,def:0.25,price:{gems:135},
-  desc:"把整片星空披在身上的斗篷，又大又華麗。生命上限 +1150，受到傷害 -25%。",
-  vis:{top:0x1e1b4b,bot:0x7c3aed,inTop:0x312e81,inBot:0xc4b5fd,gem:0xa78bfa,sx:1.18,sy:1.14}},
- {id:"acc_bow",slot:"acc",name:"粉紅大蝴蝶結",rarity:"rare",crit:0.08,price:{coins:70},
-  desc:"綁在左耳的粉紅大蝴蝶結，超級可愛。暴擊率 +8%。"},
- {id:"acc_bell",slot:"acc",name:"金鈴鐺項圈",rarity:"rare",energy:0.4,price:{coins:150},
-  desc:"脖子上的金色鈴鐺，跑起來叮噹響。大招能量回復 +40%，大招放得更勤。"},
- {id:"acc_feather",slot:"acc",name:"疾風羽飾",rarity:"epic",speed:0.12,price:{coins:240},
-  desc:"右耳的青色羽毛飾品。移動速度 +12%，跑起來像風一樣。"},
- {id:"acc_star",slot:"acc",name:"星石耳環",rarity:"epic",crit:0.12,energy:0.25,price:{gems:55},
-  desc:"左耳垂下的紫色星石耳環，會發光。暴擊率 +12%，能量回復 +25%。"},
- {id:"acc_moon",slot:"acc",name:"月亮髮夾",rarity:"legend",crit:0.15,speed:0.08,price:{gems:110},
-  desc:"額頭側的金色月亮髮夾。暴擊率 +15%，移動速度 +8%。"},
- {id:"p_heal",slot:"potion",name:"回復藥水",rarity:"common",price:{coins:40},heal:0.35,
-  desc:"回復生命上限 35%。戰鬥中按藥水按鈕或 R 鍵使用。"},
- {id:"p_heal2",slot:"potion",name:"大回復藥水",rarity:"rare",price:{coins:95},heal:0.75,
-  desc:"回復生命上限 75%。血量見底時的救命藥。"},
- {id:"p_energy",slot:"potion",name:"能量藥劑",rarity:"rare",price:{coins:60},energyP:50,
-  desc:"立刻獲得 50 點大招能量，差一點就能放大招時喝。"},
- {id:"p_power",slot:"potion",name:"力量藥劑",rarity:"epic",price:{coins:85},buff:true,
-  desc:"20 秒內攻擊力 +30%。打精英怪和魔像前先喝一瓶。"}
-];
 /* 🧪 測試期：商店所有裝備預設全部擁有、藥水給足，自由換裝試玩；
    武器養成材料也給足（精鍛礦 300、各元素突破核 12、每把同名武器 4 把
    可精煉到 R5、測試金幣/星石），方便逐把測試強化/突破/精煉。
@@ -211,19 +67,6 @@ function stageElem(stage){return ELEM[weaponElem()].stageElems[stage];}
    材料來源：精鍛礦＝打怪/寶箱掉落、商店可買；突破核＝精英怪/Boss
    依屬性掉落（另有機率掉隨機屬性核，雷/光核也拿得到）；同名武器＝
    商店重複購買、Boss/珍貴寶箱/精英機率掉落。 */
-var WEAPON_GROW={
-  w_dual:{grow:3.2,refineName:"炎嵐共鳴",refinePer:12},
-  w_wind:{grow:2.4,refineName:"颶風之心",refinePer:10},
-  w_fire:{grow:3.6,refineName:"熔火之怒",refinePer:11},
-  w_ice:{grow:3.9,refineName:"極寒領域",refinePer:10},
-  w_thunder:{grow:4.5,refineName:"雷霆萬鈞",refinePer:11},
-  w_water:{grow:3.7,refineName:"潮汐恩澤",refinePer:10},
-  w_grass:{grow:3.5,refineName:"森羅纏繞",refinePer:10},
-  w_rock:{grow:5.1,refineName:"崩山之力",refinePer:12},
-  w_light:{grow:5.7,refineName:"星輝審判",refinePer:12}
-};
-var CORE_NAME={fire:"炎之核",water:"潮之核",grass:"翠之核",thunder:"雷之核",
-  ice:"霜之核",wind:"風之核",rock:"岩之核",light:"光之核"};
 var WEAPON_MAX_LV=30,ORE_PRICE=30;
 function growOf(item){
   if(!INV.grow)INV.grow={};
@@ -2048,3 +1891,6 @@ function useQuickPotion(){
   else if(INV.potions.p_heal2>0)usePotion("p_heal2");
   else{SFX.deny();toast("回復藥水用完了，去商店買吧（右上角商店）");}
 }
+
+/* ===== UI 對外 API ===== */
+var UI_API={openShop:openShop,closeShop:closeShop,anyMenuOpen:anyMenuOpen,weaponMatch:weaponMatch,openBag:openBag,openGrow:openGrow,openSettings:openSettings,openMap:openMap};

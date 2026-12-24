@@ -1,4 +1,4 @@
-/* 《蒼嵐物語》js/audio.js — 音效：WebAudio 合成
+/* 《蒼嵐物語》js/audio.js — 音效層：WebAudio 合成。依賴：無。對外：SFX、audio()。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 音效（合成） ================= */
 var AC=null;

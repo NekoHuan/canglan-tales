@@ -1,47 +1,18 @@
-/* 《蒼嵐物語》js/world.js — 世界：區域、安全區、材質、場景裝飾、氛圍、風鈴村與 NPC
+/* 《蒼嵐物語》js/world.js — 世界層：地形高度、地表、裝飾、氛圍、風鈴村/NPC、安全區邏輯。
+   依賴：core、data(ZONES/PORTALS)。對外：groundH/zoneAt/safeSpotAt/updateAtmosphere/updateVillage。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 世界：六大區域 =================
    地圖半徑 150 → 252（面積約 2.8 倍）。六區：風之原野（中央）、
    翠影森林（西北）、星湖湖畔（西南）、霜雪高原（北）、
    熔火火山（東南）、古代遺跡（東北）。每區地形高度、地表顏色、
    裝飾、怪物與 Boss 都不同；小地圖同步畫出區域色塊與 Boss 標記。 */
-var WORLD_R=252;
-var LAKE={x:-128,z:98,r:36};
 /* power＝區域強度分級：神像所在的風之原野最弱（×1），
    森林→湖畔→雪原→火山→遺跡逐區提高，與五段怪物強度倍率疊乘，
    獎勵同步提高（見 spawnEnemy / killEnemy）。 */
-var ZONES=[
-  {id:"plain",elem:"wind",  name:"風之原野", icon:"🌿",x:0,   z:12,  r:108,power:1.0,
-   ground:0x63b84a,ground2:0xa8dd6e,map:"rgba(116,195,86,.55)",
-   desc:"史萊姆與魔狼的家園，怪物最弱"},
-  {id:"forest",elem:"grass", name:"翠影森林", icon:"🌲",x:-140,z:-80, r:88,power:1.35,
-   ground:0x2e7d46,ground2:0x4da85e,map:"rgba(34,110,60,.6)",
-   desc:"野豬衝鋒、毒蛛吐絲，小心蕈獸"},
-  {id:"lake",elem:"water",   name:"星湖湖畔", icon:"💧",x:-135,z:105, r:90,power:1.6,
-   ground:0x6fbf6a,ground2:0xd9c98a,map:"rgba(80,180,160,.55)",
-   desc:"巨蟹與跳跳蛙在湖邊出沒"},
-  {id:"snow",elem:"ice",   name:"霜雪高原", icon:"❄️",x:30,  z:-190,r:90,power:2.0,
-   ground:0xdde4fb,ground2:0xa9b8ec,map:"rgba(210,232,250,.75)",
-   desc:"霜雪女王的領地，雪球怪與冰企鵝守衛"},
-  {id:"volcano",elem:"fire",name:"熔火火山", icon:"🌋",x:170, z:100, r:88,power:2.5,
-   ground:0x3e2f2c,ground2:0x6e4434,map:"rgba(160,70,40,.6)",
-   desc:"熔火巨龍盤踞，熔岩史萊姆與火小惡魔"},
-  {id:"ruins",elem:"rock",  name:"古代遺跡", icon:"🏛️",x:135, z:-110,r:88,power:2.9,
-   ground:0xb8a888,ground2:0x9aa87a,map:"rgba(200,180,130,.6)",
-   desc:"骷髏劍士與浮游魔眼，石像魔像守護祭壇"}
-];
 /* 每區一座傳送門：gate＝門的實體位置，dest＝傳送抵達點（門前空地）；
    原野傳送門就在風之神像旁，抵達點即神像旁的出生點。
    雪原／火山／遺跡的門設在區域入口（離 Boss 競技場與精英領地遠），
    一傳送不會直接撞上精英或 Boss。 */
-var PORTALS=[
-  {zoneId:"plain",  x:7.5, z:-9,  dx:0,    dz:-4.2, color:0x2dd4bf,css:"#0d9488"},
-  {zoneId:"forest", x:-140,z:-78, dx:-140, dz:-70.5,color:0x22c55e,css:"#16a34a"},
-  {zoneId:"lake",   x:-158,z:128, dx:-158, dz:135.5,color:0x3b82f6,css:"#2563eb"},
-  {zoneId:"snow",   x:30,  z:-148,dx:30,   dz:-140.5,color:0x38bdf8,css:"#0284c7"},
-  {zoneId:"volcano",x:128, z:72,  dx:128,  dz:79.5, color:0xff7b1c,css:"#ea580c"},
-  {zoneId:"ruins",  x:98,  z:-78, dx:98,   dz:-70.5,color:0xd97706,css:"#92400e"}
-];
 function zoneById(id){for(var i=0;i<ZONES.length;i++)if(ZONES[i].id===id)return ZONES[i];return ZONES[0];}
 function portalOf(zoneId){for(var i=0;i<PORTALS.length;i++)if(PORTALS[i].zoneId===zoneId)return PORTALS[i];return PORTALS[0];}
 /* ================= 安全區 =================

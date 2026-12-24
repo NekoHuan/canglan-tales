@@ -1,4 +1,4 @@
-/* 《蒼嵐物語》js/enemy-ai.js — 敵人更新：AI、Boss 絕招、投射物
+/* 《蒼嵐物語》js/enemy-ai.js — 敵人 AI 層：追擊/Boss 絕招/投射物更新。依賴：enemies/fx。對外：updateEnemies。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 更新：敵人 ================= */
 /* ================= 區域 Boss 絕招 =================

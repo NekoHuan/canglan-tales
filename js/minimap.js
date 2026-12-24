@@ -1,4 +1,4 @@
-/* 《蒼嵐物語》js/minimap.js — 小地圖繪製
+/* 《蒼嵐物語》js/minimap.js — 小地圖層：canvas 繪製與區域橫幅。依賴：data(ZONES/PORTALS)、state。對外：drawMinimap。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 小地圖 ================= */
 var mm=$("minimap").getContext("2d");

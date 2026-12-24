@@ -1,4 +1,5 @@
-/* 《蒼嵐物語》js/state.js — 狀態：拾取物、測試模式、遊戲狀態 G、HUD 更新
+/* 《蒼嵐物語》js/state.js — 狀態層：全域狀態 G（所有權在此建立）、拾取物、HUD。
+   依賴：core/world。對外：G、toast、updateHUD、addPickup。存讀在 main.js。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 拾取物與寶箱 ================= */
 var pickups=[],chests=[],starSeq=0;   /* 星輝編號供存檔記錄已收集 */
@@ -86,16 +87,6 @@ var G={
   shopOpen:false,settingsOpen:false,growOpen:false,bagOpen:false,mapOpen:false,ultDurCur:2.35,ultCineT:0,atkBuffT:0,critBonus:0,defPct:0,speedMul:1,energyMul:1,shield:0,shieldT:0
 };
 G.py=groundH(G.px,G.pz);
-var QUESTS=[
-  {text:"擊敗任意怪物",need:5,event:"kill"},
-  {text:"收集星輝（青色晶體）",need:3,event:"star"},
-  {text:"開啟寶箱",need:2,event:"chest"},
-  {text:"探索新區域（森林／湖畔／雪原／火山／遺跡）",need:2,event:"zone"},
-  {text:"擊敗怪物，守護原野",need:14,event:"kill"},
-  {text:"擊敗任一區域 Boss（魔像／霜雪女王／熔火巨龍）",need:1,event:"boss"},
-  {text:"收集更多星輝",need:4,event:"star"},
-  {text:"自由探索六區，挑戰更高波次！",need:9999,event:"kill"}
-];
 function questEvent(ev){
   var q=QUESTS[G.questIdx];
   if(!q||q.event!==ev)return;

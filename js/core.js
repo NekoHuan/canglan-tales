@@ -1,4 +1,5 @@
-/* 《蒼嵐物語》js/core.js — 基礎：工具、全域、強制橫式、畫面品質、怪物強度
+/* 《蒼嵐物語》js/core.js — 基礎層：工具/共用池化、renderer/scene/camera、強制橫式、畫面品質與難度邏輯。
+   依賴：config/data/bus/THREE。對外：$/clamp/lerp/rand、scene/camera/renderer、applyQuality/setDifficulty、Ease/makePool。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 "use strict";
 window.addEventListener("error",function(e){var d=document.getElementById("err");d.style.display="block";d.textContent="發生錯誤："+(e.message||e.error);});
@@ -10,6 +11,22 @@ var rand=function(a,b){return a+Math.random()*(b-a)};
 var randi=function(a,b){return Math.floor(rand(a,b+1))};
 var TAU=Math.PI*2;
 function angLerp(a,b,t){var d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*t}
+/* 共用緩動（fx/combat/ui 共用，勿各檔重寫） */
+var Ease={
+  outCubic:function(f){return 1-Math.pow(1-f,3);},
+  outQuart:function(f){return 1-Math.pow(1-f,4);},
+  inOut:function(f){return f<0.5?2*f*f:1-Math.pow(-2*f+2,2)/2;},
+  smooth:function(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
+};
+/* 共用物件池工廠：make=建立、reset=重用前重置；上限防無限成長 */
+function makePool(cap,make,reset){
+  var free=[];
+  return {
+    get:function(){var o=free.pop()||make();if(reset)reset(o);return o;},
+    put:function(o){if(free.length<cap)free.push(o);},
+    size:function(){return free.length;}
+  };
+}
 var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ===== 強制橫式 =====
@@ -130,12 +147,6 @@ scene.add(ambLight);
    自動模式量測幀時：掉幀就降解析度／陰影，順暢再慢慢升回，不用玩家操心。 */
 /* 桌機畫質優先：預設最精緻（高解析陰影＋植被/粒子全密度），
    自動模式只在嚴重掉幀時才降級（門檻見主迴圈），手機仍能開能玩 */
-var QUALITY_TIERS=[
-  {pr:2,   shadow:4096,half:true, veg:1,   fx:1},
-  {pr:1.75,shadow:2048,half:false,veg:0.8, fx:0.85},
-  {pr:1.5, shadow:2048,half:true, veg:0.6, fx:0.7},
-  {pr:1.25,shadow:1024,half:true, veg:0.42,fx:0.5},
-  {pr:1,   shadow:1024,half:true, veg:0.28,fx:0.35}];
 /* 起始檔位：桌機 GPU 全開；軟體渲染（無 GPU 環境）與手機小螢幕從較低檔起步，
    之後由自動調節依實際幀時升降——不為手機犧牲桌機效果 */
 function initialQualityTier(){
@@ -187,13 +198,6 @@ applyQuality(initialQualityTier());
    同步提高，高難度有回報。切換即時生效：已生成的怪物血量
    上限與目前血量同比例調整（血條百分比不變），攻擊與飛行中
    的怪物投射物同步縮放；之後重生的怪物直接用新倍率生成。 */
-var DIFFS=[
-  {name:"簡單",hp:1.0,atk:1.0,reward:1.0},
-  {name:"普通",hp:1.4,atk:1.25,reward:1.4},
-  {name:"困難",hp:1.9,atk:1.55,reward:1.9},
-  {name:"噩夢",hp:2.6,atk:1.95,reward:2.6},
-  {name:"地獄",hp:3.6,atk:2.5,reward:3.6}
-];
 var diffIdx=2;
 function diff(){return DIFFS[diffIdx];}
 function refreshDiffUI(){

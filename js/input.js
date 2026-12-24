@@ -1,4 +1,4 @@
-/* 《蒼嵐物語》js/input.js — 輸入：鍵盤、滑鼠、觸控、搖桿
+/* 《蒼嵐物語》js/input.js — 輸入層：鍵鼠/觸控/搖桿；靈敏度在 config CFG.camera。依賴：combat/ui。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 輸入 ================= */
 var keys={},joy={x:0,y:0,active:false,id:null};
@@ -352,8 +352,8 @@ $("growList").addEventListener("click",function(e){
   /* 鎖定中：滑鼠移動直接轉視角（方向與拖曳一致：右移往右看、下移俯角變大） */
   document.addEventListener("mousemove",function(e){
     if(!mouseLocked||!G.playing||G.over||lockUiOpen())return;
-    G.camYaw-=(e.movementX||0)*0.0028;
-    G.camPitch=clamp(G.camPitch+(e.movementY||0)*0.0022,0.06,1.15);
+    G.camYaw-=(e.movementX||0)*CFG.camera.mouseYaw;
+    G.camPitch=clamp(G.camPitch+(e.movementY||0)*CFG.camera.mousePitch,0.06,1.15);
   });
   el.addEventListener("pointermove",function(e){
     if(!dragging||e.pointerId!==pid)return;
