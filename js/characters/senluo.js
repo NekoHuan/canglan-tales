@@ -11,20 +11,24 @@ registerCharacter({
   desc: "在翠影森林長大的小小弓手，能聽懂藤蔓與小鳥的悄悄話。她的箭從不傷人性命，只會把搗蛋的怪物綁在樹上反省。",
   affinityWeapon: "bow",
   passive: { name: "森之祝福", text: "經驗值獲得 +5%。" },
-  scale: 0.88,
+  scale: 0.90,
+  headScale: 1.0,
   skin: 0xffe8d6,
-  hair: { main: 0xb07a45, dark: 0x7c4f26, light: 0xd9a86c },
-  eye: { dark: "#14532d", mid: "#22c55e", light: "#bbf7d0", glow: "#4ade80" },
+  hair: { main: 0x57b84a, dark: 0x2e7d32, light: 0xa8e063 },
+  eye: { dark: "#14532d", mid: "#2fbf4f", light: "#d8ffd0", glow: "#4ade80" },
+  browColor: "rgba(46,110,55,.9)",
   outfit: {
-    top: 0xf3f7e3, topDark: 0x3f8f4f, trim: 0xfacc15, accent: 0x65a30d,
-    skirtType: "pleated", skirt: 0x4caf6d, skirtDark: 0x2e7d46,
-    sleeve: "puff", sock: 0xfdf6e3, shoe: 0x8a5a33,
-    cape: 0x7cc47f, capeDark: 0x3f8f4f, gem: 0x4ade80, capeLen: 0.45
+    top: 0x3f9142, topDark: 0x256b33, trim: 0xfacc15, accent: 0x57b84a,
+    chestColor: 0xfdf6e3, chestShade: 0xe8dcc0,
+    skirtType: "shorts", skirt: 0xfdf6e3, skirtDark: 0xe8dcc0,
+    sleeve: "puff", sock: 0x2e6b3e, sockStyle: "knee", sockTrim: 0xfdf6e3,
+    shoe: 0x8a5a33, boot: 0x8a5a33, bootLen: 0.16, backBow: false,
+    cape: 0x57b84a, capeDark: 0x2e7d32, gem: 0x4ade80, capeLen: 0.52
   },
   backdrop: {},
   /* build 同時是建模函式與體型參數（height/shoulder/hip 掛在函式上，兩種讀法皆可） */
   build: Object.assign(function (H, rig) {
-    var hair = 0xb07a45, hairDark = 0x7c4f26, hairLight = 0xd9a86c;
+    var hair = 0x57b84a, hairDark = 0x2e7d32, hairLight = 0xa8e063;
     var leaf = 0x3f8f4f, leafLight = 0x7cc47f, cream = 0xfdf6e3;
     var pink = 0xf9a8d4, yellow = 0xfacc15, brown = 0x8a5a33;
 
@@ -33,7 +37,9 @@ registerCharacter({
     rig.head.add(H.bangs(hair, hairDark, "messy"));
     rig.head.add(H.sideLocks(hair, 0.34));
     [-1, 1].forEach(function (s) {
-      rig.head.add(H.bun(hair, hairDark, s));
+      var sideCurl = H.curl(hair, hairDark, 0.30, s);
+      sideCurl.position.set(s * 0.20, 0.32, 0.05);
+      rig.head.add(sideCurl);
       /* 丸子旁的捲髮小球，做出蓬鬆捲度 */
       rig.head.add(H.sph(0.055, hairLight, 0.2 * s, 0.3, 0.06));
       rig.head.add(H.sph(0.048, hair, 0.23 * s, 0.2, 0.1));
@@ -137,5 +143,24 @@ registerCharacter({
       shin.add(anklet);
       shin.add(H.sph(0.024, pink, 0.045, -0.37, 0.04));
     });
-  }, { height: 0.9, shoulder: 0.85, hip: 0.9 })
+      /* 合照精修：頭頂葉芽、白燈籠褲（掛腿）、奶白泡泡袖、綠斗篷前片 */
+    [-1, 1].forEach(function (sd) {
+      var sprout = H.leaf(0x7cc47f, 0.07);
+      sprout.position.set(sd * 0.045, 0.48, 0.02);
+      sprout.rotation.z = sd * -0.55;
+      rig.head.add(sprout);
+      var lantern = H.lanternLeg(cream, leaf);
+      (sd < 0 ? rig.legL : rig.legR).add(lantern);
+      var puff = H.sph(0.082, cream, sd * 0.015, -0.05, 0, 1, 1.1, 1);
+      (sd < 0 ? rig.armL : rig.armR).add(puff);
+      var capelet2 = H.panel(0.42, 0.17, 0x57b84a, 0x2e7d32, 1.3);
+      capelet2.position.set(sd * 0.16, 0.56, 0.04);
+      capelet2.rotation.set(0.12, sd * -0.4, sd * 0.10);
+      rig.torso.add(capelet2); rig.addFlow(capelet2, sd > 0 ? 0.4 : 1.1, 0.35);
+    });
+    var crownFlower = H.flower(0xffffff, yellow, 0.04);
+    crownFlower.position.set(0.17, 0.40, 0.13);
+    crownFlower.rotation.y = 0.5;
+    rig.head.add(crownFlower);
+  }, { height: 0.9, shoulder: 0.84, hip: 0.90 })
 });

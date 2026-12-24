@@ -19,20 +19,22 @@
     scale: 0.96,
     skin: 0xffe3d0,
     skinShade: 0xf5c9ae,
-    hair: { main: 0x1d2748, dark: 0x0e152c, light: 0x4d83e8 },
-    eye: { dark: '#0b2a6b', mid: '#1e6fe8', light: '#8fd0ff', glow: '#57b6ff' },
+    hair: { main: 0x141c33, dark: 0x0a1020, light: 0x3d8bff },
+    eye: { dark: '#062a7a', mid: '#0f7bff', light: '#7fd4ff', glow: '#57b6ff' },
+    browColor: 'rgba(24,32,58,.9)',
     outfit: {
       top: 0xf7f9ff, topDark: 0x22386e, trim: 0xffd76a, accent: 0x2f6fe4,
       chestColor: 0xffffff, chestShade: 0xdfe8fb, gem: 0xffd76a,
-      skirtType: 'pleated', skirt: 0x2a4480, skirtDark: 0x182a52,
-      sleeve: 'puff', sock: 0xffffff, shoe: 0x2a3560,
-      cape: 0x2c4a8a, capeDark: 0x16264a, capeLen: 0.46
+      skirtType: 'pleated', skirt: 0x1e3570, skirtDark: 0x12224e,
+      sleeve: 'puff', sock: 0xffffff, sockStyle: 'ankle', sockTrim: 0x2f6fe4,
+      shoe: 0x1c2a52, boot: 0x1c2a52, bootLen: 0.20,
+      cape: 0x24479c, capeDark: 0x142a5e, capeLen: 0.72, capeW: 0.56
     },
     backdrop: { bg: 0xbfd9f2, sun: 0xfff2d8, hemi: 0xdceeff },
 
     build: Object.assign(function (H, rig) {
-      var NAVY = 0x22386e, NAVY_D = 0x16264a, BLUE = 0x2f6fe4, SKY = 0x8fd0ff;
-      var WHITE = 0xffffff, GOLD = 0xffd76a, HAIR = 0x1d2748, HAIR_D = 0x0e152c;
+      var NAVY = 0x22386e, NAVY_D = 0x16264a, BLUE = 0x2f8bff, SKY = 0x8fd0ff;
+      var WHITE = 0xffffff, GOLD = 0xffd76a, HAIR = 0x141c33, HAIR_D = 0x0a1020;
 
       function put(parent, obj, x, y, z, rx, ry, rz) {
         obj.position.set(x || 0, y || 0, z || 0);
@@ -49,8 +51,8 @@
       /* ---------- 髮型：側分瀏海 + 藍色挑染 + 長後髮 + 側髮束 ---------- */
       if (H.hairCap) rig.head.add(H.hairCap(HAIR, HAIR_D));
       rig.head.add(H.bangs(HAIR, HAIR_D, 'side'));
-      rig.head.add(H.sideLocks(HAIR, 0.42));
-      var back = H.longBack(HAIR, HAIR_D, 0.78);
+      rig.head.add(H.sideLocks(HAIR, 0.38));
+      var back = H.longBack(HAIR, HAIR_D, 0.55); /* 合照及肩髮 */
       rig.head.add(back);
       rig.addFlow(back, 0, 0.7);
 
@@ -80,7 +82,7 @@
 
       /* ---------- 短斗篷：肩部前片 + 星星斗篷扣與金鍊 ---------- */
       [-1, 1].forEach(function (s) {
-        var flap = put(rig.torso, H.panel(0.34, 0.17, 0x2c4a8a, NAVY_D, 1.4),
+        var flap = put(rig.torso, H.panel(0.44, 0.18, 0x24479c, NAVY_D, 1.4),
           s * 0.175, 0.58, 0.07, 0.12, s * -0.35, s * 0.10);
         rig.addFlow(flap, s > 0 ? 0.3 : 0.9, 0.35);
         put(rig.torso, H.star(0.038, GOLD), s * 0.155, 0.555, 0.15);
@@ -100,9 +102,9 @@
       for (var i = 0; i < 9; i++) {
         var a = (i / 8 - 0.5) * Math.PI * 1.5;
         put(rig.hips, H.star(0.03, i % 2 ? SKY : GOLD),
-          Math.sin(a) * 0.36, -0.235, Math.cos(a) * 0.335, 0, a, 0);
+          Math.sin(a) * 0.34, -0.20, Math.cos(a) * 0.315, 0, a, 0);
       }
-      ring(rig.hips, 0.365, 0.012, WHITE, 0, -0.26, 0, 1, 0.92);
+      ring(rig.hips, 0.345, 0.012, GOLD, 0, -0.225, 0, 1, 0.92);
 
       /* ---------- 袖口、手腕、襪口、鞋飾 ---------- */
       [rig.foreL, rig.foreR].forEach(function (fore, idx) {
@@ -115,6 +117,16 @@
         put(shin, H.star(0.03, GOLD), 0, -0.045, 0.06);
         put(shin, H.bow(NAVY, BLUE, 0.55, SKY), 0, -0.42, 0.085);
       });
-    }, { height: 0.97, shoulder: 0.94, hip: 0.98 })
+          /* 合照精修：髮尾藍挑染（雙側）、銀星髮飾垂珠、右腿腿環星吊飾 */
+      [-1, 1].forEach(function (sd) {
+        var tip = put(rig.head, H.panel(0.34, 0.06, BLUE, SKY, 1.8),
+          sd * 0.19, 0.30, -0.06, 0, sd * 0.5, sd * 0.06);
+        rig.addFlow(tip, sd > 0 ? 0.4 : 1.0, 0.5);
+      });
+      put(rig.head, H.star(0.045, 0xdfe9ff), -0.185, 0.34, 0.14, 0, -0.4, 0.15);
+      put(rig.head, H.gemDrop(SKY, 0.022, GOLD, 0.06), -0.20, 0.30, 0.13);
+      put(rig.legR, H.thighRing(0x5b4632, SKY, true), 0, -0.33, 0);
+      put(rig.torso, H.star(0.05, GOLD), 0, 0.545, 0.165); /* 斗篷金星扣 */
+    }, { height: 0.97, shoulder: 0.90, hip: 0.94 })
   });
 })();

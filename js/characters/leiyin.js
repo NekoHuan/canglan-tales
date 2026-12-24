@@ -20,21 +20,23 @@
     skin: 0xffdfc8,
     skinShade: 0xf3c4a4,
     browColor: 'rgba(50,35,80,.9)',
-    hair: { main: 0x241a33, dark: 0x120d1e, light: 0x9b5cff },
-    eye: { dark: '#2c1060', mid: '#7b3fe8', light: '#d0a8ff', glow: '#b07bff' },
+    hair: { main: 0x2a1a44, dark: 0x150e28, light: 0xa855f7 },
+    eye: { dark: '#3b0a6e', mid: '#9333ea', light: '#e9d5ff', glow: '#c084fc' },
     outfit: {
-      top: 0x2e2440, topDark: 0x171126, trim: 0x9b5cff, accent: 0xffd23d,
-      chestColor: 0x1c1628, chestShade: 0x2e2440, gem: 0xffd23d,
-      skirtType: 'pants', skirt: 0x241c33, skirtDark: 0x140f20,
-      sleeve: 'armor', sock: 0x1c1628, shoe: 0x2e2440,
+      top: 0x4c1d95, topDark: 0x171126, trim: 0xa855f7, accent: 0xa855f7,
+      chestColor: 0xf5f3ff, chestShade: 0xd9d2f0, gem: 0xa855f7,
+      skirtType: 'pants', skirt: 0x14101e, skirtDark: 0x0c0a14,
+      pantsSash: false, backBow: false, beltGem: false,
+      sleeve: 'jacket', sock: 0x1c1628, shoe: 0x171126,
+      boot: 0x1c1428, bootLen: 0.18,
       cape: 0x2e2440, capeDark: 0x171126, capeLen: 0
     },
     backdrop: { bg: 0x2c2440, sun: 0xcdb4ff, hemi: 0x8f7fc0 },
 
     build: Object.assign(function (H, rig) {
-      var PURPLE = 0x9b5cff, PURPLE_D = 0x4a2a8a, LILAC = 0xd0a8ff, YELLOW = 0xffd23d;
-      var BLACK = 0x171126, JACKET = 0x2e2440, SILVER = 0xc9c2d9;
-      var HAIR = 0x241a33, HAIR_D = 0x120d1e;
+      var PURPLE = 0xa855f7, PURPLE_D = 0x4c1d95, LILAC = 0xe9d5ff, YELLOW = 0xc084fc;
+      var BLACK = 0x14101e, JACKET = 0x4c1d95, SILVER = 0xd8d2e8;
+      var HAIR = 0x2a1a44, HAIR_D = 0x150e28;
 
       function put(parent, obj, x, y, z, rx, ry, rz) {
         obj.position.set(x || 0, y || 0, z || 0);
@@ -53,7 +55,7 @@
       rig.head.add(H.bangs(HAIR, HAIR_D, 'messy'));
       rig.head.add(H.shortBack(HAIR, HAIR_D));
       rig.head.add(H.sideLocks(HAIR, 0.28));
-      var pony = H.ponytail(HAIR, HAIR_D, 0.58);
+      var pony = H.ponytail(HAIR, HAIR_D, 0.88); /* 合照高馬尾及腰 */
       rig.head.add(pony);
       rig.addFlow(pony, 0.3, 0.85);
       // 馬尾根部的閃電髮圈
@@ -70,11 +72,11 @@
       put(rig.head, H.torus(0.255, 0.01, PURPLE, 0, 0, 0), 0, 0.23, 0.015, 0, 0, 0);
       [-1, 1].forEach(function (s) {
         // 耳罩本體（圓柱軸轉向 x）+ 發光環 + 閃電標誌
-        put(rig.head, H.cyl(0.085, 0.085, 0.055, JACKET, 0, 0, 0, 20),
+        put(rig.head, H.cyl(0.085, 0.085, 0.055, SILVER, 0, 0, 0, 20),
           s * 0.23, 0.20, 0, 0, 0, Math.PI / 2);
         put(rig.head, H.torus(0.062, 0.013, PURPLE, 0, 0, 0),
           s * 0.262, 0.20, 0, 0, Math.PI / 2, 0);
-        put(rig.head, H.star(0.038, YELLOW), s * 0.268, 0.20, 0, 0, s * Math.PI / 2, 0);
+        put(rig.head, H.bolt(0.045, PURPLE), s * 0.268, 0.20, 0, 0, s * Math.PI / 2, 0);
       });
       // 右側麥克風桿（伸到嘴邊）與左耳單邊耳墜鍊
       rig.head.add(H.piping([[0.24, 0.14, 0.05], [0.20, 0.05, 0.14], [0.10, 0.02, 0.20]], 0.011, BLACK));
@@ -88,18 +90,18 @@
       // 斜拉鍊（紫色鑲邊）+ 胸口閃電徽
       rig.torso.add(H.piping([[-0.07, 0.57, 0.125], [0.0, 0.40, 0.145], [0.07, 0.20, 0.13]], 0.012, PURPLE));
       rig.torso.add(H.piping([[-0.045, 0.57, 0.13], [0.025, 0.40, 0.15], [0.095, 0.20, 0.135]], 0.007, SILVER));
-      put(rig.torso, H.star(0.05, YELLOW), -0.10, 0.47, 0.13, 0, -0.35, 0.2);
+      put(rig.torso, H.bolt(0.065, LILAC), -0.10, 0.47, 0.13, 0, -0.35, 0.15);
       // 肩甲：扁球 + 紫色尖刺（armor 袖的肩部強化）
       [-1, 1].forEach(function (s) {
-        var pad = put(rig.torso, H.sph(0.105, JACKET, 0, 0, 0, 1.15, 0.62, 1.05), s * 0.235, 0.52, 0);
+        var pad = put(rig.torso, H.sph(0.085, JACKET, 0, 0, 0, 1.15, 0.62, 1.05), s * 0.22, 0.52, 0);
         pad.rotation.z = s * -0.25;
-        put(rig.torso, H.cone(0.032, 0.13, PURPLE, 0, 0, 0, 8), s * 0.30, 0.58, -0.02, 0, 0, s * -0.7);
+        put(rig.torso, H.bolt(0.04, LILAC), s * 0.27, 0.54, 0.05, 0, s * 0.7, 0.2);
         put(rig.torso, H.torus(0.085, 0.012, PURPLE, 0, 0, 0), s * 0.25, 0.50, 0, Math.PI / 2.4, 0, s * 0.3);
       });
       // 外套右側較長的不對稱下襬（單側垂片，剪影識別）
       var hem = put(rig.hips, H.panel(0.42, 0.16, JACKET, PURPLE_D, 1.2), 0.17, 0.16, 0.02, 0.05, -0.5, 0.06);
       rig.addFlow(hem, 0.5, 0.45);
-      put(rig.hips, H.star(0.036, YELLOW), 0.21, -0.20, 0.075, 0, 0.5, 0);
+      put(rig.hips, H.bolt(0.05, LILAC), 0.21, -0.20, 0.075, 0, 0.5, 0.1);
 
       /* ---------- 腰：斜繫腰帶 + 鏈條 + 腿包 ---------- */
       var belt = ring(rig.hips, 0.185, 0.026, BLACK, 0, 0.175, 0, 1, 0.85);
@@ -127,6 +129,17 @@
         ring(shin, 0.062, 0.016, PURPLE, 0, -0.30, 0);
         put(shin, H.box(0.10, 0.025, 0.02, BLACK, 0, 0, 0), 0, -0.38, 0.075, 0, 0, 0.35);
       });
-    }, { height: 1.04, shoulder: 1.02, hip: 0.94 })
+          /* 合照精修：馬尾紫挑染、褲腳紫綁帶、外套閃電紋、白內搭領口 */
+      var ponyStreak = put(rig.head, H.panel(0.72, 0.07, PURPLE, LILAC, 1.2),
+        -0.06, 0.46, -0.20, 0.18, 0.25, -0.06);
+      rig.addFlow(ponyStreak, 1.1, 0.6);
+      [rig.shinL, rig.shinR].forEach(function (shin) {
+        put(shin, H.bindings(PURPLE, 0.056, 3), 0, -0.22, 0);
+      });
+      put(rig.legL, H.bindings(PURPLE_D, 0.066, 2), 0, -0.34, 0);
+      [-1, 1].forEach(function (sd) {
+        put(rig.torso, H.bolt(0.045, PURPLE), sd * 0.135, 0.30, 0.125, 0, sd * 0.4, 0.1);
+      });
+    }, { height: 1.04, shoulder: 0.94, hip: 0.92 })
   });
 })();

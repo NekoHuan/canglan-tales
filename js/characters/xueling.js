@@ -20,20 +20,23 @@
     skin: 0xfff0e6,
     skinShade: 0xf6d3c2,
     browColor: 'rgba(120,140,170,.8)',
-    hair: { main: 0xe8eef7, dark: 0xb9c8dd, light: 0xffffff },
-    eye: { dark: '#1c4d7a', mid: '#5fb6e8', light: '#d8f4ff', glow: '#9fe3ff' },
+    hair: { main: 0xf2f5fb, dark: 0xc3d2e6, light: 0xffffff },
+    eye: { dark: '#144a7a', mid: '#3fa9e0', light: '#c8f2ff', glow: '#9fe3ff' },
     outfit: {
-      top: 0xf4f9ff, topDark: 0x9fc6e2, trim: 0xc9d9ea, accent: 0x5fb6e8,
-      chestColor: 0xffffff, chestShade: 0xdcecf8, gem: 0x5fb6e8,
-      skirtType: 'long', skirt: 0xdcecf8, skirtDark: 0x9fc6e2,
-      sleeve: 'long', sock: 0xffffff, shoe: 0x7fa8c8,
-      cape: 0xeaf4fc, capeDark: 0xb9d2e8, capeLen: 0.6
+      top: 0xeaf6ff, topDark: 0x7fb8dd, trim: 0xd7e6f2, accent: 0x5fb6e8,
+      chestColor: 0xffffff, chestShade: 0xdcecf8, gem: 0x2f7bff, gemSize: 0.05,
+      skirtType: 'long', skirt: 0xcfe9fa, skirtDark: 0x8fc3e6,
+      sheerSkirt: 0xbfe6ff, sheerOpacity: 0.42,
+      sleeve: 'sheer', sleeveColor: 0xdff2ff, sleeveDark: 0x9fd0ee,
+      bareShoulder: true,
+      sock: 0xf4faff, sockTrim: 0x5fb6e8, shoe: 0x7fa8c8,
+      cape: 0xdff2ff, capeDark: 0x9fd0ee, capeLen: 0.85, capeSheer: 0.35
     },
     backdrop: { bg: 0xdceef8, sun: 0xffffff, hemi: 0xeaf6ff },
 
     build: Object.assign(function (H, rig) {
       var ICE = 0x5fb6e8, ICE_D = 0x2e6ea8, PALE = 0xd8f4ff, WHITE = 0xffffff;
-      var SILVER = 0xc9d9ea, GOLD = 0xf2d492, HAIR = 0xe8eef7, HAIR_D = 0xb9c8dd;
+      var SILVER = 0xd7e6f2, GOLD = 0xf2d492, HAIR = 0xf2f5fb, HAIR_D = 0xc3d2e6;
 
       function put(parent, obj, x, y, z, rx, ry, rz) {
         obj.position.set(x || 0, y || 0, z || 0);
@@ -132,6 +135,20 @@
         put(shin, H.star(0.03, ICE), 0, -0.045, 0.06);
         put(shin, H.gem(ICE, 0.032), 0, -0.42, 0.09);
       });
-    }, { height: 1.03, shoulder: 0.92, hip: 0.96 })
+          /* 合照精修：雙丸子雪花鈴垂飾、藍寶石胸飾、裙面雪花紋、透紗前片 */
+      [-1, 1].forEach(function (sd) {
+        put(rig.head, H.snowflake(0xbfe6ff, 0.045), sd * 0.20, 0.40, 0.10, 0, sd * 0.5, 0);
+        put(rig.head, H.gemDrop(0x5fb6e8, 0.024, SILVER, 0.10), sd * 0.215, 0.36, 0.09);
+        put(rig.head, H.sph(0.028, GOLD, 0, 0, 0), sd * 0.215, 0.24, 0.09);
+      });
+      put(rig.torso, H.gem(0x2f7bff, 0.055), 0, 0.47, 0.16);
+      var sheerFront = put(rig.hips, H.sheerPanel(0.80, 0.34, 0xeaf7ff, 0x9fd0ee, 0.40, 0.5),
+        0, 0.10, 0.19, 0.05, 0, 0);
+      rig.addFlow(sheerFront, 0.3, 0.35);
+      [-0.16, 0, 0.16].forEach(function (fx, i) {
+        put(rig.hips, H.snowflake(0xffffff, 0.04), fx, -0.38 - (i % 2) * 0.14,
+          0.30 - Math.abs(fx) * 0.25, 0.15, fx * 1.6, 0);
+      });
+    }, { height: 1.03, shoulder: 0.88, hip: 0.94 })
   });
 })();

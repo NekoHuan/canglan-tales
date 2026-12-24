@@ -4,6 +4,8 @@
    資料（屬性/定位/故事/被動/配色/體型）＋ build(H,rig) 專屬造型。
    骨架樞紐與舊版相同（hips/torso/head/arm/fore/leg/shin），
    待機/跑/衝刺/跳/滑翔/游泳/普攻/蓄力/大招/收招動畫直接共用。
+   2026-12-24 依八人合照精修：零件庫新增透紗/流蘇/腿環/綁帶/光環/
+   寶石垂飾/燈籠褲等，幾何與材質快取，頭身比向修長靠攏（樞紐不動）。
    classic script：data.js 之後、各角色檔之前載入；載入期不碰 THREE/DOM
    （registry 純資料，node 冒煙測試可載入驗證八角色完整性）。 */
 
@@ -68,13 +70,38 @@ function humGradTex(){
   _humGradTex.needsUpdate=true;
   return _humGradTex;
 }
-var _humMatCache={};
+var _humMatCache={},_humGeoCache={};
 function humToon(color,side){
   var key=color+"|"+(side||0);
   if(!_humMatCache[key])
     _humMatCache[key]=new THREE.MeshToonMaterial(
       {color:color,gradientMap:humGradTex(),side:side||THREE.FrontSide});
   return _humMatCache[key];
+}
+/* 透紗材質快取：transparent+depthWrite:false 避免排序閃爍，
+   mesh 端再設 renderOrder=2（臉部貼圖為 3，永遠在透紗之上） */
+function humSheer(color,opacity,vertexColors){
+  var key="sheer|"+(vertexColors?"v":color)+"|"+opacity;
+  if(!_humMatCache[key])
+    _humMatCache[key]=new THREE.MeshToonMaterial(
+      {color:vertexColors?0xffffff:color,vertexColors:!!vertexColors,
+       gradientMap:humGradTex(),side:THREE.DoubleSide,
+       transparent:true,opacity:opacity,depthWrite:false});
+  return _humMatCache[key];
+}
+function humGemMat(color,intensity){
+  var key="gem|"+color+"|"+intensity;
+  if(!_humMatCache[key])
+    _humMatCache[key]=new THREE.MeshStandardMaterial({color:color,
+      emissive:color,emissiveIntensity:intensity,roughness:0.25,metalness:0.35});
+  return _humMatCache[key];
+}
+/* 基礎幾何快取（同尺寸零件共用一份 BufferGeometry；
+   userData.humShared 讓 dispose 跳過，避免拆一位角色弄壞其他位） */
+function humGeo(key,make){
+  if(!_humGeoCache[key]){_humGeoCache[key]=make();
+    _humGeoCache[key].userData.humShared=true;}
+  return _humGeoCache[key];
 }
 function humMesh(geo,material,x,y,z){
   var m=new THREE.Mesh(geo,material);
@@ -94,18 +121,29 @@ function humVgrad(geo,cTop,cBot,yTop,yBot){
 var H={
   toon:humToon,mesh:humMesh,vgrad:humVgrad,
   sph:function(r,color,x,y,z,sx,sy,sz){
-    var m=humMesh(new THREE.SphereGeometry(r,22,16),humToon(color),x,y,z);
+    var m=humMesh(humGeo("s"+r,function(){
+      return new THREE.SphereGeometry(r,22,16);}),humToon(color),x,y,z);
     m.scale.set(sx||1,sy||1,sz||1);return m;},
   cyl:function(rt,rb,h,color,x,y,z,seg){
-    return humMesh(new THREE.CylinderGeometry(rt,rb,h,seg||14),
+    seg=seg||14;
+    return humMesh(humGeo("c"+rt+","+rb+","+h+","+seg,function(){
+      return new THREE.CylinderGeometry(rt,rb,h,seg);}),
       humToon(color),x,y,z);},
   cone:function(r,h,color,x,y,z,seg){
-    return humMesh(new THREE.ConeGeometry(r,h,seg||12),humToon(color),x,y,z);},
+    seg=seg||12;
+    return humMesh(humGeo("k"+r+","+h+","+seg,function(){
+      return new THREE.ConeGeometry(r,h,seg);}),humToon(color),x,y,z);},
   torus:function(r,tube,color,x,y,z){
-    var m=humMesh(new THREE.TorusGeometry(r,tube,9,26),humToon(color),x,y,z);
+    var m=humMesh(humGeo("t"+r+","+tube,function(){
+      return new THREE.TorusGeometry(r,tube,9,26);}),humToon(color),x,y,z);
     m.rotation.x=Math.PI/2;return m;},
   box:function(w,h,d,color,x,y,z){
-    return humMesh(new THREE.BoxGeometry(w,h,d),humToon(color),x,y,z);},
+    return humMesh(humGeo("b"+w+","+h+","+d,function(){
+      return new THREE.BoxGeometry(w,h,d);}),humToon(color),x,y,z);},
+  arc:function(r,tube,color,arcLen,x,y,z){
+    return humMesh(humGeo("a"+r+","+tube+","+arcLen,function(){
+      return new THREE.TorusGeometry(r,tube,8,24,arcLen);}),
+      humToon(color),x,y,z);},
   /* 布片：裙片/飄帶/斗篷/髮片，樞紐在上緣向下垂 */
   panel:function(len,w,cTop,cBot,curve){
     var s=new THREE.Shape();
@@ -131,9 +169,8 @@ var H={
     return humMesh(new THREE.TubeGeometry(curve,20,r,7),humToon(color));
   },
   gem:function(color,size){
-    return humMesh(new THREE.OctahedronGeometry(size),
-      new THREE.MeshStandardMaterial({color:color,emissive:color,
-        emissiveIntensity:0.8,roughness:0.22,metalness:0.1}));
+    return humMesh(humGeo("g"+size,function(){
+      return new THREE.OctahedronGeometry(size);}),humGemMat(color,0.8));
   },
   star:function(size,color){
     var s=new THREE.Shape();
@@ -143,10 +180,10 @@ var H={
       if(i===0)s.moveTo(px,py);else s.lineTo(px,py);
     }
     s.closePath();
-    var geo=new THREE.ExtrudeGeometry(s,{depth:size*0.3,bevelEnabled:true,
-      bevelThickness:size*0.08,bevelSize:size*0.08,bevelSegments:1});
-    return humMesh(geo,new THREE.MeshStandardMaterial({color:color,
-      emissive:color,emissiveIntensity:0.35,roughness:0.3,metalness:0.5}));
+    var geo=humGeo("star"+size,function(){
+      return new THREE.ExtrudeGeometry(s,{depth:size*0.3,bevelEnabled:true,
+        bevelThickness:size*0.08,bevelSize:size*0.08,bevelSegments:1});});
+    return humMesh(geo,humGemMat(color,0.35));
   },
   bow:function(c1,c2,scale,gemColor){
     var b=new THREE.Group();
@@ -163,6 +200,130 @@ var H={
     b.scale.setScalar(scale||1);
     return b;
   },
+  /* ===== 合照精修新增零件（透紗/流蘇/垂飾/招牌飾品） ===== */
+  sheerPanel:function(len,w,cTop,cBot,opacity,curve){
+    var m=H.panel(len,w,cTop,cBot,curve);
+    m.material=humSheer(0,opacity==null?0.45:opacity,true);
+    m.renderOrder=2;m.castShadow=false;m.userData.noShadow=true;
+    return m;},
+  /* 透紗裙層：開口錐筒，樞紐在腰部向下垂（雪鈴/潮歌/星曜長裙外層） */
+  sheerSkirt:function(len,rTop,rBot,color,opacity){
+    var geo=humGeo("ss"+len+","+rTop+","+rBot,function(){
+      var g2=new THREE.CylinderGeometry(rTop,rBot,len,40,3,true);
+      g2.translate(0,-len/2,0);return g2;});
+    var m=humMesh(geo,humSheer(color,opacity==null?0.4:opacity,false));
+    m.scale.z=0.92;m.renderOrder=2;m.castShadow=false;
+    m.userData.noShadow=true;return m;},
+  /* 流蘇：金帽＋垂穗（緋櫻腰間/雪鈴鈴鐺下） */
+  tassel:function(color,capColor,len){
+    len=len||0.16;var g=new THREE.Group();
+    g.add(H.cyl(0.008,0.008,0.05,capColor,0,-0.025,0,6));
+    g.add(H.sph(0.024,capColor,0,-0.055,0,1,0.8,1));
+    var fringe=H.cone(0.032,len,color,0,-0.07-len/2,0,12);
+    fringe.rotation.x=Math.PI;g.add(fringe);
+    g.add(H.torus(0.026,0.006,capColor,0,-0.085,0));
+    return g;},
+  /* 寶石垂飾：細鍊＋水滴寶石（耳墜/胸飾/髮飾垂珠） */
+  gemDrop:function(color,size,chainColor,len){
+    size=size||0.03;len=len||0.09;var g=new THREE.Group();
+    g.add(H.cyl(0.004,0.004,len,chainColor||0xc9d4ea,0,-len/2,0,5));
+    g.add(H.sph(size*0.45,chainColor||0xc9d4ea,0,-len,0));
+    var d=H.gem(color,size);d.position.y=-len-size*1.1;d.scale.y=1.45;
+    g.add(d);return g;},
+  /* 珍珠垂串：由上而下漸大（潮歌腰間/髮飾） */
+  pearlString:function(n,size,color){
+    n=n||6;size=size||0.018;var g=new THREE.Group();
+    for(var i=0;i<n;i++)
+      g.add(H.sph(size*(0.75+i*0.09),color||0xfff6ea,0,-i*size*1.9,0));
+    return g;},
+  /* 腿環：環＋星星/寶石吊墜，掛 leg pivot（嵐音招牌） */
+  thighRing:function(color,pendantColor,useStar){
+    var g=new THREE.Group();
+    g.add(H.torus(0.068,0.011,color,0,0,0));
+    var p=useStar?H.star(0.034,pendantColor):H.gem(pendantColor,0.026);
+    p.position.set(0,-0.055,0.062);g.add(p);
+    g.add(H.cyl(0.004,0.004,0.04,color,0,-0.02,0.062,5));
+    return g;},
+  /* 綁帶：斜繞數圈（雷音褲腳/小腿紫綁帶） */
+  bindings:function(color,r,n){
+    r=r||0.058;n=n||3;var g=new THREE.Group();
+    for(var i=0;i<n;i++){
+      var t=H.torus(r,0.009,color,0,-i*0.045,0);
+      t.rotation.x=Math.PI/2+(i%2?0.22:-0.22);g.add(t);}
+    var knot=H.box(0.03,0.05,0.014,color,r*0.9,-0.05,0.02);
+    knot.rotation.z=0.5;g.add(knot);return g;},
+  /* 星星光環：金環＋環上小星＋頂端大星（星曜招牌） */
+  halo:function(color,r){
+    r=r||0.21;var g=new THREE.Group();
+    var ring=H.torus(r,0.011,color,0,0,0);ring.rotation.x=Math.PI/2-0.22;
+    g.add(ring);
+    for(var i=0;i<5;i++){
+      var a=i/5*TAU+0.5;
+      var st=H.star(i===2?0.05:0.032,color);
+      st.position.set(Math.cos(a)*r,Math.sin(a)*r*0.22+0.01,Math.sin(a)*r*0.97);
+      g.add(st);}
+    var top=H.star(0.062,color);top.position.set(0,0.075,-r*0.55);g.add(top);
+    g.add(H.cyl(0.005,0.005,0.07,color,0,0.03,-r*0.55,5));
+    return g;},
+  /* 閃電徽（雷音外套/耳機，取代星星） */
+  bolt:function(size,color){
+    var s=new THREE.Shape();
+    var pts=[[0.18,1],[-0.42,0.08],[-0.02,0.08],[-0.20,-1],[0.44,-0.12],[0.02,-0.12]];
+    pts.forEach(function(pt,i){
+      if(i===0)s.moveTo(pt[0]*size,pt[1]*size);
+      else s.lineTo(pt[0]*size,pt[1]*size);});
+    s.closePath();
+    var geo=humGeo("bolt"+size,function(){
+      return new THREE.ExtrudeGeometry(s,{depth:size*0.28,
+        bevelEnabled:false});});
+    return humMesh(geo,humGemMat(color,0.45));},
+  /* 五瓣花（緋櫻櫻花/森蘿花冠） */
+  flower:function(petal,center,size){
+    size=size||0.035;var g=new THREE.Group();
+    for(var i=0;i<5;i++){
+      var a=i/5*TAU;
+      g.add(H.sph(size,petal,Math.cos(a)*size*1.12,Math.sin(a)*size*1.12,0,
+        1,1,0.38));}
+    g.add(H.sph(size*0.55,center,0,0,size*0.35));return g;},
+  /* 雪花（雪鈴髮飾/裙紋）：六臂＋分叉 */
+  snowflake:function(color,size){
+    size=size||0.05;var g=new THREE.Group();
+    for(var i=0;i<6;i++){
+      var a=i/6*TAU,arm=new THREE.Group();arm.rotation.z=a;
+      arm.add(H.cyl(0.007,0.007,size*1.7,color,0,size*0.72,0,5));
+      [-1,1].forEach(function(sd){
+        var br=H.cyl(0.005,0.005,size*0.62,color,
+          sd*size*0.20,size*1.05,0,5);
+        br.rotation.z=sd*0.8;arm.add(br);});
+      g.add(arm);}
+    g.add(H.gem(color,size*0.42));return g;},
+  /* 葉片（森蘿花冠/領口） */
+  leaf:function(color,size){
+    size=size||0.06;var g=new THREE.Group();
+    var lf=H.cone(size*0.55,size*1.9,color,0,size*0.8,0,8);
+    lf.scale.z=0.35;g.add(lf);
+    g.add(H.cyl(0.005,0.005,size*1.5,color,0,size*0.7,size*0.1,5));
+    return g;},
+  /* 捲髮束：螺旋小球串（潮歌/星曜長捲髮、森蘿短捲） */
+  curl:function(color,dark,len,side){
+    len=len||0.5;side=side||1;var g=new THREE.Group();
+    var n=Math.max(4,Math.round(len/0.09));
+    for(var i=0;i<n;i++){
+      var f=i/(n-1),a=f*5.2*side;
+      g.add(H.sph(0.055-0.018*f,i%2?dark:color,
+        Math.cos(a)*0.035,-f*len,Math.sin(a)*0.035,0.9,1.15,0.9));}
+    return g;},
+  /* 燈籠褲腿：蓬鬆褲管＋收口（掛 leg pivot 隨腿擺動，森蘿） */
+  lanternLeg:function(color,trim){
+    var g=new THREE.Group();
+    g.add(H.sph(0.105,color,0,-0.16,0,1,1.25,0.95));
+    g.add(H.cyl(0.085,0.062,0.16,color,0,-0.30,0,14));
+    g.add(H.torus(0.064,0.016,trim,0,-0.385,0));
+    for(var i=0;i<5;i++){
+      var a=(i/4-0.5)*2.0;
+      g.add(H.sph(0.028,trim,Math.sin(a)*0.062,-0.40,Math.cos(a)*0.058,
+        1,0.7,1));}
+    return g;},
   /* ===== 髮型零件（座標以 head group 為原點，頭中心 y≈0.20 r≈0.21） ===== */
   hairCap:function(color,dark){
     var g=new THREE.Group();
@@ -398,8 +559,8 @@ function humFaceTexture(def,blink){
   }
   function blush(cx,cy){
     var b=x.createRadialGradient(cx,cy,6,cx,cy,100);
-    b.addColorStop(0,"rgba(255,110,145,.72)");
-    b.addColorStop(0.65,"rgba(255,160,175,.22)");
+    b.addColorStop(0,"rgba(255,110,145,.46)");
+    b.addColorStop(0.65,"rgba(255,160,175,.15)");
     b.addColorStop(1,"rgba(255,160,175,0)");
     x.fillStyle=b;
     x.beginPath();x.ellipse(cx,cy,102,56,-0.12,0,TAU);x.fill();
@@ -461,19 +622,30 @@ function buildHumanoid(def){
   function leg(side){
     var pivot=new THREE.Group();pivot.position.set(0.10*hipW*side,0,0);
     var pants=o.skirtType==="pants";
-    pivot.add(H.sph(0.082,pants?o.skirt:skin,0,-0.04,0,1,0.95,0.92));
-    pivot.add(H.cyl(0.070,0.056,0.42,pants?o.skirt:(o.thigh||skin),
+    var sockStyle=o.sockStyle||"thigh"; /* thigh過膝/knee及膝/ankle短襪 */
+    pivot.add(H.sph(0.078,pants?o.skirt:skin,0,-0.04,0,1,0.95,0.92));
+    pivot.add(H.cyl(0.064,0.050,0.42,pants?o.skirt:(o.thigh||skin),
       0,-0.25,0,14));
-    if(!pants&&o.sock){
-      pivot.add(H.cyl(0.062,0.058,0.30,o.sock,0,-0.34,0,14));
-      pivot.add(H.cyl(0.066,0.064,0.035,o.sock,0,-0.20,0,14));
-      pivot.add(H.torus(0.062,0.008,o.trim||0xe6b355,0,-0.225,0));
+    if(!pants&&o.sock&&sockStyle==="thigh"){
+      pivot.add(H.cyl(0.056,0.052,0.30,o.sock,0,-0.34,0,14));
+      pivot.add(H.cyl(0.060,0.058,0.035,o.sock,0,-0.20,0,14));
+      pivot.add(H.torus(0.056,0.009,o.sockTrim||o.trim||0xe6b355,0,-0.225,0));
     }
     var shin=new THREE.Group();shin.position.set(0,-0.46,0);pivot.add(shin);
-    shin.add(H.sph(0.052,pants?o.skirt:skin,0,0,0));
-    shin.add(H.cyl(0.054,0.042,0.38,pants?o.skirtDark:(o.sock||skin),
-      0,-0.19,0,14));
-    if(pants)shin.add(H.cyl(0.058,0.052,0.16,o.shoe,0,-0.34,0,14));
+    shin.add(H.sph(0.048,pants?o.skirt:skin,0,0,0));
+    var shinCol=pants?o.skirtDark:((o.sock&&sockStyle!=="ankle")?o.sock:skin);
+    shin.add(H.cyl(0.048,0.037,0.38,shinCol,0,-0.19,0,14));
+    if(!pants&&o.sock&&sockStyle==="knee"){
+      shin.add(H.cyl(0.054,0.052,0.04,o.sock,0,-0.03,0,14));
+      shin.add(H.torus(0.053,0.008,o.sockTrim||o.trim||0xe6b355,0,-0.055,0));
+    }
+    if(!pants&&o.sock&&sockStyle==="ankle"){
+      shin.add(H.cyl(0.044,0.040,0.15,o.sock,0,-0.335,0,14));
+      shin.add(H.torus(0.045,0.007,o.sockTrim||o.trim||0xe6b355,0,-0.27,0));
+    }
+    if(pants||o.boot)
+      shin.add(H.cyl(0.054,0.048,o.bootLen||0.16,o.boot||o.shoe,
+        0,-0.46+(o.bootLen||0.16)/2+0.04,0,14));
     var foot=H.sph(0.075,o.shoe||0x23242e,0,-0.445,0.045,0.74,0.46,1.4);
     shin.add(foot);
     shin.add(H.box(0.095,0.022,0.24,0x14151c,0,-0.488,0.04));
@@ -488,8 +660,15 @@ function buildHumanoid(def){
   var skirt=new THREE.Group();hips.add(skirt);
   (function lowerGarment(){
     var type=o.skirtType||"pleated";
+    if(type==="shorts"){ /* 燈籠短褲腰頭（褲腿在角色 build 掛 leg） */
+      skirt.add(H.cyl(0.175*hipW,0.195*hipW,0.22,o.skirt,0,0.05,0,18));
+      var sHem=H.torus(0.19*hipW,0.014,o.trim||0xe6b355,0,-0.055,0);
+      sHem.scale.set(1,0.9,1);skirt.add(sHem);
+      return;
+    }
     if(type==="pants"){
       skirt.add(H.cyl(0.175*hipW,0.19*hipW,0.20,o.skirt,0,0.06,0,18));
+      if(o.pantsSash===false)return;
       [-1,1].forEach(function(sd){
         var sash=H.panel(0.42,0.10,o.accent,o.skirtDark,1.2);
         sash.position.set(0.13*sd,0.10,-0.15);
@@ -497,7 +676,7 @@ function buildHumanoid(def){
       });
       return;
     }
-    var len=type==="long"||type==="robe"?0.78:(type==="short"?0.30:0.42);
+    var len=type==="long"||type==="robe"?0.78:(type==="short"?0.28:0.38);
     var rings=6,segs=72,positions=[],colors=[],indices=[];
     var cA=new THREE.Color(o.skirt),cB=new THREE.Color(o.skirtDark),
         cC=new THREE.Color(o.trim||o.skirt),tmp=new THREE.Color();
@@ -528,6 +707,11 @@ function buildHumanoid(def){
     var hemY=0.15-len+0.02,hemR=(0.185+(type==="long"||type==="robe"?0.17:0.19))*hipW;
     var hem=H.torus(hemR,0.009,o.trim||0xe6b355,0,hemY,0);
     hem.scale.set(1,0.92,1);skirt.add(hem);
+    if(o.sheerSkirt){ /* 長裙透紗外層（比內裙略長，腿部若隱若現） */
+      var sheer=H.sheerSkirt(len+0.07,0.20*hipW,0.42*hipW,
+        o.sheerSkirt,o.sheerOpacity==null?0.38:o.sheerOpacity);
+      sheer.position.y=0.16;skirt.add(sheer);
+    }
     if(type==="pleated"||type==="short")
       for(var li=0;li<18;li++){
         var la=li/18*TAU;
@@ -539,13 +723,15 @@ function buildHumanoid(def){
   hips.add(skirtTrim);
   /* 腰帶＋腰飾寶石 */
   hips.add(H.cyl(0.178*hipW,0.188*hipW,0.07,o.topDark||o.skirtDark,0,0.17,0,18));
-  var beltGem=H.gem(o.accent||0x2f7bff,0.032);
-  beltGem.position.set(0,0.17,0.175);hips.add(beltGem);
+  if(o.beltGem!==false){
+    var beltGem=H.gem(o.accent||0x2f7bff,0.032);
+    beltGem.position.set(0,0.17,0.175);hips.add(beltGem);
+  }
 
   /* 軀幹：修身 lathe＋前襟/領口/腰線裝飾 */
   var torso=new THREE.Group();torso.position.y=0.14;hips.add(torso);
-  var profile=[[0.175,-0.04],[0.185,0.04],[0.158,0.18],[0.152,0.30],
-               [0.172,0.42],[0.160,0.52],[0.112,0.59],[0.062,0.63]]
+  var profile=[[0.168,-0.04],[0.178,0.04],[0.148,0.18],[0.144,0.30],
+               [0.165,0.42],[0.154,0.52],[0.108,0.59],[0.060,0.63]]
     .map(function(p){return new THREE.Vector2(p[0]*shoulderW,p[1]);});
   var bodiceGeo=new THREE.LatheGeometry(profile,26);
   humVgrad(bodiceGeo,o.top,o.topDark,0.63,-0.04);
@@ -578,7 +764,7 @@ function buildHumanoid(def){
     torso.add(col);
   });
   torso.add(H.cyl(0.048,0.056,0.15,skin,0,0.63,0,12)); /* 脖子 */
-  var gem=H.gem(o.gem||o.accent||0xe0344a,0.04);
+  var gem=H.gem(o.gem||o.accent||0xe0344a,o.gemSize||0.04);
   gem.position.set(0,0.525,0.148);gem.scale.y=1.3;torso.add(gem);
   var gemRing=H.torus(0.046,0.008,o.trim||0xe6b355,0,0.525,0.148);
   gemRing.rotation.x=0;torso.add(gemRing);
@@ -586,13 +772,21 @@ function buildHumanoid(def){
   /* 斗篷/披風（cape 樞紐隨速度飄；防具斗篷可換色） */
   var cape=new THREE.Group();cape.position.set(0,0.54,-0.11);torso.add(cape);
   var capeLen=o.capeLen==null?0.62:o.capeLen;
-  var cloak=H.panel(Math.max(capeLen,0.01),0.50,o.cape||o.top,o.capeDark||o.topDark,0.85);
+  var capeW=o.capeW||0.50;
+  var capePanelLen=Math.max(capeLen,0.01); /* capeLen:0 時避免零長 panel 產生 NaN 幾何 */
+  var cloak=o.capeSheer?H.sheerPanel(capePanelLen,capeW,
+      o.cape||o.top,o.capeDark||o.topDark,o.capeSheer,0.85)
+    :H.panel(capePanelLen,capeW,o.cape||o.top,o.capeDark||o.topDark,0.85);
   if(capeLen<=0)cape.visible=false; /* capeLen:0 = 不要斗篷（緋櫻/雷音） */
   cloak.position.z=-0.04;cloak.rotation.x=0.10;cape.add(cloak);
-  var cloakTrim=H.panel(capeLen+0.03,0.53,0xffffff,0xdfe8fb,0.85);
+  var cloakTrim=o.capeSheer?H.sheerPanel(capePanelLen+0.03,capeW+0.03,
+      0xffffff,0xdfe8fb,Math.min(0.6,o.capeSheer+0.12),0.85)
+    :H.panel(capePanelLen+0.03,capeW+0.03,0xffffff,0xdfe8fb,0.85);
   cloakTrim.position.set(0,-0.008,-0.055);cloakTrim.rotation.x=0.10;
   cape.add(cloakTrim);
-  var cloakIn=H.panel(capeLen*0.86,0.42,o.capeDark||o.topDark,
+  var cloakIn=o.capeSheer?H.sheerPanel(capePanelLen*0.86,capeW-0.08,
+      o.capeDark||o.topDark,o.accent||o.top,o.capeSheer,0.9)
+    :H.panel(capePanelLen*0.86,capeW-0.08,o.capeDark||o.topDark,
     o.accent||o.top,0.9);
   cloakIn.position.set(0,-0.02,-0.058);cloakIn.rotation.x=0.13;
   cape.add(cloakIn);
@@ -612,15 +806,19 @@ function buildHumanoid(def){
     }
   }
   /* 腰後蝴蝶結＋雙飄帶（tails 樞紐：動畫彈簧擺動） */
-  var backBow=H.bow(o.top,o.accent||o.top,0.95,o.gem||o.accent);
-  backBow.position.set(0,0.20,-0.185);backBow.rotation.y=Math.PI;
-  hips.add(backBow);
+  if(o.backBow!==false){
+    var backBow=H.bow(o.top,o.accent||o.top,0.95,o.gem||o.accent);
+    backBow.position.set(0,0.20,-0.185);backBow.rotation.y=Math.PI;
+    hips.add(backBow);
+  }
   var tails=[];
   [-1,1].forEach(function(sd,i){
     var rib=new THREE.Group();rib.position.set(0.07*sd,0.18,-0.19);
-    var rp=H.panel(0.46,0.085,sd<0?o.top:(o.accent||o.top),
-      sd<0?(o.accent||o.top):o.top,1.1);
-    rp.rotation.x=0.10;rib.add(rp);
+    if(o.backBow!==false){
+      var rp=H.panel(0.46,0.085,sd<0?o.top:(o.accent||o.top),
+        sd<0?(o.accent||o.top):o.top,1.1);
+      rp.rotation.x=0.10;rib.add(rp);
+    }
     rib.rotation.z=sd*0.14;
     hips.add(rib);tails.push(rib);
   });
@@ -629,7 +827,7 @@ function buildHumanoid(def){
   function arm(side){
     var pivot=new THREE.Group();
     pivot.position.set(0.20*shoulderW*side,0.47,0);
-    pivot.add(H.sph(0.062,o.top,0,0.01,0,1,0.95,0.95));
+    pivot.add(H.sph(0.060,o.bareShoulder?skin:o.top,0,0.01,0,1,0.95,0.95));
     var sleeve=o.sleeve||"puff";
     if(sleeve==="puff"){
       pivot.add(H.sph(0.082,o.top,0.012*side,-0.055,0,1,1.12,1));
@@ -642,18 +840,36 @@ function buildHumanoid(def){
       pivot.add(H.sph(0.07,o.trim||0xe6b355,0.03*side,0.045,0,1,0.55,1));
       pivot.add(H.cyl(0.058,0.05,0.24,o.top,0,-0.17,0,14));
       pivot.add(H.torus(0.055,0.011,o.trim||0xe6b355,0,-0.28,0));
-    }else if(sleeve==="wide"){
-      var ws=H.panel(0.34,0.20,o.top,o.accent||o.topDark,1.0);
-      ws.position.set(0.03*side,-0.02,-0.01);
+    }else if(sleeve==="wide"){ /* 和風寬袖（緋櫻紅黑） */
+      var ws=H.panel(0.40,0.24,o.top,o.sleeveDark||o.accent||o.topDark,1.0);
+      ws.position.set(0.04*side,-0.02,-0.01);
       ws.rotation.z=side*0.22;pivot.add(ws);addFlow(ws,side*2.1,0.55);
-      pivot.add(H.cyl(0.048,0.044,0.22,skin,0,-0.17,0,12));
+      var wsTrim=H.panel(0.42,0.25,o.trim||0xe6b355,o.trim||0xe6b355,1.0);
+      wsTrim.position.set(0.04*side,-0.035,-0.022);
+      wsTrim.rotation.z=side*0.22;pivot.add(wsTrim);
+      pivot.add(H.cyl(0.044,0.040,0.22,skin,0,-0.17,0,12));
+    }else if(sleeve==="sheer"){ /* 透紗喇叭袖（雪鈴/潮歌/星曜） */
+      pivot.add(H.cyl(0.044,0.040,0.24,skin,0,-0.15,0,12));
+      var sh=H.sheerPanel(0.42,0.20,o.sleeveColor||o.top,
+        o.sleeveDark||o.topDark,0.42,1.1);
+      sh.position.set(0.03*side,-0.03,-0.015);
+      sh.rotation.z=side*0.16;pivot.add(sh);addFlow(sh,side*2.3,0.5);
+      pivot.add(H.torus(0.048,0.010,o.trim||0xe6b355,0,-0.06,0));
+    }else if(sleeve==="jacket"){ /* 短外套袖（雷音紫黑） */
+      pivot.add(H.cyl(0.062,0.054,0.20,o.top,0,-0.11,0,14));
+      pivot.add(H.torus(0.056,0.012,o.trim||0x9b5cff,0,-0.20,0));
+      pivot.add(H.cyl(0.042,0.039,0.12,skin,0,-0.23,0,12));
+    }else if(sleeve==="coat"){ /* 長外套袖（岩守棕金） */
+      pivot.add(H.cyl(0.060,0.050,0.26,o.top,0,-0.14,0,14));
+      pivot.add(H.torus(0.052,0.011,o.trim||0xe6b355,0,-0.25,0));
+      pivot.add(H.cyl(0.052,0.048,0.07,o.topDark,0,-0.245,0,14));
     }else{ /* long */
       pivot.add(H.cyl(0.056,0.048,0.27,o.top,0,-0.14,0,14));
       pivot.add(H.torus(0.05,0.011,o.trim||0xe6b355,0,-0.26,0));
     }
     var fore=new THREE.Group();fore.position.set(0,-0.28,0);pivot.add(fore);
     fore.add(H.sph(0.042,sleeve==="armor"?o.top:skin,0,0,0));
-    fore.add(H.cyl(0.042,0.038,0.18,sleeve==="armor"?o.topDark:skin,
+    fore.add(H.cyl(0.039,0.035,0.18,sleeve==="armor"?o.topDark:skin,
       0,-0.09,0,12));
     if(sleeve!=="armor")
       fore.add(H.torus(0.04,0.006,o.trim||0xe6b355,0,-0.16,0));
@@ -667,7 +883,8 @@ function buildHumanoid(def){
   var armLObj=arm(-1),armRObj=arm(1);
 
   /* 頭部：人類臉型（圓潤下巴）＋耳朵＋臉部精繪貼圖 */
-  var headG=new THREE.Group();headG.position.y=0.66;torso.add(headG);
+  var headG=new THREE.Group();headG.position.y=0.68;torso.add(headG);
+  headG.scale.setScalar(def.headScale||0.93); /* 頭身比向合照修長少女/少年 */
   var headR=0.21,headSX=0.94,headSY=1.04,headSZ=0.96,headCY=0.20;
   var head=humMesh(new THREE.SphereGeometry(headR,36,28),humToon(skin),
     0,headCY,0);
@@ -735,7 +952,7 @@ function buildHumanoid(def){
   };
   rig.dispose=function(){
     g.traverse(function(ob){
-      if(ob.geometry)ob.geometry.dispose();
+      if(ob.geometry&&!ob.geometry.userData.humShared)ob.geometry.dispose();
       if(ob.material&&ob.material.map&&ob.material!==faceMat)
         ob.material.map.dispose();
     });

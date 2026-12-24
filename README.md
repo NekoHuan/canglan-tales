@@ -51,7 +51,7 @@ js/minimap.js       小地圖
 js/main/            主程式：loop 主迴圈鏡頭 / charselect 選角 / start 存檔套用 / init 預熱初始化
 js/save.js          存檔層：收集/讀寫/逐版遷移（v2）
 js/vendor/three.min.js  Three.js（vendored）
-assets/key-visual.webp  開始畫面主視覺（CSS 內嵌 data URI 版同步存在）
+assets/key-visual.webp  開始畫面主視覺：八位角色合照（CSS 內嵌 data URI 版同步存在，標題卡為頂部橫欄不遮臉）
 ```
 
 ### 改東西看哪裡

@@ -13,18 +13,24 @@ registerCharacter({
   passive: { name: "星輝祈禱", text: "能量回復 +8%，治療效果 +5%。" },
   scale: 1.02,
   skin: 0xfff0e0,
-  hair: { main: 0xf2c94c, dark: 0xc9932b, light: 0xffe9a8 },
-  eye: { dark: "#92400e", mid: "#f59e0b", light: "#fde68a", glow: "#fbbf24" },
+  hair: { main: 0xf6c453, dark: 0xd9a441, light: 0xffe9a8 },
+  eye: { dark: "#92400e", mid: "#f5b921", light: "#fff3c4", glow: "#fbbf24" },
+  browColor: "rgba(160,110,40,.85)",
   outfit: {
     top: 0xfffdf4, topDark: 0xe8c96a, trim: 0xf2b84b, accent: 0xfbbf24,
+    chestColor: 0xffffff, chestShade: 0xfff3cf,
     skirtType: "long", skirt: 0xfff6dd, skirtDark: 0xe8c96a,
-    sleeve: "long", sock: 0xfffdf4, shoe: 0xd9a441,
-    cape: 0xfff3cf, capeDark: 0xe8c96a, gem: 0xfbbf24, capeLen: 1.0
+    sheerSkirt: 0xfff3cf, sheerOpacity: 0.40,
+    sleeve: "sheer", sleeveColor: 0xfffdf4, sleeveDark: 0xffe9a8,
+    bareShoulder: true,
+    sock: 0xfffdf4, sockTrim: 0xf2b84b, shoe: 0xd9a441,
+    cape: 0xfff3cf, capeDark: 0xe8c96a, gem: 0xfbbf24, capeLen: 1.0,
+    capeSheer: 0.38
   },
   backdrop: {},
   /* build 同時是建模函式與體型參數（height/shoulder/hip 掛在函式上，兩種讀法皆可） */
   build: Object.assign(function (H, rig) {
-    var hair = 0xf2c94c, hairDark = 0xc9932b, hairLight = 0xffe9a8;
+    var hair = 0xf6c453, hairDark = 0xd9a441, hairLight = 0xffe9a8;
     var white = 0xfffdf4, cream = 0xfff3cf, gold = 0xf2b84b, deepGold = 0xd9a441;
 
     /* ---- 髮型分層：姬式瀏海＋長臉側髮＋及腰金髮 ---- */
@@ -40,12 +46,9 @@ registerCharacter({
     });
 
     /* ---- 星星頭飾＋光環 ---- */
-    var halo = H.torus(0.17, 0.016, gold, 0, 0.52, -0.02);
-    halo.rotation.x = Math.PI / 2 - 0.28;
-    rig.head.add(halo);
-    var haloStar = H.star(0.055, gold);
-    haloStar.position.set(0, 0.58, 0.13);
-    rig.head.add(haloStar);
+    var halo = H.halo(gold, 0.23); /* 合照星星光環頭飾 */
+    halo.position.set(0, 0.54, -0.02);
+    rig.head.add(halo); rig.addFlow(halo, 0.2, 0.15);
     [-1, 1].forEach(function (s) {
       var st = H.star(0.075, gold);
       st.position.set(0.19 * s, 0.34, 0.12);
@@ -130,5 +133,23 @@ registerCharacter({
       charm.position.set(0, -0.28, 0.05);
       fore.add(charm);
     });
-  }, { height: 1.03, shoulder: 0.9, hip: 1.0 })
+      /* 合照精修：金色長捲髮雙側捲束、透紗披帛、白金禮服前垂星紋 */
+    [-1, 1].forEach(function (sd) {
+      var curl2 = H.curl(hair, hairDark, 0.66, sd);
+      curl2.position.set(sd * 0.20, 0.28, 0.05);
+      rig.head.add(curl2); rig.addFlow(curl2, sd > 0 ? 0.7 : 1.4, 0.45);
+      var shawl = H.sheerPanel(0.72, 0.20, 0xfffdf4, 0xffe9a8, 0.42, 1.0);
+      shawl.position.set(sd * 0.20, 0.50, -0.06);
+      shawl.rotation.set(0.10, sd * -0.45, sd * 0.18);
+      rig.torso.add(shawl); rig.addFlow(shawl, sd > 0 ? 0.3 : 1.0, 0.5);
+    });
+    var gownFront = H.sheerPanel(0.80, 0.32, 0xffffff, 0xffe9a8, 0.40, 0.5);
+    gownFront.position.set(0, 0.10, 0.20); gownFront.rotation.x = 0.05;
+    rig.hips.add(gownFront); rig.addFlow(gownFront, 0.5, 0.35);
+    [-0.10, 0.10].forEach(function (fx) {
+      var gs = H.star(0.045, gold);
+      gs.position.set(fx, -0.42, 0.30); gs.rotation.y = fx * 2;
+      rig.hips.add(gs);
+    });
+  }, { height: 1.03, shoulder: 0.87, hip: 0.96 })
 });

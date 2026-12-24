@@ -19,13 +19,16 @@
     scale: 0.98,
     skin: 0xffdfc8,
     skinShade: 0xf3c4a4,
-    hair: { main: 0x5a2320, dark: 0x35120f, light: 0xb84a3a },
-    eye: { dark: '#5c1408', mid: '#d94f1e', light: '#ffc46b', glow: '#ff8a3d' },
+    hair: { main: 0xe02b2b, dark: 0x8f1220, light: 0xff6b5e },
+    eye: { dark: '#6b0f1e', mid: '#e83a4a', light: '#ffb3c0', glow: '#ff5e6e' },
+    browColor: 'rgba(120,30,35,.9)',
     outfit: {
-      top: 0x8e2430, topDark: 0x2a1a22, trim: 0xffd76a, accent: 0xe0453a,
-      chestColor: 0xfff6ee, chestShade: 0xf3d9d2, gem: 0xe0453a,
-      skirtType: 'short', skirt: 0x3a1f2a, skirtDark: 0x1f1218,
-      sleeve: 'wide', sock: 0x2a1a22, shoe: 0x6e1f28,
+      top: 0xc22430, topDark: 0x1c1216, trim: 0xffd76a, accent: 0xe0453a,
+      chestColor: 0xfff6ee, chestShade: 0xf3d9d2, gem: 0xd92323, gemSize: 0.05,
+      skirtType: 'short', skirt: 0x8e1f2a, skirtDark: 0x2a1418,
+      sleeve: 'wide', sleeveDark: 0x1c1216,
+      sock: 0x1a1216, sockTrim: 0xc22430, shoe: 0x3a1418,
+      boot: 0x2a1216, bootLen: 0.22,
       cape: 0x8e2430, capeDark: 0x2a1a22, capeLen: 0
     },
     backdrop: { bg: 0xf6d9d2, sun: 0xffe3c2, hemi: 0xffe8dd },
@@ -33,7 +36,7 @@
     build: Object.assign(function (H, rig) {
       var RED = 0xc22e3a, RED_D = 0x6e1f28, BLACK = 0x2a1a22, PINK = 0xffb7c5;
       var SAKURA = 0xff8fab, WHITE = 0xfff6ee, GOLD = 0xffd76a;
-      var HAIR = 0x5a2320, HAIR_D = 0x35120f;
+      var HAIR = 0xe02b2b, HAIR_D = 0x8f1220;
 
       function put(parent, obj, x, y, z, rx, ry, rz) {
         obj.position.set(x || 0, y || 0, z || 0);
@@ -60,9 +63,9 @@
       /* ---------- 髮型：姬式瀏海 + 深棕紅雙馬尾 ---------- */
       if (H.hairCap) rig.head.add(H.hairCap(HAIR, HAIR_D));
       rig.head.add(H.bangs(HAIR, HAIR_D, 'hime'));
-      rig.head.add(H.sideLocks(HAIR, 0.5));
+      rig.head.add(H.sideLocks(HAIR, 0.42));
       [-1, 1].forEach(function (s) {
-        var tail = H.twinTail(HAIR, HAIR_D, s, 0.72);
+        var tail = H.twinTail(HAIR, HAIR_D, s, 0.80);
         rig.head.add(tail);
         rig.addFlow(tail, s > 0 ? 0.4 : 1.1, 0.8);
         // 馬尾根部的緋紅髮圈與小櫻花
@@ -127,6 +130,19 @@
         put(shin, H.box(0.09, 0.022, 0.02, RED_D, 0, 0, 0), 0, -0.40, 0.078, 0, 0, -0.5);
         sakura(shin, 0.026, 0, -0.40, 0.095);
       });
-    }, { height: 0.99, shoulder: 0.96, hip: 1.02 })
+          /* 合照精修：腰間紅寶石金飾＋雙流蘇、和風前垂片、大櫻花髮飾 */
+      ring(rig.hips, 0.075, 0.013, GOLD, 0, 0.14, 0.185);
+      put(rig.hips, H.gem(0xd92323, 0.052), 0, 0.14, 0.20);
+      [-1, 1].forEach(function (sd) {
+        var tas = put(rig.hips, H.tassel(0xc22430, GOLD, 0.17),
+          sd * 0.055, 0.10, 0.185);
+        rig.addFlow(tas, sd > 0 ? 0.5 : 1.2, 0.6);
+        var front = put(rig.hips, H.panel(0.46, 0.15, RED, BLACK, 1.1),
+          sd * 0.13, 0.02, 0.14, 0.06, sd * -0.35, sd * 0.08);
+        rig.addFlow(front, sd > 0 ? 0.8 : 1.5, 0.5);
+      });
+      put(rig.head, H.flower(0xffb7c5, GOLD, 0.045), -0.20, 0.44, 0.10, 0, -0.5, 0.2);
+      put(rig.head, H.gemDrop(0xff8fab, 0.02, GOLD, 0.07), -0.23, 0.40, 0.09);
+    }, { height: 0.99, shoulder: 0.92, hip: 0.98 })
   });
 })();

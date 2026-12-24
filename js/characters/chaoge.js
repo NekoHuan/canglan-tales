@@ -13,19 +13,25 @@ registerCharacter({
   passive: { name: "潮汐歌謠", text: "治療效果 +10%。" },
   scale: 1.0,
   skin: 0xffe3d0,
-  hair: { main: 0x1e7fa8, dark: 0x0d4a73, light: 0x6fd3e7 },
-  eye: { dark: "#075985", mid: "#0ea5e9", light: "#bae6fd", glow: "#38bdf8" },
+  hair: { main: 0x5fc3ec, dark: 0x2b8fd6, light: 0xbdeaff },
+  eye: { dark: "#075985", mid: "#1e9be0", light: "#bae6fd", glow: "#38bdf8" },
+  browColor: "rgba(43,110,150,.85)",
   outfit: {
-    top: 0xf4fbff, topDark: 0x1d6fb8, trim: 0xd9f2ff, accent: 0x14b8a6,
-    skirtType: "long", skirt: 0x2b8fd6, skirtDark: 0x155e9e,
-    sleeve: "wide", sock: 0xf4fbff, shoe: 0x1d6fb8,
-    cape: 0x9fdcf2, capeDark: 0x3d9bc9, gem: 0x38bdf8, capeLen: 0.9
+    top: 0xf4fbff, topDark: 0x2b8fd6, trim: 0xe8f4ff, accent: 0x2563eb,
+    chestColor: 0xffffff, chestShade: 0xd6ecff,
+    skirtType: "long", skirt: 0x7cc7ec, skirtDark: 0x2f7fc4,
+    sheerSkirt: 0xa8dcff, sheerOpacity: 0.45,
+    sleeve: "sheer", sleeveColor: 0xd6f0ff, sleeveDark: 0x7cc7ec,
+    bareShoulder: true,
+    sock: 0xeaf7ff, sockTrim: 0x5fc3ec, shoe: 0x2b8fd6,
+    cape: 0xbdeaff, capeDark: 0x5fc3ec, gem: 0x1e7bff, gemSize: 0.05,
+    capeLen: 0.95, capeSheer: 0.40
   },
   backdrop: {},
   /* build 同時是建模函式與體型參數（height/shoulder/hip 掛在函式上，兩種讀法皆可） */
   build: Object.assign(function (H, rig) {
-    var hair = 0x1e7fa8, hairDark = 0x0d4a73, hairLight = 0x6fd3e7;
-    var white = 0xf4fbff, blue = 0x1d6fb8, deep = 0x155e9e, teal = 0x14b8a6;
+    var hair = 0x5fc3ec, hairDark = 0x2b8fd6, hairLight = 0xbdeaff;
+    var white = 0xf4fbff, blue = 0x2b8fd6, deep = 0x2f7fc4, teal = 0x5fc3ec;
     var pearl = 0xfff8ee, silver = 0xd9f2ff;
 
     /* ---- 髮型分層：側分瀏海＋臉側髮束＋波浪長髮 ---- */
@@ -88,7 +94,7 @@ registerCharacter({
     rig.torso.add(sashGem);
     /* 肩部浪花鰭片 */
     [-1, 1].forEach(function (s) {
-      var fin = H.cone(0.09, 0.3, hairLight, 0.26 * s, 0.52, -0.02, 10);
+      var fin = H.cone(0.07, 0.24, silver, 0.24 * s, 0.52, -0.02, 10);
       fin.rotation.z = -1.15 * s;
       fin.scale.set(1, 1, 0.35);
       rig.torso.add(fin);
@@ -127,5 +133,24 @@ registerCharacter({
       charm.position.set(0, -0.27, 0.05);
       fore.add(charm);
     });
-  }, { height: 1.0, shoulder: 0.92, hip: 1.02 })
+      /* 合照精修：水藍長捲髮（雙側捲束）、海浪銀飾、珍珠垂串、藍寶石 */
+    [-1, 1].forEach(function (sd) {
+      var curl = H.curl(hair, hairDark, 0.62, sd);
+      curl.position.set(sd * 0.20, 0.30, 0.06);
+      rig.head.add(curl); rig.addFlow(curl, sd > 0 ? 0.6 : 1.3, 0.45);
+      var waveArc = H.arc(0.07, 0.014, silver, 4.2, sd * 0.19, 0.42, 0.10);
+      waveArc.rotation.set(0.2, sd * 0.6, sd * 0.8);
+      rig.head.add(waveArc);
+    });
+    var chestGem2 = H.gem(0x1e7bff, 0.055);
+    chestGem2.position.set(0, 0.50, 0.165); rig.torso.add(chestGem2);
+    [-0.07, 0, 0.07].forEach(function (px, i) {
+      var ps = H.pearlString(7 - Math.abs(i - 1) * 2, 0.017, pearl);
+      ps.position.set(px, 0.06, 0.19);
+      rig.hips.add(ps); rig.addFlow(ps, 0.4 + i * 0.5, 0.5);
+    });
+    var sheerFront2 = H.sheerPanel(0.82, 0.36, 0xeaf7ff, 0x7cc7ec, 0.42, 0.5);
+    sheerFront2.position.set(0, 0.10, 0.20); sheerFront2.rotation.x = 0.05;
+    rig.hips.add(sheerFront2); rig.addFlow(sheerFront2, 0.9, 0.35);
+  }, { height: 1.0, shoulder: 0.88, hip: 0.98 })
 });
