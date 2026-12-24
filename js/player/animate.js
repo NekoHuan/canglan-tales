@@ -207,17 +207,42 @@ function animateHero(dt){
     hero.cape.rotation.x=1.15;
   }
   if(typeof chargeState!=="undefined"&&chargeState.active&&G.atkAnim<=0){
-    /* 蓄力姿勢：壓低重心、武器後拉蓄勢，階數越高抖動越強 */
+    /* 蓄力姿勢依武器專屬蓄勢（不再八把共用舉手姿勢）：
+       雙短劍雙手後拉蹲伏、大劍/錘扛肩、長槍側後拉、太刀收刀腰際、
+       法器雙手托舉、長弓拉滿、聖錘高舉祈禱。0.28 秒平滑入勢，
+       身體隨蓄力下沉、呼吸起伏，滿階才微震。 */
     var chK=clamp(chargeState.t/1.2,0,1);
-    hero.hips.position.y-=0.10+chK*0.10;
-    hero.torso.rotation.x+=0.28+chK*0.22;
-    hero.torso.rotation.y-=0.45+chK*0.3;
-    hero.armR.rotation.set(-2.5-chK*0.5+Math.sin(t*30)*0.03*chK,0,-0.5);
-    hero.foreR.rotation.x=-0.9;
-    hero.armL.rotation.set(0.55,0,0.75);hero.foreL.rotation.x=-0.7;
-    hero.legL.rotation.x=0.75;hero.shinL.rotation.x=1.05;
-    hero.legR.rotation.x=-0.65;hero.shinR.rotation.x=0.35;
-    hero.head.rotation.x-=0.3;
+    var chIn=clamp(chargeState.t/0.28,0,1);chIn=chIn*chIn*(3-2*chIn);
+    var breatheC=Math.sin(t*3.4)*0.02*(0.4+chK);
+    var tremor=chargeState.full?Math.sin(t*42)*0.012:0;
+    var sink=(0.06+chK*0.09)*chIn;
+    /* [armR x,z, foreR, armL x,z, foreL, torso x,y, hipsY, legL,shinL,legR,shinR, headX] */
+    var CH={
+      daggers:[0.95,-0.85,-1.15, 0.95,0.85,-1.15, 0.5,0, -0.16, 0.85,1.15,-0.7,0.4, -0.42],
+      greatsword:[-2.3,-0.75,-2.05, 0.35,0.55,-0.85, 0.22,-0.42, -0.1, 0.7,1.0,-0.6,0.38, -0.25],
+      hammer:[-2.35,-0.8,-2.1, 0.3,0.6,-0.9, 0.26,-0.45, -0.13, 0.78,1.1,-0.65,0.42, -0.28],
+      spear:[0.75,-0.55,-1.35, -1.25,0.45,-0.55, 0.34,-0.5, -0.12, 0.8,1.05,-0.75,0.3, -0.34],
+      katana:[0.42,-0.38,-0.62, 0.3,0.42,-0.72, 0.38,-0.55, -0.18, 0.9,1.2,-0.8,0.32, -0.4],
+      orb:[-1.55,-0.42,-0.55, -1.55,0.42,-0.55, -0.1,0, -0.05, 0.5,0.85,-0.45,0.55, -0.3],
+      bow:[-0.72,-0.62,-2.32, -1.55,0.22,-0.08, 0.08,0.55, -0.12, 0.72,0.95,-0.68,0.36, -0.24],
+      mace:[-2.85,-0.3,-0.55, -2.5,0.35,-0.7, -0.18,-0.15, -0.04, 0.55,0.9,-0.5,0.6, -0.45]
+    }[hero.weaponType()]||[0.95,-0.85,-1.15,0.95,0.85,-1.15,0.5,0,-0.16,0.85,1.15,-0.7,0.4,-0.42];
+    function chLerp(cur,target){return lerp(cur,target,chIn);}
+    hero.armR.rotation.x=chLerp(hero.armR.rotation.x,CH[0]+tremor+breatheC);
+    hero.armR.rotation.z=chLerp(hero.armR.rotation.z,CH[1]);
+    hero.foreR.rotation.x=chLerp(hero.foreR.rotation.x,CH[2]);
+    hero.armL.rotation.x=chLerp(hero.armL.rotation.x,CH[3]-breatheC);
+    hero.armL.rotation.z=chLerp(hero.armL.rotation.z,CH[4]);
+    hero.foreL.rotation.x=chLerp(hero.foreL.rotation.x,CH[5]);
+    hero.torso.rotation.x=chLerp(hero.torso.rotation.x,CH[6]+breatheC+chK*0.08);
+    hero.torso.rotation.y=chLerp(hero.torso.rotation.y,CH[7]*(0.7+chK*0.45));
+    hero.hips.position.y=chLerp(hero.hips.position.y,0.98+CH[8])-sink+breatheC*0.4;
+    hero.legL.rotation.x=chLerp(hero.legL.rotation.x,CH[9]);
+    hero.shinL.rotation.x=chLerp(hero.shinL.rotation.x,CH[10]);
+    hero.legR.rotation.x=chLerp(hero.legR.rotation.x,CH[11]);
+    hero.shinR.rotation.x=chLerp(hero.shinR.rotation.x,CH[12]);
+    hero.head.rotation.x=chLerp(hero.head.rotation.x,CH[13]);
+    hero.head.rotation.y=chLerp(hero.head.rotation.y,-CH[7]*0.55); /* 頭看向目標 */
   }
   if(G.ultAnim>0){
     G.ultAnim-=dt;
@@ -338,9 +363,9 @@ function animateHero(dt){
     setBladeGlow(stgElem,ELEM[stgElem].color,1.55);
     var pose=(curCombo()[G.combo]||{}).pose||"windStab";
     var spinE=af<0.5?2*af*af:1-Math.pow(-2*af+2,2)/2;
-    var thrustE=af<0.28?-(af/0.28)*0.25:lerp(-0.25,1,1-Math.pow(1-(af-0.28)/0.72,3));
+    var thrustE=af<0.2?-(af/0.2)*(af/0.2)*0.22:(af<0.48?lerp(-0.22,1.04,Math.pow((af-0.2)/0.28,1.6)):(af<0.6?1.04:lerp(1.04,0.94,(af-0.6)/0.4)));
     var th=clamp(thrustE,0,1);
-    var chopE=af<0.38?-(af/0.38)*0.32:lerp(-0.32,1,Math.pow((af-0.38)/0.62,1.7));
+    var chopE=af<0.34?-(af/0.34)*(af/0.34)*0.3:(af<0.62?lerp(-0.3,1.03,Math.pow((af-0.34)/0.28,1.8)):(af<0.74?1.03:lerp(1.03,0.94,(af-0.74)/0.26)));
     var ce=clamp(chopE,0,1);
     if(pose==="windStab"||pose==="windTriple"){
       /* 低身疾刺：軀幹幾乎水平、劍直刺前方；三連刺手臂快速伸縮三次 */
@@ -715,6 +740,24 @@ function animateHero(dt){
         elemBurst(bp,stgElem,2,0.7,0.5,0.34,1.6);
       }
     }
+    /* 動作原則層（所有普攻段共用）：限制軀幹/手臂過扭、重心轉移、
+       預備抬步→命中踏步、頭部反扭看向目標，避免僵硬風車式揮擊 */
+    var antK=af<0.18?Math.sin(af/0.18*Math.PI/2):Math.max(0,1-(af-0.18)/0.22);
+    var hitK=clamp((af-0.18)/0.32,0,1);hitK=hitK*hitK*(3-2*hitK);
+    if(af>0.72)hitK*=1-(af-0.72)/0.28*0.45; /* follow-through 緩收 */
+    hero.torso.rotation.y=clamp(hero.torso.rotation.y,-0.78,0.78);
+    hero.torso.rotation.x=clamp(hero.torso.rotation.x-antK*0.07+hitK*0.07,-0.42,1.0);
+    hero.armR.rotation.z=clamp(hero.armR.rotation.z,-1.28,1.28);
+    hero.armL.rotation.z=clamp(hero.armL.rotation.z,-1.28,1.28);
+    hero.hips.position.y-=antK*0.045+hitK*0.025;
+    hero.hips.position.z+=hitK*0.07-antK*0.03;      /* 重心前送 */
+    hero.hips.position.x+=-hitK*0.035;               /* 重心轉向持武側 */
+    hero.hips.rotation.y+=hero.torso.rotation.y*0.38;/* 髖帶動軀幹 */
+    hero.legL.rotation.x-=antK*0.32;                 /* 預備抬前腳 */
+    hero.shinL.rotation.x+=antK*0.45;
+    hero.legL.rotation.x+=hitK*0.12;                 /* 命中踏步落地 */
+    hero.head.rotation.y=clamp(-hero.torso.rotation.y*0.5,-0.45,0.45);
+    hero.head.rotation.x=clamp(hero.head.rotation.x,-0.65,0.45);
     if(G.atkAnim<=0){
       var cst=curCombo()[G.combo]||{};
       startRecover(cst.final?0.52:0.4,cst.flourish==null?1:cst.flourish);

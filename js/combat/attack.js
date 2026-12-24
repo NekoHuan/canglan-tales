@@ -61,9 +61,11 @@ function setBladeGlow(key,color,intensity){
 }
 /* 揮劍緩動：先小幅蓄勢回拉，再快速揮出 */
 function swingEase(p){
-  if(p<0.22)return -0.18*(p/0.22);
-  var q=(p-0.22)/0.78;
-  return -0.18+1.18*(1-Math.pow(1-q,3));
+  /* 預備(0-.18 回拉蓄勢)→揮擊(.18-.5 加速)→命中停頓(.5-.62 微過衝)→收招(.62-1 緩收) */
+  if(p<0.18){var a=p/0.18;return -0.15*a*a*(3-2*a);}
+  if(p<0.5){var q=(p-0.18)/0.32;return -0.15+1.18*q*q*(3-2*q);}
+  if(p<0.62)return 1.03;
+  var r=(p-0.62)/0.38;return 1.03-0.11*r*r*(3-2*r);
 }
 function updateComboHud(){
   var hud=$("comboHud"),btn=$("btnAtk");

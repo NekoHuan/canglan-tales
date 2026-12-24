@@ -256,3 +256,105 @@
 #settingsContent::-webkit-scrollbar-thumb,#growList::-webkit-scrollbar-thumb,
 #growMain::-webkit-scrollbar-thumb,#forgeList::-webkit-scrollbar-thumb,
 #forgeDetailScroll::-webkit-scrollbar-thumb{background:#c4b28a}
+
+/* ================================================================
+   介面層次（2026-12-25）：深色漸層底＋紋理光暈、內容分層
+   背景不再是黃白純色填滿：外層深棕墨漸層＋細點紋理＋中央光暈
+   ＋四角暗角；標題欄/左分類欄融入深底（米白字），中內容區為
+   浮起的羊皮紙面板（投影＋細金線），詳情欄深色半透明。
+   ================================================================ */
+:root{
+  --g-deep:#241d16; --g-deep-2:#3a2f22;
+  --g-paper:linear-gradient(165deg,#f6efdd 0%,#ece1c9 55%,#e2d3b4 100%);
+  --g-gold-line:linear-gradient(90deg,transparent,rgba(201,164,92,.75),transparent);
+}
+#shop,#forge,#grow,#bag,#map,#board,#settings{
+  background:
+    radial-gradient(90% 70% at 50% 38%,rgba(211,188,142,.20),transparent 60%),
+    radial-gradient(120% 100% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%),
+    radial-gradient(rgba(243,236,221,.05) 1px,transparent 1.4px),
+    linear-gradient(160deg,#3a2f22 0%,#241d16 52%,#171310 100%);
+  background-size:auto,auto,22px 22px,auto}
+#shopInner,#forgeInner,#growInner,#bagInner,#mapInner,#boardInner,#settingsInner{
+  background:transparent;color:var(--g-cream);position:relative}
+/* 角落紋樣：細金線框＋四角菱形（偽元素，不擋操作） */
+#shopInner::before,#forgeInner::before,#growInner::before,#bagInner::before,
+#mapInner::before,#boardInner::before,#settingsInner::before{
+  content:"";position:absolute;inset:10px;pointer-events:none;z-index:0;
+  border:1px solid rgba(201,164,92,.28);
+  background:
+    radial-gradient(circle at 0 0,rgba(201,164,92,.9) 2.5px,transparent 3.5px),
+    radial-gradient(circle at 100% 0,rgba(201,164,92,.9) 2.5px,transparent 3.5px),
+    radial-gradient(circle at 0 100%,rgba(201,164,92,.9) 2.5px,transparent 3.5px),
+    radial-gradient(circle at 100% 100%,rgba(201,164,92,.9) 2.5px,transparent 3.5px)}
+/* 標題欄：融入深底、米白襯線標題、底細金漸層線 */
+#shopHead,#forgeHead,#growHead,#bagHead,#mapHead,#boardHead,#settingsHead{
+  background:linear-gradient(180deg,rgba(0,0,0,.28),transparent);
+  border-bottom:0;box-shadow:inset 0 -1px 0 rgba(201,164,92,.35)}
+#shopHead h2,#forgeHead h2,#growHead h2,#bagHead h2,#mapHead h2,#boardHead h2,#settingsHead h2{
+  color:var(--g-cream);text-shadow:0 2px 8px rgba(0,0,0,.55)}
+#boardHead .boardSub,#forgeHead .forgeSub,#growHead .growSub,#mapHead .mapHint{color:var(--g-gold-2)}
+#shopBar,#bagBar,#forgeBar{color:rgba(243,236,221,.75)}
+#shopBar b,#bagBar b,#forgeBar b{color:var(--g-cream)}
+/* 左分類欄：融入深背景，選中米白膠囊深字 */
+#shopTabs,#bagTabs,#forgeTabs,#settingsNav,#growList{
+  background:linear-gradient(90deg,rgba(0,0,0,.30),transparent);border-right:0;
+  box-shadow:inset -1px 0 0 rgba(201,164,92,.22)}
+#shopTabs button,#bagTabs button,#forgeTabs button,#settingsNav>button{color:rgba(243,236,221,.72)}
+@media(hover:hover){
+  #shopTabs button:hover,#bagTabs button:hover,#forgeTabs button:hover,#settingsNav>button:hover{
+    background:rgba(243,236,221,.12);color:var(--g-cream)}}
+#shopTabs button.on,#bagTabs button.on,#forgeTabs button.on,#settingsNav>button.on{
+  background:linear-gradient(180deg,#f6efdd,#e6d9bc);color:var(--g-ink);
+  box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 0 0 1px rgba(201,164,92,.6)}
+#settingsNav .navHint{color:rgba(243,236,221,.45)}
+/* 中內容區：浮起羊皮紙面板 */
+#shopList,#bagList,#forgeList,#growMain,#boardContent,#settingsContent{
+  background:var(--g-paper);color:var(--g-ink);border-radius:10px;
+  margin:12px 10px;box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 0 0 1px rgba(201,164,92,.45)}
+#growList{color:var(--g-cream)}
+/* 卡片投影層次加強 */
+.item,.growWeapon,.boardCard,.codexCard,.achCard,.opsGrid div,.growHero,.growOp,.growStats{
+  box-shadow:0 3px 10px rgba(84,68,40,.20),0 1px 2px rgba(84,68,40,.14)}
+@media(hover:hover){
+  .item:hover,.growWeapon:hover{transform:translateY(-1px);
+    box-shadow:0 7px 18px rgba(84,68,40,.26),0 2px 4px rgba(84,68,40,.16)}}
+.item.sel,.growWeapon.sel{box-shadow:inset 0 0 0 1.5px var(--g-gold),0 6px 16px rgba(84,68,40,.28)}
+/* 詳情欄：深色半透明、米白字、左細金線 */
+#shopDetail,#bagDetail,#forgeDetail{
+  background:linear-gradient(200deg,rgba(58,47,34,.88),rgba(30,24,18,.92));
+  border-left:0;box-shadow:inset 1px 0 0 rgba(201,164,92,.4);color:var(--g-cream);
+  margin:12px 12px 12px 0;border-radius:10px}
+#detailScroll .dName,#bagDetailScroll .dName,#forgeDetailScroll .dName{color:var(--g-cream)}
+#detailScroll .dStat,#bagDetailScroll .dStat,#forgeDetailScroll .dStat{color:var(--g-gold-2)}
+#detailScroll .dSkill,#bagDetailScroll .dSkill,#forgeDetailScroll .dSkill{
+  background:rgba(201,164,92,.16);color:#ecd9ac}
+#detailScroll .dDesc,#bagDetailScroll .dDesc,#forgeDetailScroll .dDesc{color:rgba(243,236,221,.78)}
+#detailScroll .dDesc b,#bagDetailScroll .dDesc b,#forgeDetailScroll .dDesc b{color:var(--g-cream)}
+#detailFoot,#bagDetailFoot,#forgeDetailFoot{border-top:1px solid rgba(201,164,92,.35)}
+#detailFoot .price,#bagDetailFoot .price,#forgeDetailFoot .price{color:var(--g-cream)}
+#detailFoot .price.gem,#bagDetailFoot .price.gem{color:#c4b0ec}
+.buyBtn.unequip{background:rgba(243,236,221,.16);color:var(--g-cream)}
+/* 養成預覽：深底光暈襯武器 */
+.weaponPreview{background:radial-gradient(circle at 50% 42%,#57452e,#2c2318 72%);
+  border:1px solid rgba(201,164,92,.4)}
+.growHeroName{color:var(--g-ink)}
+/* 設定/委託內容在羊皮紙上維持深字；分段選擇器深軌 */
+#settingsContent h3,#boardContent h3{color:var(--g-ink)}
+#qualityBar,#diffBar,.segBar{background:rgba(75,66,55,.16)}
+#boardTabs button{background:rgba(243,236,221,.12);color:rgba(243,236,221,.8)}
+#boardTabs button.on{background:linear-gradient(180deg,#f6efdd,#e6d9bc);color:var(--g-ink)}
+/* 地圖圖例/彈窗：深色半透明 */
+#mapLegend{background:rgba(36,29,22,.88);color:var(--g-cream);
+  box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(201,164,92,.4)}
+#mapLegend h3{color:var(--g-gold-2)}
+#mapPop{background:linear-gradient(200deg,rgba(58,47,34,.95),rgba(30,24,18,.97));
+  color:var(--g-cream);box-shadow:0 12px 32px rgba(0,0,0,.55),inset 0 0 0 1px rgba(201,164,92,.5)}
+#mapPopName{color:var(--g-cream)}
+#mapEmpty{color:rgba(243,236,221,.7);background:rgba(0,0,0,.25);border-color:rgba(201,164,92,.4)}
+/* 意見回饋卡：深層次 */
+#fbCard{background:linear-gradient(165deg,#f6efdd,#e9dcbf);color:var(--g-ink);
+  box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(201,164,92,.55)}
+/* 捲軸配合深底 */
+#shopList,#bagList,#growList,#growMain,#settingsContent,#forgeList,#boardContent{
+  scrollbar-color:rgba(201,164,92,.65) transparent}

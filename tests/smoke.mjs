@@ -745,6 +745,21 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      readFileSync(join(root,"js/main/loop.js"),"utf8").includes("sf.pillar.material.uniforms.uTime")&&
      readFileSync(join(root,"js/ui/map.js"),"utf8").includes("p.pillar.material.uniforms.uTime"),
      "神像/傳送門光柱 fresnel 羽化＋地面徑向羽化＋上升光粒、無硬邊光圈");
+  const animSrc=readFileSync(join(root,"js/player/animate.js"),"utf8");
+  const atkSrc=readFileSync(join(root,"js/combat/attack.js"),"utf8");
+  ok(atkSrc.includes("命中停頓")&&animSrc.includes("動作原則層")&&
+     animSrc.includes("clamp(hero.torso.rotation.y,-0.78,0.78)")&&
+     animSrc.includes("重心前送"),
+     "普攻：預備→揮擊→命中停頓→收招、軀幹限扭、重心轉移踏步、頭看目標");
+  ok(animSrc.includes("蓄力姿勢依武器專屬蓄勢")&&
+     ["daggers:","greatsword:","katana:","orb:","bow:","hammer:","mace:","spear:"].every(k=>animSrc.includes(k))&&
+     !animSrc.includes("armR.rotation.set(-2.5-chK*0.5"),
+     "蓄力：八武器專屬蓄勢姿勢、平滑入勢、滿階微震");
+  const tokSrc=readFileSync(join(root,"css/design-tokens.css"),"utf8");
+  ok(tokSrc.includes("介面層次")&&tokSrc.includes("--g-deep:#241d16")&&
+     tokSrc.includes("background:var(--g-paper)")&&
+     tokSrc.includes("rgba(30,24,18,.92)"),
+     "介面層次：深色漸層紋理底＋羊皮紙內容面板＋深色詳情欄、細金線紋樣");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
