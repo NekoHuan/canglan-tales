@@ -38,16 +38,16 @@ function startDash(dirX,dirZ,dur,peak){
 }
 /* ===== 武器專屬普攻連擊 =====
    每把武器的段數、節奏、揮劍姿勢（pose）、位移與特效形狀（fx）都不同，
-   不只是換顏色：炎嵐雙生劍保留火→火→風→風→融合五段；疾風短劍六段
-   疾刺旋身（最快）；烈焰長劍四段沉重下劈（每段最痛）；霜華冰劍五段
+   不只是換顏色：疾風雙短劍六段疾刺旋身（最快）；烈焰大劍四段沉重
+   下劈（每段最痛）；霜華長槍五段
    優雅橫掃＋冰晶迴旋；雷霆之刃五段瞬身殘影＋落雷；星輝聖劍五段
    聖光圓環＋光柱。連續點擊在時間窗內銜接，揮劍中先按會預輸入。 */
-function curCombo(){return COMBOS[weaponElem()]||COMBOS.dual;}
+function curCombo(){return COMBOS[weaponElem()]||COMBOS.wind;}
 var finisherState=null;
 /* 收招過渡：攻擊結束姿勢平滑混合回持劍待機，不再瞬間跳回預設姿勢 */
 var recoverState=null,atkBlendState=null;
 function heroGlowMat(){
-  return hero.weaponGlowMats[hero.weaponType()]||hero.blade.material;
+  return hero.weaponGlowMats[hero.weaponType()]||hero.weaponGlowMats.daggers;
 }
 function setGlow(color,intensity){
   var m=heroGlowMat();
@@ -75,8 +75,7 @@ function updateComboHud(){
   var pips=pipsEl.children;
   for(var i=0;i<pips.length;i++){
     var pe=cfg.stageElems[i];
-    pips[i].style.background=pe==="fusion"
-      ?"linear-gradient(135deg,#f97316 45%,#14b8a6 55%)":ELEM[pe].css;
+    pips[i].style.background=ELEM[pe].css;
     var last=i===pips.length-1;
     pips[i].style.width=last?"17px":"14px";
     pips[i].style.height=last?"17px":"14px";
@@ -91,7 +90,7 @@ function updateComboHud(){
   $("comboBarFill").style.width=(G.comboT/G.comboWindow*100)+"%";
 }
 function swingSfx(elem,stage){
-  if(elem==="fire"||elem==="fusion")SFX.fireSwing(stage%2);
+  if(elem==="fire")SFX.fireSwing(stage%2);
   else if(elem==="wind")SFX.windSwing(stage%2);
   else if(elem==="ice")SFX.iceSwing(stage%2);
   else if(elem==="thunder")SFX.thunderSwing(stage%2);
@@ -279,35 +278,6 @@ function doAttack(){
   var P=new THREE.Vector3(G.px,G.py,G.pz);
   var i,a;
   switch(st.fx){
-    /* ---------- 炎嵐雙生：火浪與風痕交替，終結雙螺旋 ---------- */
-    case "dualFire1":
-      flameWaveFx(G.px+fx*1.2,G.pz+fz*1.2,G.face,2.5,2.7,0.5);
-      slashArc(P,G.face,0xff7b1c,1.25,0.35,1,0.26,1.55,0.75);
-      streakFx(G.px+px2*0.9,G.py+1.5,G.pz+pz2*0.9,G.face+1.35,0x5eead4,13,2.4,0.34);
-      groundSig("fire",G.px+fx*2.1,G.pz+fz*2.1,2.5,0.8);
-      elemBurst(front,"fire",22,2.8,0.55,0.4,3.4);
-      break;
-    case "dualFire2":
-      flameWaveFx(G.px+fx*1.4,G.pz+fz*1.4,G.face,2.3,3.4,0.55);
-      slashArc(P,G.face,0xffd166,1.3,-0.9,-1,0.28,1.7,0.7);
-      streakFx(G.px-px2*0.9,G.py+0.8,G.pz-pz2*0.9,G.face-1.2,0x2dd4bf,13,2.4,0.34);
-      elemPillar(G.px+fx*2.6,G.pz+fz*2.6,3.6,0.85,0.8,"fire");
-      elemBurst(front,"fire",26,2.8,0.6,0.42,4.6);
-      break;
-    case "dualWindSpin":
-      helixFx(G.px,G.py+0.1,G.pz,"fusion",1.55,3.0,0.62,2.2);
-      groundSig("fusion",G.px,G.pz,3.3,0.9);
-      for(i=0;i<4;i++){a=G.face+i/4*TAU;
-        streakFx(G.px,G.py+1.0+i*0.22,G.pz,a+Math.PI/2,0x5eead4,15,2.8,0.36);}
-      elemBurst(center,"wind",26,3.4,0.55,0.38,3.2);
-      break;
-    case "dualWindThrust":
-      windBlade(G.px+fx*1.2,G.py+1.3,G.pz+fz*1.2,G.face,20,1.15,0x99f6e4,"wind");
-      streakFx(G.px-px2*0.7,G.py+1.05,G.pz-pz2*0.7,G.face,0xffb020,19,3.2,0.4);
-      streakFx(G.px+px2*0.7,G.py+1.55,G.pz+pz2*0.7,G.face,0x5eead4,19,3.2,0.4);
-      slashArc(P,G.face,0x99f6e4,1.05,1.35,1,0.22,0.45,1.5);
-      if(!reduced)dashGhost(0x2dd4bf);
-      break;
     /* ---------- 烈焰長劍：垂直火浪牆＋熔岩裂紋 ---------- */
     case "flameWallFx":
       flameWaveFx(G.px+fx*1.3,G.pz+fz*1.3,G.face,3.0,3.6,0.62);
@@ -525,13 +495,12 @@ function doAttack(){
       break;
     /* ---------- 終結段：每把武器招牌形狀全開 ---------- */
     default:
-      if(se==="fusion")SFX.windSwing(1);
       slashArc(new THREE.Vector3(G.px,G.py+0.3,G.pz),G.face,sec.color,1.55,0.85,1,0.36,
         se==="wind"?0.4:1.5,se==="wind"?1.7:0.85);
       slashArc(new THREE.Vector3(G.px,G.py+0.3,G.pz),G.face,
-        se==="fusion"?0x2dd4bf:sec.light,1.55,-0.85,-1,0.36,
+        sec.light,1.55,-0.85,-1,0.36,
         se==="wind"?0.4:1.5,se==="wind"?1.7:0.85);
-      if(se==="fusion"||se==="wind")helixFx(G.px,G.py+0.05,G.pz,se,1.9,3.8,0.85,2.8);
+      if(se==="wind")helixFx(G.px,G.py+0.05,G.pz,se,1.9,3.8,0.85,2.8);
       if(se==="ice")snowflakeFx(G.px,G.py+2.7,G.pz,G.face,1.35,1.0);
       if(se==="light"){haloFx(G.px,G.py+2.9,G.pz,0,0xfde68a,2.0,1.0,true);
         featherFx(G.px,G.py+3.4,G.pz,12,2.0);}
@@ -545,7 +514,7 @@ function doAttack(){
       if(se==="rock"){groundSig("rock",G.px,G.pz,4.6,1.3);SFX.slam();}
       groundSig(se,G.px,G.pz,3.6,1.1);
       elemBurst(center,se,48,3.4,0.65,0.44,4);
-      finisherState={t:0,face:G.face,boom:false,elem:se,phoenix:null,
+      finisherState={t:0,face:G.face,boom:false,elem:se,
         cx:(se==="water"||se==="grass")&&target?target.x:null,
         cz:(se==="water"||se==="grass")&&target?target.z:null};
       break;
@@ -606,7 +575,7 @@ function doAttack(){
   updateComboHud();
 }
 
-/* ================= 蓄力攻擊（九把武器專屬）＋按住連招 =================
+/* ================= 蓄力攻擊（八把武器專屬）＋按住連招 =================
    桌機：左鍵按住＝普攻連招自動接段循環；右鍵按住蓄力、放開施放。
    手機：點按攻擊鈕連招；長按攻擊鈕蓄力、放開施放。
    蓄力 0.6 秒一階（×2.6）、1.2 秒滿階（×4.0），未滿一階放開 ×1.7；
@@ -666,7 +635,7 @@ function updateCharge(dt){
   if(!canCharge()){cancelCharge();return;}
   chargeState.t+=dt;
   var tier=chargeState.t>=1.2?2:(chargeState.t>=0.6?1:0);
-  var elem=weaponElem(),dmgElem=elem==="dual"?"fusion":elem;
+  var elem=weaponElem(),dmgElem=elem;
   if(tier>chargeState.tier){
     chargeState.tier=tier;
     ringFx(new THREE.Vector3(G.px,G.py,G.pz),ELEM[dmgElem].color,0.9+tier*0.3,0.4,G.py+0.18);
@@ -745,7 +714,7 @@ function chargeCircle(cx,cz,r,mult,elem,knock,power){
 }
 function doChargeAttack(tier){
   if(!canCharge())return;
-  var elem=weaponElem(),dmgElem=elem==="dual"?"fusion":elem;
+  var elem=weaponElem(),dmgElem=elem;
   var mult=[1.7,2.6,4.0][tier],power=tier>=2?3:2;
   var ranged=elem==="water"||elem==="grass";
   var target=nearestEnemy(ranged?20:12);
@@ -890,21 +859,6 @@ function doChargeAttack(tier){
       elemBurst(front,"light",fxN(58),4*fxS,0.8*fxD,0.46*fxS,5*fxS);
       hit=chargeLine(15+tier*2,2.1,mult,"light",10,power);
       break;
-    default: /* dual 炎嵐十字斬：火浪與風痕交叉 */
-      G.vx+=fx*7.5;G.vz+=fz*7.5;
-      flameWaveFx(G.px+fx*2.0,G.pz+fz*2.0,G.face,3.2*fxS,3.8*fxS,0.65*fxD);
-      if(full){flameWaveFx(G.px+fx*1.2,G.pz+fz*1.2,G.face-0.55,4.2,4.8,0.85);
-        flameWaveFx(G.px+fx*1.2,G.pz+fz*1.2,G.face+0.55,4.2,4.8,0.85);}
-      slashArc(P,G.face,full?0xffb020:0xff7b1c,1.6*fxS,0.85,1,0.34*fxD,1.5,1.0*fxS);
-      slashArc(P,G.face,full?0x99f6e4:0x2dd4bf,1.6*fxS,-0.85,-1,0.34*fxD,0.55,1.8*fxS);
-      if(full)slashArc(P,G.face,0xffffff,1.95,0,1,0.45,0.6,2.1);
-      helixFx(G.px,G.py+0.1,G.pz,"fusion",2.1*fxS,3.8*fxS,0.8*fxD,3);
-      groundSig("fusion",G.px+fx*2.4,G.pz+fz*2.4,4.0*fxS,1.25*fxD);
-      elemBurst(front,"fire",fxN(36),3.6*fxS,0.7*fxD,0.44*fxS,4.4*fxS);
-      elemBurst(front,"wind",fxN(36),3.6*fxS,0.7*fxD,0.44*fxS,4.4*fxS);
-      if(!reduced){dashGhost(0xf59e0b);if(full){dashGhost(0xff7b1c);dashGhost(0x2dd4bf);}}
-      hit=chargeArc(5.2+tier*0.7,1.65,mult,"fusion",12,power);
-      break;
   }
   /* 共通收尾層：滿階雙衝擊波＋地面印記＋放射拖尾＋震屏＋閃光；
      一階只有一圈小衝擊波，俐落收招 */
@@ -931,10 +885,8 @@ function doChargeAttack(tier){
   $("comboHud").classList.add("show");
 }
 
-/* 中斷終結段（放大招／死亡／重置）時也要回收小鳳凰，
-   直接把 finisherState 設 null 會讓鳳凰孤兒留在場上（已修 BUG） */
+/* 中斷終結段（放大招／死亡／重置）時清掉終結狀態 */
 function clearFinisher(){
-  if(finisherState&&finisherState.phoenix)fadeConstruct(finisherState.phoenix);
   finisherState=null;
 }
 /* 終結段時間軸：躍起蓄勢 → 落地屬性爆發（形狀依武器：火柱／龍捲／
@@ -942,36 +894,15 @@ function clearFinisher(){
 function updateFinisher(dt){
   if(!finisherState)return;
   var u=finisherState;u.t+=dt;
-  var fe=u.elem||"fusion",fec=ELEM[fe];
+  var fe=u.elem||"wind",fec=ELEM[fe];
   var flash=u.t>0.26&&u.t<0.58?Math.sin((u.t-0.26)/0.32*Math.PI)*0.55:0;
   $("ultFlash").style.opacity=String(reduced?flash*0.35:flash);
   if(u.t<0.3&&Math.random()<dt*80){
     var bp=new THREE.Vector3(G.px+rand(-0.7,0.7),G.py+rand(0.4,2.1),G.pz+rand(-0.7,0.7));
     elemBurst(bp,fe,2,0.6,0.45,0.34,1.8);
   }
-  /* 炎嵐終結：小炎凰繞身一圈俯衝 */
-  if(fe==="fusion"&&u.t>=0.05&&!u.phoenix&&!u.boom){
-    u.phoenix=buildPhoenix("fire");
-    u.phoenix.scale.setScalar(0.62);
-    scene.add(u.phoenix);
-    startTrail(u.phoenix,0xff8c3a,0.7,0.95,0);   /* 小炎凰 ribbon 拖尾 */
-  }
-  if(u.phoenix){
-    registerConstruct(u.phoenix,0.85);   /* 看門狗：被打斷也會自動淡出回收 */
-    var pa=u.face+u.t*11,pr=2.6-u.t*2.2;
-    u.phoenix.position.set(G.px+Math.sin(pa)*pr,
-      Math.max(G.py+2.3-u.t*2.6,groundH(G.px+Math.sin(pa)*pr,G.pz+Math.cos(pa)*pr)+0.95),
-      G.pz+Math.cos(pa)*pr);
-    u.phoenix.rotation.y=pa+Math.PI/2;u.phoenix.rotation.z=0.55;
-    var flap=Math.sin(u.t*26)*0.65;
-    u.phoenix.userData.wings[0].rotation.z=flap;
-    u.phoenix.userData.wings[1].rotation.z=-flap;
-    if(Math.random()<0.85)
-      elemBurst(u.phoenix.position.clone(),Math.random()<0.5?"fire":"wind",4,0.8,0.55,0.42,0.5);
-  }
   if(u.t>=0.3&&!u.boom){
     u.boom=true;
-    if(u.phoenix){fadeConstruct(u.phoenix);u.phoenix=null;}
     var fx=Math.sin(u.face),fz=Math.cos(u.face);
     var cx=u.cx!=null?u.cx:G.px+fx*2.0,cz=u.cz!=null?u.cz:G.pz+fz*2.0,cy=groundH(cx,cz);
     var center=new THREE.Vector3(cx,cy+1.0,cz);
@@ -979,7 +910,7 @@ function updateFinisher(dt){
     else if(fe==="light")SFX.lightBoom();else if(fe==="wind")SFX.windBoom();
     else if(fe==="water")SFX.waterBoom();else if(fe==="grass")SFX.grassBoom();
     else if(fe==="rock")SFX.rockBoom();
-    else SFX.fusionBoom();
+    else SFX.heavyBoom();
     elemBurst(center,fe,128,6.2,0.95,0.47,6.5);
     groundSig(fe,cx,cz,fe==="light"||fe==="ice"?6.4:5.8,1.7);
     var i,a;
@@ -1061,12 +992,6 @@ function updateFinisher(dt){
       ringFx(new THREE.Vector3(cx,cy,cz),0xd97706,7.5,0.9,cy+0.2);
       SFX.rockBoom();
       if(!reduced)G.shake=Math.max(G.shake,0.55);
-    }else{ /* fusion：雙螺旋柱＋雙色龍捲 */
-      helixFx(cx,cy+0.05,cz,"fusion",2.7,6.0,1.25,3.4);
-      tornadoFx(new THREE.Vector3(cx,0,cz),true,"fusion");
-      elemPillar(cx,cz,5.2,1.35,1.05,"fire");
-      for(i=0;i<8;i++)
-        streakFx(cx,cy+1.2+(i%3)*0.55,cz,i/8*TAU,i%2?0x5eead4:0xffb020,17,3.6,0.5);
     }
     if(!reduced){G.shake=Math.max(G.shake,0.38);G.fovKick=Math.max(G.fovKick,6);}
     var radius=fe==="wind"?5.4:(fe==="light"||fe==="water"||fe==="grass"?5.4:(fe==="rock"?5.6:4.8));
@@ -1085,7 +1010,6 @@ function updateFinisher(dt){
   }
   if(u.t>=0.62){
     $("ultFlash").style.opacity="0";
-    if(u.phoenix){fadeConstruct(u.phoenix);u.phoenix=null;}
     finisherState=null;
   }
 }
@@ -1165,19 +1089,16 @@ function doSkill(){
   var banner=$("skillBanner");
   banner.classList.remove("show");void banner.offsetWidth;banner.classList.add("show");
   setGlow(sec.color,1.7);hero._glow="skill";
-  castFx(welem==="dual"?"fusion":se,cx,groundH(cx,cz),cz,false);
+  castFx(se,cx,groundH(cx,cz),cz,false);
   if(!reduced){G.fovKick=Math.max(G.fovKick,8);G.shake=Math.max(G.shake,0.14);}
   /* ===== 起手演出與位移：每把武器結構完全不同 ===== */
   if(se==="wind"){
     /* 風：衝向龍捲中心外圍，之後繞圈螺旋斬 */
     startDash(fx,fz,0.26,19);
-    groundSig(welem==="dual"?"fusion":"wind",cx,cz,4.6,1.5);
-    helixFx(cx,groundH(cx,cz)+0.1,cz,welem==="dual"?"fusion":"wind",2.2,4.6,1.15,3);
+    groundSig("wind",cx,cz,4.6,1.5);
+    helixFx(cx,groundH(cx,cz)+0.1,cz,"wind",2.2,4.6,1.15,3);
     for(var i=-1;i<=1;i++)
       streakFx(G.px,G.py+1.2+i*0.3,G.pz,G.face+i*0.22,0x99f6e4,20,3.6,0.45);
-    if(welem==="dual")
-      for(var di=0;di<3;di++)
-        streakFx(G.px,G.py+0.8+di*0.45,G.pz,G.face+(di-1)*0.3,0xffb020,18,3.2,0.45);
   }else if(se==="fire"){
     /* 火：直線炎爆衝鋒，沿路裂地留火痕 */
     startDash(fx,fz,0.4,26);
@@ -1239,7 +1160,7 @@ function doSkill(){
 /* 戰技時間軸依武器分岔：
    風=繞龍捲螺旋斬聚怪；火=衝鋒火痕＋終點砸地；冰=冰面三段擴散凍結；
    雷=四段瞬移連斬＋電網終結；光=聖環光柱依序審判＋治癒；
-   雙生=雙螺旋龍捲＋炎凰火痕。 */
+   水=潮汐環、草=藤蔓纏繞、岩=震地。 */
 function updateSkill(dt){
   if(!skillState)return;
   var u=skillState;u.t+=dt;
@@ -1260,7 +1181,7 @@ function updateSkill(dt){
     var ex=(se==="wind"||se==="fire"||se==="grass")?cx:G.px,ez=(se==="wind"||se==="fire"||se==="grass")?cz:G.pz;
     var a=rand(0,TAU),r=rand(2.2,4.8);
     elemBurst(new THREE.Vector3(ex+Math.cos(a)*r,groundH(ex,ez)+rand(0.2,2.6),ez+Math.sin(a)*r),
-      u.welem==="dual"&&Math.random()<0.5?"fire":se,3,0.8,0.7,0.38,3.4);
+      se,3,0.8,0.7,0.38,3.4);
   }
   var i,aa;
   if(se==="wind"){
@@ -1275,34 +1196,33 @@ function updateSkill(dt){
       G.vx=0;G.vz=0;G.dashT=0;
       if(Math.random()<dt*46)
         streakFx(G.px,G.py+rand(0.7,1.9),G.pz,u.orbitA+Math.PI/2,
-          u.welem==="dual"&&Math.random()<0.45?0xffb020:0x5eead4,17,3.2,0.4);
-      if(!reduced&&Math.random()<dt*22)dashGhost(u.welem==="dual"?0xff8c3a:0x2dd4bf);
+          0x5eead4,17,3.2,0.4);
+      if(!reduced&&Math.random()<dt*22)dashGhost(0x2dd4bf);
     }
     if(frac>=0.16&&!u.f1){
       u.f1=true;SFX.windSlash();
-      tornadoFx(new THREE.Vector3(cx,0,cz),true,u.welem==="dual"?"fusion":"wind");
+      tornadoFx(new THREE.Vector3(cx,0,cz),true,"wind");
       skillDamage(cx,cz,5.2,mult[0],5,pull*0.8,se,1);
       if(!reduced)G.shake=Math.max(G.shake,0.2);
     }
     if(frac>=0.42&&!u.f2){
       u.f2=true;SFX.windSlash();
-      helixFx(cx,cy+0.1,cz,u.welem==="dual"?"fusion":"wind",2.7,5.4,0.85,3.2);
+      helixFx(cx,cy+0.1,cz,"wind",2.7,5.4,0.85,3.2);
       skillDamage(cx,cz,5.6,mult[1],2.5,pull,se,1);
     }
     if(frac>=0.66&&!u.f3){
       u.f3=true;
-      groundSig(u.welem==="dual"?"fusion":"wind",cx,cz,5.8,1.2);
+      groundSig("wind",cx,cz,5.8,1.2);
       skillDamage(cx,cz,5.9,mult[2],2.5,pull,se,2);
     }
     if(frac>=0.86&&!u.f4){
       u.f4=true;SFX.windBoom();
       if(!reduced){G.shake=Math.max(G.shake,0.42);G.fovKick=Math.max(G.fovKick,8);}
       elemBurst(new THREE.Vector3(cx,cy+1.2,cz),se,110,7,1.0,0.5,7.5);
-      if(u.welem==="dual")elemBurst(new THREE.Vector3(cx,cy+1.2,cz),"fire",60,6,0.9,0.46,6.5);
-      groundSig(u.welem==="dual"?"fusion":"wind",cx,cz,7.6,1.5);
+      groundSig("wind",cx,cz,7.6,1.5);
       for(i=0;i<12;i++)
         streakFx(cx,cy+1.0+(i%4)*0.55,cz,i/12*TAU,
-          u.welem==="dual"&&i%2?0xffb020:0x99f6e4,18,4.0,0.52);
+          0x99f6e4,18,4.0,0.52);
       skillDamage(cx,cz,7.0,mult[3],12,0,se,2);
     }
   }else if(se==="fire"){
@@ -1331,7 +1251,7 @@ function updateSkill(dt){
       skillDamage(cx,cz,5.8,mult[1],4,0,se,2);
     }
     if(frac>=0.86&&!u.f4){
-      u.f4=true;SFX.fusionBoom();
+      u.f4=true;SFX.heavyBoom();
       if(!reduced){G.shake=Math.max(G.shake,0.5);G.fovKick=Math.max(G.fovKick,9);}
       elemBurst(new THREE.Vector3(cx,cy+1.2,cz),"fire",130,7.5,1.1,0.52,8);
       groundSig("fire",cx,cz,7.4,1.8);
@@ -1553,84 +1473,14 @@ function fireMat(color,opacity){
   return new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:opacity==null?0.95:opacity,
     depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
 }
-/* 炎凰本體用實色火焰，避免加色混合過曝成白色 */
-function flameSolid(color,opacity){
-  return new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:opacity==null?0.96:opacity,
-    depthWrite:false,side:THREE.DoubleSide});
-}
-/* 炎凰：發光的火焰鳳凰，翅膀可拍動 */
-var PHOENIX_PALETTE={
-  fire:[0xffb020,0xf97316,0xdc2626],wind:[0x99f6e4,0x14b8a6,0x0f766e],
-  ice:[0xe0f2fe,0x38bdf8,0x0369a1],thunder:[0xfde047,0xa855f7,0x6d28d9],
-  light:[0xfffbeb,0xfbbf24,0xd97706]
-};
-function buildPhoenix(elem){
-  var g=new THREE.Group();
-  var pal=PHOENIX_PALETTE[elem]||PHOENIX_PALETTE.fire;
-  var core=pal[0],mid=pal[1],deep=pal[2];
-  var body=new THREE.Mesh(new THREE.SphereGeometry(0.62,18,14),flameSolid(mid,0.92));
-  body.scale.set(0.82,0.78,1.85);g.add(body);
-  var belly=new THREE.Mesh(new THREE.SphereGeometry(0.46,16,12),flameSolid(core,0.95));
-  belly.scale.set(0.8,0.72,1.7);belly.position.set(0,-0.1,0.12);g.add(belly);
-  var head=new THREE.Mesh(new THREE.SphereGeometry(0.4,16,12),flameSolid(mid,0.95));
-  head.position.set(0,0.34,1.18);g.add(head);
-  var beak=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.72,8),flameSolid(core,1));
-  beak.rotation.x=Math.PI/2;beak.position.set(0,0.26,1.72);g.add(beak);
-  [-1,1].forEach(function(s){
-    var eye=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,8),
-      new THREE.MeshBasicMaterial({color:0xfff6d8}));
-    eye.position.set(0.2*s,0.46,1.44);g.add(eye);
-    /* 頭冠羽 */
-    for(var i=0;i<3;i++){
-      var crest=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.72-i*0.13,6),flameSolid(deep,0.9));
-      crest.position.set(0.1*s,0.78+i*0.06,0.98-i*0.16);
-      crest.rotation.x=-0.65-i*0.22;crest.rotation.z=0.22*s;
-      g.add(crest);
-    }
-  });
-  /* 翅膀：三層羽毛扇，樞紐在肩部 */
-  var wings=[];
-  [-1,1].forEach(function(s){
-    var wing=new THREE.Group();wing.position.set(0.42*s,0.28,0.25);
-    for(var i=0;i<5;i++){
-      var len=2.5-i*0.34;
-      var feather=new THREE.Mesh(new THREE.ConeGeometry(0.3-i*0.03,len,6),
-        flameSolid(i<2?mid:deep,0.88));
-      feather.scale.z=0.32;
-      feather.position.set(s*(0.55+i*0.42),0.08*i,-0.14*i);
-      feather.rotation.z=s*(Math.PI/2+0.34-i*0.17);
-      wing.add(feather);
-    }
-    var cover=new THREE.Mesh(new THREE.SphereGeometry(0.55,14,10),flameSolid(mid,0.9));
-    cover.scale.set(1.5,0.42,0.95);cover.position.set(0.72*s,0.1,0.02);
-    wing.add(cover);
-    g.add(wing);wings.push(wing);
-  });
-  /* 尾羽：五條長焰拖尾 */
-  var tails=[];
-  for(var i=-2;i<=2;i++){
-    var tail=new THREE.Mesh(new THREE.ConeGeometry(0.19,2.9-Math.abs(i)*0.42,7),
-      flameSolid(i===0?core:(Math.abs(i)===1?mid:deep),0.88));
-    tail.scale.z=0.4;
-    tail.position.set(i*0.3,-0.08,-2.15);
-    tail.rotation.x=-Math.PI/2+0.13;
-    tail.rotation.z=i*0.16;
-    g.add(tail);tails.push(tail);
-  }
-  g.scale.setScalar(1.22);
-  g.renderOrder=16;
-  g.userData.wings=wings;g.userData.tails=tails;
-  return g;
-}
 /* ================= 大招：每把武器專屬演出 =================
    觸發共通流程（原神式元素爆發感）：短暫慢動作＋鏡頭拉近特寫＋
    大招名稱橫幅（無黑邊），之後鏡頭依武器
    拉遠／環繞／俯瞰／低角度，每把的動作編排、節奏與特效幾何都不同：
-   風=躍起旋轉多龍捲環繞、火=蓄力跳劈火柱依序噴發＋鳳凰俯衝、
-   冰=槍尖點地冰面擴散＋巨型雪花墜落、雷=收刀靜止→瞬移連斬殘影、
-   水=水晶球升空巨泡包敵＋治癒雨、草=向天射箭箭雨＋藤蔓竄出綁怪、
-   岩=砸地石柱陣＋護盾結界、光=權杖高舉聖環＋光柱逐一落下、
-   炎嵐雙生=火鳳與龍捲雙螺旋衝天。 */
+   風=穿梭連斬、火=隕石墜地重劈、冰=雪花懸停碎裂、
+   雷=收刀靜止→瞬移連斬殘影、水=巨泡包敵＋治癒雨、
+   草=向天射箭箭雨＋藤蔓竄出綁怪、岩=砸地石柱陣＋護盾結界、
+   光=聖環升空＋光柱逐一審判。 */
 function ultSeg(ut,a,b){
   var f=clamp((ut-a)/(b-a),0,1);
   return f*f*(3-2*f);
@@ -1674,10 +1524,8 @@ var ULT_POSE={
   rockSlam:[0.95,-0.45,-0.1, 1.0,0.45,-0.35, 0.85,-0.25,0.36, -0.65,0.45, 0.7,1.05],
   rockFlex:[-2.9,-1.15,-0.9, -2.9,1.15,-0.9, -0.32,0,-0.5, 0.45,0.6, -0.45,0.6],
   lightPray:[-0.95,-0.18,-2.2, -0.95,0.18,-2.2, 0.42,0,0.45, 1.2,1.95, -0.8,1.85],
-  lightRise:[-3.05,-0.85,-0.12, -3.05,0.85,-0.12, -0.32,0,-0.55, 0.4,0.85, 0.4,0.85],
-  dualSpin:[-1.7,-1.35,-0.2, -1.7,1.35,-0.2, 0.1,0,-0.3, 0.6,1.2, -0.45,0.9],
-  dualCross:[-2.5,-0.9,-0.5, -0.4,1.2,-0.4, 0.35,-0.6,-0.4, 0.8,1.1, -0.6,0.5],
-  dualWing:[-2.35,-1.5,-0.15, -2.35,1.5,-0.15, -0.3,0,-0.52, 0.45,0.95, -0.35,0.7]
+  lightRise:[-3.05,-0.85,-0.12, -3.05,0.85,-0.12, -0.32,0,-0.55, 0.4,0.85, 0.4,0.85]
+
 };
 /* 每把大招的角色動作編排（ut=大招進行秒數） */
 function ultPose(ut,dur){
@@ -1796,19 +1644,8 @@ function ultPose(ut,dur){
     else{ultLerpPose(P.lightRise,P.lightRise,1);
       var fld=ultSeg(ut,2.5,dur);
       hero.group.position.y=G.py+(1-fld)*1.9+Math.sin(ut*3.4)*0.08*(1-fld);}
-  }else{ /* dual 炎嵐雙生 */
-    /* 旋身躍起 → 交叉斬 → 雙臂如翼懸空 → 落地 */
-    if(ut<0.9){var fdu=ultSeg(ut,0,0.9);ultLerpPose(P.idle,P.dualSpin,fdu);
-      hero.group.rotation.y=G.face+fdu*TAU*1.5;
-      hero.group.position.y=G.py+Math.sin(fdu*Math.PI*0.72)*1.9;}
-    else if(ut<1.7){var fdc=ultSeg(ut,0.9,1.25);ultLerpPose(P.dualSpin,P.dualCross,fdc);
-      hero.group.position.y=G.py+1.9+Math.sin((ut-0.9)*3.6)*0.14;}
-    else if(ut<2.6){var fdw=ultSeg(ut,1.7,2.1);ultLerpPose(P.dualCross,P.dualWing,fdw);
-      hero.group.position.y=G.py+1.9;
-      hero.armR.rotation.z=-1.5+Math.sin(ut*7)*0.16;
-      hero.armL.rotation.z=1.5-Math.sin(ut*7)*0.16;}
-    else{var fdd=ultSeg(ut,2.6,dur);ultLerpPose(P.dualWing,P.idle,fdd);
-      hero.group.position.y=G.py+(1-fdd)*1.9;}
+  }else{
+    ultLerpPose(P.idle,P.idle,1);
   }
 }
 /* 大招鏡頭腳本：特寫 → 依武器環繞/俯瞰/低角度/跳切 */
@@ -1840,7 +1677,7 @@ function ultCamParams(u){
   if(we==="light")return {distMul:back.distMul*1.18,yawOff:back.yawOff+(t-0.55)*0.28,
     pitchOff:0.38*k,lookY:3.4,follow:7};   /* 看向空中聖環 */
   return {distMul:back.distMul*1.18,yawOff:back.yawOff+(t-0.55)*0.8,
-    pitchOff:0.22*k,lookY:3.2,follow:8};   /* dual：跟隨螺旋升空 */
+    pitchOff:0.22*k,lookY:3.2,follow:8};
 }
 
 /* 大招專屬幾何：藤蔓螺旋／不規則岩刺簇（形態實作在 fx.js elemPillar 分派，
@@ -1924,7 +1761,6 @@ function clearUltConstructs(u){
   if(!u)return;
   (u.constructs||[]).forEach(function(o){fadeConstruct(o);});
   u.constructs=[];
-  if(u.phoenix){fadeConstruct(u.phoenix);u.phoenix=null;}
 }
 function doUlt(){
   if(anyMenuOpen())return;
@@ -1943,14 +1779,14 @@ function doUlt(){
   G.ultDurCur=ULT_DUR_BY[welem]||2.6;
   G.ultAnim=G.ultDurCur;G.invuln=Math.max(G.invuln,G.ultDurCur+0.25);
   atkBlendState={t:0.18,dur:0.18,pose:capturePose()};recoverState=null;
-  G.atkAnim=0;resetCombo();clearFinisher();   /* 終結小鳳凰一併淡出回收 */
+  G.atkAnim=0;resetCombo();clearFinisher();
   G.vx=0;G.vz=0;G.dashT=0;
   var target=nearestEnemy(13);
   if(target)G.face=Math.atan2(target.x-G.px,target.z-G.pz);
   G.ultElemCur=ue;
   ultState={t:0,cx:G.px,cz:G.pz,cy:groundH(G.px,G.pz),face:G.face,
     elem:ue,welem:welem,cfg:cfg.ult,dur:G.ultDurCur,
-    ev:{},constructs:[],phoenix:null,emberT:0,flashT:-9,spawnT:0,orbiters:null};
+    ev:{},constructs:[],emberT:0,flashT:-9,spawnT:0,orbiters:null};
   if(welem==="wind"){
     /* 穿梭斬目標：最近 5 隻敵人身側，不足用前方弧形空位補 */
     var wnear=enemies.filter(function(e){return !e.dead;})
@@ -2032,10 +1868,6 @@ function ultOpener(welem,ue){
   }else if(welem==="light"){
     haloFx(x,y+3.6,z,0,0xfde68a,2.6,1.1,true);   /* 空中聖環先行，非地面法陣 */
     featherFx(x,y+3.4,z,12,2.2);
-  }else{ /* dual */
-    helixFx(x,y+0.05,z,"fusion",2.2,4.6,1.4,2.6);
-    spawnShards(new THREE.Vector3(x,y+1.1,z),"fire",16,3.6,0.6,1.0,2.4,"spiral");
-    spawnShards(new THREE.Vector3(x,y+1.1,z),"wind",16,3.6,0.6,1.0,2.4,"spiral");
   }
   pulseLight(new THREE.Vector3(x,y+1.6,z),ELEM[ue].color,2.6,0.5);
 }
@@ -2068,10 +1900,6 @@ function ultFinale(u){
   }else if(we==="light"){
     featherFx(cx,cy+6.4,cz,26,5.0);
     haloFx(cx,cy+4.6,cz,0,0xfffbeb,4.4,1.2,true);
-  }else{
-    for(var j=0;j<12;j++)
-      streakFx(cx,cy+rand(0.6,4.2),cz,j/12*TAU,j%2?0x5eead4:0xffb020,19,4.4,0.55);
-    spawnShards(new THREE.Vector3(cx,cy+0.5,cz),"fire",24,2.6,1.1,1.05,4.4,"radial");
   }
 }
 /* ---- 風・疾風連閃：化身旋風在敵群間連續穿梭斬（橫向動態，無中央大物） ---- */
@@ -2547,61 +2375,8 @@ function ultLight(u,dt){
     ultScorch(u,10.2);
   });
 }
-/* ---- 炎嵐雙生・焚天炎凰劍域：火鳳繞龍捲雙螺旋升空→俯衝穿心（招牌鳳凰） ---- */
-function ultDual(u,dt){
-  var cx=u.cx,cz=u.cz,cy=u.cy,um=u.cfg.mult;
-  ultEv(u,"summon",0.55,function(){
-    SFX.phoenix();SFX.windBoom();
-    u.phoenix=buildPhoenix("fire");
-    scene.add(u.phoenix);
-    tornadoFx(new THREE.Vector3(cx,0,cz),true,"fusion",2.3);
-    helixFx(cx,cy+0.05,cz,"fusion",3.1,7.5,2.1,3.6);
-  });
-  if(u.phoenix&&u.t<2.0){
-    var pt=clamp((u.t-0.55)/1.45,0,1);
-    var ang=u.face+pt*TAU*1.7,rad=lerp(4.6,2.0,pt);
-    var px=cx+Math.sin(ang)*rad,pz=cz+Math.cos(ang)*rad;
-    var py=cy+lerp(1.6,8.2,pt*pt);
-    if(u.t>=1.7){ /* 螺旋衝天後俯衝穿心回中心 */
-      var df=clamp((u.t-1.7)/0.3,0,1);
-      px=lerp(px,cx,df);pz=lerp(pz,cz,df);py=lerp(py,cy+0.9,df*df);
-      u.phoenix.rotation.x=0.55;
-    }
-    py=Math.max(py,groundH(px,pz)+0.95);
-    u.phoenix.position.set(px,py,pz);
-    u.phoenix.rotation.y=ang+Math.PI/2;
-    u.phoenix.rotation.z=0.55;
-    var flap=Math.sin(u.t*17)*0.62;
-    u.phoenix.userData.wings[0].rotation.z=flap;
-    u.phoenix.userData.wings[1].rotation.z=-flap;
-    if(Math.random()<0.85)
-      elemBurst(new THREE.Vector3(px,py-0.2,pz),Math.random()<0.5?"fire":"wind",6,1.1,0.72,0.52,0.7);
-  }
-  ultEv(u,"climax",2.0,function(){
-    if(u.phoenix){fadeConstruct(u.phoenix);u.phoenix=null;}
-    SFX.fireBoom();SFX.windBoom();ultFlash(u);
-    if(!reduced){G.shake=0.66;G.fovKick=Math.max(G.fovKick,11);}
-    /* 穿心爆發：雙螺旋氣流向外擴＋水平風痕火痕，不升中央火柱、不畫法陣 */
-    helixFx(cx,cy+0.05,cz,"fusion",4.4,8.6,1.5,4.2);
-    helixFx(cx,cy+0.05,cz,"fusion",2.6,6.4,1.25,3.2);
-    tornadoFx(new THREE.Vector3(cx,0,cz),true,"fusion",1.3);
-    for(var i=0;i<18;i++)
-      streakFx(cx,cy+rand(0.7,4.8),cz,i/18*TAU,i%2?0x5eead4:0xffb020,20,4.8,0.62);
-    crackLinesFx("fire",cx,cz,u.face,8.5,2.0,2.4);
-    elemBurst(new THREE.Vector3(cx,cy+1.6,cz),"fire",80,7.4,1.2,0.54,8.5);
-    elemBurst(new THREE.Vector3(cx,cy+1.6,cz),"wind",70,7,1.15,0.5,8);
-    ultDamage(12,um[0],13);
-  });
-  ultEv(u,"second",2.55,function(){
-    ultMeteorRain(u,"fire",6);
-    for(var i=0;i<10;i++)
-      streakFx(cx,cy+rand(0.7,4.2),cz,rand(0,TAU),0x5eead4,19,4.4,0.55);
-    ultDamage(10,um[1],9);
-    ultScorch(u,10.6);
-  });
-}
 var ULT_SCRIPTS={wind:ultWind,fire:ultFire,ice:ultIce,thunder:ultThunder,
-  water:ultWater,grass:ultGrass,rock:ultRock,light:ultLight,dual:ultDual};
+  water:ultWater,grass:ultGrass,rock:ultRock,light:ultLight};
 function updateUlt(dt){
   if(!ultState)return;
   var u=ultState;u.t+=dt;
@@ -2619,28 +2394,21 @@ function updateUlt(dt){
   u.emberT-=dt;
   if(u.emberT<=0){
     u.emberT=u.welem==="thunder"?0.09:0.055;
-    if(u.t<0.6&&(u.welem==="fire"||u.welem==="dual"||u.welem==="water")){
+    if(u.t<0.6&&(u.welem==="fire"||u.welem==="water")){
       var a=rand(0,TAU),r=rand(2.4,4.2);
       elemBurst(new THREE.Vector3(u.cx+Math.cos(a)*r,u.cy+rand(0.2,1.4),u.cz+Math.sin(a)*r),
         ue,3,0.7,0.75,0.36,3.4);
-    }else if(u.t>1.2&&u.t<u.dur-0.25&&(u.welem==="fire"||u.welem==="dual")){
+    }else if(u.t>1.2&&u.t<u.dur-0.25&&(u.welem==="fire")){
       var a2=rand(0,TAU),r2=Math.sqrt(Math.random())*9.5;
       elemBurst(new THREE.Vector3(u.cx+Math.cos(a2)*r2,u.cy+0.3,u.cz+Math.sin(a2)*r2),
         ue,3,0.5,1.0,0.38,3.6);
       if(ue==="fire"&&Math.random()<0.25)SFX.crackle&&SFX.crackle();
     }
   }
-  if(u.phoenix&&!u.phoenix.userData.trailOn){   /* 構裝 ribbon 拖尾 */
-    u.phoenix.userData.trailOn=true;
-    startTrail(u.phoenix,ue==="wind"?0x5eead4:0xff8c3a,1.15,2.4,0);
-  }
-  if(u.phoenix&&Math.random()<dt*22)   /* 構裝拖尾粒子 */
-    spawnShards(u.phoenix.position.clone(),u.welem==="dual"?"fusion":ue,3,0.7,0.6,1.1,0.6,"radial");
   var script=ULT_SCRIPTS[u.welem]||ultFire;
   script(u,dt);
   /* 所有構裝登記看門狗：演出結束前必回收，被打斷也一樣 */
   var remain=Math.max(0.4,u.dur-u.t)+0.7;
-  if(u.phoenix)registerConstruct(u.phoenix,remain);
   (u.constructs||[]).forEach(function(o){registerConstruct(o,remain);});
   if(u.t>=u.dur){
     ultFinale(u);   /* 收尾每把不同殘留，不再共用衝擊波＋法陣 */

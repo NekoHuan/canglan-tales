@@ -35,13 +35,7 @@ function updateCamera(dt){
     hero.tails[0].rotation.x=0.25+Math.sin(G.time*3)*0.08;
     hero.tails[1].rotation.x=0.25+Math.cos(G.time*2.6)*0.08;
     hero.cape.rotation.x=0.2+Math.sin(G.time*2.4)*0.07;
-    hero.ribbons[0].rotation.x=0.25+Math.sin(G.time*5.2)*0.14;
-    hero.ribbons[1].rotation.x=0.25+Math.cos(G.time*4.6)*0.14;
     if(hero.tick)hero.tick(G.time,dt,0,0,false);
-    if(hero.weaponType()==="dual"){
-      hero.bladeCore.material.color.copy(hero.blade.material.emissive);
-      hero.bladeCore.material.opacity=0.45+Math.sin(G.time*3)*0.12;
-    }
     return;
   }
   if(!G.playing){
@@ -59,7 +53,7 @@ function updateCamera(dt){
     hero.tails[1].rotation.x=0.25+Math.cos(G.time*2.6)*0.08;
     hero.cape.rotation.x=0.2+Math.sin(G.time*2.4)*0.07;
     hero.hips.position.y=0.945+Math.sin(G.time*2.1)*0.015;
-    /* 主畫面展示：持劍備戰姿勢，炎嵐雙生劍斜舉身側 */
+    /* 主畫面展示：持劍備戰姿勢，疾風雙短劍斜舉身側 */
     hero.armR.rotation.set(-0.38+Math.sin(G.time*2.3)*0.03,0,-0.14);
     hero.foreR.rotation.x=-0.62;
     hero.armL.rotation.set(0.14,0,0.34);
@@ -69,10 +63,6 @@ function updateCamera(dt){
     hero.legR.rotation.x=-0.2;hero.shinR.rotation.x=0.24;
     hero.head.rotation.z=Math.sin(G.time*0.9)*0.045;
     hero.weaponR.rotation.set(1.05,0.18,-0.08);
-    hero.ribbons[0].rotation.x=0.25+Math.sin(G.time*5.2)*0.14;
-    hero.ribbons[1].rotation.x=0.25+Math.cos(G.time*4.6)*0.14;
-    hero.bladeCore.material.color.copy(hero.blade.material.emissive);
-    hero.bladeCore.material.opacity=0.45+Math.sin(G.time*3)*0.12;
     return;
   }
   var dist=G.camDist*(viewW<560&&viewH>viewW?1.12:1);
@@ -735,9 +725,15 @@ function clearSave(){
 function applySave(s){
   var tpl=testInventory(),si=s.inv||{};
   INV=tpl;
-  if(si.owned&&typeof si.owned==="object")INV.owned=si.owned;
+  /* 存檔遷移：已移除的舊武器（w_dual 炎嵐雙生劍）等不存在的 id
+     一律丟棄；裝備中若是舊武器，自動改裝初始疾風雙短劍。 */
+  if(si.owned&&typeof si.owned==="object"){
+    INV.owned={};
+    Object.keys(si.owned).forEach(function(k){
+      if(si.owned[k]&&itemById(k))INV.owned[k]=true;});
+  }
   if(si.equip){
-    INV.equip.weapon=itemById(si.equip.weapon)?si.equip.weapon:"w_dual";
+    INV.equip.weapon=itemById(si.equip.weapon)?si.equip.weapon:"w_wind";
     INV.equip.armor=itemById(si.equip.armor)?si.equip.armor:"a_navy";
     INV.equip.acc=(si.equip.acc&&itemById(si.equip.acc))?si.equip.acc:null;
   }
@@ -1035,3 +1031,4 @@ applyLayout();
 updateCharacterLabels();updateHUD();updateQuest();drawMinimap();refreshCardButtons();
 initWarmup();
 requestAnimationFrame(loop);
+

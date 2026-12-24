@@ -405,7 +405,7 @@ var COUNTER={
 };
 
 var ELEM_EMOJI={fire:"🔥",water:"💧",grass:"🌿",thunder:"⚡",ice:"❄️",
-  wind:"🌪️",rock:"🪨",light:"✨",dual:"⚔️",fusion:"🔥"};
+  wind:"🌪️",rock:"🪨",light:"✨"};
 
 var ELEM_ORDER=["fire","water","grass","thunder","ice","wind","rock","light"];
 
@@ -414,13 +414,6 @@ var ZONE_ELEM={plain:"wind",forest:"grass",lake:"water",snow:"ice",volcano:"fire
 var BOSS_ELEM={frostqueen:"ice",lavadragon:"fire",golem:"rock"};
 
 var ELEM={
-  fusion:{name:"炎嵐",css:"#f59e0b",color:0xff8c3a,light:0x99f6e4},
-  dual:{name:"火＋風",css:"#d97706",color:0xff8c3a,light:0xffd166,
-    stageElems:["fire","fire","wind","wind","fusion"],
-    stages:["一段・炎牙火浪斬（火）","二段・炎牙掀浪斬（火）","三段・雙螺旋旋身（風）","四段・疾風貫風突刺（風）","五段・炎凰雙螺旋終結（火＋風）"],
-    skillElem:"wind",ultElem:"fire",
-    skill:{name:"疾風斬",short:"疾風斬",cd:5,dur:1.12,pull:0.3,mult:[1.25,0.75,0.75,1.55]},
-    ult:{name:"焚天炎凰劍域",short:"炎凰大招",mult:[3.5,2.2],toast:"焚天炎凰劍域！敵人陷入燃燒"}},
   wind:{name:"風",css:"#0d9488",color:0x2dd4bf,light:0x99f6e4,
     stageElems:["wind","wind","wind","wind","wind","wind"],
     stages:["一段・雙牙疾刺（風）","二段・貼地雙螺旋（風）","三段・雙劍三連刺（風）","四段・躍空雙龍捲（風）","五段・貫風雙刺（風）","六段・鑽頭颶風終結（風・終結）"],
@@ -432,7 +425,7 @@ var ELEM={
     stages:["一段・跳劈裂地（火）","二段・拖地掀浪（火）","三段・熔岩大迴旋（火）","四段・雙手砸地裂天（火・終結）"],
     skillElem:"fire",ultElem:"fire",
     skill:{name:"炎爆突進斬",short:"炎爆斬",cd:5,dur:1.05,pull:0,mult:[1.5,0.85,0.85,1.8]},
-    ult:{name:"烈焰鳳凰天翔",short:"炎凰大招",mult:[3.5,2.2],toast:"烈焰鳳凰天翔！敵人陷入強力燃燒"}},
+    ult:{name:"烈焰隕星天翔",short:"隕星大招",mult:[3.5,2.2],toast:"烈焰隕星天翔！敵人陷入強力燃燒"}},
   ice:{name:"冰",css:"#0284c7",color:0x38bdf8,light:0xa5f3fc,
     stageElems:["ice","ice","ice","ice","ice"],
     stages:["一段・滑行橫掃槍（冰）","二段・雪花迴旋槍（冰）","三段・新月挑槍（冰）","四段・霜華貫刺（冰）","五段・冰晶天墜槍（冰・終結）"],
@@ -447,7 +440,7 @@ var ELEM={
     ult:{name:"雷霆萬鈞・居合領域",short:"雷霆大招",mult:[3.5,2.2],toast:"雷霆萬鈞！敵人被雷電麻痺"}},
   water:{name:"水",css:"#2563eb",color:0x3b82f6,light:0x93c5fd,
     stageElems:["water","water","water","water","water"],
-    stages:["一段・水泡連彈（水）","二段・雙生水泡（水）","三段・潮汐水環（水）","四段・水龍彈（水）","五段・海嘯水球終結（水・終結）"],
+    stages:["一段・水泡連彈（水）","二段・雙發水泡（水）","三段・潮汐水環（水）","四段・水龍彈（水）","五段・海嘯水球終結（水・終結）"],
     skillElem:"water",ultElem:"water",
     skill:{name:"潮汐治癒環",short:"潮汐環",cd:5.5,dur:1.35,pull:0.25,mult:[1.3,0.8,0.8,1.65]},
     ult:{name:"深海潮汐・海嘯降臨",short:"海嘯大招",mult:[3.2,2.0],toast:"海嘯降臨！蒼嵐回復了生命"}},
@@ -485,14 +478,11 @@ var ELEM_ICON={
 var RARITY={common:"普通",rare:"稀有",epic:"史詩",legend:"傳說"};
 
 var ITEMS=[
- {id:"w_dual",slot:"weapon",name:"炎嵐雙生劍",elem:"dual",wtype:"dual",rarity:"legend",atk:29,price:null,
-  desc:"火＋風雙屬性招牌長劍。普攻<b>垂直火浪→水平風痕→雙螺旋終結</b>（小炎凰繞飛），戰技<b>疾風斬</b>，大招<b>焚天炎凰劍域</b>。雙屬性取克制較優者，<b>永遠不會被克制</b>。🧪測試期無CD無消耗。",
-  vis:{blade:0xf4fbff,glow:0x1f8fa8,gems:[0xff7b1c,0x2dd4bf],wing:0xc9d4ea,wing2:0x1c2c72,ribbons:[[0x1c2c72,0x2f7bff],[0x2f7bff,0x7db4ff]],sx:1,sy:1}},
- {id:"w_wind",slot:"weapon",name:"疾風雙短劍",elem:"wind",wtype:"daggers",rarity:"rare",atk:16,speed:0.08,price:{coins:80},
-  desc:"風屬性<b>雙短劍</b>，左右手各一把（左手反握）。普攻<b>六段低身連刺＋水平風痕</b>（全武器最快、繞圈打），戰技<b>旋風聚怪斬</b>繞龍捲螺旋飛行聚怪，大招<b>蒼嵐颶風劍陣</b>。移速 +8%。🧪測試期無CD無消耗。",
+ {id:"w_wind",slot:"weapon",name:"疾風雙短劍",elem:"wind",wtype:"daggers",rarity:"rare",atk:16,speed:0.08,price:null,
+  desc:"初始武器。風屬性<b>雙短劍</b>，左右手各一把（左手反握）。普攻<b>六段低身連刺＋水平風痕</b>（全武器最快、繞圈打），戰技<b>旋風聚怪斬</b>繞龍捲螺旋飛行聚怪，大招<b>蒼嵐颶風劍陣</b>。移速 +8%。🧪測試期無CD無消耗。",
   vis:{glow:0x14b8a6}},
  {id:"w_fire",slot:"weapon",name:"烈焰雙手大劍",elem:"fire",wtype:"greatsword",rarity:"rare",atk:34,price:{coins:180},
-  desc:"火屬性<b>雙手大劍</b>，寬厚巨刃扛在肩上。普攻<b>四段跳劈裂地＋垂直火浪牆</b>、地面熔岩裂紋；戰技<b>炎爆突進斬</b>直線衝鋒，大招<b>烈焰鳳凰天翔</b>。慢但每下超痛、強力燃燒。🧪測試期無CD無消耗。",
+  desc:"火屬性<b>雙手大劍</b>，寬厚巨刃扛在肩上。普攻<b>四段跳劈裂地＋垂直火浪牆</b>、地面熔岩裂紋；戰技<b>炎爆突進斬</b>直線衝鋒，大招<b>烈焰隕星天翔</b>。慢但每下超痛、強力燃燒。🧪測試期無CD無消耗。",
   vis:{glow:0xff5a00}},
  {id:"w_ice",slot:"weapon",name:"霜華長槍",elem:"ice",wtype:"spear",rarity:"epic",atk:42,price:{coins:340},
   desc:"冰屬性<b>長槍</b>，攻擊距離最長的近戰。普攻<b>滑行橫掃槍＋雪花迴旋＋霜華貫刺</b>，命中<b>減速</b>；戰技<b>霜華冰晶槍陣</b>冰面擴散<b>凍結</b>，大招<b>極寒冰晶天墜</b>。控場最強。🧪測試期無CD無消耗。",
@@ -548,7 +538,6 @@ var ITEMS=[
 ];
 
 var WEAPON_GROW={
-  w_dual:{grow:3.2,refineName:"炎嵐共鳴",refinePer:12},
   w_wind:{grow:2.4,refineName:"颶風之心",refinePer:10},
   w_fire:{grow:3.6,refineName:"熔火之怒",refinePer:11},
   w_ice:{grow:3.9,refineName:"極寒領域",refinePer:10},
@@ -563,14 +552,6 @@ var CORE_NAME={fire:"炎之核",water:"潮之核",grass:"翠之核",thunder:"雷
   ice:"霜之核",wind:"風之核",rock:"岩之核",light:"光之核"};
 
 var COMBOS={
-  /* 炎嵐雙生劍：火（垂直火浪）→ 風（水平風痕）→ 雙螺旋終結，保留招牌五段 */
-  dual:[
-    {mult:1.00,dur:0.30,range:3.3,arc:1.45,knock:3.4,lunge:4.6,pose:"dualFire1",fx:"dualFire1",flourish:1},
-    {mult:1.18,dur:0.32,range:3.3,arc:1.30,knock:4.0,lunge:4.2,pose:"dualFire2",fx:"dualFire2",flourish:-1},
-    {mult:1.28,dur:0.34,range:3.7,arc:Math.PI,knock:4.2,lunge:3.0,pose:"dualWindSpin",fx:"dualWindSpin",pull:0.3,flourish:1},
-    {mult:1.42,dur:0.30,range:4.2,arc:0.85,knock:5.5,lunge:9.5,pose:"dualWindThrust",fx:"dualWindThrust",lock:8.5,flourish:-1},
-    {mult:2.35,dur:0.56,range:4.5,arc:1.80,knock:11,lunge:6.0,pose:"dualFin",fx:"dualCross",final:true,flourish:0.7}
-  ],
   /* 烈焰長劍：四段慢而沉重——跳劈、拖地火浪上撩、重旋、雙手砸地 */
   fire:[
     {mult:1.25,dur:0.46,range:3.5,arc:1.35,knock:6.0,lunge:4.4,pose:"fireLeapChop",fx:"flameWallFx",move:"heavy",flourish:1},
@@ -636,12 +617,12 @@ var COMBOS={
   ]
 };
 
-var CHARGE_NAMES={dual:"炎嵐十字斬",wind:"交叉疾風突進斬",fire:"熔岩跳劈",
+var CHARGE_NAMES={wind:"交叉疾風突進斬",fire:"熔岩跳劈",
   ice:"霜華貫穿突刺",thunder:"居合瞬影斬",water:"巨型潮汐泡",
   grass:"貫穿藤蔓蓄力箭",rock:"崩岩震地波",light:"聖光審判光束"};
 
 var ULT_DUR_BY={wind:2.7,fire:3.0,ice:3.1,thunder:2.3,water:3.1,
-  grass:2.9,rock:2.8,light:3.2,dual:3.3};
+  grass:2.9,rock:2.8,light:3.2};
 
 var ZONE_POOLS={
   plain:["slime","slime","maskbeast","wolf","shroom"],
@@ -671,7 +652,5 @@ var ELEM_FX={
   water:{main:0x3b82f6,light:0xbfdbfe,shape:"drop",grav:-1.6,add:true},
   grass:{main:0x22c55e,light:0xbbf7d0,shape:"leaf",grav:1.4,add:true},
   rock:{main:0xb45309,light:0xe8b06a,shape:"tetra",grav:9.5,add:false},
-  light:{main:0xfbbf24,light:0xfffbeb,shape:"star",grav:-1.2,add:true},
-  fusion:{main:0xff7b1c,light:0x2dd4bf,shape:"ember",grav:-1.6,add:true},
-  dual:{main:0xff7b1c,light:0x2dd4bf,shape:"ember",grav:-1.6,add:true}
+  light:{main:0xfbbf24,light:0xfffbeb,shape:"star",grav:-1.2,add:true}
 };

@@ -216,7 +216,7 @@ function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
   if(!playerInVillage())e.state="chase";
   e.bar.draw(e.hp/e.maxHp,e.elite);
   var pos=e.group.position.clone();pos.y+=e.def.barY*e.scale*0.82;
-  var cls=(crit&&wind!=="fusion")?"crit":(typeof wind==="string"?wind:(wind?"wind":""));
+  var cls=crit?"crit":(typeof wind==="string"?wind:(wind?"wind":""));
   var dmgCls=cls+(match.kind==="strong"?" strong":(match.kind==="weak"?" weak":""));
   dmgNum(pos,String(Math.round(dmg)),dmgCls);
   if(match.kind!=="even"&&G.time-(e._matchT||-9)>0.9){
@@ -227,7 +227,6 @@ function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
   }
   if(cls==="fire")fireBurst(pos,crit?16:9,2.4,0.55,0.36,3.4);
   else if(cls==="wind")windBurst(pos,crit?16:10,2.6,0.5,0.34,3.2);
-  else if(cls==="fusion"){fireBurst(pos,12,2.6,0.55,0.38,3.4);windBurst(pos,12,2.8,0.55,0.36,3.4);}
   else if(cls==="ice"||cls==="thunder"||cls==="light"||cls==="water"||cls==="grass"||cls==="rock")
     elemBurst(pos,cls,crit?16:10,2.6,0.5,0.36,3.2);
   else burst(pos,crit?0xffd34d:0xffffff,crit?14:7,2.6,0.4,0.26,2.6);

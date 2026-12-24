@@ -319,7 +319,7 @@ function animateHero(dt){
   var inCombat=G.atkAnim>0||G.skillAnim>0||G.ultAnim>0;
   var wtype=hero.weaponType();
   /* 每把武器的待機/戰鬥握持角度：扛肩、按刀、斜持槍、垂雙劍… */
-  var WANG={dual:[1.05,Math.PI/2.15],daggers:[2.5,2.2],greatsword:[2.75,Math.PI/2.15],
+  var WANG={daggers:[2.5,2.2],greatsword:[2.75,Math.PI/2.15],
     spear:[0.72,Math.PI/2.3],katana:[-2.35,Math.PI/2.15],orb:[1.2,1.2],
     bow:[1.2,1.2],hammer:[2.85,Math.PI/2.15],mace:[2.6,Math.PI/2.15]}[wtype]||[1.05,Math.PI/2.15];
   var swordTX=inCombat?WANG[1]:lerp(1.28,WANG[0],idleW);
@@ -337,11 +337,6 @@ function animateHero(dt){
   if(hero.bowArrow)
     hero.bowArrow.visible=(wtype==="bow"&&
       ((G.atkAnim>0&&G.atkAnim>G.atkDur*0.45)||G.skillAnim>0));
-  /* 劍首雙色飄帶隨速度與呼吸擺動 */
-  hero.ribbons[0].rotation.x=0.25+run*0.9+Math.sin(t*5.2)*0.16*(0.4+runAmp);
-  hero.ribbons[1].rotation.x=0.25+run*0.9+Math.cos(t*4.6)*0.16*(0.4+runAmp);
-  hero.ribbons[0].rotation.z=-0.22-Math.sin(ph)*0.12*runAmp;
-  hero.ribbons[1].rotation.z=0.22+Math.cos(ph)*0.12*runAmp;
   /* 腰後長飄帶／臉側髮束／編髮：次級跟隨擺動，速度越快飄得越高 */
   if(hero.flow)hero.flow.forEach(function(f){
     f.obj.rotation.x=f.baseX+(run*0.8+(dashing?0.4:0)-G.vy*0.012)*f.k
@@ -350,11 +345,6 @@ function animateHero(dt){
       +G.bank*0.55*f.k;
   });
   if(hero.tick)hero.tick(t,dt,run,runAmp,dashing);
-  /* 劍芯光紋跟隨劍身元素發光 */
-  if(hero.weaponType()==="dual"){
-    hero.bladeCore.material.color.copy(hero.blade.material.emissive);
-    hero.bladeCore.material.opacity=clamp(0.3+hero.blade.material.emissiveIntensity*0.36,0,0.95);
-  }
   if(typeof chargeState!=="undefined"&&chargeState.active&&G.atkAnim<=0){
     /* 蓄力姿勢：壓低重心、武器後拉蓄勢，階數越高抖動越強 */
     var chK=clamp(chargeState.t/1.2,0,1);
@@ -376,7 +366,7 @@ function animateHero(dt){
   }else if(G.skillAnim>0){
     /* 戰技姿勢剪影依武器完全不同：
        風=水平鑽頭旋身、火=雙手重劈衝鋒、冰=單腳芭蕾迴旋、
-       雷=壓低瞬身、光=浮空祈禱、雙生=雙螺旋旋身 */
+       雷=壓低瞬身、光=浮空祈禱 */
     G.skillAnim-=dt;
     var sf=1-Math.max(0,G.skillAnim)/SKILL_DUR;
     var skElem=skillState?skillState.elem:"wind";
@@ -474,17 +464,17 @@ function animateHero(dt){
     }
     if(Math.random()<dt*60)
       elemBurst(new THREE.Vector3(G.px+rand(-0.9,0.9),G.py+rand(0.3,1.9),G.pz+rand(-0.9,0.9)),
-        skWelem==="dual"&&Math.random()<0.5?"fire":skElem,2,1.2,0.5,0.34,1.6);
+        skElem,2,1.2,0.5,0.34,1.6);
     if(G.skillAnim<=0)startRecover(0.45,1);
 }else if(G.atkAnim>0){
     /* 普攻姿勢剪影依武器完全不同：風貼地連刺、火跳起雙手重劈、
-       冰單腳迴旋、雷壓低反手瞬斬、光祈禱浮空、雙生火風交替 */
+       冰單腳迴旋、雷壓低反手瞬斬、光祈禱浮空 */
     G.atkAnim-=dt;
     var af=clamp(1-Math.max(0,G.atkAnim)/G.atkDur,0,1);
     var arc=Math.sin(af*Math.PI);
     var e=swingEase(af);
     var stgElem=stageElem(G.combo);
-    setBladeGlow(stgElem,ELEM[stgElem].color,stgElem==="fusion"?1.9:1.55);
+    setBladeGlow(stgElem,ELEM[stgElem].color,1.55);
     var pose=(curCombo()[G.combo]||{}).pose||"windStab";
     var spinE=af<0.5?2*af*af:1-Math.pow(-2*af+2,2)/2;
     var thrustE=af<0.28?-(af/0.28)*0.25:lerp(-0.25,1,1-Math.pow(1-(af-0.28)/0.72,3));
@@ -514,7 +504,7 @@ function animateHero(dt){
       hero.legR.rotation.x=-0.85;hero.shinR.rotation.x=0.4;
       hero.hips.position.y-=pose==="windCyclone"?0.02:0.24;
       hero.skirt.scale.set(1.5,1,1.5);hero.skirtTrim.scale.set(1.5,1.5,1);
-    }else if(pose==="windDashThrust"||pose==="dualWindThrust"){
+    }else if(pose==="windDashThrust"){
       /* 貫風突刺：全身拉成一線 */
       hero.torso.rotation.x=0.62+th*0.3;
       hero.torso.rotation.y=lerp(0.6,-0.3,th);
@@ -536,7 +526,7 @@ function animateHero(dt){
       hero.legL.rotation.x=lerp(0.85,-0.65,ce);hero.shinL.rotation.x=lerp(1.3,0.45,ce);
       hero.legR.rotation.x=lerp(-0.55,0.75,ce);hero.shinR.rotation.x=lerp(0.7,1.05,ce);
       hero.hips.position.y-=Math.sin(Math.min(1,af*1.6)*Math.PI)*0.16;
-    }else if(pose==="fireDragUpper"||pose==="dualFire2"){
+    }else if(pose==="fireDragUpper"){
       /* 拖地火浪上撩：劍尖擦地由下往上掀起 */
       hero.armR.rotation.set(lerp(1.05,-2.9,e),0,lerp(-0.9,0.7,e));
       hero.foreR.rotation.x=lerp(-0.15,-0.5,e);
@@ -547,15 +537,6 @@ function animateHero(dt){
       hero.legR.rotation.x=lerp(0.7,-0.35,e);hero.shinR.rotation.x=0.65;
       hero.hips.position.y-=0.12+Math.sin(Math.min(1,af*1.4)*Math.PI)*0.08;
       hero.group.position.y=G.py+arc*0.3;
-    }else if(pose==="dualFire1"){
-      /* 炎牙橫斬：大開大闔水平橫掃＋火浪 */
-      hero.armR.rotation.set(lerp(-1.85,-1.15,e),0,lerp(-1.45,1.15,e));
-      hero.foreR.rotation.x=lerp(-0.75,-0.08,e);
-      hero.torso.rotation.y=lerp(-0.95,0.9,e);hero.torso.rotation.x=0.3+arc*0.14;
-      hero.armL.rotation.set(lerp(0.7,-1.25,e),0,0.85);hero.foreL.rotation.x=-0.85;
-      hero.legL.rotation.x=0.6;hero.shinL.rotation.x=0.65;
-      hero.legR.rotation.x=-0.45;hero.shinR.rotation.x=0.35;
-      hero.hips.position.y-=0.06+arc*0.06;
     }else if(pose==="fireHeavySpin"){
       /* 沉重旋身：慢速大迴旋、雙手握劍拖出火環 */
       hero.group.rotation.y=G.face+spinE*TAU;
@@ -567,15 +548,6 @@ function animateHero(dt){
       hero.legR.rotation.x=-0.65;hero.shinR.rotation.x=0.55;
       hero.hips.position.y-=0.18;
       hero.skirt.scale.set(1.42,1,1.42);hero.skirtTrim.scale.set(1.42,1.42,1);
-    }else if(pose==="dualWindSpin"){
-      hero.group.rotation.y=G.face+spinE*TAU*1.3;
-      hero.group.position.y=G.py+arc*0.42;
-      hero.torso.rotation.x=0.34;
-      hero.armR.rotation.set(-1.75,0,-1.45);hero.foreR.rotation.x=-0.06;
-      hero.armL.rotation.set(-1.55,0,1.35);hero.foreL.rotation.x=-0.2;
-      hero.legL.rotation.x=0.8;hero.shinL.rotation.x=1.2;
-      hero.legR.rotation.x=-0.7;hero.shinR.rotation.x=0.5;
-      hero.skirt.scale.set(1.48,1,1.48);hero.skirtTrim.scale.set(1.48,1.48,1);
     }else if(pose==="iceGlideSweep"){
       /* 單腳滑行橫掃：一腳伸直如冰刀、身體側傾 */
       hero.group.rotation.z=0.34*arc;
@@ -774,7 +746,7 @@ function animateHero(dt){
       hero.skirt.scale.set(1.45,1,1.45);hero.skirtTrim.scale.set(1.45,1.45,1);
     }else{
       /* 終結段：依武器不同——風鑽頭橫旋、火雙手砸地、冰雪花下墜、
-         雷天雷指地、光祈禱審判、雙生炎凰俯衝 */
+         雷天雷指地、光祈禱審判 */
       var finPose=pose;
       if(af<0.45){
         var f=af/0.45,ee=f*f*(3-2*f);
@@ -822,7 +794,7 @@ function animateHero(dt){
           hero.head.rotation.x=-0.55;hero.head.rotation.y=-0.4;
           hero.legL.rotation.x=0.65;hero.shinL.rotation.x=0.95;
           hero.legR.rotation.x=-0.5;hero.shinR.rotation.x=0.55;
-        }else{ /* fireSlamFin / dualFin / hammerFin：雙手舉武器過頭 */
+        }else{ /* fireSlamFin / hammerFin：雙手舉武器過頭 */
           hero.armR.rotation.set(lerp(-1.2,-3.1,ee),0,lerp(-0.7,-0.2,ee));
           hero.foreR.rotation.x=lerp(-0.8,-0.28,ee);
           hero.armL.rotation.set(lerp(0.2,-2.65,ee),0,lerp(0.5,0.75,ee));hero.foreL.rotation.x=-0.6;

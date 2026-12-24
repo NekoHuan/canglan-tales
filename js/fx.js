@@ -203,7 +203,7 @@ function disposeObj(o){
   });
 }
 /* ===== 大招／終結構裝回收 =====
-   鳳凰、冰晶、巨泡、隕石、結界、聖環等構裝一律經 fadeConstruct
+   冰晶、巨泡、隕石、結界、聖環等構裝一律經 fadeConstruct
    淡出後移除＋dispose；同時登記看門狗到期時間，就算演出被打斷
    （大招打斷終結段、死亡、重置、連放下一發）沒走到正常回收，
    到期也會被 updateEffects 掃掉，絕不留在地上。 */
@@ -285,7 +285,6 @@ function windBurst(pos,count,speed,life,size,up){
 function elemBurst(pos,elem,count,speed,life,size,up){
   if(elem==="fire")fireBurst(pos,count,speed,life,size,up);
   else if(elem==="wind")windBurst(pos,count,speed,life,size,up);
-  else if(elem==="fusion"){fireBurst(pos,Math.ceil(count/2),speed,life,size,up);windBurst(pos,Math.ceil(count/2),speed,life,size,up);}
   else if(elem==="ice"){
     burst(pos,0x7dd3fc,Math.ceil(count*0.6),speed,life,size,up,-1.5,true);
     burst(pos,0xf0f9ff,Math.ceil(count*0.4),speed*0.7,life*0.85,size*0.8,up*0.8,-2.5,true);
@@ -366,12 +365,12 @@ function windRing(pos,maxR,life,rise,color){
    風=水平旋風刃環＋羽狀風痕、火=地面火浪波紋＋軟粒子火舌柱、
    雷=天空落雷＋地面電紋、水=噴泉軟粒子＋漣漪環、
    草=藤蔓螺旋竄出纏繞、光=天降羽化光束＋星芒、
-   炎嵐=火風雙螺旋氣流、岩=不規則岩刺簇、冰=不規則冰晶簇。
+   岩=不規則岩刺簇、冰=不規則冰晶簇。
    簽名不變，combat/enemy-ai/main 全部呼叫點不需改。 */
 var PILLAR_COLORS={
   fire:[0xff6a00,0xffd166,0xff8c1a],wind:[0x14b8a6,0x99f6e4,0x2dd4bf],
   ice:[0x38bdf8,0xe0f2fe,0x7dd3fc],thunder:[0xa855f7,0xfde047,0xfacc15],
-  light:[0xf59e0b,0xfffbeb,0xfde68a],fusion:[0xff6a00,0x99f6e4,0xff8c1a],
+  light:[0xf59e0b,0xfffbeb,0xfde68a],
   water:[0x2563eb,0xbfdbfe,0x3b82f6],grass:[0x16a34a,0xbbf7d0,0x22c55e],
   rock:[0x92400e,0xfcd34d,0xb45309]
 };
@@ -644,17 +643,6 @@ function elemPillar(x,z,height,radius,life,elem){
     pulseLight(new THREE.Vector3(x,gy+1.2,z),0xa855f7,2,0.35);
     return;
   }
-  if(elem==="fusion"||elem==="dual"){
-    /* 火風雙螺旋氣流柱：透明扭曲雙螺旋＋軟粒子，不用實體錐 */
-    helixFx(x,gy+0.15,z,"fusion",radius*1.15,height,life,2.6);
-    var fg=new THREE.Group();
-    var fparts=softColumnParts(fg,x,gy,z,height*0.85,radius*0.8,
-      [0xff8c1a,0x99f6e4,0xffd166],FX_TEX.smoke,6,0.4);
-    fg.position.copy(base);eruptPush(fg,fparts,life,"soft");
-    windRing(new THREE.Vector3(x,gy+0.4,z),radius*1.9,life,2.2,0x99f6e4);
-    spawnShards(new THREE.Vector3(x,gy+0.8,z),"fusion",fxCount(14),3,0.85,0.95,4.2,"spiral");
-    return;
-  }
   /* fire / water：地面波紋擴散＋軟粒子柱（火舌／噴泉），無實體錐 */
   var g=new THREE.Group();
   var parts=softColumnParts(g,x,gy,z,height,radius,
@@ -676,7 +664,7 @@ function flamePillar(x,z,height,radius,life){elemPillar(x,z,height,radius,life,"
 /* 衝刺殘影（物件池重用）
    ⚠️ 卡頓元兇：主角 group 內含一盞 rimLight 方向光，舊版每次生成殘影就把整隻主角
    clone 一份，等於場景多一盞方向光；燈光數量一變，THREE 就得重編譯全部材質的
-   shader。疾風斬繞圈期間每秒生成約 22 個殘影、加上衝刺殘影，等於每秒重編譯數十次，
+   shader。旋風斬繞圈期間每秒生成約 22 個殘影、加上衝刺殘影，等於每秒重編譯數十次，
    手機直接卡死；大招不生成殘影，所以大招不卡。
    現在殘影走池重用、建立時剝除所有燈光、隱藏微小零件減少 draw call，
    並限制同時數量與生成間隔；每次生成只把主角各節點的姿勢複製過去。 */
@@ -725,7 +713,7 @@ function dashGhost(color){
 
 
 /* ===== Ribbon 拖尾：歷史位置條帶，尾端寬度/alpha 漸零 =====
-   武器揮擊與構裝（鳳凰等）共用；池化、shader 羽化邊。 */
+   武器揮擊與構裝共用；池化、shader 羽化邊。 */
 var trailPool=[],trailAlive=0,TRAIL_N=20;
 function fxTrailMaterial(){
   return new THREE.ShaderMaterial({
@@ -975,7 +963,7 @@ function slashArc(pos,angle,color,scale,tilt,dir,life,sy,sx){
   if(typeof hero!=="undefined"&&hero.weaponR)
     startTrail(hero.weaponR,color,0.55,(life||0.2)+0.28,0.4);
 }
-/* 龍捲幾何快取：疾風斬每次施放都重建 10 個 torus／cylinder 並上傳 GPU，
+/* 龍捲幾何快取：旋風斬每次施放都重建 10 個 torus／cylinder 並上傳 GPU，
    連放時造成頓挫；幾何形狀固定，改共用快取（disposeObj 會跳過 sharedGeo）。 */
 var tornadoGeoCache={};
 function tornadoGeo(key,make){
@@ -1015,12 +1003,12 @@ function tornadoFx(pos,big,elem,life){
 /* ===== 武器招牌形狀特效庫 =====
    每把武器有自己一眼可辨的幾何語言，不只是換顏色：
    風=水平風痕＋螺旋、火=垂直火浪＋熔岩裂紋、冰=雪花結晶＋冰面擴散、
-   雷=鋸齒電弧＋電網、光=同心聖環＋羽毛、炎嵐雙生=火與風交纏的雙螺旋。 */
+   雷=鋸齒電弧＋電網、光=同心聖環＋羽毛、水=漣漪、草=藤蔓螺旋、岩=裂紋。 */
 function sigLineMat(opacity){
   return new THREE.LineBasicMaterial({vertexColors:true,transparent:true,
     opacity:opacity==null?0.95:opacity,depthWrite:false,blending:THREE.AdditiveBlending});
 }
-/* 地面招牌圖案：裂紋／螺旋／雪花／電網／聖環／雙螺旋，擴散＋旋轉＋淡出 */
+/* 地面招牌圖案：裂紋／螺旋／雪花／電網／聖環／漣漪，擴散＋旋轉＋淡出 */
 function groundSig(elem,x,z,radius,life){
   var pos=[],col=[];
   var C={fire:[new THREE.Color(0xff5a00),new THREE.Color(0xffd166)],
@@ -1028,11 +1016,9 @@ function groundSig(elem,x,z,radius,life){
     ice:[new THREE.Color(0x38bdf8),new THREE.Color(0xe0f2fe)],
     thunder:[new THREE.Color(0xfacc15),new THREE.Color(0xa855f7)],
     light:[new THREE.Color(0xf59e0b),new THREE.Color(0xfffbeb)],
-    fusion:[new THREE.Color(0xff7b1c),new THREE.Color(0x2dd4bf)],
     water:[new THREE.Color(0x2563eb),new THREE.Color(0x93c5fd)],
     grass:[new THREE.Color(0x16a34a),new THREE.Color(0x86efac)],
-    rock:[new THREE.Color(0xb45309),new THREE.Color(0xfcd34d)],
-    dual:[new THREE.Color(0xff7b1c),new THREE.Color(0x2dd4bf)]}[elem]||
+    rock:[new THREE.Color(0xb45309),new THREE.Color(0xfcd34d)]}[elem]||
     [new THREE.Color(0xffffff),new THREE.Color(0xffffff)];
   function seg(x1,z1,x2,z2,ci){
     pos.push(x1,0,z1,x2,0,z2);
@@ -1167,16 +1153,8 @@ function groundSig(elem,x,z,radius,life){
       poly(pts3,i%2?0:1);
     }
     circle(radius*0.45,0,9,0.2);circle(radius*0.75,1,11,0.18);circle(radius*0.97,0,13,0.15);
-  }else{ /* fusion / dual：火與風交纏雙螺旋 */
-    for(var arm2=0;arm2<2;arm2++){
-      var sp2=[];
-      for(i=0;i<=46;i++){
-        var f2=i/46;a=arm2*Math.PI+f2*TAU*2;r=radius*(0.06+0.94*f2);
-        sp2.push([Math.cos(a)*r,Math.sin(a)*r]);
-      }
-      poly(sp2,arm2);
-    }
-    circle(radius*0.22,0,26,0);circle(radius*0.22,1,26,0);
+  }else{
+    circle(radius*0.97,0,40,0);circle(radius*0.6,1,32,0);
   }
   /* 線條改 ribbon 條帶：橫向羽化＋徑向 alpha 衰減（外圈漸零），
      下墊一層柔光盤面與地面融合，消滅硬線貼地感 */
@@ -1229,7 +1207,7 @@ function groundSig(elem,x,z,radius,life){
   disc.userData.sharedGeo=true;m.add(disc);
   m.position.set(x,groundH(x,z)+0.17,z);
   scene.add(m);
-  var rot=elem==="wind"?2.6:(elem==="fusion"||elem==="dual"?2.2:(elem==="water"?1.4:(elem==="grass"?1.1:(elem==="light"?0.7:(elem==="ice"?0.45:0.28)))));
+  var rot=elem==="wind"?2.6:(elem==="water"?1.4:(elem==="grass"?1.1:(elem==="light"?0.7:(elem==="ice"?0.45:0.28))));
   effects.push({obj:m,t:0,life:life||1.1,kind:"groundsig",rot:rot,
     ribbonMat:ribbonMat,discMat:discMat});
   return m;
@@ -1328,21 +1306,20 @@ function bloomFx(x,z,scale,life){
     mats:petalMats.concat([coreMat]),baseScale:scale||1,gy:gy});
   return g;
 }
-/* 螺旋柱：單螺旋（風／光／冰）或火風雙螺旋（雙生），繞身上升 */
+/* 螺旋柱：雙股同色螺旋（風／水等），繞身上升 */
 var helixGeoCache={};
 function helixFx(x,y,z,elem,radius,height,life,turns){
   var cols={fire:[0xff7b1c,0xffd166],wind:[0x2dd4bf,0xecfdf5],ice:[0x7dd3fc,0xf0f9ff],
     thunder:[0xfacc15,0xa855f7],light:[0xfbbf24,0xfffbeb],
     water:[0x3b82f6,0xbfdbfe],grass:[0x22c55e,0xbbf7d0],rock:[0xb45309,0xfcd34d],
-    fusion:[0xff7b1c,0x2dd4bf],dual:[0xff7b1c,0x2dd4bf]}[elem]||[0xffffff,0xffffff];
-  var dual=(elem==="fusion"||elem==="dual");
+    }[elem]||[0xffffff,0xffffff];
   var g=new THREE.Group(),mats=[];
-  var strands=dual?2:2;
+  var strands=2;
   for(var s=0;s<strands;s++){
     /* TubeGeometry 建構昂貴且每次施放重建；形狀由參數決定，改快取共用
        （雷屬性帶隨機抖動，不快取）。 */
     var cacheKey=elem==="thunder"?null:
-      [radius,height,turns||2.4,dual?1:0,s].join("|");
+      [radius,height,turns||2.4,s].join("|");
     var tubeGeo=cacheKey?helixGeoCache[cacheKey]:null;
     if(!tubeGeo){
       var pts=[],N=44;
@@ -1352,7 +1329,7 @@ function helixFx(x,y,z,elem,radius,height,life,turns){
         if(elem==="thunder")rr*=rand(0.82,1.18);
         pts.push(new THREE.Vector3(Math.cos(a)*rr,f*height,Math.sin(a)*rr));
       }
-      tubeGeo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,dual?0.075:0.06,6);
+      tubeGeo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,0.06,6);
       if(cacheKey)helixGeoCache[cacheKey]=tubeGeo;
     }
     var mat=new THREE.MeshBasicMaterial({color:cols[s],transparent:true,opacity:0.9,
@@ -1366,11 +1343,11 @@ function helixFx(x,y,z,elem,radius,height,life,turns){
   mats.forEach(function(m){fxGroundFadeMat(m,groundH(x,z));});
   scene.add(g);
   effects.push({obj:g,t:0,life:life||0.9,kind:"helix",mats:mats,
-    rot:(elem==="wind"||dual)?11:7});
+    rot:elem==="wind"?11:7});
   return g;
 }
 /* 水平風痕／劍氣條：細長錐體高速橫飛（風的招牌水平線）
-   疾風斬繞圈期間每秒生成約 46 條，改物件池＋共用單位錐體幾何（以 scale 拉長），
+   旋風斬繞圈期間每秒生成約 46 條，改物件池＋共用單位錐體幾何（以 scale 拉長），
    不再每條都新建 geometry／material 並在結束時 dispose。 */
 var streakPool=[],streakGeo=null;
 function streakFx(x,y,z,angle,color,speed,len,life,tilt){
@@ -1549,7 +1526,7 @@ function shardGeo(shape){
 }
 /* 元素專屬形狀碎片：火=餘燼上升、冰=菱形冰晶、雷=四面火花、
    水=水滴泡泡上浮、草/風=葉片羽毛旋轉飄、岩=碎石重力墜落、
-   光=星芒拉長閃爍、炎嵐=火風雙色交替螺旋。
+   光=星芒拉長閃爍。
    mode: radial 放射 / inward 向心匯聚 / rain 粒子雨 / spiral 切線旋轉 */
 var SHARD_TEX={ember:"glow",drop:"drop",leaf:"leaf",octa:"crystal",star:"star",tetra:"streak"};
 function spawnShards(pos,elem,count,speed,life,size,up,mode){
@@ -1559,8 +1536,7 @@ function spawnShards(pos,elem,count,speed,life,size,up,mode){
   if(effects.length>240)return;
   for(var i=0;i<count;i++){
     if(fxShardAlive>=cap)return;
-    var dual=(elem==="fusion"||elem==="dual");
-    var shape=dual?(i%2?"leaf":"ember"):cfg.shape;
+    var shape=cfg.shape;
     var solid=(elem==="rock");           /* 只有碎石保留實體，其餘全軟粒子 */
     var key=shape+(solid?"#s":"");
     var entry=null;
@@ -1601,7 +1577,6 @@ function spawnShards(pos,elem,count,speed,life,size,up,mode){
       var r0=rand(1.9,3.1);
       m.position.set(pos.x+Math.cos(a)*r0,pos.y+rand(-0.5,0.9),pos.z+Math.sin(a)*r0);
       vel.set(-Math.cos(a)*(speed||3.4),rand(0.4,1.4),-Math.sin(a)*(speed||3.4));
-      if(dual){vel.x+=-Math.sin(a)*2.2;vel.z+=Math.cos(a)*2.2;} /* 雙螺旋匯聚 */
     }else if(mode==="rain"){
       var rr=Math.sqrt(Math.random())*4.6;
       m.position.set(pos.x+Math.cos(a)*rr,pos.y+rand(3.5,6.5),pos.z+Math.sin(a)*rr);
@@ -1622,7 +1597,7 @@ function spawnShards(pos,elem,count,speed,life,size,up,mode){
     var sDelay=rand(0,0.08);              /* 出生錯開 0-80ms，不齊發 */
     effects.push({obj:m,t:-sDelay,life:(life||0.65)*rand(0.6,1.45)+sDelay,kind:"shard",entry:entry,
       vel:vel,grav:mode==="rain"?1.5:cfg.grav,phase:rand(0,TAU),
-      sway:(elem==="grass"||elem==="wind"||dual)?1:0,
+      sway:(elem==="grass"||elem==="wind")?1:0,
       spinX:rand(-9,9),spinY:rand(-9,9),baseScale:sc,
       baseSX:baseSX,baseSY:baseSY,colHot:colHot,colMain:colMain});
   }
@@ -1811,7 +1786,7 @@ function hitFx(pos,elem,big){
 function swingFx(elem,final,frontPos){
   var cfg=ELEM_FX[elem]||ELEM_FX.light;
   spawnShards(frontPos,elem,final?16:8,final?4.2:3.2,0.55,final?1.2:0.9,3.0,
-    elem==="wind"||elem==="fusion"?"spiral":"radial");
+    elem==="wind"?"spiral":"radial");
   if(final){
     var fp=frontPos.clone();
     flashFx(fp,cfg.light,1.5,0.3);

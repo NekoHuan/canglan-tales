@@ -4,14 +4,14 @@
 /* ================= 裝備與商店系統 =================
    武器決定屬性：普攻五段、元素戰技、大招的名稱／顏色／狀態效果
    全部跟著武器走。火=燃燒、風=聚怪龍捲＋移速、冰=減速凍結、
-   雷=連鎖閃電＋麻痺、光=命中治癒。初始炎嵐雙生劍保留火＋風雙屬性。 */
+   雷=連鎖閃電＋麻痺、光=命中治癒。初始武器為風・疾風雙短劍。 */
 var idleGlowColor=0x1f8fa8;
 /* ===== 元素克制系統（8 元素） =====
    火克草/冰、水克火/岩、草克水/岩、雷克水/風、冰克草/雷、
    風克草、岩克雷/冰/風；光特殊治癒型，對所有 ×1.0、無被克。
    玩家克制怪物：玩家傷害 ×1.5、怪物打玩家 ×0.8；
    玩家被克制：玩家傷害 ×0.7、怪物打玩家 ×1.3；同屬性 ×1.0。
-   炎嵐雙生劍（火＋風）取兩屬性中較優的結果，永遠不會被克制。 */
+   八把武器各一屬性（風/火/冰/雷/水/草/岩/光）。 */
 /* 單一攻擊屬性 vs 防禦屬性 → 倍率與種類 */
 function elemMatchOne(atkElem,defElem){
   if(!atkElem||!defElem||atkElem===defElem||atkElem==="light"||defElem==="light")
@@ -22,20 +22,15 @@ function elemMatchOne(atkElem,defElem){
   if(c.weak.indexOf(defElem)>=0)return {mul:CFG.counter.weak,kind:"weak"};
   return {mul:1,kind:"even"};
 }
-/* 目前武器（可能是雙屬性）vs 怪物屬性，取較優 */
+/* 目前武器屬性 vs 怪物屬性 */
 function weaponMatch(defElem){
-  var we=weaponElem();
-  if(we==="dual"){
-    var a=elemMatchOne("fire",defElem),b=elemMatchOne("wind",defElem);
-    return a.mul>=b.mul?a:b;
-  }
-  return elemMatchOne(we,defElem);
+  return elemMatchOne(weaponElem(),defElem);
 }
 /* 🧪 測試期：商店所有裝備預設全部擁有、藥水給足，自由換裝試玩；
    武器養成材料也給足（精鍛礦 300、各元素突破核 12、每把同名武器 4 把
    可精煉到 R5、測試金幣/星石），方便逐把測試強化/突破/精煉。
    【正式版備註】之後做成電腦安裝檔／正式版時，必須先提醒使用者，
-   並把裝備全部清空、只留初始狀態（炎嵐雙生劍＋深藍騎士斗篷、藥水 1 瓶），
+   並把裝備全部清空、只留初始狀態（疾風雙短劍＋深藍騎士斗篷、藥水 1 瓶），
    武器等級／突破星級／精煉階與所有養成材料、同名武器一併清空回初始，再交付。 */
 function testInventory(){
   var owned={},grow={},dup={},cores={};
@@ -46,14 +41,14 @@ function testInventory(){
   ELEM_ORDER.forEach(function(e){cores[e]=12;});
   if(TEST_MODE){G.coins=30000;G.gems=600;}   /* 測試期養成/購買同名武器用 */
   return {owned:owned,
-    equip:{weapon:"w_dual",armor:"a_navy",acc:null},
+    equip:{weapon:"w_wind",armor:"a_navy",acc:null},
     potions:{p_heal:12,p_heal2:8,p_energy:8,p_power:8},
     grow:grow,dup:dup,mats:{ore:300,cores:cores}};
 }
 var INV=testInventory();
 function itemById(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i];return null;}
 function curWeapon(){return itemById(INV.equip.weapon);}
-function weaponElem(){var w=curWeapon();return w?w.elem:"dual";}
+function weaponElem(){var w=curWeapon();return w?w.elem:"wind";}
 function skillElemOf(){return ELEM[weaponElem()].skillElem;}
 function ultElemOf(){return ELEM[weaponElem()].ultElem;}
 function stageElem(stage){return ELEM[weaponElem()].stageElems[stage];}
@@ -91,8 +86,7 @@ function breakthroughCost(item){
   var g=growOf(item);
   if(g.stars>=2)return null;
   var n=g.stars===0?2:4,coins=g.stars===0?300:800,cores={};
-  if(item.elem==="dual"){cores.fire=n/2;cores.wind=n/2;}
-  else cores[item.elem]=n;
+  cores[item.elem]=n;
   return {cores:cores,coins:coins};
 }
 function coresText(cores){
@@ -171,8 +165,8 @@ function applyStatus(e,elem,power){
   var resist=e.def.boss?0.35:(e.elite?0.4:1);
   /* 精煉被動：戰技/大招（power>=2）的狀態效果同步提升 */
   var rm=power>=2?refineMul():1,durMul=1+(rm-1)*0.4;
-  if(elem==="fire"||elem==="fusion"){
-    var strong=weaponElem()==="fire";
+  if(elem==="fire"){
+    var strong=true;
     e.burnT=Math.max(e.burnT,(power>=3?3:power===2?2.4:1.6)*(strong?1.4:1)*durMul);
     e.burnDps=Math.max(e.burnDps,
       totalAtk()*(power>=3?0.34:power===2?0.30:0.17)*(strong?1.35:1)*rm);
@@ -232,7 +226,7 @@ function chainLightning(from,dmg,jumps){
 /* 換裝外觀 + HUD 技能按鈕（圖示/顏色/名稱隨武器屬性） */
 function applyEquipmentVisuals(){
   var w=curWeapon(),a=itemById(INV.equip.armor);
-  if(w&&w.vis){hero.setWeaponVisual(w.vis,w.wtype||"dual");idleGlowColor=w.vis.glow;hero._glow=null;
+  if(w&&w.vis){hero.setWeaponVisual(w.vis,w.wtype||"daggers");idleGlowColor=w.vis.glow;hero._glow=null;
     setGlow(idleGlowColor,idleGlowIntensity());}
   if(a&&a.vis)hero.setCloakVisual(a.vis);
   hero.setAccessoryVisual(INV.equip.acc);
@@ -261,7 +255,7 @@ function canAfford(item){
   var p=priceOf(item);if(!p)return true;
   return (p.coins||0)<=G.coins&&(p.gems||0)<=G.gems;
 }
-/* 同名武器（精煉材料）價格：與本體同價；初始炎嵐雙生劍用星石買 */
+/* 同名武器（精煉材料）價格：與本體同價；初始疾風雙短劍用星石買 */
 function dupPrice(item){return item.price||{gems:80};}
 function canAffordPrice(p){return !p||((p.coins||0)<=G.coins&&(p.gems||0)<=G.gems);}
 function dupPriceText(item){
@@ -334,7 +328,7 @@ function itemIconBg(item){
   if(item.slot==="acc")return "#db2777";
   return "#be185d";
 }
-var WTYPE_NAME={dual:"長劍",daggers:"雙短劍",greatsword:"雙手大劍",spear:"長槍",
+var WTYPE_NAME={daggers:"雙短劍",greatsword:"雙手大劍",spear:"長槍",
   katana:"太刀",orb:"法器",bow:"長弓",hammer:"大錘",mace:"聖錘權杖"};
 var shopSelId=null;   /* 目前在詳情欄查看的裝備 */
 function itemTags(item){
@@ -406,7 +400,7 @@ function detailFootHtml(item){
   }
   if(equipped){
     var acts="";
-    if(item.id!=="w_dual"&&item.id!=="a_navy")
+    if(item.id!=="w_wind"&&item.id!=="a_navy")
       acts='<button type="button" class="buyBtn unequip" data-act="unequip" data-id="'+item.id+'">卸下</button>';
     return '<div class="footMeta"><span class="own"><span class="ownTick">✓</span>目前裝備中</span></div>'+
       (acts?'<div class="footActions">'+acts+'</div>':"");
@@ -500,7 +494,7 @@ function bagFootHtml(item){
   }
   if(equipped){
     var acts="";
-    if(item.id!=="w_dual"&&item.id!=="a_navy")
+    if(item.id!=="w_wind"&&item.id!=="a_navy")
       acts='<button type="button" class="buyBtn unequip" data-act="unequip" data-id="'+item.id+'">卸下</button>';
     return '<div class="footMeta"><span class="own"><span class="ownTick">✓</span>目前裝備中</span></div>'+
       (acts?'<div class="footActions">'+acts+'</div>':"");
@@ -831,7 +825,7 @@ function buildItemHolder(item,stars,rank){
   var holder=new THREE.Group();
   if(item.slot==="weapon"){
     var elemColor=new THREE.Color(ELEM[item.elem].color);
-    var src=hero.weaponModels[item.wtype||"dual"];
+    var src=hero.weaponModels[item.wtype||"daggers"];
     (Array.isArray(src)?src:[src]).forEach(function(m,i){
       if(!m)return;
       var c=m.clone(true);
@@ -1023,11 +1017,11 @@ function elemChartHtml(){
     '<div class="rules"><b>元素克制規則</b>：用克制屬性打怪，傷害 <b>×1.5</b>（跳「克制！」），怪物打你只剩 <b>×0.8</b>；'+
     '被克制時你的傷害只剩 <b>×0.7</b>（跳「被克制…」），怪物打你變 <b>×1.3</b>。同屬性與無克制關係都是 ×1.0。'+
     '<br>怪物頭頂圖示就是它的屬性，依區域分配（精英與 Boss 同理：霜雪女王❄️冰、熔火巨龍🔥火、石像魔像🪨岩）。'+
-    '<br>✨ 光屬性對所有 ×1.0、永不被克制；⚔️ 炎嵐雙生劍（火＋風）取兩屬性較優者，也永不被克制。'+
+    '<br>✨ 光屬性對所有 ×1.0、永不被克制。'+
     '<br>換武器前先看怪物頭頂圖示，挑克制它的武器，傷害差很多！</div>';
   ELEM_ORDER.forEach(function(e){
     var c=COUNTER[e];
-    var isMine=(mine===e)||(mine==="dual"&&(e==="fire"||e==="wind"));
+    var isMine=(mine===e);
     html+='<div class="elemRow'+(isMine?" mine":"")+'">'+chip(e)+
       (isMine?'<span style="color:#15803d">目前武器</span>':"")+
       '<span class="arrow">克制 →</span>'+
@@ -1838,7 +1832,7 @@ function equipItem(item){
   saveGame();
 }
 function unequipItem(item){
-  if(item.slot==="weapon")INV.equip.weapon="w_dual";
+  if(item.slot==="weapon")INV.equip.weapon="w_wind";
   else if(item.slot==="armor")INV.equip.armor="a_navy";
   else INV.equip.acc=null;
   recalcStats();applyEquipmentVisuals();SFX.equip();

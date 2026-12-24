@@ -14,8 +14,8 @@ function charById(id){
    會眨眼）、粉紅小鼻子與 ω 貓嘴、鬍鬚、腮紅；深色貓耳（內耳粉紅）
    會抖動、跑動時向後壓，長尾巴分節自然擺動。服裝延續深藍＋白：
    深藍小斗篷＋背心洋裝感上衣配白襯衫、深藍百褶裙、白過膝襪、黑鞋，
-   領口紅寶石墜飾；小貓掌握持炎嵐雙生劍。骨架樞紐與舊版相同，
-   待機／跑步／衝刺／五段普攻／疾風斬／大招／平滑收招直接套用。 */
+   領口紅寶石墜飾；小貓掌預設握持疾風雙短劍（風屬性）。骨架樞紐與舊版相同，
+   待機／跑步／衝刺／普攻／戰技／大招／平滑收招直接套用。 */
 function buildHero(){
   var g=new THREE.Group();
   var fur=0x5b6c96,furDark=0x3e4c72,furLight=0x7d90ba,
@@ -310,79 +310,13 @@ function buildHero(){
   var armLObj=arm(-1),armRObj=arm(1);
   var armL=armLObj.pivot,armR=armRObj.pivot;
 
-  /* ===== 武器：炎嵐雙生劍（火風雙屬性華麗長劍） ===== */
-  var sword=new THREE.Group();sword.position.set(0,-0.235,0.01);
-  var bladeShape=new THREE.Shape();
-  bladeShape.moveTo(-0.072,0);
-  bladeShape.lineTo(0.072,0);
-  bladeShape.quadraticCurveTo(0.078,0.72,0.046,1.06);
-  bladeShape.quadraticCurveTo(0.03,1.24,0,1.36);
-  bladeShape.quadraticCurveTo(-0.052,1.16,-0.064,0.8);
-  bladeShape.quadraticCurveTo(-0.072,0.4,-0.072,0);
-  var bladeGeo=new THREE.ExtrudeGeometry(bladeShape,
-    {depth:0.03,bevelEnabled:true,bevelThickness:0.014,bevelSize:0.014,bevelSegments:2,curveSegments:10});
-  bladeGeo.translate(0,0,-0.015);
-  var blade=new THREE.Mesh(bladeGeo,
-    new THREE.MeshPhongMaterial({color:0xf4fbff,shininess:110,specular:0xdff4ff,
-      emissive:0x1f8fa8,emissiveIntensity:0.6}));
-  blade.position.y=0.18;blade.castShadow=true;sword.add(blade);
-  var coreShape=new THREE.Shape();
-  coreShape.moveTo(-0.02,0);coreShape.lineTo(0.02,0);
-  coreShape.quadraticCurveTo(0.022,0.6,0.01,1.02);
-  coreShape.quadraticCurveTo(0.004,1.12,0,1.18);
-  coreShape.quadraticCurveTo(-0.012,1.0,-0.018,0.55);
-  coreShape.quadraticCurveTo(-0.02,0.25,-0.02,0);
-  var coreGeo=new THREE.ExtrudeGeometry(coreShape,
-    {depth:0.052,bevelEnabled:false,curveSegments:8});
-  coreGeo.translate(0,0,-0.026);
-  var bladeCore=new THREE.Mesh(coreGeo,
-    new THREE.MeshBasicMaterial({color:0x2dd4bf,transparent:true,opacity:0.55}));
-  bladeCore.position.y=0.22;sword.add(bladeCore);
-  var bladeGems=[],guardWings=[],guardGems=[];
-  [[-0.045,0xff7b1c],[0.045,0x14b8a6]].forEach(function(p){
-    var bg=gemMesh(p[1],0.032,p[1]);bg.position.set(p[0],0.3,0.035);sword.add(bg);
-    var bg2=gemMesh(p[1],0.032,p[1]);bg2.position.set(p[0],0.3,-0.035);sword.add(bg2);
-    bladeGems.push(bg,bg2);
-  });
-  [-1,1].forEach(function(sd){
-    var wing=tCone(0.068,0.30,silver,0.155*sd,0.2,0,8);
-    wing.scale.z=0.42;wing.rotation.z=-1.18*sd;sword.add(wing);
-    var wing2=tCone(0.05,0.22,navy,0.125*sd,0.12,0,8);
-    wing2.scale.z=0.42;wing2.rotation.z=-1.45*sd;sword.add(wing2);
-    guardWings.push(wing,wing2);
-    var wg=gemMesh(sd<0?0xff7b1c:0x2dd4bf,0.038,sd<0?0xff5a00:0x0d9488);
-    wg.position.set(0.27*sd,0.27,0);sword.add(wg);
-    guardGems.push(wg);
-  });
-  var guardGem=gemMesh(azure,0.062,0x1d4ed8);
-  guardGem.position.set(0,0.15,0);guardGem.scale.z=0.7;sword.add(guardGem);
-  sword.add(tCyl(0.055,0.07,0.07,silver,0,0.13,0,10));
-  sword.add(tCyl(0.034,0.034,0.25,navyDeep,0,0,0,10));
-  [-0.08,0,0.08].forEach(function(ry,i){
-    var ring=tTorus(0.037,0.011,i===1?azure:silver,0,ry,0);sword.add(ring);
-  });
-  sword.add(tSph(0.052,silver,0,-0.155,0));
-  [[-1,0xff7b1c],[1,0x14b8a6]].forEach(function(p){
-    var drop=tCone(0.04,0.13,p[1],0.055*p[0],-0.22,0,8);
-    drop.rotation.x=Math.PI;drop.rotation.z=0.35*p[0];sword.add(drop);
-  });
-  var ribbons=[];
-  [[-1,navy,azure],[1,azure,0x7db4ff]].forEach(function(p){
-    var rp=new THREE.Group();rp.position.set(0.045*p[0],-0.17,0);
-    var strip=panel(0.30,0.062,p[1],p[2],1.2);
-    rp.add(strip);
-    rp.rotation.z=0.22*p[0];
-    sword.add(rp);ribbons.push(rp);
-  });
-  sword.scale.setScalar(0.95);
-  /* ===== 9 把代表武器模型：每把外觀、握持都不同 =====
+  /* ===== 8 把代表武器模型：每把外觀、握持都不同 =====
      weaponR 掛右前臂（揮砍樞紐）、weaponL 掛左前臂（副手短劍／弓）、
      orbFloat 掛軀幹（法器浮空水晶球）、scabbard 掛左腰（太刀刀鞘）。
      切換武器只切換顯示與發光材質，姿勢動畫共用骨架。 */
   var weaponR=new THREE.Group();weaponR.position.set(0,-0.235,0.01);
   weaponR.rotation.x=Math.PI/2.15;
   armRObj.fore.add(weaponR);
-  weaponR.add(sword);
   var weaponL=new THREE.Group();weaponL.position.set(0,-0.235,0.01);
   armLObj.fore.add(weaponL);
   function bladeMesh(w,len,color,glow,curve){
@@ -405,8 +339,8 @@ function buildHero(){
     [-0.07,0.02].forEach(function(ry){g.add(tTorus(0.035,0.01,silver,0,ry,0));});
     var pom=gemMesh(gemColor,0.045,gemColor);pom.position.y=-0.16;g.add(pom);
   }
-  var weaponModels={dual:sword};
-  var weaponGlowMats={dual:blade.material};
+  var weaponModels={};
+  var weaponGlowMats={};
   /* 風・雙短劍：右手正握、左手反握，短寬弧刃＋青色寶石 */
   (function(){
     function dagger(){
@@ -417,8 +351,8 @@ function buildHero(){
       rib.position.set(0.04,-0.15,0);rib.rotation.z=0.3;g.add(rib);
       g.userData.blade=b;return g;
     }
-    var dR=dagger();dR.visible=false;weaponR.add(dR);
-    var dL=dagger();dL.visible=false;
+    var dR=dagger();weaponR.add(dR);   /* 初始武器：預設顯示 */
+    var dL=dagger();
     dL.rotation.x=Math.PI*0.92;dL.rotation.z=0.25;weaponL.add(dL);
     weaponModels.daggers=[dR,dL];
     weaponGlowMats.daggers=dR.userData.blade.material;
@@ -585,9 +519,9 @@ function buildHero(){
     g.visible=false;weaponR.add(g);
     weaponModels.mace=g;weaponGlowMats.mace=maceMat;
   })();
-  var curWeaponType="dual";
+  var curWeaponType="daggers";
   function setWeaponType(type){
-    curWeaponType=type||"dual";
+    curWeaponType=type||"daggers";
     Object.keys(weaponModels).forEach(function(k){
       var m=weaponModels[k];
       if(Array.isArray(m))m.forEach(function(o){o.visible=(k===curWeaponType);});
@@ -1024,29 +958,7 @@ function buildHero(){
     m.geometry.attributes.color.needsUpdate=true;
   }
   function setWeaponVisual(v,type){
-    setWeaponType(type);
-    if(!v||!v.blade)return;   /* 非雙生劍模型自帶配色，只切換顯示 */
-    blade.material.color=new THREE.Color(v.blade);
-    blade.material.emissive=new THREE.Color(v.glow);
-    blade.material.emissiveIntensity=0.6;
-    blade.scale.set(v.sx||1,v.sy||1,1);
-    bladeCore.scale.set(v.sx||1,v.sy||1,1);
-    bladeGems.forEach(function(gm,i){
-      var c=v.gems[i%v.gems.length];
-      gm.material.color=new THREE.Color(c);gm.material.emissive=new THREE.Color(c);
-    });
-    guardGems.forEach(function(gm,i){
-      var c=v.gems[i%v.gems.length];
-      gm.material.color=new THREE.Color(c);gm.material.emissive=new THREE.Color(c);
-    });
-    guardGem.material.color=new THREE.Color(v.gems[0]);
-    guardGem.material.emissive=new THREE.Color(v.gems[0]);
-    guardWings.forEach(function(w,i){
-      w.material.color=new THREE.Color(i%2?v.wing2:v.wing);
-    });
-    ribbons.forEach(function(rp,i){
-      recolorPanel(rp.children[0],0.30,v.ribbons[i][0],v.ribbons[i][1]);
-    });
+    setWeaponType(type);   /* 各武器模型自帶配色，只切換顯示（發光由 ui 處理） */
   }
   function setCloakVisual(v){
     recolorPanel(cloak,0.70,v.top,v.bot);
@@ -1354,8 +1266,8 @@ function buildHero(){
   return {group:g,hips:hips,torso:torso,head:headG,armL:armL,armR:armR,
           foreL:armLObj.fore,foreR:armRObj.fore,
           legL:legL,legR:legR,shinL:legLObj.shin,shinR:legRObj.shin,
-          skirt:skirt,skirtTrim:skirtTrim,blade:blade,bladeCore:bladeCore,
-          ribbons:ribbons,tails:tails,cape:cape,sword:sword,glider:glider,gem:gem,
+          skirt:skirt,skirtTrim:skirtTrim,
+          tails:tails,cape:cape,glider:glider,gem:gem,
           weaponR:weaponR,weaponL:weaponL,orbFloat:orbFloat,orbSpin:orbSpin,
           bowArrow:bowArrow,weaponGlowMats:weaponGlowMats,weaponModels:weaponModels,accGroups:accGroups,
           weaponType:function(){return curWeaponType;},
