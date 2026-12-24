@@ -608,5 +608,37 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      "AudioContext resume rejection 已 catch（iOS）");
 }
 
+  /* 全屏介面（原神式）：面板填滿舞台、不透明、無圓角留白，字體卡片放大 */
+  const cssSrc = readFileSync(join(root, "css/style.css"), "utf8");
+  ok(cssSrc.includes("#shop,#settings,#grow,#bag,#map,#board{\n  padding:0") &&
+     cssSrc.includes("#shopInner,#settingsInner,#growInner,#bagInner,#mapInner,#boardInner{\n  width:100%;height:100%") &&
+     cssSrc.includes("border:0;border-radius:0;box-shadow:none"),
+     "商店/背包/養成/設定/地圖/委託板全屏填滿、無圓角邊框留白");
+  ok(cssSrc.includes("background:linear-gradient(180deg,#122452,#0a1738"),
+     "全屏介面不透明深藍底、看不到背景世界");
+  ok(cssSrc.includes(".item .nm{font-size:15.5px}") &&
+     cssSrc.includes("#npcDialog{width:min(660px,86cqw)"),
+     "全屏字體卡片放大、NPC 小彈窗放大");
+  /* 世界暫停：anyMenuOpen 涵蓋全部面板＋NPC 對話，主迴圈開啟時只渲染 */
+  const mapUiSrc = readFileSync(join(root, "js/ui/map.js"), "utf8");
+  ok(mapUiSrc.includes("G.shopOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen") &&
+     mapUiSrc.includes("npcDialogNpc"),
+     "anyMenuOpen 涵蓋商店/設定/養成/背包/地圖/委託/回饋/NPC 對話");
+  ok(readFileSync(join(root,"js/main/loop.js"),"utf8").includes("if(menuOpen){renderer.render(scene,camera);return;}"),
+     "介面開啟時主迴圈暫停世界推進");
+
+  /* 原神式視覺：米白奶油面板/深棕字/淺金選中/米白膠囊按鈕/圓形淺底圖示 */
+  ok(cssSrc.includes("--ui-panel:linear-gradient(180deg,#f8f2e1,#efe3c6)") &&
+     cssSrc.includes("--ui-ink:#453d31") &&
+     cssSrc.includes("background:linear-gradient(180deg,#f8f2e1,#f1e6cb"),
+     "全介面米白奶油面板＋深棕灰文字");
+  ok(cssSrc.includes(".item.sel,.growWeapon.sel") &&
+     cssSrc.includes("background:linear-gradient(180deg,#f6e8c2,#efdcab)") &&
+     cssSrc.includes(".buyBtn,.growBtn,.boardBtn,#btnTeleport,#startBtn"),
+     "選中態淺金底、按鈕米白膠囊深字");
+  ok(cssSrc.includes(".item .icon,.growWeapon .icon{\n  border-radius:50%") &&
+     cssSrc.includes("#npcDialog{background:rgba(248,242,225,.97)"),
+     "圖示圓形淺底、對話奶油彈窗");
+
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

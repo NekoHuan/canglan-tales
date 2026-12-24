@@ -24,7 +24,8 @@ addEventListener("keydown",function(e){
   if(e.code==="KeyG"&&!e.repeat){toggleGrow();return;}
   if(e.code==="KeyP"&&!e.repeat){toggleSettings();return;}
   if(e.code==="KeyL"&&!e.repeat){toggleBoard();return;}
-  if(e.code==="Escape"&&anyMenuOpen()){closeShop();closeSettings();closeGrow(false);closeBag();closeMap();closeBoard();return;}
+  if(e.code==="Escape"&&anyMenuOpen()){closeShop();closeSettings();closeGrow(false);closeBag();closeMap();closeBoard();if(typeof closeNpcDialog==="function")closeNpcDialog();return;}
+  if(e.code==="KeyF"&&!e.repeat&&npcDialogNpc){closeNpcDialog();return;}
   if(anyMenuOpen())return;
   keys[e.code]=true;
   if(e.code==="Space"){e.preventDefault();if(G.playing)doJump();else startButtonAction();}

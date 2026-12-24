@@ -4,6 +4,7 @@
 function openSettings(){
   if(G.settingsOpen)return;
   exitMouseLock();
+  if(typeof closeNpcDialog==="function")closeNpcDialog();
   if(G.mapOpen)closeMap();
   if(G.shopOpen)closeShop();
   if(G.growOpen)closeGrow(false);
@@ -54,6 +55,7 @@ function uiMsg(msg){shopMsg(msg);growMsg(msg);bagMsg(msg);}
 function openBag(){
   if(G.bagOpen)return;
   exitMouseLock();
+  if(typeof closeNpcDialog==="function")closeNpcDialog();
   if(G.mapOpen)closeMap();
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
@@ -80,6 +82,7 @@ function toggleBag(){if(G.bagOpen)closeBag();else openBag();}
 function openShop(){
   if(G.shopOpen)return;
   exitMouseLock();
+  if(typeof closeNpcDialog==="function")closeNpcDialog();
   if(G.mapOpen)closeMap();
   if(G.settingsOpen)closeSettings();
   if(G.growOpen)closeGrow(false);
@@ -106,6 +109,7 @@ function toggleShop(){if(G.shopOpen)closeShop();else openShop();}
 /* 獨立武器養成介面：只從 HUD 入口開啟，與商店不連動 */
 function openGrow(itemId){
   exitMouseLock();
+  if(typeof closeNpcDialog==="function")closeNpcDialog();
   if(G.mapOpen)closeMap();
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();

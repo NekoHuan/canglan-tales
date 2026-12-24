@@ -3,7 +3,9 @@
    對外介面見 hud.js 的 UI_API；設計系統在 css/style.css 檔尾 --ui-* 變數。 */
 /* ===== 地圖與傳送門（比照原神：點錨點→圖示旁小彈窗→傳送，點地圖其他處關閉） ===== */
 var mapSelZone=null;
-function anyMenuOpen(){return G.shopOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen;}
+/* 世界暫停判定：任一全屏介面或 NPC 對話開啟，主迴圈只渲染不推進世界 */
+function anyMenuOpen(){return G.shopOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen||
+  (typeof npcDialogNpc!=="undefined"&&!!npcDialogNpc);}
 /* ===== 桌機滑鼠鎖定視角（Pointer Lock，類原神）=====
    遊戲中點畫面鎖定滑鼠，移動滑鼠直接轉視角不用按住；
    開任何介面自動解除，關閉後不自動重鎖（瀏覽器限制），
@@ -312,6 +314,7 @@ function deselectMapPortal(){
 function openMap(){
   if(G.mapOpen)return;
   exitMouseLock();
+  if(typeof closeNpcDialog==="function")closeNpcDialog();
   if(!G.playing){toast("開始冒險後才能使用地圖傳送");return;}
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
