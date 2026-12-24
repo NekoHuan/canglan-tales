@@ -1,0 +1,363 @@
+/* 《蒼嵐物語》js/enemies.js — 敵人：生成、傷害判定、玩家受擊
+   classic script，依 index.html 載入順序共享全域；勿改順序。 */
+/* ================= 敵人 ================= */
+var enemies=[],projectiles=[];
+/* 重生系統：營地小怪約 19–27 秒重生、區域 Boss 75 秒重生（有倒數提示），
+   比舊版波次刷新快約一半，但不會瞬間刷在玩家臉上——玩家太靠近重生點時延後。 */
+var respawnQueue=[];
+var BOSS_RESPAWN=75;
+function spawnEnemy(type,x,z,elite,opts){
+  opts=opts||{};
+  var def=MONSTER_TYPES[type];
+  var isBoss=!!opts.boss;
+  /* 安全區守衛：精英／Boss 生成點（＝重生點 home）一律在圈外；
+     小怪可以進傳送門圈，但不貼著傳送門／抵達點／神像生成，
+     且所有怪物都不生成在風鈴村裡。 */
+  if(elite||isBoss){
+    var safeQ=pushOutOfSafe(x,z,4);x=safeQ.x;z=safeQ.z;
+  }else{
+    var vilQ=pushOutOfVillage(x,z,1.5);x=vilQ.x;z=vilQ.z;
+    var anchors=[{x:0,z:-9}];
+    PORTALS.forEach(function(pt){anchors.push({x:pt.x,z:pt.z});anchors.push({x:pt.dx,z:pt.dz});});
+    anchors.forEach(function(a){
+      var dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz);
+      if(d<15){
+        if(d<0.01){var ra=rand(0,TAU);dx=Math.cos(ra);dz=Math.sin(ra);d=1;}
+        x=a.x+dx/d*16;z=a.z+dz/d*16;
+      }
+    });
+  }
+  var scale=(isBoss?1.38:(elite?1.72:1))*rand(0.94,1.08);
+  var hpMul=isBoss?(1+(G.wave-1)*0.15):(1+(G.wave-1)*0.22)*(elite?4.2:1);
+  var group=def.build();
+  group.scale.setScalar(scale);
+  var y=groundH(x,z)+(def.flying?2.3:0);
+  group.position.set(x,y,z);
+  scene.add(group);
+  var bar=hpBarSprite();
+  bar.sprite.position.y=def.barY;
+  if(isBoss)bar.sprite.scale.set(3.0,0.44,1);
+  else if(elite)bar.sprite.scale.set(2.15,0.32,1);
+  group.add(bar.sprite);
+  var elem=BOSS_ELEM[type]||ZONE_ELEM[zoneAt(x,z).id]||"wind";
+  var elemIcon=elemIconSprite(elem,isBoss);
+  elemIcon.position.y=def.barY+0.58;
+  group.add(elemIcon);
+  if(elite||isBoss){
+    var marker=tierMarkerSprite(isBoss);
+    marker.position.y=def.barY+1.28;
+    group.add(marker);
+    var ring=new THREE.Mesh(new THREE.RingGeometry(def.radius*1.25,def.radius*1.5,36),
+      new THREE.MeshBasicMaterial({color:isBoss?0xa855f7:0xf59e0b,transparent:true,opacity:0.85,
+        side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=0.14;ring.renderOrder=8;
+    group.add(ring);
+    group.userData.tierRing=ring;
+  }
+  /* 區域強度分級：依生成位置所在區域，血量×power、攻擊×(1+(power-1)*0.7)，
+     與五段怪物強度倍率疊乘；原野（神像附近）power=1 最弱。 */
+  var zonePower=zoneAt(x,z).power||1;
+  var e={type:type,def:def,group:group,bar:bar,elem:elem,elemIcon:elemIcon,
+    x:x,z:z,y:y,scale:scale,zonePower:zonePower,
+    hp:def.hp*hpMul*diff().hp*zonePower,maxHp:def.hp*hpMul*diff().hp*zonePower,
+    atk:def.atk*(1+(G.wave-1)*0.12)*(elite&&!isBoss?1.7:1)*diff().atk*(1+(zonePower-1)*0.7),
+    face:rand(0,TAU),state:"idle",t:rand(0,TAU),atkCd:rand(0.4,1.2),windup:0,
+    flash:0,knockX:0,knockZ:0,elite:!!elite||isBoss,boss:isBoss,dead:false,deathT:0,
+    homeX:x,homeZ:z,camp:!!opts.camp,atkCount:0,chargeT:0,leapT:0,leapVy:0,leapY:0,
+    burnT:0,burnTick:0,burnDps:0,slowT:0,freezeT:0,stunT:0,rootT:0,armorBreakT:0,
+    wanderT:rand(1,4),wanderA:rand(0,TAU),
+    skillCd:rand(3.2,4.6),skillIdx:0,telegraph:null};
+  bar.draw(1,e.elite);
+  enemies.push(e);
+  burst(new THREE.Vector3(x,y+0.8,z),isBoss?0xa855f7:(elite?0xf59e0b:0xa78bfa),
+    isBoss?48:(elite?30:16),2.8,0.65,0.36,3);
+  if(isBoss)ringFx(new THREE.Vector3(x,y,z),0xa855f7,7.5,1.0,groundH(x,z)+0.2);
+  else if(elite)ringFx(new THREE.Vector3(x,y,z),0xf59e0b,4.2,0.8,groundH(x,z)+0.18);
+  return e;
+}
+/* 每區怪物池：波次增援依玩家所在區域出怪 */
+var ZONE_POOLS={
+  plain:["slime","slime","maskbeast","wolf","shroom"],
+  forest:["boar","boar","spider","shroom","maskbeast"],
+  lake:["crab","frog","frog","slime","eye"],
+  snow:["penguin","penguin","snowman","wolf","eye"],
+  volcano:["lavaslime","lavaslime","imp","maskbeast","eye"],
+  ruins:["skeleton","skeleton","eye","shroom","wolf"]
+};
+function clampWorld(x,z){
+  var d=Math.hypot(x,z),max=WORLD_R-22;
+  if(d>max){x*=max/d;z*=max/d;}
+  return {x:x,z:z};
+}
+function spawnWave(n){
+  var pool=ZONE_POOLS[zoneAt(G.px,G.pz).id]||ZONE_POOLS.plain;
+  var pSafe=playerInSafe();
+  for(var i=0;i<n;i++){
+    /* 玩家在傳送門安全圈內時，波次增援一律刷在圈外，不塞滿安全區 */
+    var q=null;
+    for(var t=0;t<14;t++){
+      var a=rand(0,TAU),d=rand(26,40);
+      var cand=clampWorld(G.px+Math.cos(a)*d,G.pz+Math.sin(a)*d);
+      if(Math.hypot(cand.x-G.px,cand.z-G.pz)<24)continue;
+      if(pSafe&&safeSpotAt(cand.x,cand.z,2))continue;
+      if(villageSpotAt(cand.x,cand.z,2))continue;   /* 增援不刷進村 */
+      q=cand;break;
+    }
+    if(!q){
+      var a2=rand(0,TAU);
+      q=clampWorld(G.px+Math.cos(a2)*34,G.pz+Math.sin(a2)*34);
+      if(pSafe)q=pushOutOfSafe(q.x,q.z,3);
+      q=pushOutOfVillage(q.x,q.z,3);
+    }
+    spawnEnemy(pool[randi(0,pool.length-1)],q.x,q.z,false);
+  }
+}
+function spawnInitial(){
+  /* 六區固定營地：探索到哪都有怪打，死了約 20 秒重生。
+     佈點原則（傳送門安全圈）：每座傳送門安全圈內只留 2–3 隻小怪，
+     且離抵達點 25 以上（不會一落地就被追）；其餘營地都在圈外。
+     精英領地離抵達點 43 以上、Boss 61 以上，超出仇恨範圍。 */
+  var camps=[
+    ["slime",48,28],["slime",-20,14],["slime",6,38],["maskbeast",-34,30],
+    ["maskbeast",-38,8],["wolf",30,-14],["wolf",46,6],["shroom",-30,-24],
+    /* 翠影森林（圈內：野豬／毒蛛／蕈獸各一） */
+    ["boar",-104,-48],["boar",-128,-112],["boar",-166,-58],["spider",-176,-84],
+    ["spider",-118,-84],["shroom",-158,-92],["maskbeast",-150,-34],
+    /* 星湖湖畔（圈內：巨蟹／浮游魔眼各一） */
+    ["crab",-92,78],["crab",-172,112],["crab",-116,132],["frog",-96,108],
+    ["frog",-158,92],["frog",-110,62],["eye",-132,142],
+    /* 霜雪高原（傳送門在南側入口，圈內：冰企鵝／魔狼各一） */
+    ["penguin",6,-176],["penguin",52,-184],["penguin",14,-166],
+    ["snowman",-2,-196],["snowman",58,-168],["wolf",58,-138],
+    /* 熔火火山（傳送門在西南入口，圈內：熔岩史萊姆／面具獸各一） */
+    ["lavaslime",148,62],["lavaslime",196,86],["lavaslime",158,132],
+    ["imp",150,112],["imp",198,126],["maskbeast",108,98],
+    /* 古代遺跡（傳送門在西南入口，圈內：骷髏劍士／蕈獸各一） */
+    ["skeleton",116,-96],["skeleton",152,-98],["skeleton",128,-140],
+    ["eye",108,-124],["eye",158,-132],["shroom",122,-62]
+  ];
+  camps.forEach(function(c){spawnEnemy(c[0],c[1],c[2],false,{camp:true});});
+  /* 每區常駐一隻精英怪（皇冠標記、體型大、掉落好），死了 45 秒重生；
+     領地都在傳送門安全圈外深處，不會守在傳送點旁 */
+  [["wolf",40,-20],["boar",-112,-104],["crab",-128,102],
+   ["snowman",40,-188],["imp",172,102],["skeleton",140,-112]
+  ].forEach(function(c){spawnEnemy(c[0],c[1],c[2],true,{camp:true});});
+  /* 三隻區域 Boss */
+  spawnEnemy("golem",135,-122,false,{boss:true,camp:true});
+  spawnEnemy("frostqueen",30,-202,false,{boss:true,camp:true});
+  spawnEnemy("lavadragon",182,112,false,{boss:true,camp:true});
+}
+function scheduleRespawn(e){
+  if(e.boss){
+    respawnQueue.push({t:BOSS_RESPAWN,type:e.type,x:e.homeX,z:e.homeZ,boss:true,name:e.def.name});
+    updateBossRespawnHud();
+  }else if(e.camp){
+    respawnQueue.push({t:e.elite?45:rand(19,27),type:e.type,x:e.homeX,z:e.homeZ,
+      camp:true,elite:e.elite});
+  }
+}
+function updateBossRespawnHud(){
+  var bosses=respawnQueue.filter(function(r){return r.boss;});
+  var el=$("bossRespawn");
+  if(!bosses.length){el.style.display="none";return;}
+  el.style.display="block";
+  el.textContent=bosses.map(function(r){
+    return "⏳ "+r.name+" 重生 "+Math.ceil(r.t)+" 秒";
+  }).join("　·　");
+}
+function updateRespawns(dt){
+  var hudDirty=false;
+  for(var i=respawnQueue.length-1;i>=0;i--){
+    var r=respawnQueue[i];
+    r.t-=dt;
+    if(r.boss)hudDirty=true;
+    if(r.t>0)continue;
+    if(r.wave){ /* 波次增援 */
+      respawnQueue.splice(i,1);
+      if(G.playing)spawnWave(r.wave);
+      continue;
+    }
+    if(r.eliteSpawn){
+      respawnQueue.splice(i,1);
+      if(G.playing){
+        var pool=ZONE_POOLS[zoneAt(G.px,G.pz).id]||ZONE_POOLS.plain;
+        /* 波次精英不刷進傳送門安全圈，也不貼著玩家出現 */
+        var q=null;
+        for(var t=0;t<14;t++){
+          var a=rand(0,TAU);
+          var cand=clampWorld(G.px+Math.cos(a)*30,G.pz+Math.sin(a)*30);
+          if(Math.hypot(cand.x-G.px,cand.z-G.pz)<28)continue;
+          if(safeSpotAt(cand.x,cand.z,6))continue;
+          q=cand;break;
+        }
+        if(!q){
+          var a2=rand(0,TAU);
+          q=pushOutOfSafe(G.px+Math.cos(a2)*34,G.pz+Math.sin(a2)*34,6);
+          q=clampWorld(q.x,q.z);
+        }
+        var we=spawnEnemy(pool[randi(0,pool.length-1)],q.x,q.z,true);
+        toast("👑 精英"+we.def.name+"出現！小地圖橘色菱形，掉落更豐富");
+      }
+      continue;
+    }
+    /* 不刷在玩家臉上：太靠近就等玩家離開再重生 */
+    if(Math.hypot(G.px-r.x,G.pz-r.z)<(r.boss?26:20)){r.t=2.5;continue;}
+    respawnQueue.splice(i,1);
+    var spawned=spawnEnemy(r.type,r.x,r.z,!!r.elite,{boss:r.boss,camp:true});
+    if(r.boss){
+      toast("⚠️ 區域 Boss「"+r.name+"」已重生！小地圖紫色菱形標記");
+      SFX.slam();
+    }else if(r.elite&&Math.hypot(G.px-r.x,G.pz-r.z)<70){
+      toast("👑 精英"+spawned.def.name+"已重生（"+zoneAt(r.x,r.z).name+"）");
+    }
+  }
+  if(hudDirty)updateBossRespawnHud();
+}
+function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
+  if(e.dead)return;
+  /* 元素克制結算：克制 ×1.5／被克制 ×0.7，破防中再 ×1.25 */
+  var match=weaponMatch(e.elem);
+  dmg*=match.mul;
+  if(e.armorBreakT>0)dmg*=1.25;
+  e.hp-=dmg;e.flash=0.14;e.hitSquash=1;
+  if(!playerInVillage())e.state="chase";
+  e.bar.draw(e.hp/e.maxHp,e.elite);
+  var pos=e.group.position.clone();pos.y+=e.def.barY*e.scale*0.82;
+  var cls=(crit&&wind!=="fusion")?"crit":(typeof wind==="string"?wind:(wind?"wind":""));
+  var dmgCls=cls+(match.kind==="strong"?" strong":(match.kind==="weak"?" weak":""));
+  dmgNum(pos,String(Math.round(dmg)),dmgCls);
+  if(match.kind!=="even"&&G.time-(e._matchT||-9)>0.9){
+    e._matchT=G.time;
+    var mp=pos.clone();mp.y+=0.55;
+    dmgNum(mp,match.kind==="strong"?"克制！":"被克制…",
+      match.kind==="strong"?"matchUp":"matchDown");
+  }
+  if(cls==="fire")fireBurst(pos,crit?16:9,2.4,0.55,0.36,3.4);
+  else if(cls==="wind")windBurst(pos,crit?16:10,2.6,0.5,0.34,3.2);
+  else if(cls==="fusion"){fireBurst(pos,12,2.6,0.55,0.38,3.4);windBurst(pos,12,2.8,0.55,0.36,3.4);}
+  else if(cls==="ice"||cls==="thunder"||cls==="light"||cls==="water"||cls==="grass"||cls==="rock")
+    elemBurst(pos,cls,crit?16:10,2.6,0.5,0.36,3.2);
+  else burst(pos,crit?0xffd34d:0xffffff,crit?14:7,2.6,0.4,0.26,2.6);
+  /* 命中複合層：閃光＋形狀碎片＋衝擊環＋光源（暴擊/克制加大） */
+  hitFx(pos,(typeof wind==="string")?wind:"wind",crit||match.kind==="strong");
+  if(knock&&!e.def.boss){
+    e.knockX+=Math.sin(fromAngle)*knock;
+    e.knockZ+=Math.cos(fromAngle)*knock;
+  }
+  G.energy=clamp(G.energy+(crit?5:3.2)*(G.energyMul||1),0,100);
+  if(e.hp<=0)killEnemy(e);
+  updateHUD();
+}
+function killEnemy(e){
+  e.dead=true;e.deathT=0;
+  if(e.telegraph)clearTelegraph(e);
+  G.kills++;
+  /* 獎勵同步區域強度：越強的區域金幣／經驗／星石／材料越多 */
+  var rw=diff().reward*(1+((e.zonePower||1)-1)*0.8);
+  G.coins+=Math.round(e.def.coins*(e.boss?2:(e.elite?6:1))*rw);
+  G.xp+=Math.round(e.def.xp*(e.boss?2:(e.elite?4:1))*rw);
+  SFX.die();
+  var pos=e.group.position.clone();pos.y+=0.9;
+  burst(pos,0xc4b5fd,26,3.4,0.8,0.36,3.6);
+  burst(pos,0xfbbf24,14,2.6,0.7,0.3,3);
+  ringFx(e.group.position,0xa78bfa,2.4,0.5);
+  if(Math.random()<0.4)addPickup("energy",e.x+rand(-0.6,0.6),e.z+rand(-0.6,0.6));
+  if(Math.random()<0.22)addPickup("apple",e.x+rand(-1,1),e.z+rand(-1,1));
+  /* 武器養成材料掉落：小怪精鍛礦（飄字不洗版）；精英/Boss 突破核＋同名武器 */
+  if(!e.boss&&!e.elite&&Math.random()<Math.min(0.9,0.35*rw)){
+    var oreN=1+(rw>=1.9&&Math.random()<0.5?1:0)+(rw>=3.6?1:0);
+    INV.mats.ore+=oreN;
+    var op=pos.clone();op.y+=0.7;
+    dmgNum(op,"⛏️精鍛礦+"+oreN,"heal");
+  }
+  if(e.boss){
+    var bossGems=Math.round(60*rw);
+    G.gems+=bossGems;
+    var bossLoot=[grantOre(Math.round(8*rw)),grantCore(e.elem,1+Math.round(rw))];
+    if(Math.random()<Math.min(0.95,0.6*rw))bossLoot.push(grantRandomCore());
+    if(Math.random()<Math.min(0.7,0.25*rw))bossLoot.push(grantRandomDup());
+    toast("🏆 擊敗區域 Boss「"+e.def.name+"」！星石 +"+bossGems+"・"+bossLoot.join("・")+"，"+BOSS_RESPAWN+" 秒後重生");
+    SFX.chest();
+    burst(pos,0xfbbf24,70,5,1.2,0.46,6);
+    ringFx(e.group.position,0xfbbf24,8,1);
+    G.golemDown=true;questEvent("boss");
+  }else if(e.elite){
+    var eliteGems=Math.round(35*rw);
+    G.gems+=eliteGems;
+    var eliteLoot=[grantOre(Math.round(3*rw)),
+      grantCore(e.elem,Math.max(1,Math.round(rw*0.8)))];
+    if(Math.random()<Math.min(0.85,0.3*rw))eliteLoot.push(grantRandomCore());
+    if(Math.random()<Math.min(0.4,0.08*rw))eliteLoot.push(grantRandomDup());
+    toast("👑 擊敗精英"+e.def.name+"！星石 +"+eliteGems+"・"+eliteLoot.join("・"));
+    addPickup("apple",e.x+rand(-1,1),e.z+rand(-1,1));
+    addPickup("energy",e.x+rand(-0.8,0.8),e.z+rand(-0.8,0.8));
+    burst(pos,0xf59e0b,44,4.2,0.95,0.42,5);
+    ringFx(e.group.position,0xf59e0b,4.6,0.8);
+  }
+  questEvent("kill");
+  scheduleRespawn(e);
+  while(G.xp>=G.xpNeed){
+    G.xp-=G.xpNeed;G.level++;G.xpNeed=Math.round(G.xpNeed*1.45);
+    G.atk+=16;recalcStats();
+    G.hp=Math.min(G.maxHp,G.hp+G.maxHp*0.45);
+    toast("升級！Lv."+G.level+"　攻擊與生命提升");
+    SFX.levelup();
+    burst(new THREE.Vector3(G.px,G.py+1.4,G.pz),0xfde68a,42,3,1.1,0.38,5);
+    ringFx(new THREE.Vector3(G.px,G.py,G.pz),0xfbbf24,4.5,0.8,G.py+0.15);
+  }
+  /* 波次推進：每擊敗 14 隻進一波，增援從 26 米外接近（不刷臉上） */
+  G.killStreak++;
+  if(G.killStreak>=14&&G.playing){
+    G.killStreak=0;
+    G.wave++;
+    toast("第 "+G.wave+" 波怪物接近中！（"+zoneAt(G.px,G.pz).name+"）");
+    respawnQueue.push({t:1.1,wave:Math.min(4+G.wave,11)});
+    if(G.wave%2===0)respawnQueue.push({t:2.6,eliteSpawn:true});
+  }
+  updateHUD();updateQuest();saveGame();   /* 含升級後保存 */
+}
+var _hurtMatchT=-9;
+var hurtVigT=0;   /* 受擊邊緣紅暈強度 1→0 平滑衰減 */
+/* 原神式低調受擊回饋：只有螢幕邊緣柔和紅暈浮現，中心完全透明，
+   不做全屏閃；低血量時邊緣常駐淡淡紅暈並緩慢呼吸。 */
+function updateHurtVignette(dt){
+  hurtVigT=Math.max(0,hurtVigT-dt*2.2);
+  var low=(G.playing&&G.hp/G.maxHp<0.3)?0.45+0.15*Math.sin(G.time*3.2):0;
+  var hurt=hurtVigT*hurtVigT*(3-2*hurtVigT);   /* smoothstep 淡出 */
+  $("vignette").style.opacity=String(Math.min(0.85,Math.max(low,hurt*0.8)));
+}
+function hurtPlayer(dmg,fromX,fromZ,src){
+  if(!G.playing||G.invuln>0||G.over||anyMenuOpen())return;
+  if(playerInVillage())return;   /* 風鈴村是安全區：怪物攻擊打不進村 */
+  /* 元素克制（反向）：玩家克制怪物屬性時受傷 ×0.8，被克制 ×1.3 */
+  var matchKind="even";
+  if(src&&src.elem){
+    var m=weaponMatch(src.elem);
+    matchKind=m.kind;
+    if(m.kind==="strong")dmg*=0.8;
+    else if(m.kind==="weak")dmg*=1.3;
+  }
+  dmg=Math.max(1,Math.round(dmg*(1-(G.defPct||0))*rand(0.85,1.15)));
+  /* 岩錘護盾先吸收傷害 */
+  if(G.shield>0){
+    var absorbed=Math.min(G.shield,dmg);
+    G.shield-=absorbed;dmg-=absorbed;
+    dmgNum(new THREE.Vector3(G.px,G.py+2.5,G.pz),"🛡️-"+Math.round(absorbed),"rock");
+    if(dmg<=0){
+      G.invuln=0.3;SFX.hit();updateHUD();return;
+    }
+  }
+  G.hp-=dmg;G.hurtT=0.35;G.invuln=0.45;hurtVigT=1;
+  if(matchKind!=="even"&&G.time-_hurtMatchT>1.1){
+    _hurtMatchT=G.time;
+    dmgNum(new THREE.Vector3(G.px,G.py+2.75,G.pz),
+      matchKind==="strong"?"克制抗性！":"被克制！受傷↑",
+      matchKind==="strong"?"matchUp":"matchDown");
+  }
+  if(!reduced)G.shake=Math.max(G.shake,0.12);
+  SFX.hurt();
+  dmgNum(new THREE.Vector3(G.px,G.py+2.1,G.pz),"-"+dmg,"hurt");
+  burst(new THREE.Vector3(G.px,G.py+1.2,G.pz),0xff7b7b,10,2.4,0.45,0.3,2.6);
+  updateHUD();
+  if(G.hp<=0){G.hp=0;gameOver();}
+}
