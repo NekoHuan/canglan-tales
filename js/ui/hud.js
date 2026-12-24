@@ -287,4 +287,4 @@ function useQuickPotion(){
 }
 
 /* ===== UI 對外 API ===== */
-var UI_API={openShop:openShop,closeShop:closeShop,anyMenuOpen:anyMenuOpen,weaponMatch:weaponMatch,openBag:openBag,openGrow:openGrow,openSettings:openSettings,openMap:openMap,openBoard:openBoard,closeBoard:closeBoard};
+var UI_API={openShop:openShop,closeShop:closeShop,anyMenuOpen:anyMenuOpen,weaponMatch:weaponMatch,openBag:openBag,openGrow:openGrow,openSettings:openSettings,openMap:openMap,openBoard:function(t){return openBoard(t);},closeBoard:function(){return closeBoard();}};

@@ -395,7 +395,13 @@ $("growList").addEventListener("click",function(e){
 })();
 addEventListener("resize",applyLayout);
 addEventListener("orientationchange",function(){setTimeout(applyLayout,60);setTimeout(applyLayout,320);});
-if(window.visualViewport)visualViewport.addEventListener("resize",applyLayout);
+if(window.visualViewport){
+  visualViewport.addEventListener("resize",applyLayout);
+  /* 縮放後平移可見區也要把舞台拉回填滿（applyLayout 內判 scale） */
+  visualViewport.addEventListener("scroll",function(){
+    if(visualViewport.scale>1.01)applyLayout();
+  });
+}
 $("qAuto").addEventListener("click",function(){setQualityMode("auto");toast("畫質：自動調節");});
 $("qSmooth").addEventListener("click",function(){setQualityMode("smooth");toast("畫質：流暢優先");});
 $("qFine").addEventListener("click",function(){setQualityMode("fine");toast("畫質：精緻優先");});

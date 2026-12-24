@@ -2,7 +2,32 @@
    依賴：config/data/bus/THREE。對外：$/clamp/lerp/rand、scene/camera/renderer、applyQuality/setDifficulty、Ease/makePool。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 "use strict";
-window.addEventListener("error",function(e){var d=document.getElementById("err");d.style.display="block";d.textContent="發生錯誤："+(e.message||e.error);});
+/* 錯誤條：fixed overlay、不推擠版面、可點按關閉、6 秒自動消失，
+   不要常駐擋畫面（曾因 openBoard 載入順序錯誤整條紅字擋住 HUD） */
+var __errTimer=null;
+window.addEventListener("error",function(e){
+  var d=document.getElementById("err");if(!d)return;
+  d.style.display="block";
+  d.textContent="發生錯誤："+(e.message||e.error)+"（點此關閉）";
+  if(__errTimer)clearTimeout(__errTimer);
+  __errTimer=setTimeout(function(){d.style.display="none";},6000);
+});
+document.addEventListener("DOMContentLoaded",function(){
+  var d=document.getElementById("err");
+  if(d)d.addEventListener("pointerdown",function(ev){ev.stopPropagation();d.style.display="none";});
+});
+/* ===== 禁止瀏覽器縮放（iOS Safari）=====
+   iOS Safari 忽略 user-scalable=no；雙指操作（搖桿＋攻擊）會觸發
+   捏合縮放、連點會觸發雙擊縮放，舞台被放大裁切只剩一角。
+   gesturestart 是 iOS 專屬手勢事件，preventDefault 可擋捏合；
+   多指 touchmove 同步擋下；CSS touch-action:none 見 style.css。 */
+["gesturestart","gesturechange","gestureend"].forEach(function(t){
+  document.addEventListener(t,function(e){e.preventDefault();},{passive:false});
+});
+document.addEventListener("touchmove",function(e){
+  if(e.touches&&e.touches.length>1)e.preventDefault();
+},{passive:false});
+document.addEventListener("dblclick",function(e){e.preventDefault();},{passive:false});
 /* ================= 基礎 ================= */
 var $=function(id){return document.getElementById(id)};
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
@@ -41,6 +66,18 @@ function applyLayout(){
   var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
   forcedLand=(vh>vw&&(coarse||vw<=920));
   var stage=$("stage");
+  /* 若瀏覽器仍被縮放（visualViewport.scale>1）：舞台改以可見區
+     尺寸與中心定位，讓畫面填滿可見範圍而非放大裁切只剩一角；
+     正常情況回到 50%/50% 置中。鍵盤彈出 scale=1 不受影響。 */
+  var vv=window.visualViewport;
+  if(vv&&vv.scale>1.01){
+    vw=Math.round(vv.width);vh=Math.round(vv.height);
+    forcedLand=(vh>vw&&(coarse||vw<=920));
+    stage.style.left=(vv.offsetLeft+vv.width/2)+"px";
+    stage.style.top=(vv.offsetTop+vv.height/2)+"px";
+  }else{
+    stage.style.left="50%";stage.style.top="50%";
+  }
   if(forcedLand){
     viewW=vh;viewH=vw;
     stage.style.width=vh+"px";stage.style.height=vw+"px";

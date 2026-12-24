@@ -383,5 +383,53 @@ ok(html.indexOf("js/characters/xingyao.js") <
 for (const id of ["charAffinity", "charPassive"])
   ok(html.includes(`id="${id}"`), `index 有 #${id}`);
 
+/* ===== 9. 載入順序：頂層執行不可引用後面檔案的宣告 =====
+   classic scripts 函式宣告不跨檔提升：UI_API 物件建立當下引用
+   progression.js 的 openBoard 曾在 iPhone Safari 直接 ReferenceError。
+   靜態分析：依 index.html 順序收集頂層宣告，逐檔檢查 depth=0 的
+   程式行是否引用「宣告在更後面檔案」的名稱（排除 .屬性存取與
+   function(){...} 回呼內的延遲引用）。 */
+{
+  const scripts = [...html.matchAll(/src="(js\/[^"?]+)/g)]
+    .map(m => m[1]).filter(f => !f.includes("vendor"));
+  const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/[^\n]*/g, "")
+    .replace(/"(?:\\.|[^"\\])*"/g, '""')
+    .replace(/'(?:\\.|[^'\\])*'/g, "''")
+    .replace(/`(?:\\.|[^`\\])*`/g, "``");
+  const declaredAt = new Map();
+  scripts.forEach((f, i) => {
+    const s = strip(readFileSync(join(root, f), "utf8"));
+    for (const m of s.matchAll(/^(?:function\s+|var\s+|let\s+|const\s+)([A-Za-z_$][\w$]*)/gm))
+      if (!declaredAt.has(m[1])) declaredAt.set(m[1], i);
+  });
+  const violations = [];
+  scripts.forEach((f, i) => {
+    const lines = strip(readFileSync(join(root, f), "utf8")).split("\n");
+    let depth = 0;
+    lines.forEach((line, ln) => {
+      if (depth === 0) {
+        /* 移除同行 function(){...} 回呼段（延遲執行不算頂層引用） */
+        const top = line.replace(/function\s*\([^)]*\)\s*\{[^}]*\}/g, "function(){}");
+        for (const m of top.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)(?!\s*:)/g)) {
+          const at = declaredAt.get(m[1]);
+          if (at !== undefined && at > i)
+            violations.push(`${f}:${ln + 1} 頂層引用 ${m[1]}（宣告在 ${scripts[at]}）`);
+        }
+      }
+      depth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
+    });
+  });
+  eq(violations.length, 0,
+     "無頂層跨檔前向引用" + (violations.length ? "：" + violations.join("；") : ""));
+  /* iOS 防縮放護欄存在 */
+  const core = readFileSync(join(root, "js/core.js"), "utf8");
+  const css = readFileSync(join(root, "css/style.css"), "utf8");
+  ok(core.includes("gesturestart"), "core 有 gesturestart 防捏合縮放");
+  ok(/#game canvas[^{]*\{touch-action:none\}/.test(css),
+     "畫布 touch-action:none 防雙指/雙擊縮放");
+  ok(/#err\{position:fixed/.test(css), "錯誤條 fixed overlay 不推擠版面");
+}
+
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

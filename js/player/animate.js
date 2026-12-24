@@ -107,6 +107,17 @@ function animateHero(dt){
   hero.legL.rotation.x+=idleW*0.16;hero.shinL.rotation.x+=idleW*0.2;
   hero.legR.rotation.x-=idleW*0.2;hero.shinR.rotation.x+=idleW*0.24;
   hero.head.rotation.z+=idleW*Math.sin(t*0.9)*0.045;
+  /* 待機去僵硬：重心左右慢移、肩頸微傾、呼吸帶動軀幹與手臂 */
+  hero.hips.position.x+=idleW*Math.sin(t*0.85)*0.022;
+  hero.hips.rotation.z+=idleW*Math.sin(t*0.85)*0.035;
+  hero.torso.rotation.z+=idleW*(Math.sin(t*0.85+0.4)*0.03+0.02);
+  hero.torso.rotation.x+=idleW*Math.sin(t*2.3)*0.018;
+  hero.head.rotation.y+=idleW*Math.sin(t*0.45)*0.10;
+  hero.head.rotation.x+=idleW*Math.sin(t*1.15)*0.03;
+  hero.armL.rotation.x+=idleW*Math.sin(t*2.3+0.7)*0.03;
+  hero.armR.rotation.x+=idleW*Math.sin(t*2.3)*0.03;
+  hero.foreL.rotation.x+=idleW*Math.sin(t*1.7)*0.04;
+  hero.foreR.rotation.x+=idleW*Math.cos(t*1.5)*0.04;
   /* 待機握持依武器不同：弓左手前舉、法器右手托掌、太刀手按刀柄、
      大錘/大劍/聖錘扛肩、雙短劍雙手垂側、長槍斜持 */
   if(idleW>0.02){

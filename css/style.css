@@ -1266,3 +1266,16 @@ body.forced-land #board{padding:10px calc(28px + max(72px,env(safe-area-inset-bo
   #tutorialSnack,#deathOverlay{transition:opacity .2s}
   #levelBanner.show{animation-duration:.4s}
 }
+
+/* ===== iOS Safari 防縮放跑版（2026-12-24 實機回報）=====
+   touch-action 不繼承：畫布/HUD 子元素預設 auto，雙指操作
+   （搖桿＋攻擊）觸發捏合縮放、連點觸發雙擊縮放，舞台放大裁切。
+   舞台內一律 none；僅保留真正需要原生捲動的清單方向。 */
+#stage,#game,#game canvas,#hud,#hud *{touch-action:none}
+#settingsNav{touch-action:pan-y}
+#charRail{touch-action:pan-x}
+.volSlider{touch-action:pan-x}
+/* 錯誤條改 fixed overlay：不推擠版面、限高、可點關閉（JS 6 秒自動消失） */
+#err{position:fixed;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));
+  z-index:999;max-height:22dvh;overflow:auto;pointer-events:auto;cursor:pointer;
+  font-size:12px;padding:8px 12px;opacity:.94}
