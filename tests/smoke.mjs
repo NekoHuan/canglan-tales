@@ -607,15 +607,16 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
 
   /* 全屏介面（原神式）：面板填滿舞台、不透明、無圓角留白，字體卡片放大 */
   const cssSrc = readFileSync(join(root, "css/style.css"), "utf8");
-  ok(cssSrc.includes("#shop,#settings,#grow,#bag,#map,#board{\n  padding:0") &&
-     cssSrc.includes("#shopInner,#settingsInner,#growInner,#bagInner,#mapInner,#boardInner{\n  width:100%;height:100%") &&
-     cssSrc.includes("border:0;border-radius:0;box-shadow:none"),
-     "商店/背包/養成/設定/地圖/委託板全屏填滿、無圓角邊框留白");
-  ok(cssSrc.includes("background:linear-gradient(180deg,#122452,#0a1738"),
-     "全屏介面不透明深藍底、看不到背景世界");
-  ok(cssSrc.includes(".item .nm{font-size:15.5px}") &&
-     cssSrc.includes("#npcDialog{width:min(660px,86cqw)"),
-     "全屏字體卡片放大、NPC 小彈窗放大");
+  const uiSrc = readFileSync(join(root, "css/ui.css"), "utf8");
+  ok(uiSrc.includes("#shop,#bag,#forge,#grow,#settings,#board,#map{position:absolute;inset:0") &&
+     uiSrc.includes("width:100%;height:100%") && !cssSrc.includes("#shop{") &&
+     !cssSrc.includes(".item{"),
+     "七介面全屏、介面規則只在 ui.css（style.css 舊介面規則已刪）");
+  ok(uiSrc.includes("--u-deep:#241d16") && uiSrc.includes("radial-gradient(ellipse 90% 70%"),
+     "介面深色漸層場景底＋光暈紋理暗角");
+  ok(uiSrc.includes("aspect-ratio:1/1") && uiSrc.includes(".item .info{display:none}") &&
+     uiSrc.includes("#npcDialog{position:absolute"),
+     "方形格子網格、名稱不進格、NPC 底部羽化對話");
   /* 世界暫停：anyMenuOpen 涵蓋全部面板＋NPC 對話，主迴圈開啟時只渲染 */
   const mapUiSrc = readFileSync(join(root, "js/ui/map.js"), "utf8");
   ok(mapUiSrc.includes("G.shopOpen||G.forgeOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen") &&
@@ -633,7 +634,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      !html.includes('data-tab="weapon"')&&shopSrc.includes('var shopTab="potion"'),
      "雜貨商店只剩藥水/材料分類");
   ok(html.includes('id="forge"')&&html.includes('id="btnForge"')&&
-     cssSrc.includes("#forge{position:absolute;inset:0")&&
+     uiSrc.includes("#forge")&&
      readFileSync(join(root,"js/input.js"),"utf8").includes("KeyH")&&
      readFileSync(join(root,"js/progression.js"),"utf8").includes('act:"forge"'),
      "鐵匠鋪全屏+HUD 入口+H 鍵+NPC 入口");
@@ -650,17 +651,15 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(coreSrc.includes("testInventory"),"測試期全裝備擁有維持");
 
   /* 原神式視覺：米白奶油面板/深棕字/淺金選中/米白膠囊按鈕/圓形淺底圖示 */
-  ok(cssSrc.includes("--ui-panel:linear-gradient(180deg,#f8f2e1,#efe3c6)") &&
-     cssSrc.includes("--ui-ink:#453d31") &&
-     cssSrc.includes("background:linear-gradient(180deg,#f8f2e1,#f1e6cb"),
-     "全介面米白奶油面板＋深棕灰文字");
-  ok(cssSrc.includes(".item.sel,.growWeapon.sel") &&
-     cssSrc.includes("background:linear-gradient(180deg,#f6e8c2,#efdcab)") &&
-     cssSrc.includes(".buyBtn,.growBtn,.boardBtn,#btnTeleport,#startBtn"),
-     "選中態淺金底、按鈕米白膠囊深字");
-  ok(cssSrc.includes(".item .icon,.growWeapon .icon{\n  border-radius:50%") &&
-     cssSrc.includes("#npcDialog{background:rgba(248,242,225,.97)"),
-     "圖示圓形淺底、對話奶油彈窗");
+  ok(uiSrc.includes("--u-paper:linear-gradient(175deg,#f4ecd9,#e7dab9)") &&
+     uiSrc.includes("--u-ink:#3d3428"),
+     "羊皮紙內容面板＋墨字");
+  ok(uiSrc.includes(".item.sel{box-shadow:inset 0 0 0 2.5px #f3d27a") &&
+     uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:1;width:100%"),
+     "格子選中金框、詳情主按鈕全寬");
+  ok(uiSrc.includes(".item.r-legend{background:linear-gradient(180deg,#e0a83e,#b97a1e)}") &&
+     uiSrc.includes(".cntBadge{position:absolute;right:6px;bottom:4px"),
+     "稀有度漸層格底、數量右下小字");
 
   /* 首頁登入式＋選角不閃 fallback */
   ok(cssSrc.includes("首頁登入式")&&cssSrc.includes("var(--key-visual) 62% 64%/cover")&&
@@ -681,7 +680,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
 
   ok(cssSrc.includes("安全區＋直放無黃框")&&
      cssSrc.includes("#stage{border:0;outline:none;box-shadow:none")&&
-     cssSrc.includes("padding-left:env(safe-area-inset-left,0px)")&&
+     uiSrc.includes("padding-left:env(safe-area-inset-left,0px)")&&
      cssSrc.includes("body.forced-land #topLeft{top:7px;left:max(10px,env(safe-area-inset-top,0px))}"),
      "舞台無邊框、全屏面板吃 safe-area、forced-land insets 換邊");
   ok(readFileSync(join(root,"js/core.js"),"utf8").includes("overscan")&&
@@ -697,15 +696,13 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      readFileSync(join(root,"js/main/start.js"),"utf8").includes('class=\\"startLv\\"'),
      "首頁底部中央襯線白字＋細金線呼吸光暈、Lv 小字旁註、無奶油膠囊");
 
-  const tok=readFileSync(join(root,"css/design-tokens.css"),"utf8");
-  ok(html.indexOf("css/style.css")<html.indexOf("css/design-tokens.css")&&
-     tok.includes("--g-bg:#ece5d8")&&tok.includes("--g-brown:#4b4237")&&
-     tok.includes(".g-btn{")&&tok.includes(".g-card{")&&tok.includes(".g-close{")&&
-     tok.includes("#shopTabs button.on")&&tok.includes("rgba(75,66,55,.88)")&&
-     tok.includes(".item:has(.tag.r-legend)::after")&&
-     readFileSync(join(root,"DESIGN.md"),"utf8").includes("色票 token")&&
+  ok(html.indexOf("css/style.css")<html.indexOf("css/ui.css")&&
+     !html.includes("design-tokens")&&
+     uiSrc.includes("--u-cream:#f3ecdd")&&uiSrc.includes("#shopTabs button.on")&&
+     uiSrc.includes('grid-template-areas:"tabs detail" "list detail"')&&
+     readFileSync(join(root,"DESIGN.md"),"utf8").includes("css/ui.css")&&
      readFileSync(join(root,"README.md"),"utf8").includes("DESIGN.md"),
-     "設計系統 design-tokens.css 後載入對齊七介面＋DESIGN.md 規範＋README 連結");
+     "介面系統 ui.css 從零重寫（頂部tab+格子+詳情）＋DESIGN.md 同步");
 
   const fxCore=readFileSync(join(root,"js/fx/core.js"),"utf8");
   const enemyAi=readFileSync(join(root,"js/enemy-ai.js"),"utf8");
@@ -755,11 +752,15 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      ["daggers:","greatsword:","katana:","orb:","bow:","hammer:","mace:","spear:"].every(k=>animSrc.includes(k))&&
      !animSrc.includes("armR.rotation.set(-2.5-chK*0.5"),
      "蓄力：八武器專屬蓄勢姿勢、平滑入勢、滿階微震");
-  const tokSrc=readFileSync(join(root,"css/design-tokens.css"),"utf8");
-  ok(tokSrc.includes("介面層次")&&tokSrc.includes("--g-deep:#241d16")&&
-     tokSrc.includes("background:var(--g-paper)")&&
-     tokSrc.includes("rgba(30,24,18,.92)"),
-     "介面層次：深色漸層紋理底＋羊皮紙內容面板＋深色詳情欄、細金線紋樣");
+  ok(uiSrc.includes("介面元件系統（從零重寫")&&uiSrc.includes("background:var(--u-paper)")&&
+     uiSrc.includes("--u-panel:linear-gradient(200deg,rgba(58,47,34,.92)")&&
+     uiSrc.includes("#shopBar,#bagBar,#forgeBar{display:none}"),
+     "介面層次：深漸層底＋羊皮紙格子區＋深詳情欄、撤頂部屬性列");
+  const loopSrc=readFileSync(join(root,"js/main/loop.js"),"utf8");
+  ok(loopSrc.includes("Math.min(1/30,dtRaw)")&&
+     moveSrc.includes("clamp(isFinite(dt)?dt:0,0,1/30)")&&
+     moveSrc.includes("stepLen>0.2")&&moveSrc.includes("(sprint?8.2:5.6)"),
+     "移動防瞬移：dt clamp 1/30、單幀位移上限0.2m、速度上限、跑速5.6/疾跑8.2");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -120,7 +120,8 @@ function itemCard(item,selId){
     var g=growOf(item);
     growLine='<span class="stat grow">Lv.'+g.lv+' '+starText(g)+' R'+g.rank+'</span>';
   }
-  return '<button type="button" class="item'+(equipped?" equipped":"")+
+  var cnt=item.slot==="potion"?INV.potions[item.id]:(item.slot==="weapon"&&owned?"Lv."+growOf(item).lv:"");
+  return '<button type="button" class="item r-'+item.rarity+(equipped?" equipped":"")+
     ((selId===undefined?shopSelId:selId)===item.id?" sel":"")+'" data-id="'+item.id+'" aria-label="查看 '+item.name+
     (equipped?'（裝備中）':owned?'（已擁有）':'')+'">'+
     (equipped?'<span class="eqMark" aria-hidden="true">✓</span>':"")+
@@ -128,7 +129,8 @@ function itemCard(item,selId){
     '<span class="info"><span class="nm">'+item.name+
     (owned&&!equipped?'<span class="ownTick" aria-hidden="true">✓</span>':"")+'</span>'+
     '<span class="tags">'+cardTags(item)+'</span>'+
-    '<span class="stat">'+cardStatText(item)+'</span>'+growLine+'</span></button>';
+    '<span class="stat">'+cardStatText(item)+'</span>'+growLine+'</span>'+
+    (cnt!==""?'<span class="cntBadge">'+cnt+'</span>':"")+'</button>';
 }
 /* 雜貨商店底部：藥水買/使用（裝備不在商店賣，見鐵匠鋪 forge.js） */
 function detailFootHtml(item){
@@ -166,13 +168,13 @@ function buyShopMat(m){
 }
 function matCard(m){
   var sel=shopSelId===m.id;
-  return '<button type="button" class="item'+(sel?" sel":"")+'" data-id="'+m.id+
+  return '<button type="button" class="item r-rare'+(sel?" sel":"")+'" data-id="'+m.id+
     '" aria-label="查看 '+m.name+'">'+
     '<span class="icon matIcon">'+m.icon+'</span>'+
     '<span class="info"><span class="nm">'+m.name+'</span>'+
     '<span class="tags"><span class="tag slotTag">材料 ×'+shopMatCount(m)+'</span></span>'+
     '<span class="stat">'+(m.price.gems?"星石 "+m.price.gems:"金幣 "+m.price.coins)+
-    '</span></span></button>';
+    '</span></span><span class="cntBadge">×'+shopMatCount(m)+'</span></button>';
 }
 function renderMatDetail(m){
   $("detailScroll").innerHTML=

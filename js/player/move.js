@@ -3,6 +3,7 @@
 /* ================= 更新：玩家 ================= */
 var walkPhase=0,moveBlend=0;
 function updatePlayer(dt){
+  dt=clamp(isFinite(dt)?dt:0,0,1/30); /* 單幀位移上限防瞬移 */
   var dir=G.ultAnim>0?null:inputDir();
   var mag=dir?dir.mag:0;
   var sprint=!!(dir&&(keys.ShiftLeft||keys.ShiftRight)&&G.stamina>1&&(G.grounded||G.swimming));
@@ -10,7 +11,7 @@ function updatePlayer(dt){
   if(sprint)G.stamina=Math.max(0,G.stamina-dt*15);
   else G.stamina=Math.min(100,G.stamina+dt*(G.gliding?4:14));
   G.slowT=Math.max(0,(G.slowT||0)-dt);
-  var topSpeed=(G.swimming?(sprint?5.8:4.3):(G.gliding?10:(sprint?9.6:6.5)))*(G.speedMul||1)*(G.slowT>0?0.52:1)*((typeof chargeState!=="undefined"&&chargeState.active)?0.38:1);
+  var topSpeed=(G.swimming?(sprint?5.8:4.3):(G.gliding?10:(sprint?8.2:5.6)))*(G.speedMul||1)*(G.slowT>0?0.52:1)*((typeof chargeState!=="undefined"&&chargeState.active)?0.38:1);
   var prevVx=G.vx,prevVz=G.vz;
   if(G.dashT>0){
     /* 衝刺：爆發後衰減的速度曲線，方向鎖定 */
@@ -38,9 +39,14 @@ function updatePlayer(dt){
     G.vz=lerp(G.vz,tz,k);
     if(Math.hypot(G.vx,G.vz)<0.04&&!dir){G.vx=0;G.vz=0;}
   }
+  /* 速度硬上限（衝刺除外）：任何倍率/累積都不能超速瞬移 */
+  if(G.dashT<=0){var vCap=topSpeed*1.12,vNow=Math.hypot(G.vx,G.vz);
+    if(vNow>vCap&&vNow>0){G.vx*=vCap/vNow;G.vz*=vCap/vNow;}}
   var speedNow=Math.hypot(G.vx,G.vz);
-  G.px+=G.vx*dt;
-  G.pz+=G.vz*dt;
+  var stepX=G.vx*dt,stepZ=G.vz*dt,stepLen=Math.hypot(stepX,stepZ);
+  if(stepLen>0.2){stepX*=0.2/stepLen;stepZ*=0.2/stepLen;} /* 單幀最多 0.2m */
+  G.px+=stepX;
+  G.pz+=stepZ;
   /* 面朝移動方向，轉速隨速度調整；急轉時身體側傾（bank） */
   if(speedNow>0.55&&G.atkAnim<=0&&G.ultAnim<=0){
     var wantFace=Math.atan2(G.vx,G.vz);

@@ -238,7 +238,8 @@ function loop(now){
   requestAnimationFrame(loop);
   try{
     var dtRaw=(now-lastT)/1000;
-    var dt=Math.min(0.05,dtRaw);
+    if(!isFinite(dtRaw)||dtRaw<0)dtRaw=0;
+    var dt=Math.min(1/30,dtRaw); /* dt clamp：掉幀不跳步瞬移 */
     lastT=now;
     frameNo++;
     /* 弱 GPU 看門狗：開始畫面期間幀時持續過長就直接降到流暢檔，

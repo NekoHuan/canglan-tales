@@ -51,7 +51,7 @@ var CFG={
     grassCell:16,grassRad:2,grassCap:300,
     ambN:700              /* 環境粒子數 */
   },
-  camera:{mouseYaw:0.0028,mousePitch:0.0022,arrowYaw:1.9,arrowPitch:1.15},
+  camera:{mouseYaw:0.0028,mousePitch:0.0022,arrowYaw:1.15,arrowPitch:1.15},
   /* 元素克制倍率（資料表在 data.js COUNTER，倍率在此） */
   counter:{strong:1.5,weak:0.7,strongTaken:0.8,weakTaken:1.3}
 };
