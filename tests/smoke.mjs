@@ -525,6 +525,14 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
     w_water:"法器",w_grass:"長弓",w_rock:"大錘",w_light:"聖錘權杖"};
   ok(weapons.every(w=>w.desc.includes(descKey[w.id]) && !/戰技<|大招</.test(w.desc)),
      "八把武器說明與本體對位且不含招式名");
+  /* 設定說明只留操作方式：克制表/養成/區域說明頁全清 */
+  ok(!html.includes('data-set="elem"') && !html.includes('data-set="grow"') &&
+     !html.includes('data-set="zones"') && html.includes('data-set="ops"'),
+     "設定導覽只剩操作方式與意見回饋");
+  const setSrc = readFileSync(join(root, "js/ui/settings.js"), "utf8");
+  ok(!setSrc.includes("elemChartHtml") && !setSrc.includes("growHtml") &&
+     !setSrc.includes("zonesHtml") && setSrc.includes("opsHtml"),
+     "克制/養成/區域說明函式已移除");
 }
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);

@@ -94,7 +94,7 @@ function itemTags(item){
 }
 /* 精簡卡片：只放一眼要看的——圖示、名稱、元素標、主數值、Lv/★/R 一行。
    稀有度、已擁有、副屬性、同名數量等重複資訊只在右側詳情欄；
-   元素克制表在「設定→說明」，不在商店列。 */
+   克制機制不放表給玩家看。 */
 function cardTags(item){
   if(item.slot==="weapon")
     return '<span class="tag" style="background:'+ELEM[item.elem].css+'">'+

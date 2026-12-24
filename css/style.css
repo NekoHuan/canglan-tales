@@ -224,12 +224,6 @@ body.forced-land #topRight{right:calc(10px + max(env(safe-area-inset-bottom,0px)
 #btnAtk.elem-grass{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),transparent 55%),rgba(22,163,74,.88);box-shadow:0 0 18px 4px rgba(34,197,94,.85)}
 #btnAtk.elem-rock{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.45),transparent 55%),rgba(120,72,20,.9);box-shadow:0 0 18px 4px rgba(217,164,65,.8)}
 .item .counter{font-size:12px;font-weight:800;line-height:1.6;border:1px solid #ecd9a0;border-radius:9px;padding:4px 9px}
-.elemChart{grid-column:1/-1;display:flex;flex-direction:column;gap:9px}
-.elemChart .rules{border-radius:14px;padding:12px 15px;font-size:13.5px;line-height:1.75}
-.elemRow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;overflow-wrap:break-word;border-radius:14px;padding:9px 13px;font-size:13.5px;font-weight:700}
-.elemChip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 11px;color:#fff;font-weight:900;font-size:13px;white-space:nowrap}
-.elemRow .arrow{font-weight:900;white-space:nowrap}
-.elemRow .zoneTag{margin-left:auto;font-size:12px;font-weight:800;white-space:nowrap}
 #btnAtk.elem-ice{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),transparent 55%),rgba(2,132,199,.85);box-shadow:0 0 18px 4px rgba(56,189,248,.8)}
 #btnAtk.elem-thunder{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),transparent 55%),rgba(161,98,7,.88);box-shadow:0 0 18px 4px rgba(250,204,21,.85)}
 #btnAtk.elem-light{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.6),transparent 55%),rgba(202,138,4,.88);box-shadow:0 0 20px 5px rgba(253,224,71,.85)}
@@ -443,9 +437,6 @@ body.forced-land #shop,body.forced-land #settings,body.forced-land #grow,body.fo
 .opsGrid>*{min-width:0;overflow-wrap:break-word}
 .opsGrid div{border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.6}
 .opsGrid b{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;margin-right:6px;white-space:nowrap}
-.zoneRow{display:flex;gap:10px;align-items:flex-start;border-radius:13px;padding:10px 13px;margin-bottom:8px;font-size:13.5px;line-height:1.65}
-.zoneRow .zIcon{font-size:21px;line-height:1.2}
-.zoneRow b{font-size:14.5px}
 /* ===== 傳送門與地圖 ===== */
 #minimap{pointer-events:auto;cursor:pointer}
 #btnMap{pointer-events:auto;cursor:pointer;font-family:inherit}
@@ -958,15 +949,10 @@ body.selecting #nameTag{z-index:35}
 /* ---------- 設定內容 ---------- */
 #settingsContent{scrollbar-color:var(--ui-gold-deep) transparent;color:var(--ui-ink)}
 #settingsContent h3{font-family:var(--ui-serif);color:var(--ui-gold-bright)}
-.elemChart .rules,.elemRow,.opsGrid div,.zoneRow{
+.opsGrid div{
   background:var(--ui-card);border:1.5px solid var(--ui-line-soft);color:var(--ui-ink)}
-.elemChart .rules b{color:var(--ui-gold-bright)}
-.elemRow.mine{border-color:var(--ui-good);background:linear-gradient(180deg,rgba(21,128,61,.32),rgba(16,32,74,.72));
   box-shadow:0 0 0 2px rgba(74,222,128,.3)}
-.elemRow .arrow{color:var(--ui-gold)}
-.elemRow .zoneTag{color:var(--ui-ink-faint)}
 .opsGrid b{background:rgba(7,15,38,.85);border:1px solid var(--ui-line);color:var(--ui-gold-bright)}
-.zoneRow b{color:var(--ui-gold-bright)}
 /* ---------- 地圖（保留羊皮紙地圖本體，外框統一深藍金） ---------- */
 #mapWrap{border:1.5px solid var(--ui-gold);border-radius:var(--ui-radius-s)}
 #mapLegend{background:rgba(11,23,54,.88);border:1px solid var(--ui-line);color:var(--ui-ink);
@@ -1157,8 +1143,6 @@ body.forced-land #nickOverlay.land #nickAvatar{width:42px;height:42px;font-size:
 .dotCoin{background:#fbbf24}
 .barFillFull{width:100%}
 .lgYou{color:#2563eb}
-.mineTag{color:#15803d}
-.growRowsBox{background:#fff;border:2px solid #e2d9bd;border-radius:13px;padding:6px 14px}
 .weaponPreview{--elem:#d9b96a} /* 預覽光暈預設金色，武器以 inline --elem 覆蓋元素色 */
 
 /* ===== 第二批體驗：委託板/圖鑑/成就/兌換、教學提示、死亡/升級、音量 =====

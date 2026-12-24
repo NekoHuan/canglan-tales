@@ -1,49 +1,8 @@
-/* 《蒼嵐物語》js/ui/settings.js — 設定與說明（克制表/養成/操作/區域）＋意見回饋表單（方向自適應）。
+/* 《蒼嵐物語》js/ui/settings.js — 設定與操作說明＋意見回饋表單（方向自適應）。
    介面模組（自 js/ui.js 拆分）：classic script，依 index.html 順序載入、共享全域；勿改順序。
    對外介面見 hud.js 的 UI_API；設計系統在 css/style.css 檔尾 --ui-* 變數。 */
-/* ===== 設定：說明文件（元素克制表搬到這裡，不占商店版面） ===== */
-var settingsTab="elem";
-function elemChartHtml(){
-  var mine=weaponElem();
-  function chip(e){
-    return '<span class="elemChip" style="background:'+ELEM[e].css+'">'+
-      ELEM_EMOJI[e]+' '+ELEM[e].name+'</span>';
-  }
-  var html='<h3>📖 說明・元素克制</h3><div class="elemChart">';
-  ELEM_ORDER.forEach(function(e){
-    var c=COUNTER[e];
-    var isMine=(mine===e);
-    html+='<div class="elemRow'+(isMine?" mine":"")+'">'+chip(e)+
-      (isMine?'<span class="mineTag">目前武器</span>':"")+
-      '<span class="arrow">克制 →</span>'+
-      (c.strong.length?c.strong.map(chip).join(" "):'<span>無</span>')+
-      '<span class="arrow">被克制 ←</span>'+
-      (c.weak.length?c.weak.map(chip).join(" "):'<span>無</span>')+'</div>';
-  });
-  return html+'</div>';
-}
-function growHtml(){
-  var rows=[
-    ["強化","等級","Lv.1 → Lv.30"],
-    ["強化","材料","⛏️ 精鍛礦＋🪙 金幣"],
-    ["強化","效果","基礎攻擊力提升"],
-    ["突破","時機","Lv.10 → ★1　Lv.20 → ★2"],
-    ["突破","材料","元素核＋🪙 金幣"],
-    ["突破","效果","等級上限提升・基礎攻擊力提升"],
-    ["突破","外觀","★1 微光　★2 ✨ 發光"],
-    ["精煉","材料","⚔️ 同名武器 ×1"],
-    ["精煉","階級","R1 → R5"],
-    ["精煉","效果","被動提升"],
-    ["材料","⛏️ 精鍛礦","打怪・寶箱・購買"],
-    ["材料","元素核","精英怪・區域 Boss"],
-    ["材料","⚔️ 同名武器","Boss・珍貴寶箱・購買"]
-  ];
-  var html='<h3>🔨 說明・武器養成</h3><div class="growRows growRowsBox">';
-  rows.forEach(function(r){
-    html+=growRow(r[0]+"・"+r[1],r[2]);
-  });
-  return html+'</div>';
-}
+/* ===== 設定：只留操作方式說明，其餘玩家開介面自己看 ===== */
+var settingsTab="ops";
 function opsHtml(){
   return '<h3>🎮 說明・操作方式</h3><div class="opsGrid">'+
     '<div><b>左搖桿 / WASD</b>移動</div>'+
@@ -63,30 +22,12 @@ function opsHtml(){
     '<div><b>神像 / F</b>祈禱回復</div>'+
     '</div>';
 }
-function zonesHtml(){
-  var rows=[
-    ["🌿","風之原野","🌪️ 風"],
-    ["🌲","翠影森林","🌿 草"],
-    ["💧","星湖湖畔","💧 水"],
-    ["❄️","霜雪高原","❄️ 冰"],
-    ["🌋","熔火火山","🔥 火"],
-    ["🏛️","古代遺跡","🪨 岩"]
-  ];
-  var html='<h3>🗺️ 說明・區域與怪物</h3>';
-  rows.forEach(function(r){
-    html+='<div class="zoneRow"><span class="zIcon">'+r[0]+'</span><span><b>'+r[1]+
-      '</b>　怪物屬性 '+r[2]+'</span></div>';
-  });
-  return html;
-}
 function renderSettings(){
   var nav=$("settingsNav").querySelectorAll("button[data-set]");
   nav.forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-set")===settingsTab);
   });
-  $("settingsContent").innerHTML=settingsTab==="ops"?opsHtml()
-    :settingsTab==="zones"?zonesHtml()
-    :settingsTab==="grow"?growHtml():elemChartHtml();
+  $("settingsContent").innerHTML=opsHtml();
   $("settingsContent").scrollTop=0;
   refreshMouseLockUI();
 }

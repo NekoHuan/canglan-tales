@@ -442,14 +442,13 @@ function toggleBoard(){if(G.boardOpen)closeBoard();else openBoard("quests");}
 
 /* ================= NPC 功能選項 =================
    對話框下方按鈕真的開功能：雜貨商→商店/兌換、村長→委託板、
-   學者→圖鑑/克制表、麵包師→回復、巡邏員→地圖/區域委託。 */
+   學者→圖鑑、麵包師→回復、巡邏員→地圖/區域委託。 */
 function npcOptions(def){
   var byName={
     "阿焰":[{label:"🛒 開啟商店",act:"shop"},
             {label:"✨ 星輝兌換",act:"exchange"}],
     "竹翁":[{label:"📋 查看委託板",act:"board"}],
-    "星野":[{label:"📖 怪物圖鑑",act:"codex"},
-            {label:"📖 元素克制表",act:"elem"}],
+    "星野":[{label:"📖 怪物圖鑑",act:"codex"}],
     "米菲":[{label:"🍞 吃麵包回復",act:"bread"}],
     "鈴音":[{label:"🗺️ 開啟地圖",act:"map"},
             {label:"📋 區域委託",act:"board"}]
@@ -473,7 +472,6 @@ function npcOptionAction(act){
   else if(act==="exchange")openBoard("exchange");
   else if(act==="board")openBoard("quests");
   else if(act==="codex")openBoard("codex");
-  else if(act==="elem"){settingsTab="elem";openSettings();}
   else if(act==="map")openMap();
   else if(act==="bread"){
     var healed=healPlayer(Math.round(G.maxHp*0.5),false);
