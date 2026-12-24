@@ -301,7 +301,7 @@ function updateTutorial(dt){
        !window.matchMedia("(pointer:fine)").matches){
       markTutorial(s.id);continue;   /* 純觸控裝置跳過滑鼠鎖定 */
     }
-    tutorialState.idx=i;tutorialState.active=true;tutorialState.showT=8;
+    tutorialState.idx=i;tutorialState.active=true;tutorialState.showT=4.5;
     var el=document.getElementById("tutorialSnack");
     if(el){
       document.getElementById("tutorialText").textContent=s.text;

@@ -346,7 +346,16 @@ function buildHero(){
      網格、顯示 VRM 並每幀 retarget。武器/飾品仍掛 proxy 樞紐
      （動畫邏輯不改），只把位置同步到對應骨骼錨點。 */
   var vrmModel=null,vrmRetarget=null,vrmForId=null,vrmToken=0;
-  var vrmBuiltCache={};
+  var vrmBuiltCache={},vrmPending=false,vrmFade=1,vrmFadeMats=[];
+  function setModelLoading(on){
+    var el=document.getElementById("modelLoading");
+    if(el)el.classList.toggle("on",!!on);
+  }
+  /* 載入中隱藏全部程序網格（含武器飾品），不露半成品 fallback */
+  function setRigMeshesVisible(v){
+    if(!rig)return;
+    rig.group.traverse(function(o){if(o.isMesh)o.visible=v;});
+  }
   function persistentRoots(){
     var roots=[weaponR,weaponL,orbFloat,glider];
     Object.keys(accGroups).forEach(function(k){roots.push(accGroups[k]);});
@@ -367,7 +376,7 @@ function buildHero(){
       vrmModel.group.parent.remove(vrmModel.group);
     vrmModel=null;vrmRetarget=null;vrmForId=null;
     applyWeaponScale();
-    setProxyVisible(true);
+    if(!vrmPending)setProxyVisible(true);
   }
   function attachVrm(def,model){
     detachVrm();
@@ -380,28 +389,57 @@ function buildHero(){
     /* 武器逐把縮放至合理尺寸（見 WEAPON_VRM） */
     applyWeaponScale();
     setProxyVisible(false);
+    /* 就緒淡入（已載入切換回來也短淡入，不閃） */
+    vrmFade=0;vrmFadeMats=[];
+    model.group.traverse(function(o){
+      var mats=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
+      mats.forEach(function(m){
+        if(vrmFadeMats.indexOf(m)<0){
+          m.userData._fadeTransparent=m.transparent;
+          m.userData._fadeOpacity=m.opacity;
+          m.transparent=true;m.opacity=0;vrmFadeMats.push(m);
+        }
+      });
+    });
   }
   function tryLoadVrm(def){
     var token=++vrmToken;
-    if(typeof VRM_MODEL_IDS==="undefined"||!VRM_MODEL_IDS[def.id])return;
-    if(vrmBuiltCache[def.id]){attachVrm(def,vrmBuiltCache[def.id]);return;}
-    if(typeof toast==="function")toast("載入"+def.name+"模型…");
-    loadVrmData(def.id,function(p){
-      if(token===vrmToken&&typeof toast==="function")
-        toast("載入"+def.name+"模型…"+Math.round(p*100)+"%");
-    },function(err,data){
-      if(token!==vrmToken)return; /* 已切換角色，丟棄 */
-      if(err||!data){
-        if(typeof toast==="function")toast("模型載入失敗，暫用原造型");
-        return; /* fallback：程序模型保持顯示 */
+    if(typeof VRM_MODEL_IDS==="undefined"||!VRM_MODEL_IDS[def.id]){
+      vrmPending=false;setModelLoading(false);setProxyVisible(true);return;
+    }
+    if(vrmBuiltCache[def.id]){
+      vrmPending=false;setModelLoading(false);
+      attachVrm(def,vrmBuiltCache[def.id]);return;
+    }
+    /* 未就緒：藏 fallback＋轉圈，就緒才淡入；失敗才露 fallback */
+    vrmPending=true;setRigMeshesVisible(false);setModelLoading(true);
+    loadVrmData(def.id,null,function(err,data){
+      var model=null;
+      if(!err&&data){
+        try{model=buildVrmModel(data);vrmBuiltCache[def.id]=model;}
+        catch(e){model=null;}
       }
-      try{
-        var model=buildVrmModel(data);
-        vrmBuiltCache[def.id]=model;
-        if(currentId===def.id)attachVrm(def,model);
-      }catch(e){
+      if(token!==vrmToken)return; /* 已切換角色，丟棄（快取保留） */
+      vrmPending=false;setModelLoading(false);
+      if(model&&currentId===def.id)attachVrm(def,model);
+      else{
+        setProxyVisible(true);
         if(typeof toast==="function")toast("模型載入失敗，暫用原造型");
       }
+    });
+  }
+  /* 首頁停留時預載兩位：資料＋建模都先完成，選角切換零等待 */
+  function preloadCharacters(){
+    if(typeof VRM_MODEL_IDS==="undefined")return;
+    Object.keys(VRM_MODEL_IDS).forEach(function(id,idx){
+      if(vrmBuiltCache[id])return;
+      setTimeout(function(){loadVrmData(id,null,function(err,data){
+        if(err||!data||vrmBuiltCache[id])return;
+        try{
+          vrmBuiltCache[id]=buildVrmModel(data);
+          if(currentId===id&&vrmPending)tryLoadVrm({id:id,name:id});
+        }catch(e){}
+      });},idx*700); /* 錯開建模，不擠首頁預熱 */
     });
   }
   function syncAttachment(obj,bone,offset){
@@ -526,7 +564,16 @@ function buildHero(){
     species:function(){return currentId;},
     charId:function(){return currentId;},
     vrmActive:function(){return !!vrmModel;},
+    preloadCharacters:preloadCharacters,
     updateVrm:function(dt){
+      if(vrmFade<1&&vrmFadeMats.length){
+        vrmFade=Math.min(1,vrmFade+dt/0.28);
+        vrmFadeMats.forEach(function(m){
+          m.opacity=(m.userData._fadeOpacity==null?1:m.userData._fadeOpacity)*vrmFade;
+          if(vrmFade>=1)m.transparent=!!m.userData._fadeTransparent;
+        });
+        if(vrmFade>=1)vrmFadeMats=[];
+      }
       if(!vrmModel||!vrmRetarget)return;
       vrmRetarget.update(dt,null);
       group.updateMatrixWorld(true);

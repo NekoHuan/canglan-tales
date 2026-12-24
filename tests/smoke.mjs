@@ -662,5 +662,18 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      cssSrc.includes("#npcDialog{background:rgba(248,242,225,.97)"),
      "圖示圓形淺底、對話奶油彈窗");
 
+  /* 首頁登入式＋選角不閃 fallback */
+  ok(cssSrc.includes("首頁登入式")&&cssSrc.includes("var(--key-visual) 62% 64%/cover")&&
+     !cssSrc.includes("background:#8fd3f4"),"首頁主視覺全屏 cover、無藍帶");
+  ok(cssSrc.includes("首次提示小膠囊")&&cssSrc.includes("right:14px")&&
+     readFileSync(join(root,"js/progression.js"),"utf8").includes("showT=4.5"),
+     "首次提示右下小膠囊、4.5秒消失");
+  ok(readFileSync(join(root,"js/main/charselect.js"),"utf8")
+       .includes("世界中不顯示自己名牌"),"自己名牌僅選角預覽、世界中移除");
+  ok(html.includes('id="modelLoading"')&&
+     readFileSync(join(root,"js/characters/hero.js"),"utf8").includes("preloadCharacters")&&
+     readFileSync(join(root,"js/main/init.js"),"utf8").includes("hero.preloadCharacters()"),
+     "首頁預載兩位模型、選角載入轉圈");
+
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

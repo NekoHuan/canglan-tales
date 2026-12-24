@@ -34,7 +34,7 @@ function applyCharacter(id,keepRatio){
 }
 function updateNameTag(){
   var tag=$("nameTag");if(!tag)return;
-  if(G.over||(!G.playing&&!selectOpen)){tag.style.display="none";return;}
+  if(!selectOpen){tag.style.display="none";return;} /* 世界中不顯示自己名牌，僅選角預覽 */
   var _cd=charById(G.charId);var lift=_cd.nameLift||(2.34*(_cd.scale||1));
   _v.set(G.px,G.py+lift,G.pz).project(camera);
   if(_v.z>1||_v.x<-1.05||_v.x>1.05||_v.y<-1.05||_v.y>1.05){tag.style.display="none";return;}
