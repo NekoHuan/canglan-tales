@@ -7,6 +7,7 @@ function openSettings(){
   if(typeof closeNpcDialog==="function")closeNpcDialog();
   if(G.mapOpen)closeMap();
   if(G.shopOpen)closeShop();
+  if(G.forgeOpen)closeForge();
   if(G.growOpen)closeGrow(false);
   if(G.bagOpen)closeBag();
   if(G.boardOpen)closeBoard();
@@ -27,7 +28,7 @@ function closeSettings(){
   updateHUD();
 }
 function toggleSettings(){if(G.settingsOpen)closeSettings();else openSettings();}
-var shopMsgTimer=null,growMsgTimer=null,bagMsgTimer=null;
+var shopMsgTimer=null,growMsgTimer=null,bagMsgTimer=null,forgeMsgTimer=null;
 function shopMsg(msg){
   var el=$("shopMsg");
   el.textContent=msg||"";
@@ -49,8 +50,15 @@ function bagMsg(msg){
   clearTimeout(bagMsgTimer);
   if(msg)bagMsgTimer=setTimeout(function(){el.classList.remove("show");},2600);
 }
-/* 養成／裝備操作可能從商店、養成或背包介面觸發，訊息同步到三個介面 */
-function uiMsg(msg){shopMsg(msg);growMsg(msg);bagMsg(msg);}
+function forgeMsg(msg){
+  var el=$("forgeMsg");if(!el)return;
+  el.textContent=msg||"";
+  el.classList.toggle("show",!!msg);
+  clearTimeout(forgeMsgTimer);
+  if(msg)forgeMsgTimer=setTimeout(function(){el.classList.remove("show");},2600);
+}
+/* 養成／裝備操作可能從商店、養成或背包介面觸發，訊息同步到各介面 */
+function uiMsg(msg){shopMsg(msg);growMsg(msg);bagMsg(msg);forgeMsg(msg);}
 /* 獨立背包介面：只從 HUD 入口／快捷鍵開啟，與商店、養成不連動 */
 function openBag(){
   if(G.bagOpen)return;
@@ -59,6 +67,7 @@ function openBag(){
   if(G.mapOpen)closeMap();
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
+  if(G.forgeOpen)closeForge();
   if(G.growOpen)closeGrow(false);
   if(G.boardOpen)closeBoard();
   G.bagOpen=true;
@@ -85,6 +94,7 @@ function openShop(){
   if(typeof closeNpcDialog==="function")closeNpcDialog();
   if(G.mapOpen)closeMap();
   if(G.settingsOpen)closeSettings();
+  if(G.forgeOpen)closeForge();
   if(G.growOpen)closeGrow(false);
   if(G.bagOpen)closeBag();
   if(G.boardOpen)closeBoard();
@@ -106,6 +116,37 @@ function closeShop(){
   updateHUD();
 }
 function toggleShop(){if(G.shopOpen)closeShop();else openShop();}
+/* 鐵匠鋪鍛造：HUD 入口（H）＋村莊 NPC 入口，全屏奶油風 */
+function openForge(itemId){
+  if(G.forgeOpen){if(itemId){var it=itemById(itemId);
+    if(it){forgeSelId=itemId;forgeTab=it.slot;renderForge();}}return;}
+  exitMouseLock();
+  if(typeof closeNpcDialog==="function")closeNpcDialog();
+  if(G.mapOpen)closeMap();
+  if(G.settingsOpen)closeSettings();
+  if(G.shopOpen)closeShop();
+  if(G.growOpen)closeGrow(false);
+  if(G.bagOpen)closeBag();
+  if(G.boardOpen)closeBoard();
+  if(itemId){var it2=itemById(itemId);if(it2){forgeSelId=itemId;forgeTab=it2.slot;}}
+  G.forgeOpen=true;
+  keys={};joy.active=false;joy.x=0;joy.y=0;
+  $("joyKnob").style.transform="translate(-50%,-50%)";
+  forgeMsg("");
+  renderForge();
+  $("forgeList").scrollTop=0;
+  $("forge").classList.add("open");
+  document.body.classList.add("forge-open");
+  audio();SFX.equip();
+}
+function closeForge(){
+  if(!G.forgeOpen)return;
+  G.forgeOpen=false;
+  $("forge").classList.remove("open");
+  document.body.classList.remove("forge-open");
+  updateHUD();
+}
+function toggleForge(){if(G.forgeOpen)closeForge();else openForge();}
 /* 獨立武器養成介面：只從 HUD 入口開啟，與商店不連動 */
 function openGrow(itemId){
   exitMouseLock();
@@ -113,6 +154,7 @@ function openGrow(itemId){
   if(G.mapOpen)closeMap();
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
+  if(G.forgeOpen)closeForge();
   if(G.bagOpen)closeBag();
   if(G.boardOpen)closeBoard();
   if(itemId&&INV.owned[itemId])growSelId=itemId;
@@ -141,27 +183,20 @@ function toggleGrow(){
   openGrow(INV.equip.weapon);
 }
 function buyItem(item){
-  if(!canAfford(item)){SFX.deny();shopMsg("金幣或星石不足");return;}
+  if(item.slot!=="potion"){SFX.deny();shopMsg("裝備請到鐵匠鋪鍛造");return;}
+  if(!canAfford(item)){SFX.deny();shopMsg("金幣不足");return;}
   var p=priceOf(item);
   if(p){G.coins-=(p.coins||0);G.gems-=(p.gems||0);}
   SFX.buy();
-  if(item.slot==="potion"){
-    INV.potions[item.id]++;
-    shopMsg("買了「"+item.name+"」，現在有 "+INV.potions[item.id]+" 瓶。");
-  }else{
-    INV.owned[item.id]=true;
-    INV.equip[item.slot]=item.id;   /* 購買後直接裝備，立刻看到效果 */
-    recalcStats();applyEquipmentVisuals();
-    shopMsg("買了「"+item.name+"」並已裝備！"+
-      (item.slot==="weapon"?"普攻、戰技與大招已切換為"+ELEM[item.elem].name+"屬性。":""));
-  }
+  INV.potions[item.id]++;
+  shopMsg("買了「"+item.name+"」，現在有 "+INV.potions[item.id]+" 瓶。");
   updateHUD();renderShop();saveGame();
 }
-/* ===== 武器養成操作（強化／突破／精煉／買同名／買精鍛礦） ===== */
+/* ===== 武器養成操作（強化／突破／精煉／買精鍛礦） ===== */
 function afterGrow(item){
   recalcStats();
   if(INV.equip.weapon===item.id){applyEquipmentVisuals();}
-  updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();
+  updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();if(G.forgeOpen)renderForge();
   saveGame();
 }
 function enhanceWeapon(item,times){
@@ -209,29 +244,20 @@ function refineWeapon(item){
   uiMsg(item.name+"　精煉 R"+g.rank+"・被動提升 "+refineBonusPct(item)+"%");
   afterGrow(item);
 }
-function buyDup(item){
-  var p=dupPrice(item);
-  if(!canAffordPrice(p)){SFX.deny();uiMsg("金幣或星石不足");return;}
-  G.coins-=(p.coins||0);G.gems-=(p.gems||0);
-  SFX.buy();
-  uiMsg(grantDup(item));
-  updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();
-  saveGame();
-}
 function buyOre(item,n){
   var cost=ORE_PRICE*n;
   if(G.coins<cost){SFX.deny();uiMsg("金幣不足，精鍛礦一個金幣 "+ORE_PRICE+"。");return;}
   G.coins-=cost;INV.mats.ore+=n;
   SFX.buy();
   uiMsg("⛏️ 精鍛礦 "+INV.mats.ore);
-  updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();
+  updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();if(G.forgeOpen)renderForge();
   saveGame();
 }
 function equipItem(item){
   INV.equip[item.slot]=item.id;
   recalcStats();applyEquipmentVisuals();SFX.equip();
   uiMsg("已裝備「"+item.name+"」。");
-  updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();
+  updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();if(G.forgeOpen)renderForge();
   saveGame();
 }
 function unequipItem(item){
@@ -240,7 +266,7 @@ function unequipItem(item){
   else INV.equip.acc=null;
   recalcStats();applyEquipmentVisuals();SFX.equip();
   uiMsg("已卸下「"+item.name+"」。");
-  updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();
+  updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();if(G.forgeOpen)renderForge();
   saveGame();
 }
 function usePotion(id){
@@ -278,7 +304,7 @@ function usePotion(id){
   }
   updateHUD();
   if(G.shopOpen)renderShop();
-  if(G.bagOpen)renderBag();
+  if(G.bagOpen)renderBag();if(G.forgeOpen)renderForge();
   saveGame();
   return true;
 }
@@ -290,4 +316,4 @@ function useQuickPotion(){
 }
 
 /* ===== UI 對外 API ===== */
-var UI_API={openShop:openShop,closeShop:closeShop,anyMenuOpen:anyMenuOpen,weaponMatch:weaponMatch,openBag:openBag,openGrow:openGrow,openSettings:openSettings,openMap:openMap,openBoard:function(t){return openBoard(t);},closeBoard:function(){return closeBoard();}};
+var UI_API={openShop:openShop,closeShop:closeShop,openForge:openForge,closeForge:closeForge,anyMenuOpen:anyMenuOpen,weaponMatch:weaponMatch,openBag:openBag,openGrow:openGrow,openSettings:openSettings,openMap:openMap,openBoard:function(t){return openBoard(t);},closeBoard:function(){return closeBoard();}};

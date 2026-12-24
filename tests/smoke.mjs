@@ -10,7 +10,7 @@ import vm from "node:vm";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ctx = vm.createContext({ console, TEST_MODE: false,
-  G: { charId: "xueling", coins: 0, gems: 0, stars: 0, kills: 0, level: 1, zoneId: "plain",
+  G: { charId: "lanyin", coins: 0, gems: 0, stars: 0, kills: 0, level: 1, zoneId: "plain",
        zonesVisited: { plain: true }, board: null, tutorial: { done: {} },
        codex: {}, achievements: {},
        stats: { chests: 0, bossKills: 0, eliteKills: 0, swims: 0, boardDone: 0 } },
@@ -18,8 +18,8 @@ const ctx = vm.createContext({ console, TEST_MODE: false,
   rand: (a, b) => a, randi: (a, b) => a });
 for (const f of ["js/config.js", "js/bus.js", "js/data.js",
                  "js/characters/humanoid.js",
-                 "js/characters/xueling.js", "js/characters/senluo.js",
-                 "js/characters/xingyao.js", "js/ui/core.js",
+                 "js/characters/lanyin.js", "js/characters/lanya.js",
+                 "js/ui/core.js",
                  "js/save.js", "js/audio.js", "js/progression.js"]) {
   vm.runInContext(readFileSync(join(root, f), "utf8"), ctx, { filename: f });
 }
@@ -173,11 +173,11 @@ eq(SAVE_VERSION, 3, "存檔現行版 v3");
   eq(s.audio.music, 0.2, "v2 音量保留");
   eq(s.audio.muted, true, "v2 靜音保留");
   eq(s.codex.slime, 4, "v2 圖鑑保留");
-  eq(s.charId, "xingyao", "v2→v3 新角色 id 保留");
+  eq(s.charId, "lanyin", "v2→v3 舊角色遷移嵐音");
 }
 { // v2 舊動物角色 → v3 近元素保留角色，進度保留
-  const map = { cat: "xueling", fox: "xueling", rabbit: "xueling",
-    panda: "senluo", owl: "xingyao", deer: "senluo", penguin: "xueling" };
+  const map = { cat: "lanyin", fox: "lanyin", rabbit: "lanyin",
+    panda: "lanyin", owl: "lanyin", deer: "lanyin", penguin: "lanyin" };
   for (const [oldId, newId] of Object.entries(map)) {
     const s = migrateSave({ v: 2, level: 15, coins: 777, charId: oldId,
       nickname: "蜜瓜子", inv: { equip: { weapon: "w_fire" } } });
@@ -187,13 +187,13 @@ eq(SAVE_VERSION, 3, "存檔現行版 v3");
     eq(s.inv.equip.weapon, "w_fire", `舊角色 ${oldId} 遷移裝備保留`);
   }
   const s = migrateSave({ v: 1, charId: "cat", level: 3 });
-  eq(s.charId, "xueling", "v1 貓咪存檔一路遷移到雪鈴");
+  eq(s.charId, "lanyin", "v1 貓咪存檔一路遷移到嵐音");
   eq(migrateSave({ v: 3, charId: "unknown" }).charId, "unknown",
      "未知 charId 交給 charById 防禦式預設");
 }
 { // v3 已移除四位（緋櫻/雷音/潮歌/岩守）→ 近元素保留角色，進度保留
-  const removed = { lanyin: "xueling", feiying: "xueling", leiyin: "xueling",
-    chaoge: "xueling", yanshou: "senluo" };
+  const removed = { xueling: "lanyin", senluo: "lanyin", xingyao: "lanyin",
+    feiying: "lanyin", leiyin: "lanyin", chaoge: "lanyin", yanshou: "lanyin" };
   for (const [oldId, newId] of Object.entries(removed)) {
     const s = migrateSave({ v: 3, level: 21, coins: 555, charId: oldId,
       nickname: "蜜瓜子", inv: { equip: { weapon: "w_ice" } } });
@@ -359,21 +359,19 @@ eq(LAKE.r, CFG.world.lakeR, "LAKE 半徑走 CFG");
      html.indexOf("js/enemies.js"), "monster-detail 先於 enemies 載入");
 }
 
-/* ===== 8. 人類角色系統：三位完整性/無屬性/遷移對照 ===== */
-const KEPT_CHAR_IDS = ["xueling", "senluo", "xingyao"];
-const REMOVED_CHAR_IDS = ["lanyin", "feiying", "leiyin", "chaoge", "yanshou"];
-eq(CHARACTERS.length, 3, "人類角色共三位");
+/* ===== 8. 人類角色系統：男女兩位完整性/無屬性/遷移對照 ===== */
+const KEPT_CHAR_IDS = ["lanyin", "lanya"];
+const REMOVED_CHAR_IDS = ["xueling", "senluo", "xingyao", "feiying", "leiyin", "chaoge", "yanshou"];
+eq(CHARACTERS.length, 2, "人類角色共兩位");
 eq(CHARACTERS.map(c => c.id).join(), KEPT_CHAR_IDS.join(),
-   "三角色註冊順序（雪鈴/森蘿/星曜）");
-eq(new Set(CHARACTERS.map(c => c.id)).size, 3, "三角色 id 集合無重複");
+   "兩角色註冊順序（嵐音/嵐牙）");
+eq(new Set(CHARACTERS.map(c => c.id)).size, 2, "兩角色 id 集合無重複");
 for (const id of REMOVED_CHAR_IDS) {
   ok(!CHARACTERS.some(c => c.id === id), `已移除角色 ${id} 不在註冊表`);
   ok(KEPT_CHAR_IDS.includes(migrateCharId(id)),
      `已移除角色 ${id} 遷移到保留角色（${migrateCharId(id)}）`);
   ok(!html.includes(`js/characters/${id}.js`),
      `index 不引用已移除角色檔 ${id}.js`);
-  ok(!existsSync(join(root, "js/characters", id + ".js")),
-     `已移除角色檔不存在 js/characters/${id}.js`);
 }
 for (const id of KEPT_CHAR_IDS) {
   const modelPath = join(root, "js/models", id + ".js");
@@ -395,14 +393,13 @@ for (const [oldId, newId] of Object.entries(LEGACY_CHAR_MAP)) {
   eq(charById(oldId).id, newId, `charById 舊 id ${oldId} 解析為 ${newId}`);
 }
 eq(ctx.charAffinityMul(), 1, "無親和加成（所有角色數值相同）");
-ctx.G.charId = "xueling";
-eq(ctx.charAffinityMul(), 1, "雪鈴同樣無親和加成");
+ctx.G.charId = "lanyin";
+eq(ctx.charAffinityMul(), 1, "嵐音同樣無親和加成");
 eq(ctx.charPassive("energy"), 0, "無職業被動");
-ctx.G.charId = "senluo";
-eq(ctx.charPassive("xp"), 0, "森蘿無被動");
-ctx.G.charId = "xingyao";
-eq(ctx.charPassive("heal"), 0, "星曜無被動");
-ctx.G.charId = "xueling";
+ctx.G.charId = "lanya";
+eq(ctx.charPassive("xp"), 0, "嵐牙無被動");
+ctx.G.charId = "lanyin";
+eq(ctx.charPassive("heal"), 0, "嵐音無被動");
 ok(!html.includes("testModeBadge") && !html.includes("mapCardDesc"),
    "玩家介面無測試期標籤/地圖長敘述");
 {
@@ -419,8 +416,8 @@ ok(!html.includes("testModeBadge") && !html.includes("mapCardDesc"),
      "彈窗避邊定位＋點地圖其他處關閉");
 }
 ok(html.indexOf("js/characters/humanoid.js") <
-   html.indexOf("js/characters/xueling.js"), "humanoid 先於角色模組載入");
-ok(html.indexOf("js/characters/xingyao.js") <
+   html.indexOf("js/characters/lanyin.js"), "humanoid 先於角色模組載入");
+ok(html.indexOf("js/characters/lanya.js") <
    html.indexOf("js/characters/hero.js"), "角色模組先於 hero 組裝載入");
 ok(html.indexOf("js/characters/vrm-loader.js") >= 0 &&
    html.indexOf("js/characters/vrm-loader.js") <
@@ -621,11 +618,36 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      "全屏字體卡片放大、NPC 小彈窗放大");
   /* 世界暫停：anyMenuOpen 涵蓋全部面板＋NPC 對話，主迴圈開啟時只渲染 */
   const mapUiSrc = readFileSync(join(root, "js/ui/map.js"), "utf8");
-  ok(mapUiSrc.includes("G.shopOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen") &&
+  ok(mapUiSrc.includes("G.shopOpen||G.forgeOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen") &&
      mapUiSrc.includes("npcDialogNpc"),
-     "anyMenuOpen 涵蓋商店/設定/養成/背包/地圖/委託/回饋/NPC 對話");
+     "anyMenuOpen 涵蓋商店/鍛造/設定/養成/背包/地圖/委託/回饋/NPC 對話");
   ok(readFileSync(join(root,"js/main/loop.js"),"utf8").includes("if(menuOpen){renderer.render(scene,camera);return;}"),
      "介面開啟時主迴圈暫停世界推進");
+  /* 裝備取得原神式（2026-12-24）：雜貨商店只賣藥水/材料、鐵匠鍛造、掉落 */
+  const forgeSrc=readFileSync(join(root,"js/ui/forge.js"),"utf8");
+  const shopSrc=readFileSync(join(root,"js/ui/shop.js"),"utf8");
+  const coreSrc=readFileSync(join(root,"js/ui/core.js"),"utf8");
+  const enemiesSrc=readFileSync(join(root,"js/enemies.js"),"utf8");
+  const moveSrc=readFileSync(join(root,"js/player/move.js"),"utf8");
+  ok(html.includes('data-tab="potion"')&&html.includes('data-tab="mats"')&&
+     !html.includes('data-tab="weapon"')&&shopSrc.includes('var shopTab="potion"'),
+     "雜貨商店只剩藥水/材料分類");
+  ok(html.includes('id="forge"')&&html.includes('id="btnForge"')&&
+     cssSrc.includes("#forge{position:absolute;inset:0")&&
+     readFileSync(join(root,"js/input.js"),"utf8").includes("KeyH")&&
+     readFileSync(join(root,"js/progression.js"),"utf8").includes('act:"forge"'),
+     "鐵匠鋪全屏+HUD 入口+H 鍵+NPC 入口");
+  ok(forgeSrc.includes("INV.mats.ore-=c.ore")&&
+     forgeSrc.includes("INV.mats.cores[c.elem]-=c.coreN")&&
+     forgeSrc.includes("G.coins-=c.coins")&&coreSrc.includes("grantDup(item)"),
+     "鍛造耗精鍛礦+元素核+金幣、重複武器得同名");
+  ok(enemiesSrc.includes("weaponByElem(e.elem)")&&
+     enemiesSrc.includes("grantEquipment(bossWeapon)"),
+     "Boss 必掉對應元素武器");
+  ok(enemiesSrc.includes("grantRandomEquipment(e.elem)")&&
+     moveSrc.includes("grantRandomEquipment(null)"),
+     "精英小機率掉裝備、寶箱掉裝備/材料");
+  ok(coreSrc.includes("testInventory"),"測試期全裝備擁有維持");
 
   /* 原神式視覺：米白奶油面板/深棕字/淺金選中/米白膠囊按鈕/圓形淺底圖示 */
   ok(cssSrc.includes("--ui-panel:linear-gradient(180deg,#f8f2e1,#efe3c6)") &&

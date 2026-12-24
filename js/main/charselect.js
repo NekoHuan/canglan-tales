@@ -15,7 +15,7 @@ function sanitizeNickname(v){
 function updateCharacterLabels(){
   var def=charById(G.charId),nick=sanitizeNickname(G.nickname);
   G.nickname=nick;
-  if($("shopTitle"))$("shopTitle").textContent=nick+"的裝備商店";
+  if($("shopTitle"))$("shopTitle").textContent=nick+"的雜貨商店";
   if($("bagTitle"))$("bagTitle").textContent=nick+"的背包";
   if($("status"))$("status").setAttribute("aria-label",nick+"（"+def.name+"）生命狀態");
   if($("nameTag"))$("nameTag").textContent=nick;
@@ -100,25 +100,17 @@ function bdBamboo(x,h,w,color,op){
   return s+'</g>';
 }
 var CHAR_BACKDROPS={
-  xueling:{bg:"radial-gradient(ellipse 58% 66% at 42% 40%,rgba(249,168,212,.36),rgba(249,168,212,0) 65%),radial-gradient(ellipse 120% 105% at 50% 46%,transparent 58%,rgba(10,20,60,.50) 100%),linear-gradient(180deg,#172554 0%,#2563eb 42%,#38bdf8 74%,#f9a8d4 118%)",
-    sun:0xffe4f1,sunI:1.85,hemiSky:0xcfe9ff,hemiGnd:0x9d6b8f,hemiI:1.0,expo:1.14,
+  lanyin:{bg:"radial-gradient(ellipse 58% 66% at 42% 40%,rgba(255,224,150,.42),rgba(255,224,150,0) 65%),radial-gradient(ellipse 120% 105% at 50% 46%,transparent 58%,rgba(80,52,10,.45) 100%),linear-gradient(180deg,#7fb2e0 0%,#cfe4f5 38%,#f7e3b0 74%,#fff6e0 118%)",
+    sun:0xfff0d0,sunI:1.9,hemiSky:0xfff2d8,hemiGnd:0xb08a4a,hemiI:1.0,expo:1.14,
     art:bdSvg(
       '<g fill="rgba(224,242,254,.34)"><polygon points="90,810 150,470 215,810"/><polygon points="190,810 235,560 285,810"/>'+
       '<polygon points="1250,810 1315,440 1385,810"/><polygon points="1155,810 1200,575 1250,810"/></g>'+
       '<g fill="rgba(255,255,255,.30)"><polygon points="150,470 178,640 150,810 122,640"/><polygon points="1315,440 1346,630 1315,810 1286,630"/></g>'+
       '<path d="M0 810 L0 748 C240 700, 480 764, 760 728 C1040 692, 1260 744, 1440 716 L1440 810 Z" fill="rgba(255,241,247,.88)"/>'+
       '<path d="M0 810 L0 782 C320 742, 700 792, 1040 762 C1240 746, 1360 766, 1440 756 L1440 810 Z" fill="rgba(255,255,255,.95)"/>'),
-    parts:[["pDot pFall",64,3,9,["#ffffff","#e0f2fe","#fce7f3"]],["pStar",14,6,12,["#ffffff","#fbcfe8"]]]},
-  senluo:{bg:"radial-gradient(ellipse 58% 66% at 42% 38%,rgba(190,242,100,.32),rgba(190,242,100,0) 65%),radial-gradient(ellipse 120% 105% at 50% 46%,transparent 56%,rgba(1,16,7,.62) 100%),linear-gradient(180deg,#02180c 0%,#14532d 44%,#1d7a43 76%,#07281a 100%)",
-    sun:0xfff3c4,sunI:1.9,hemiSky:0xd9f99d,hemiGnd:0x14532d,hemiI:0.95,expo:1.12,
-    art:bdSvg(
-      bdBamboo(36,760,30,"rgba(34,197,94,.30)",0.9)+bdBamboo(118,640,22,"rgba(74,222,128,.24)",0.9)+
-      bdBamboo(1330,780,32,"rgba(34,197,94,.30)",0.9)+bdBamboo(1246,620,22,"rgba(74,222,128,.22)",0.9)+
-      bdBamboo(-16,860,40,"rgba(4,36,20,.78)",1)+bdBamboo(1408,860,42,"rgba(4,36,20,.78)",1)+
-      '<path d="M0 810 L0 756 C320 716, 680 776, 1040 738 C1240 718, 1360 740, 1440 728 L1440 810 Z" fill="rgba(3,32,18,.66)"/>'),
-    parts:[["pGlow",16,26,74,null],["pLeaf",18,10,18,null],["pDot",22,2,4,["#fef9c3"]]]},
-  xingyao:{bg:"radial-gradient(ellipse 58% 66% at 42% 40%,rgba(196,181,253,.36),rgba(196,181,253,0) 65%),radial-gradient(ellipse 120% 105% at 50% 46%,transparent 56%,rgba(8,2,28,.62) 100%),linear-gradient(180deg,#12082e 0%,#2e1065 44%,#5b21b6 76%,#1a0b40 100%)",
-    sun:0xfde9c8,sunI:1.85,hemiSky:0xc4b5fd,hemiGnd:0x2e1065,hemiI:0.95,expo:1.12,
+    parts:[["pDot pFall",48,3,9,["#ffffff","#ffe9b0","#fff6e0"]],["pStar",18,6,12,["#ffffff","#f2d492"]]]},
+  lanya:{bg:"radial-gradient(ellipse 58% 66% at 42% 40%,rgba(242,197,110,.38),rgba(242,197,110,0) 65%),radial-gradient(ellipse 120% 105% at 50% 46%,transparent 56%,rgba(40,24,4,.55) 100%),linear-gradient(180deg,#2e3a5c 0%,#7a5a34 48%,#c08a2d 78%,#f2d492 118%)",
+    sun:0xffe2b0,sunI:1.85,hemiSky:0xf5deb0,hemiGnd:0x6b4a2a,hemiI:0.95,expo:1.12,
     art:bdSvg(
       '<circle cx="330" cy="185" r="118" fill="rgba(251,191,36,.18)"/>'+
       '<path d="M392 84 A118 118 0 1 0 392 286 A94 94 0 1 1 392 84 Z" fill="#fcd34d" opacity=".92"/>'+
@@ -126,8 +118,8 @@ var CHAR_BACKDROPS={
       '<polyline points="1050,300 1140,255 1225,300" fill="none"/></g>'+
       '<g fill="#fde68a"><circle cx="880" cy="150" r="5"/><circle cx="960" cy="105" r="6"/><circle cx="1045" cy="150" r="5"/>'+
       '<circle cx="1115" cy="95" r="6"/><circle cx="1050" cy="300" r="5"/><circle cx="1140" cy="255" r="6"/><circle cx="1225" cy="300" r="5"/></g>'+
-      '<path d="M0 810 L0 752 C300 706, 620 770, 940 730 C1180 702, 1340 736, 1440 720 L1440 810 Z" fill="rgba(18,6,48,.62)"/>'),
-    parts:[["pStar",48,5,13,["#ffffff","#fde68a","#ddd6fe"]],["pDot",30,2,4,["#ede9fe"]],["pStreak",3,80,150,null]]}
+      '<path d="M0 810 L0 752 C300 706, 620 770, 940 730 C1180 702, 1340 736, 1440 720 L1440 810 Z" fill="rgba(58,38,12,.62)"/>'),
+    parts:[["pStar",48,5,13,["#ffffff","#fde68a","#ffe9b0"]],["pDot",30,2,4,["#fff0d0"]],["pStreak",3,80,150,null]]}
 };
 function bdParticlesHtml(theme){
   var html="";
@@ -155,7 +147,7 @@ function bdParticlesHtml(theme){
 }
 var bdLayerIdx=0,bdThemeId=null,bdTheme=null,bdWorldHidden=null;
 function setCharBackdrop(id){
-  var theme=CHAR_BACKDROPS[id]||CHAR_BACKDROPS.xueling;
+  var theme=CHAR_BACKDROPS[id]||CHAR_BACKDROPS.lanyin;
   bdTheme=theme;
   if(bdThemeId===id)return;
   bdThemeId=id;

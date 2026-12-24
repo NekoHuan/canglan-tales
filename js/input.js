@@ -20,11 +20,12 @@ addEventListener("keydown",function(e){
   if(e.code.indexOf("Arrow")===0)e.preventDefault(); /* 方向鍵轉視角，不捲動頁面 */
   if(e.code==="KeyM"&&!e.repeat){toggleMap();return;}
   if(e.code==="KeyB"&&!e.repeat){toggleShop();return;}
+  if(e.code==="KeyH"&&!e.repeat){toggleForge();return;}
   if((e.code==="KeyI"||e.code==="Tab")&&!e.repeat){e.preventDefault();toggleBag();return;}
   if(e.code==="KeyG"&&!e.repeat){toggleGrow();return;}
   if(e.code==="KeyP"&&!e.repeat){toggleSettings();return;}
   if(e.code==="KeyL"&&!e.repeat){toggleBoard();return;}
-  if(e.code==="Escape"&&anyMenuOpen()){closeShop();closeSettings();closeGrow(false);closeBag();closeMap();closeBoard();if(typeof closeNpcDialog==="function")closeNpcDialog();return;}
+  if(e.code==="Escape"&&anyMenuOpen()){closeShop();closeForge();closeSettings();closeGrow(false);closeBag();closeMap();closeBoard();if(typeof closeNpcDialog==="function")closeNpcDialog();return;}
   if(e.code==="KeyF"&&!e.repeat&&npcDialogNpc){closeNpcDialog();return;}
   if(anyMenuOpen())return;
   keys[e.code]=true;
@@ -88,6 +89,7 @@ bindBtn("btnUlt",doUlt);
 bindBtn("btnJump",doJump);
 bindBtn("btnDash",doDash);
 bindBtn("btnShop",function(){toggleShop();});
+bindBtn("btnForge",function(){toggleForge();});
 bindBtn("btnBag",function(){toggleBag();});
 bindBtn("btnGrow",function(){toggleGrow();});
 bindBtn("btnSettings",function(){toggleSettings();});
@@ -127,6 +129,16 @@ $("npcDialogClose").addEventListener("pointerdown",function(e){
   e.preventDefault();e.stopPropagation();closeNpcDialog();
 });
 $("shopClose").addEventListener("click",function(){closeShop();SFX.equip();});
+$("forgeClose").addEventListener("click",function(){closeForge();SFX.equip();});
+$("forge").addEventListener("pointerdown",function(e){
+  e.stopPropagation();
+  if(e.target===$("forge"))closeForge();
+});
+$("forgeTabs").addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("button[data-ftab]"):null;
+  var t=btn&&btn.getAttribute("data-ftab");
+  if(t){forgeTab=t;forgeSelId=null;forgeMsg("");renderForge();$("forgeList").scrollTop=0;SFX.equip();}
+});
 $("shop").addEventListener("pointerdown",function(e){
   e.stopPropagation();
   if(e.target===$("shop"))closeShop();
@@ -245,6 +257,9 @@ function attachDragScroll(list,onSuppress){
   },true);
 }
 attachDragScroll($("shopList"),function(){shopDragSuppressClickAt=Date.now();});
+attachDragScroll($("forgeList"),function(){shopDragSuppressClickAt=Date.now();});
+attachDragScroll($("forgeTabs"),null);
+attachDragScroll($("forgeDetailScroll"),null);
 attachDragScroll($("shopTabs"),null);   /* 分類欄保底可拖曳捲動（旋轉座標換算） */
 attachDragScroll($("detailScroll"),null);
 attachDragScroll($("settingsContent"),null);
@@ -258,9 +273,11 @@ attachDragScroll($("bagDetailScroll"),null);
 function shopActionClick(e){
   var btn=e.target.closest?e.target.closest("button[data-act]"):null;
   if(!btn||btn.disabled)return true;
+  var act=btn.getAttribute("data-act");
+  if(act==="buymat"){var m=shopMatById(btn.getAttribute("data-id"));
+    if(m)buyShopMat(m);return true;}
   var item=itemById(btn.getAttribute("data-id"));
   if(!item)return true;
-  var act=btn.getAttribute("data-act");
   if(act==="buy")buyItem(item);
   else if(act==="equip")equipItem(item);
   else if(act==="unequip")unequipItem(item);
@@ -269,7 +286,7 @@ function shopActionClick(e){
   else if(act==="enhance10")enhanceWeapon(item,10);
   else if(act==="breakthrough")breakthroughWeapon(item);
   else if(act==="refine")refineWeapon(item);
-  else if(act==="buydup")buyDup(item);
+  else if(act==="forge"){if(G.forgeOpen)forgeItem(item);else openForge(item.id);}
   else if(act==="buyore")buyOre(item,1);
   else if(act==="buyore10")buyOre(item,10);
   return true;
@@ -284,6 +301,16 @@ $("shopList").addEventListener("click",function(e){
   }
 });
 $("detailFoot").addEventListener("click",shopActionClick);
+$("forgeList").addEventListener("click",function(e){
+  if(Date.now()-shopDragSuppressClickAt<400)return;
+  if(e.target.closest&&e.target.closest("button[data-act]")){shopActionClick(e);return;}
+  var card=e.target.closest?e.target.closest(".item[data-id]"):null;
+  if(card&&card.getAttribute("data-id")!==forgeSelId){
+    forgeSelId=card.getAttribute("data-id");
+    renderForge();SFX.equip();
+  }
+});
+$("forgeDetailFoot").addEventListener("click",shopActionClick);
 $("bagList").addEventListener("click",function(e){
   if(Date.now()-shopDragSuppressClickAt<400)return;
   if(e.target.closest&&e.target.closest("button[data-act]")){shopActionClick(e);return;}

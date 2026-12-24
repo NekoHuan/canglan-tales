@@ -131,8 +131,7 @@ function growMainHtml(item){
     '<div class="growOpActions">'+
     '<button type="button" class="growBtn rf" data-act="refine" data-id="'+item.id+'"'+
     ((g.rank<5&&dup>0)?"":" disabled")+'>精煉</button>'+
-    (g.rank<5?'<button type="button" class="growBtn mini dup" data-act="buydup" data-id="'+item.id+'"'+
-      (canAffordPrice(dupPrice(item))?"":" disabled")+'>買同名・'+dupPriceText(item)+'</button>':"")+
+    (g.rank<5?'<button type="button" class="growBtn mini dup" data-act="forge" data-id="'+item.id+'">鍛造同名</button>':"")+
     '</div></div>';
   return hero+'<div class="growOps">'+enhCard+btCard+rfCard+'</div>';
 }
@@ -413,7 +412,7 @@ function renderGrow(){
   var keepListTop=listEl.scrollTop,keepMainTop=mainEl.scrollTop;
   listEl.innerHTML=list.length?list.map(growWeaponCard).join(""):
     '<div class="growWeapon"><span class="info"><span class="nm">還沒有武器</span>'+
-    '<span class="meta">先去商店買一把吧</span></span></div>';
+    '<span class="meta">先去鐵匠鋪鍛造一把吧</span></span></div>';
   mainEl.innerHTML=sel?growMainHtml(sel):
     '<div class="growHero"><div class="growHeroInfo">'+
     '<span class="growHeroName">還沒有可養成的武器</span></div></div>';

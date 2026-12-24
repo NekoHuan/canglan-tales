@@ -60,9 +60,10 @@ function stageElem(stage){return ELEM[weaponElem()].stageElems[stage];}
          2 星外觀變化的對應做法），★1 也微微變亮。
    精煉：消耗同名武器升 R1→R5，強化該武器專屬被動——戰技／大招傷害
          與狀態效果（燃燒、連鎖、治癒、護盾、控制時間）同步提升。
-   材料來源：精鍛礦＝打怪/寶箱掉落、商店可買；突破核＝精英怪/Boss
-   依屬性掉落（另有機率掉隨機屬性核，雷/光核也拿得到）；同名武器＝
-   商店重複購買、Boss/珍貴寶箱/精英機率掉落。 */
+   材料來源：精鍛礦＝打怪/寶箱掉落、雜貨商店可買；突破核＝精英怪/Boss
+   依屬性掉落（另有機率掉隨機屬性核，雷/光核也拿得到）。
+   裝備取得（原神式，無抽卡）：鐵匠鋪鍛造、Boss 必掉對應元素武器、
+   精英小機率掉裝備、寶箱掉裝備/材料；重複武器＝同名精煉材料。 */
 var WEAPON_MAX_LV=30,ORE_PRICE=30;
 function growOf(item){
   if(!INV.grow)INV.grow={};
@@ -136,6 +137,29 @@ function grantDup(item){
   if(growOf(item).rank>=5)return "「"+item.name+"」已精煉滿階，轉化"+grantOre(5);
   INV.dup[item.id]=(INV.dup[item.id]||0)+1;
   return "⚔️同名武器「"+item.name+"」+1（精煉材料 ×"+INV.dup[item.id]+"）";
+}
+/* 裝備發放（鍛造/掉落共用）：新裝備入背包；重複武器轉同名精煉材料；
+   重複防具/飾品轉精鍛礦。回傳提示文字供 toast/訊息列。 */
+function grantEquipment(item){
+  if(item.slot==="weapon"&&INV.owned[item.id])return grantDup(item);
+  if(INV.owned[item.id])
+    return "「"+item.name+"」已擁有，轉化"+grantOre(5);
+  INV.owned[item.id]=true;
+  return "獲得「"+item.name+"」";
+}
+function weaponByElem(elem){
+  for(var i=0;i<ITEMS.length;i++)
+    if(ITEMS[i].slot==="weapon"&&ITEMS[i].elem===elem)return ITEMS[i];
+  return null;
+}
+/* 隨機裝備掉落：半數對應元素武器，半數防具/飾品 */
+function grantRandomEquipment(elem){
+  if(elem&&Math.random()<0.5){
+    var w=weaponByElem(elem);if(w)return grantEquipment(w);
+  }
+  var pool=ITEMS.filter(function(it){
+    return it.slot==="armor"||it.slot==="acc";});
+  return grantEquipment(pool[randi(0,pool.length-1)]);
 }
 function grantRandomDup(){
   var ws=ITEMS.filter(function(it){return it.slot==="weapon";});

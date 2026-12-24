@@ -1,19 +1,12 @@
-/* 《蒼嵐物語》js/ui/shop.js — 裝備商店：分類列表（靜態縮圖）、詳情欄、買/裝備/卸下。
+/* 《蒼嵐物語》js/ui/shop.js — 雜貨商店：只賣藥水與材料（裝備改鐵匠鍛造/掉落）。
    介面模組（自 js/ui.js 拆分）：classic script，依 index.html 順序載入、共享全域；勿改順序。
    對外介面見 hud.js 的 UI_API；設計系統在 css/style.css 檔尾 --ui-* 變數。 */
 /* ---------- 商店介面 ---------- */
-var shopTab="weapon";
+var shopTab="potion";
 function priceOf(item){return item.price||null;}
 function canAfford(item){
   var p=priceOf(item);if(!p)return true;
   return (p.coins||0)<=G.coins&&(p.gems||0)<=G.gems;
-}
-/* 同名武器（精煉材料）價格：與本體同價；初始疾風雙短劍用星石買 */
-function dupPrice(item){return item.price||{gems:80};}
-function canAffordPrice(p){return !p||((p.coins||0)<=G.coins&&(p.gems||0)<=G.gems);}
-function dupPriceText(item){
-  var p=dupPrice(item);
-  return p.gems?"星石"+p.gems:"金幣"+p.coins;
 }
 function priceHtml(item){
   var p=priceOf(item);if(!p)return '<span class="price">初始裝備</span>';
@@ -136,37 +129,62 @@ function itemCard(item,selId){
     '<span class="tags">'+cardTags(item)+'</span>'+
     '<span class="stat">'+cardStatText(item)+'</span>'+growLine+'</span></button>';
 }
-/* 商店底部只做買／裝備／卸下（小膠囊鈕），不放任何養成入口：
-   要養成讓玩家自己從 HUD 的「養成」進，商店不連動。 */
+/* 雜貨商店底部：藥水買/使用（裝備不在商店賣，見鐵匠鋪 forge.js） */
 function detailFootHtml(item){
-  var owned=item.slot==="potion"?INV.potions[item.id]>0:!!INV.owned[item.id];
-  var equipped=item.slot!=="potion"&&INV.equip[item.slot]===item.id;
-  if(item.slot==="potion"){
-    var actions="";
-    if(INV.potions[item.id]>0)
-      actions+='<button type="button" class="buyBtn use" data-act="use" data-id="'+item.id+'">使用</button>';
-    actions+='<button type="button" class="buyBtn" data-act="buy" data-id="'+item.id+'"'+
-      (canAfford(item)?"":" disabled")+'>'+(canAfford(item)?"購買":"金幣不足")+'</button>';
-    return '<div class="footMeta">'+priceHtml(item)+
-      '<span class="own">擁有 ×'+INV.potions[item.id]+'</span></div>'+
-      '<div class="footActions">'+actions+'</div>';
-  }
-  if(equipped){
-    var acts="";
-    if(item.id!=="w_wind"&&item.id!=="a_navy")
-      acts='<button type="button" class="buyBtn unequip" data-act="unequip" data-id="'+item.id+'">卸下</button>';
-    return '<div class="footMeta"><span class="own"><span class="ownTick">✓</span>目前裝備中</span></div>'+
-      (acts?'<div class="footActions">'+acts+'</div>':"");
-  }
-  if(owned){
-    return '<div class="footMeta"><span class="own"><span class="ownTick">✓</span>已擁有</span></div>'+
-      '<div class="footActions">'+
-      '<button type="button" class="buyBtn equip" data-act="equip" data-id="'+item.id+'">裝備</button></div>';
-  }
-  var lack=!canAfford(item);
-  return '<div class="footMeta">'+priceHtml(item)+'</div>'+
-    '<div class="footActions"><button type="button" class="buyBtn" data-act="buy" data-id="'+item.id+'"'+
-    (lack?" disabled":"")+'>'+(lack?((item.price&&item.price.gems&&item.price.gems>G.gems)?"星石不足":"金幣不足"):"購買")+'</button></div>';
+  var actions="";
+  if(INV.potions[item.id]>0)
+    actions+='<button type="button" class="buyBtn use" data-act="use" data-id="'+item.id+'">使用</button>';
+  actions+='<button type="button" class="buyBtn" data-act="buy" data-id="'+item.id+'"'+
+    (canAfford(item)?"":" disabled")+'>'+(canAfford(item)?"購買":"金幣不足")+'</button>';
+  return '<div class="footMeta">'+priceHtml(item)+
+    '<span class="own">擁有 ×'+INV.potions[item.id]+'</span></div>'+
+    '<div class="footActions">'+actions+'</div>';
+}
+/* 材料商品：精鍛礦（金幣）＋各元素核（星石） */
+var SHOP_MATS=[{id:"mat_ore",name:"精鍛礦",icon:"⛏️",price:{coins:30},
+  desc:"武器強化與鍛造的材料。"}].concat(
+  ["wind","fire","ice","thunder","water","grass","rock","light"].map(function(e){
+    return {id:"mat_core_"+e,elem:e,name:CORE_NAME[e],icon:ELEM_EMOJI[e],
+      price:{gems:25},desc:"武器突破與鍛造的材料。"};
+  }));
+function shopMatById(id){
+  for(var i=0;i<SHOP_MATS.length;i++)if(SHOP_MATS[i].id===id)return SHOP_MATS[i];
+  return null;
+}
+function shopMatCount(m){
+  return m.elem?(INV.mats.cores[m.elem]||0):INV.mats.ore;
+}
+function buyShopMat(m){
+  if(!canAffordPrice(m.price)){SFX.deny();shopMsg("金幣或星石不足");return;}
+  G.coins-=(m.price.coins||0);G.gems-=(m.price.gems||0);
+  if(m.elem)INV.mats.cores[m.elem]=(INV.mats.cores[m.elem]||0)+1;
+  else INV.mats.ore++;
+  SFX.buy();
+  shopMsg("買了「"+m.name+"」，現在有 "+shopMatCount(m)+" 個。");
+  updateHUD();renderShop();saveGame();
+}
+function matCard(m){
+  var sel=shopSelId===m.id;
+  return '<button type="button" class="item'+(sel?" sel":"")+'" data-id="'+m.id+
+    '" aria-label="查看 '+m.name+'">'+
+    '<span class="icon matIcon">'+m.icon+'</span>'+
+    '<span class="info"><span class="nm">'+m.name+'</span>'+
+    '<span class="tags"><span class="tag slotTag">材料 ×'+shopMatCount(m)+'</span></span>'+
+    '<span class="stat">'+(m.price.gems?"星石 "+m.price.gems:"金幣 "+m.price.coins)+
+    '</span></span></button>';
+}
+function renderMatDetail(m){
+  $("detailScroll").innerHTML=
+    '<div class="dName">'+m.icon+" "+m.name+'</div>'+
+    '<div class="tags"><span class="tag slotTag">材料</span></div>'+
+    '<div class="dDesc">'+m.desc+'</div>';
+  var lack=!canAffordPrice(m.price);
+  $("detailFoot").innerHTML='<div class="footMeta">'+
+    '<span class="price'+(m.price.gems?" gem":"")+'">'+
+    (m.price.gems?"星石 "+m.price.gems:"金幣 "+m.price.coins)+'</span>'+
+    '<span class="own">擁有 ×'+shopMatCount(m)+'</span></div>'+
+    '<div class="footActions"><button type="button" class="buyBtn" data-act="buymat" data-id="'+
+    m.id+'"'+(lack?" disabled":"")+'>'+(lack?"貨幣不足":"購買")+'</button></div>';
 }
 function renderDetail(item,scrollId,footId,footHtml){
   scrollId=scrollId||"detailScroll";footId=footId||"detailFoot";
@@ -214,7 +232,16 @@ function renderShop(){
   var tabs=$("shopTabs").children;
   for(var i=0;i<tabs.length;i++)
     tabs[i].classList.toggle("on",tabs[i].getAttribute("data-tab")===shopTab);
-  var list=ITEMS.filter(function(it){return it.slot===shopTab;});
+  if(shopTab==="mats"){
+    var msel=shopMatById(shopSelId)||SHOP_MATS[0];
+    shopSelId=msel.id;
+    var mEl=$("shopList"),mTop=mEl.scrollTop;
+    mEl.innerHTML=SHOP_MATS.map(matCard).join("");
+    mEl.scrollTop=mTop;
+    renderMatDetail(msel);
+    return;
+  }
+  var list=ITEMS.filter(function(it){return it.slot==="potion";});
   /* 選取狀態：不在目前清單就預設選目前裝備（或第一件） */
   var sel=null;
   list.forEach(function(it){if(it.id===shopSelId)sel=it;});

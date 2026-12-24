@@ -182,13 +182,13 @@ function resetGame(){
   G.hp=1200;G.maxHp=1200;G.stamina=100;G.energy=35;
   G.level=1;G.xp=0;G.xpNeed=100;G.atk=95;
   G.gems=0;G.coins=0;G.kills=0;G.stars=0;G.wave=1;
-  G.atkBuffT=0;G.shield=0;G.shieldT=0;closeShop();
+  G.atkBuffT=0;G.shield=0;G.shieldT=0;closeShop();closeForge();
   playerProjectiles.forEach(function(pp){scene.remove(pp.mesh);disposeObj(pp.mesh)});playerProjectiles.length=0;
   INV=testInventory();   /* 測試期：重置後仍全裝備擁有 */
   G.zoneId="plain";G.zonesVisited={plain:true};G.killStreak=0;
   $("zoneName").textContent="📍 🌿 風之原野";
-  G.charId="xueling";G.nickname="冒險者";
-  hero.setCharacterVisual(charById("xueling"));updateCharacterLabels();
+  G.charId="lanyin";G.nickname="冒險者";
+  hero.setCharacterVisual(charById("lanyin"));updateCharacterLabels();
   recalcStats();applyEquipmentVisuals();
   G.combo=0;G.comboT=0;G.comboNext=-1;G.atkBuffered=false;G.atkAnim=0;G.hitStop=0;
   G.atkCd=0;G.skillCd=0;G.ultAnim=0;G.invuln=0;G.gliding=false;

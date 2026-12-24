@@ -168,7 +168,8 @@ function updatePlayer(dt){
       G.gems+=gems;G.coins+=coins;G.hp=Math.min(G.maxHp,G.hp+180);
       var chestLoot=[grantOre(ch.rich?6:3)];
       if(Math.random()<(ch.rich?0.5:0.2))chestLoot.push(grantRandomCore());
-      if(ch.rich&&Math.random()<0.3)chestLoot.push(grantRandomDup());
+      if(ch.rich||Math.random()<0.35)
+        chestLoot.push(grantRandomEquipment(null));
       toast("開啟"+(ch.rich?"珍貴":"普通")+"寶箱！星石 +"+gems+" · 金幣 +"+coins+" · "+chestLoot.join("・"));
       burst(new THREE.Vector3(ch.x,groundH(ch.x,ch.z)+1,ch.z),0xfbbf24,36,3,0.9,0.36,4.5);
       questEvent("chest");

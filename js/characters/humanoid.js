@@ -10,7 +10,7 @@
    （registry 純資料，node 冒煙測試可載入驗證四角色完整性）。 */
 
 /* ===== Registry ===== */
-var CHAR_ORDER=["xueling","senluo","xingyao"];
+var CHAR_ORDER=["lanyin","lanya"];
 function registerCharacter(def){
   if(!def||!def.id)return def;
   for(var i=0;i<CHARACTERS.length;i++)
@@ -22,16 +22,17 @@ function registerCharacter(def){
 }
 /* 舊七位動物角色＋已移除五位（嵐音/緋櫻/雷音/潮歌/岩守）→ 保留三位
    近元素角色（存檔遷移，進度不丟） */
-var LEGACY_CHAR_MAP={lanyin:"xueling",cat:"xueling",fox:"xueling",rabbit:"xueling",
-                     panda:"senluo",owl:"xingyao",deer:"senluo",
-                     penguin:"xueling",
-                     feiying:"xueling",leiyin:"xueling",
-                     chaoge:"xueling",yanshou:"senluo"};
+var LEGACY_CHAR_MAP={xueling:"lanyin",senluo:"lanyin",xingyao:"lanyin",
+                     cat:"lanyin",fox:"lanyin",rabbit:"lanyin",
+                     panda:"lanyin",owl:"lanyin",deer:"lanyin",
+                     penguin:"lanyin",
+                     feiying:"lanyin",leiyin:"lanyin",
+                     chaoge:"lanyin",yanshou:"lanyin"};
 function migrateCharId(id){
   if(LEGACY_CHAR_MAP[id])return LEGACY_CHAR_MAP[id];
   for(var i=0;i<CHARACTERS.length;i++)
     if(CHARACTERS[i].id===id)return id;
-  return CHARACTERS.length?CHARACTERS[0].id:"xueling";
+  return CHARACTERS.length?CHARACTERS[0].id:"lanyin";
 }
 function charById(id){
   var mid=migrateCharId(id);

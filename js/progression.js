@@ -420,6 +420,7 @@ function openBoard(tab){
   if(G.mapOpen)closeMap();
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
+  if(G.forgeOpen)closeForge();
   if(G.growOpen)closeGrow(false);
   if(G.bagOpen)closeBag();
   if(typeof closeNpcDialog==="function")closeNpcDialog();
@@ -445,7 +446,8 @@ function toggleBoard(){if(G.boardOpen)closeBoard();else openBoard("quests");}
    學者→圖鑑、麵包師→回復、巡邏員→地圖/區域委託。 */
 function npcOptions(def){
   var byName={
-    "阿焰":[{label:"🛒 開啟商店",act:"shop"},
+    "阿焰":[{label:"🛒 雜貨商店",act:"shop"},
+            {label:"🔨 鐵匠鋪鍛造",act:"forge"},
             {label:"✨ 星輝兌換",act:"exchange"}],
     "竹翁":[{label:"📋 查看委託板",act:"board"}],
     "星野":[{label:"📖 怪物圖鑑",act:"codex"}],
@@ -469,6 +471,7 @@ function renderNpcOptions(npc){
 function npcOptionAction(act){
   if(typeof closeNpcDialog==="function")closeNpcDialog();
   if(act==="shop")openShop();
+  else if(act==="forge")openForge();
   else if(act==="exchange")openBoard("exchange");
   else if(act==="board")openBoard("quests");
   else if(act==="codex")openBoard("codex");

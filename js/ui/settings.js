@@ -13,7 +13,8 @@ function opsHtml(){
     '<div><b>大招 / Q</b>大招</div>'+
     '<div><b>跳躍 / 空白</b>空中再按一次滑翔</div>'+
     '<div><b>衝刺 / Shift</b>閃避加速</div>'+
-    '<div><b>商店 / B</b>裝備與藥水</div>'+
+    '<div><b>商店 / B</b>藥水與材料</div>'+
+    '<div><b>鍛造 / H</b>鐵匠鋪</div>'+
     '<div><b>背包 / I</b>裝備與材料</div>'+
     '<div><b>養成 / G</b>強化・突破・精煉</div>'+
     '<div><b>委託 / L</b>委託・圖鑑・成就</div>'+

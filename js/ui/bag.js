@@ -102,7 +102,7 @@ function renderBag(){
   listEl.innerHTML=list.length
     ?list.map(function(it){return itemCard(it,bagSelId);}).join("")
     :'<div class="item"><span class="info"><span class="nm">'+emptyText+'</span>'+
-     '<span class="stat">去商店買點裝備吧！</span></span></div>';
+     '<span class="stat">去鐵匠鋪鍛造裝備吧！</span></span></div>';
   listEl.scrollTop=keepTop;
   renderDetail(sel,"bagDetailScroll","bagDetailFoot",bagFootHtml);
 }

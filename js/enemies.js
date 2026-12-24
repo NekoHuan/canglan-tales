@@ -275,8 +275,9 @@ function killEnemy(e){
     var bossGems=Math.round(60*rw);
     G.gems+=bossGems;
     var bossLoot=[grantOre(Math.round(8*rw)),grantCore(e.elem,1+Math.round(rw))];
+    var bossWeapon=weaponByElem(e.elem);   /* Boss 必掉對應元素武器（重複轉同名） */
+    if(bossWeapon)bossLoot.push(grantEquipment(bossWeapon));
     if(Math.random()<Math.min(0.95,0.6*rw))bossLoot.push(grantRandomCore());
-    if(Math.random()<Math.min(0.7,0.25*rw))bossLoot.push(grantRandomDup());
     toast("🏆 擊敗「"+e.def.name+"」！星石 +"+bossGems+"・"+bossLoot.join("・"));
     SFX.chest();
     burst(pos,0xfbbf24,70,5,1.2,0.46,6);
@@ -288,7 +289,7 @@ function killEnemy(e){
     var eliteLoot=[grantOre(Math.round(3*rw)),
       grantCore(e.elem,Math.max(1,Math.round(rw*0.8)))];
     if(Math.random()<Math.min(0.85,0.3*rw))eliteLoot.push(grantRandomCore());
-    if(Math.random()<Math.min(0.4,0.08*rw))eliteLoot.push(grantRandomDup());
+    if(Math.random()<0.18)eliteLoot.push(grantRandomEquipment(e.elem));
     toast("👑 擊敗精英"+e.def.name+"！星石 +"+eliteGems+"・"+eliteLoot.join("・"));
     addPickup("apple",e.x+rand(-1,1),e.z+rand(-1,1));
     addPickup("energy",e.x+rand(-0.8,0.8),e.z+rand(-0.8,0.8));

@@ -74,7 +74,7 @@ var TEST_MODE=true;
 /* 初始點＝風之神像（0,-9）旁；新玩家出生、死亡復活都在這裡 */
 var STATUE_X=0,STATUE_Z=-9,SPAWN_X=0,SPAWN_Z=-4.2;
 var G={
-  playing:false,over:false,time:0,charId:"xueling",nickname:"冒險者",
+  playing:false,over:false,time:0,charId:"lanyin",nickname:"冒險者",
   px:SPAWN_X,pz:SPAWN_Z,py:0,vy:0,face:Math.PI,grounded:true,gliding:false,
   hp:1200,maxHp:1200,stamina:100,energy:35,level:1,xp:0,xpNeed:100,
   atk:95,gems:0,coins:0,kills:0,stars:0,wave:1,
@@ -84,7 +84,7 @@ var G={
   bank:0,lean:0,landT:0,fovKick:0,sprinting:false,
   camYaw:Math.PI,camPitch:0.30,camDist:10.2,shake:0,
   questIdx:0,questCount:0,golemDown:false,zoneId:"plain",zonesVisited:{plain:true},killStreak:0,skillDur:1.18,ultElemCur:"fire",
-  shopOpen:false,settingsOpen:false,growOpen:false,bagOpen:false,mapOpen:false,boardOpen:false,ultDurCur:2.35,ultCineT:0,atkBuffT:0,critBonus:0,defPct:0,speedMul:1,energyMul:1,shield:0,shieldT:0,
+  shopOpen:false,forgeOpen:false,settingsOpen:false,growOpen:false,bagOpen:false,mapOpen:false,boardOpen:false,ultDurCur:2.35,ultCineT:0,atkBuffT:0,critBonus:0,defPct:0,speedMul:1,energyMul:1,shield:0,shieldT:0,
   /* 第二批（體驗）：游泳/委託板/教學/圖鑑/成就（存檔 v2，邏輯在 progression.js） */
   swimming:false,swimT:0,
   board:null,                       /* ensureBoard() 懶生成（每日+區域委託） */

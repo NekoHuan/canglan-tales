@@ -4,7 +4,7 @@
 /* ===== 地圖與傳送門（比照原神：點錨點→圖示旁小彈窗→傳送，點地圖其他處關閉） ===== */
 var mapSelZone=null;
 /* 世界暫停判定：任一全屏介面或 NPC 對話開啟，主迴圈只渲染不推進世界 */
-function anyMenuOpen(){return G.shopOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen||
+function anyMenuOpen(){return G.shopOpen||G.forgeOpen||G.settingsOpen||G.growOpen||G.bagOpen||G.mapOpen||G.boardOpen||fbOpen||
   (typeof npcDialogNpc!=="undefined"&&!!npcDialogNpc);}
 /* ===== 桌機滑鼠鎖定視角（Pointer Lock，類原神）=====
    遊戲中點畫面鎖定滑鼠，移動滑鼠直接轉視角不用按住；
@@ -318,6 +318,7 @@ function openMap(){
   if(!G.playing){toast("開始冒險後才能使用地圖傳送");return;}
   if(G.settingsOpen)closeSettings();
   if(G.shopOpen)closeShop();
+  if(G.forgeOpen)closeForge();
   if(G.growOpen)closeGrow(false);
   if(G.bagOpen)closeBag();
   if(G.boardOpen)closeBoard();
