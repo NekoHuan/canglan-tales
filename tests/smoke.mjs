@@ -901,8 +901,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261225v")&&!html.includes("20261225u"),
-     "版本參數 20261225v");
+  ok(html.includes("20261225w")&&!html.includes("20261225v"),
+     "版本參數 20261225w");
   /* 武器元素造型＋全遊戲無邊框＋原神版面（20261225s） */
   const heroSrcS=readFileSync(join(root,"js/characters/hero.js"),"utf8");
   const dataSrcS=readFileSync(join(root,"js/data.js"),"utf8");
@@ -968,6 +968,17 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      forgeSrcV.includes('forgeMsg("已鍛造");')&&forgeSrcV.includes('forgeMsg("已擁有")')&&
      !hudSrcU.includes("買了「")&&!shopSrcS.includes("買了「")&&!forgeSrcV.includes("鍛造完成"),
      "商店/鍛造/背包提示只留已裝備/已卸下/已購買/已鍛造羽化小字");
+
+  /* NPC去✕＋成就/圖鑑狀態（20261225w） */
+  ok(!html.includes("npcDialogClose")&&!uiSrc.includes("#npcDialogClose")&&
+     !inputSrcT.includes("npcDialogClose"),
+     "NPC對話無✕關閉鈕，離開選項＋Esc/F即可");
+  ok(!progSrc.includes("已解鎖 ✓")&&progSrc.includes('class="achState"')&&
+     progSrc.includes('class="achCheck"')&&progSrc.includes('class="achBar"')&&
+     progSrc.includes('class="achDesc"')&&progSrc.includes('" locked")')&&
+     uiSrc.includes(".achCard.locked")&&uiSrc.includes("filter:grayscale(1)")&&
+     uiSrc.includes(".codexCard.locked"),
+     "成就文案不接已解鎖/進度，右側金勾或進度條，未解鎖灰階disable，圖鑑同理");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

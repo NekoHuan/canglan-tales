@@ -385,10 +385,10 @@ function questCardHtml(q){
   return '<div class="boardCard'+(q.state==="done"?" ready":"")+'">'+
     '<div class="boardCardMain"><b>'+q.text+"</b>"+
     '<span class="boardReward">🪙'+q.coins+"・💎"+q.gems+"・⛏️"+q.ore+"</span>"+
-    (q.state==="active"||q.state==="done"
-      ?'<span class="boardProg">進度 '+q.count+" / "+q.need+"</span>":"")+
+
     (zn?'<span class="boardZone">'+zn.icon+" "+zn.name+"</span>":"")+
-    "</div>"+btn+"</div>";
+    "</div>"+(q.state==="active"||q.state==="done"
+      ?'<span class="boardProg">'+q.count+" / "+q.need+"</span>":"")+btn+"</div>";
 }
 function renderBoard(){
   if(typeof document==="undefined")return;
@@ -412,7 +412,7 @@ function renderBoard(){
   }else if(boardTab==="codex"){
     var entries=codexEntries();
     var got=entries.filter(function(e){return e.unlocked;}).length;
-    html="<h3>📖 怪物圖鑑 <small>已解鎖 "+got+" / "+entries.length+
+    html="<h3>📖 怪物圖鑑 <small>"+got+" / "+entries.length+
       "</small></h3><div class=\"codexGrid\">"+
       entries.map(function(e){
         if(!e.unlocked)
@@ -428,16 +428,20 @@ function renderBoard(){
     var snap=achSnapshot();
     var doneN=ACHIEVEMENTS.filter(function(a){
       return G.achievements&&G.achievements[a.id];}).length;
-    html="<h3>🏅 成就牆 <small>已解鎖 "+doneN+" / "+ACHIEVEMENTS.length+
+    html="<h3>🏅 成就牆 <small>"+doneN+" / "+ACHIEVEMENTS.length+
       "</small></h3><div class=\"achGrid\">"+
       ACHIEVEMENTS.map(function(a){
         var done=!!(G.achievements&&G.achievements[a.id]);
         var cur=Math.min(snap[a.metric]||0,a.target);
-        return '<div class="achCard'+(done?" done":"")+'">'+
-          '<div class="achIcon">'+a.icon+"</div><div><b>"+a.name+"</b>"+
-          "<span>"+a.desc+"</span>"+
-          '<span class="achProg">'+(done?"已解鎖 ✓":cur+" / "+a.target)+
-          "</span></div></div>";
+        var pct=a.target?Math.round(Math.min(1,cur/a.target)*100):0;
+        return '<div class="achCard'+(done?" done":" locked")+'">'+
+          '<div class="achIcon">'+a.icon+'</div><div class="achMain"><b>'+a.name+"</b>"+
+          '<span class="achDesc">'+a.desc+"</span></div>"+
+          '<div class="achState">'+(done
+            ?'<span class="achCheck" role="img" aria-label="已完成">✓</span>'
+            :'<span class="achProg">'+cur+" / "+a.target+"</span>"+
+             '<span class="achBar"><i style="width:'+pct+'%"></i></span>')+
+          "</div></div>";
       }).join("")+"</div>";
   }else{
     html="<h3>✨ 星輝兌換 <small>目前星輝 "+(G.stars||0)+

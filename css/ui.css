@@ -268,12 +268,28 @@ body.forced-land #mapInner{
 .boardReward{font-size:12.5px;color:#e8cf96;font-weight:700;margin-top:3px}
 .boardProg{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .boardBtn{flex:none;width:auto;padding:9px 22px}
-.codexGrid,.achGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px}
+.codexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px}
+.achGrid{display:flex;flex-direction:column;gap:8px}
 .codexCard,.achCard{background:linear-gradient(180deg,rgba(40,72,78,.62),rgba(22,46,52,.62));border:0;
   border-radius:12px;padding:13px 15px;font-size:13.5px;line-height:1.65}
-.codexCard.locked{opacity:.55}
-.codexIcon,.achIcon{font-size:26px;line-height:1.2}
-.achProg{font-weight:800;color:#e8cf96}
+.codexCard b,.codexCard span{display:block}
+.codexCard.locked,.achCard.locked{filter:grayscale(1);opacity:.5}
+.codexCard.locked b,.codexCard.locked span,.achCard.locked b,.achCard.locked .achDesc{color:#9aa0a0}
+.achCard{display:flex;align-items:center;gap:14px}
+.achIcon{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));font-size:26px;line-height:1.2}
+.achMain{flex:1;min-width:0}
+.achMain b{display:block;font-size:15px}
+.achDesc{display:block;color:var(--u-ink2)}
+.achState{flex:none;width:118px;text-align:right}
+.achCheck{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;
+  border-radius:50%;background:linear-gradient(180deg,#e8cf96,#c9a45c);color:#2e2410;
+  font-size:17px;font-weight:900;box-shadow:0 4px 14px rgba(217,185,106,.4)}
+.achProg{display:block;font-weight:800;color:#e8cf96;font-variant-numeric:tabular-nums}
+.achBar{display:block;height:5px;margin-top:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.16)}
+.achBar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#c9a45c,#e8cf96)}
+.codexIcon{font-size:26px;line-height:1.2}
+@media(max-width:640px){.achState{width:88px}}
 /* ===== 地圖 ===== */
 #mapWrap{flex:1 1 auto;min-height:0;position:relative;margin:0;border-radius:0;
   overflow:hidden}
@@ -318,10 +334,6 @@ body.forced-land #mapInner{
   width:20px;height:20px;border-radius:6px;align-items:center;justify-content:center;
   background:rgba(255,255,255,.16);color:inherit;font-family:inherit;font-size:11.5px;font-weight:800}
 @media (hover:hover) and (pointer:fine){.npcOptBtn kbd{display:inline-flex}}
-#npcDialogClose{position:absolute;top:58px;right:max(20px,env(safe-area-inset-right,0px));
-  width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;
-  background:rgba(12,20,24,.5);color:#fff;font-family:inherit;touch-action:manipulation}
-#npcDialogClose:hover{background:linear-gradient(180deg,#e8cf96,#c9a45c);color:#2e2410}
 /* 對話開啟時收起 HUD，避免血條/藥水/技能鈕/快捷鍵列遮擋對話與選項 */
 body.npc-talk #status,body.npc-talk #quickBar,body.npc-talk #actions,body.npc-talk #keyHints,
 body.npc-talk #joyBase,body.npc-talk #topRight,body.npc-talk #topLeft,body.npc-talk #snackBar,
@@ -331,8 +343,7 @@ body.npc-talk #comboHud{display:none!important}
   #npcDialogText{font-size:15px;line-height:1.6}
   #npcOptions{bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:6px}
   .npcOptBtn{padding-top:8px;padding-bottom:8px;font-size:13.5px}
-  #npcDialogClose{top:38px}
-}
+  }
 #feedbackInline{padding-top:6px}
 #feedbackInline[hidden],#settingsOptions[hidden],#settingsContent[hidden]{display:none}
 #feedbackInline h3{font-family:var(--u-serif);font-size:19px;letter-spacing:.1em;margin:6px 0 14px}

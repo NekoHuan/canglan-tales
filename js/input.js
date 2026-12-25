@@ -165,9 +165,6 @@ addEventListener("resize",function(){if(G.mapOpen)drawMap();});
 bindBtn("btnPotion",function(){useQuickPotion();});
 bindBtn("statuePrompt",function(){prayAtStatue();});
 bindBtn("npcPrompt",function(){if(npcNear)talkToNpc(npcNear);});
-$("npcDialogClose").addEventListener("pointerdown",function(e){
-  e.preventDefault();e.stopPropagation();closeNpcDialog();
-});
 $("shopClose").addEventListener("click",function(){closeShop();SFX.equip();});
 $("forgeClose").addEventListener("click",function(){closeForge();SFX.equip();});
 $("forge").addEventListener("pointerdown",function(e){
