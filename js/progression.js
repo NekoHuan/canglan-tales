@@ -190,16 +190,44 @@ function recordKill(e){
   boardEvent("kill",{zone:zn,elite:!!e.elite,boss:!!e.boss});
   checkAchievements();
 }
+/* 圖鑑介紹（照原神生物誌：一句短介紹，不寫生命/攻擊數值） */
+var CODEX_DESC={
+  slime:"隨風蹦跳的凝膠生物，頭頂嫩芽，性情溫和卻會撞人。",
+  maskbeast:"戴著木面具的小獸，喜歡躲在草叢裡突然竄出。",
+  wolf:"原野上成群出沒的魔狼，盯上獵物便緊追不放。",
+  shroom:"長著蕈傘的圓滾生物，受驚時會噴出孢子。",
+  eye:"漂浮在空中的魔眼，總是靜靜盯著路過的旅人。",
+  boar:"森林裡橫衝直撞的野豬，脾氣比獠牙還硬。",
+  spider:"盤踞樹冠的毒蛛，垂著絲線等待獵物經過。",
+  crab:"湖畔的巨蟹，揮舞大螯守著自己的地盤。",
+  frog:"星湖邊的跳跳蛙，一蹦一跳難以捉摸。",
+  snowman:"雪原上滾動的雪球怪，越滾越大顆。",
+  penguin:"冰晶凝成的企鵝，在雪地裡滑行如飛。",
+  lavaslime:"熔岩凝聚的史萊姆，靠近便能感受到熱氣。",
+  imp:"火山裡的小惡魔，喜歡惡作劇般噴吐火苗。",
+  skeleton:"遺跡中徘徊的骷髏劍士，仍守著早已消逝的王國。",
+  ancienttree:"翠影森林深處的古樹之王，根鬚遍布整片林地。",
+  tideguard:"星湖的潮汐守衛，掀起浪潮驅逐闖入者。",
+  frostqueen:"霜雪高原的女王，揮手便降下漫天冰雪。",
+  lavadragon:"熔火火山的巨龍，吐息能融化岩石。",
+  golem:"古代遺跡的石像魔像，沉睡千年仍不容侵犯。"};
+var BOSS_ZONE={ancienttree:"forest",tideguard:"lake",frostqueen:"snow",
+  lavadragon:"volcano",golem:"ruins"};
 function codexEntries(){
   return Object.keys(MONSTER_TYPES).map(function(id){
     var m=MONSTER_TYPES[id],n=(G.codex&&G.codex[id])||0;
     var elem=m.boss?(BOSS_ELEM[id]||null):null;
-    if(!elem){   /* 小怪屬性依出沒區域推得（與遊戲內頭頂圖示一致的近似） */
+    var zoneIds=m.boss?[BOSS_ZONE[id]]:[];
+    if(!m.boss){
       for(var z in ZONE_POOLS)
-        if(ZONE_POOLS[z].indexOf(id)>=0){elem=ZONE_ELEM[z];break;}
+        if(ZONE_POOLS[z].indexOf(id)>=0)zoneIds.push(z);
+      if(zoneIds.length)elem=ZONE_ELEM[zoneIds[0]];
     }
+    var zones=zoneIds.map(function(zid){
+      var zn=ZONES.filter(function(x){return x.id===zid;})[0];
+      return zn?zn.name:zid;}).join("、");
     return {id:id,name:m.name,boss:!!m.boss,count:n,unlocked:n>0,
-      elem:elem,hp:m.hp,atk:m.atk};
+      elem:elem,desc:CODEX_DESC[id]||"",zones:zones};
   });
 }
 
@@ -424,10 +452,10 @@ function renderBoard(){
         '<h3 class="codexName">'+sel.name+(sel.boss?" 👑":"")+"</h3>"+
         (el?'<span class="codexElem" style="background:'+el.css+'">'+
           ELEM_EMOJI[sel.elem]+" "+el.name+"</span>":"")+
+        '<p class="codexDesc">'+sel.desc+"</p>"+
         '<div class="codexRows">'+
-        '<div class="codexRow"><span>擊敗</span><b>×'+sel.count+"</b></div>"+
-        '<div class="codexRow"><span>生命</span><b>'+sel.hp+"</b></div>"+
-        '<div class="codexRow"><span>攻擊</span><b>'+sel.atk+"</b></div></div>";
+        '<div class="codexRow"><span>出現區域</span><b>'+sel.zones+"</b></div>"+
+        '<div class="codexRow"><span>已擊敗</span><b>'+sel.count+" 次</b></div></div>";
     }else if(sel){
       detail='<div class="codexBigIcon locked">？</div>'+
         '<h3 class="codexName locked">？？？</h3>';

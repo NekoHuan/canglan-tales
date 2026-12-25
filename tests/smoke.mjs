@@ -901,8 +901,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261225y")&&!html.includes("20261225w"),
-     "版本參數 20261225y");
+  ok(html.includes("20261225z")&&!html.includes("20261225w"),
+     "版本參數 20261225z");
   /* 武器元素造型＋全遊戲無邊框＋原神版面（20261225s） */
   const heroSrcS=readFileSync(join(root,"js/characters/hero.js"),"utf8");
   const dataSrcS=readFileSync(join(root,"js/data.js"),"utf8");
@@ -980,7 +980,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes(".codexCell.locked"),
      "成就文案不接已解鎖/進度，右側金勾或進度條，未解鎖灰階disable，圖鑑同理");
 
-  /* 星輝兌換原神格（20261225y） */
+  /* 星輝兌換原神格（20261225z） */
   ok(!progSrc.includes("顆星輝換")&&progSrc.includes('class="exGrid"')&&
      progSrc.includes('class="exPrice"')&&progSrc.includes('class="exWallet"')&&
      uiSrc.includes(".exCell.cant{filter:grayscale(1)"),
@@ -990,12 +990,17 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(!bagSrcX.includes("✓</span>已擁有")&&!bagSrcX.includes("目前裝備中"),
      "背包詳情無已擁有/目前裝備中廢話標籤");
 
-  /* 圖鑑原神生物誌式（20261225y） */
+  /* 圖鑑原神生物誌式（20261225z） */
   ok(!progSrc.includes("未知的怪物")&&!progSrc.includes("擊敗後解鎖")&&
      progSrc.includes('class="codexLayout"')&&progSrc.includes("data-csel")&&
      progSrc.includes('class="codexDetail"')&&progSrc.includes('class="codexRow"')&&
      uiSrc.includes(".codexCell.locked{filter:grayscale(1)"),
-     "圖鑑左格牆右詳情、未解鎖只顯示？灰階、數值獨立行、無重複敘述");
+     "圖鑑左格牆右詳情、未解鎖只顯示？灰階、無重複敘述");
+  ok(!progSrc.includes("<span>生命</span>")&&!progSrc.includes("<span>攻擊</span>")&&
+     progSrc.includes('class="codexDesc"')&&progSrc.includes("出現區域")&&
+     progSrc.includes("已擊敗")&&progSrc.includes("CODEX_DESC")&&
+     codexEntries().every(e=>e.desc&&e.zones),
+     "圖鑑詳情無生命/攻擊數值，改介紹＋出現區域＋已擊敗次數");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

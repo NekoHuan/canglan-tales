@@ -305,10 +305,11 @@ body.forced-land #mapInner{
 .codexName.locked{color:#9aa0a0}
 .codexElem{margin-top:9px;padding:3px 13px;border-radius:999px;color:#fff;
   font-size:12px;font-weight:800}
-.codexRows{width:100%;max-width:260px;margin-top:18px}
+.codexDesc{margin:14px 0 0;max-width:280px;font-size:13.5px;line-height:1.7;color:var(--u-ink2)}
+.codexRows{width:100%;max-width:280px;margin-top:14px}
 .codexRow{display:flex;justify-content:space-between;align-items:baseline;
   padding:8px 4px;font-size:13.5px;color:var(--u-ink2)}
-.codexRow b{font-size:16px;color:var(--u-ink);font-variant-numeric:tabular-nums}
+.codexRow b{font-size:14px;text-align:right;color:var(--u-ink);font-variant-numeric:tabular-nums}
 @media(max-height:450px){
   .codexGrid{grid-template-columns:repeat(auto-fill,72px);gap:8px}
   .codexCellIcon{font-size:24px}
