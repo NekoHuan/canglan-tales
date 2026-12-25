@@ -121,10 +121,13 @@ function itemCard(item,selId){
     growLine='<span class="stat grow">Lv.'+g.lv+' '+starText(g)+' R'+g.rank+'</span>';
   }
   var cnt=item.slot==="potion"?INV.potions[item.id]:(item.slot==="weapon"&&owned?"Lv."+growOf(item).lv:"");
-  return '<button type="button" class="item r-'+item.rarity+(equipped?" equipped":"")+
+  var rarStars={common:"★",rare:"★★",epic:"★★★",legend:"★★★★"}[item.rarity]||"";
+  return '<button type="button" class="item r-'+item.rarity+(item.elem?" e-"+item.elem:"")+(equipped?" equipped":"")+
     ((selId===undefined?shopSelId:selId)===item.id?" sel":"")+'" data-id="'+item.id+'" aria-label="查看 '+item.name+
     (equipped?'（裝備中）':owned?'（已擁有）':'')+'">'+
     (equipped?'<span class="eqMark" aria-hidden="true">✓</span>':"")+
+    (item.elem?'<span class="elemBadge" aria-hidden="true">'+ELEM_EMOJI[item.elem]+'</span>':"")+
+    '<span class="rarStars" aria-hidden="true">'+rarStars+'</span>'+
     itemIconHtml(item)+
     '<span class="info"><span class="nm">'+item.name+
     (owned&&!equipped?'<span class="ownTick" aria-hidden="true">✓</span>':"")+'</span>'+
@@ -165,7 +168,7 @@ function buyShopMat(m){
 }
 function matCard(m){
   var sel=shopSelId===m.id;
-  return '<button type="button" class="item r-rare'+(sel?" sel":"")+'" data-id="'+m.id+
+  return '<button type="button" class="item r-rare'+(m.elem?" e-"+m.elem:"")+(sel?" sel":"")+'" data-id="'+m.id+
     '" aria-label="查看 '+m.name+'">'+
     '<span class="icon matIcon">'+m.icon+'</span>'+
     '<span class="info"><span class="nm">'+m.name+'</span>'+

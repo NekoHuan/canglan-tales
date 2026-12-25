@@ -634,7 +634,7 @@ var ELEM={
     skillElem:"ice",ultElem:"ice",
     skill:{name:"霜華冰晶槍陣",short:"冰晶槍",cd:5.5,dur:1.38,pull:0,mult:[1.35,0.8,0.8,1.7]},
     ult:{name:"極寒冰晶天墜",short:"冰晶大招",mult:[3.3,2.1],toast:"極寒冰晶天墜！敵人被凍結"}},
-  thunder:{name:"雷",css:"#a16207",color:0xfacc15,light:0xfde68a,
+  thunder:{name:"雷",css:"#9333ea",color:0xa855f7,light:0xe9d5ff,
     stageElems:["thunder","thunder","thunder","thunder","thunder"],
     stages:["一段・居合瞬斬（雷）","二段・逆袈裟瞬斬（雷）","三段・電網旋身（雷）","四段・穿身拔刀（雷）","五段・天雷居合終結（雷・終結）"],
     skillElem:"thunder",ultElem:"thunder",

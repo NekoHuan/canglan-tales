@@ -284,10 +284,9 @@ function positionMapPop(w,h){
   if(w<10||h<10)return;
   var pt=portalOf(mapSelZone),q=mapProject(pt.x,pt.z,w,h);
   var pw=pop.offsetWidth||176,ph=pop.offsetHeight||92,gap=26,pad=8;
-  var flip=q[0]+gap+pw>w-pad;
-  var left=flip?q[0]-gap-pw:q[0]+gap;
-  left=Math.max(pad,Math.min(left,w-pad-pw));
-  var top=Math.max(pad,Math.min(q[1]-ph/2,h-pad-ph));
+  var flip=true; /* 原神式右側傳送面板：固定靠右垂直置中 */
+  var left=Math.max(pad,w-pad-pw);
+  var top=Math.max(pad,Math.min((h-ph)/2,h-pad-ph));
   pop.style.left=left+"px";pop.style.top=top+"px";
   pop.classList.toggle("flip",flip);
   /* 箭頭對準錨點高度（夾在彈窗邊緣內） */

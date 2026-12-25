@@ -613,8 +613,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("width:100%;height:100%") && !cssSrc.includes("#shop{") &&
      !cssSrc.includes(".item{"),
      "七介面全屏、介面規則只在 ui.css（style.css 舊介面規則已刪）");
-  ok(uiSrc.includes("--u-deep:#e9e7e1") && uiSrc.includes("radial-gradient(ellipse 90% 70%"),
-     "介面淺灰白漸層底＋光暈");
+  ok(uiSrc.includes("--u-deep:#14292e") && uiSrc.includes("radial-gradient(ellipse 90% 70%"),
+     "介面深青綠半透明漸層底＋光暈（原神背包式）");
   ok(uiSrc.includes("aspect-ratio:1/1") && uiSrc.includes(".item .info{display:none}") &&
      uiSrc.includes("#npcDialog{position:absolute"),
      "方形格子網格、名稱不進格、NPC 底部羽化對話");
@@ -652,16 +652,19 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(coreSrc.includes("testInventory"),"測試期全裝備擁有維持");
 
   /* 原神式視覺：米白奶油面板/深棕字/淺金選中/米白膠囊按鈕/圓形淺底圖示 */
-  ok(uiSrc.includes("--u-paper:linear-gradient(175deg,rgba(255,253,247,.88)") &&
-     uiSrc.includes("--u-ink:#3c3a36") && uiSrc.includes("--u-deep:#e9e7e1"),
-     "淺灰白底＋白面板＋深灰字（原神背包式）");
-  ok(uiSrc.includes(".item.sel{box-shadow:inset 0 0 0 2.5px #f3d27a") &&
+  ok(uiSrc.includes("--u-paper:linear-gradient(175deg,rgba(28,58,64,.72)") &&
+     uiSrc.includes("--u-ink:#f2ead8") && uiSrc.includes("--u-deep:#14292e"),
+     "深色半透明漸層底＋淺色文字（原神背包式）");
+  ok(uiSrc.includes(".item.sel,.growWeapon.sel{filter:brightness(1.16)") &&
+     !uiSrc.includes("inset 0 0 0") && !cssSrc.includes("inset 0 0 0") &&
      uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:0 1 auto;width:auto;min-width:min(148px,100%)") &&
      !uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:1"),
-     "格子選中金框、按鈕正常膠囊尺寸不拉全寬");
-  ok(uiSrc.includes(".item.r-legend{background:linear-gradient(180deg,#f2c96b,#d99a35 62%,#a96f1c)}") &&
-     uiSrc.includes(".cntBadge{position:absolute;right:6px;bottom:4px"),
-     "稀有度漸層格底、數量右下小字");
+     "格子選中亮度上浮（無邊框）、按鈕正常膠囊尺寸不拉全寬");
+  ok(uiSrc.includes(".item.r-legend,.growWeapon.r-legend{--rar:linear-gradient(180deg,rgba(242,201,107,.94)") &&
+     uiSrc.includes(".e-thunder{--e1:rgba(196,141,250,.95)") &&
+     uiSrc.includes(".cntBadge{position:absolute;right:6px;bottom:4px") &&
+     uiSrc.includes(".elemBadge{position:absolute") && uiSrc.includes(".rarStars{position:absolute"),
+     "格子稀有度底＋元素光暈、元素徽章＋星級、數量右下小字");
 
   /* 首頁登入式＋選角不閃 fallback */
   ok(cssSrc.includes("首頁登入式")&&cssSrc.includes("var(--key-visual) 62% 64%/cover")&&
@@ -700,7 +703,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
 
   ok(html.indexOf("css/style.css")<html.indexOf("css/ui.css")&&
      !html.includes("design-tokens")&&
-     uiSrc.includes("--u-cream:#3c3a36")&&uiSrc.includes("#shopTabs button.on")&&
+     uiSrc.includes("--u-cream:#f2ead8")&&uiSrc.includes("#shopTabs button.on")&&
      uiSrc.includes('grid-template-areas:"tabs detail" "list detail"')&&
      readFileSync(join(root,"DESIGN.md"),"utf8").includes("css/ui.css")&&
      readFileSync(join(root,"README.md"),"utf8").includes("DESIGN.md"),
@@ -756,7 +759,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      "蓄力：八武器專屬蓄勢姿勢、平滑入勢、滿階微震");
   ok(uiSrc.includes("介面元件系統（從零重寫")&&uiSrc.includes("background:var(--u-paper)")&&
      uiSrc.includes("#shopBar,#bagBar,#forgeBar{display:none}"),
-     "介面層次：淺灰白底＋白格子區、撤頂部屬性列");
+     "介面層次：深色半透明格子區、撤頂部屬性列");
   ok(moveSrc.includes("G.blink")&&atkSrc.includes("function startBlink")&&
      !readFileSync(join(root,"js/combat/skill.js"),"utf8").includes("G.px=tgt.x+")&&uiSrc.includes("#settingsBody{flex:1 1 auto;min-height:0;display:grid"),
      "技能位移平滑blink＋設定左分類右選項列");
@@ -774,8 +777,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      progSrc.includes("data-qsel")&&progSrc.includes("boardSelId"),
      "委託左清單38%+右詳情（選中高亮/獎勵格/接取鈕）");
   ok(uiSrc.includes("repeating-linear-gradient(45deg")&&
-     uiSrc.includes("inset 0 0 140px")&&uiSrc.includes("rgba(255,253,247,.88)"),
-     "介面場景底：光暈+菱格紋+暗角、半透明面板，非純白平面");
+     uiSrc.includes("inset 0 0 140px")&&uiSrc.includes("rgba(64,140,140,.34)"),
+     "介面場景底：深青綠光暈+菱格紋+暗角、半透明漸層面板");
   /* 移動全機制（20261225l） */
   const inputSrc=readFileSync(join(root,"js/input.js"),"utf8");
   ok(inputSrc.includes("if(e.repeat)return")&&inputSrc.includes("!e.repeat)doDash()")&&
@@ -898,8 +901,30 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261225r")&&!html.includes("20261225q"),
-     "版本參數 20261225q");
+  ok(html.includes("20261225s")&&!html.includes("20261225r"),
+     "版本參數 20261225s");
+  /* 武器元素造型＋全遊戲無邊框＋原神版面（20261225s） */
+  const heroSrcS=readFileSync(join(root,"js/characters/hero.js"),"utf8");
+  const dataSrcS=readFileSync(join(root,"js/data.js"),"utf8");
+  const shopSrcS=readFileSync(join(root,"js/ui/shop.js"),"utf8");
+  const growSrcS=readFileSync(join(root,"js/ui/grow.js"),"utf8");
+  ok(["0x0f9d8a","羽翼護手","0xc2410c","桿身冰晶簇","0x8b5cc7","刃面紫電弧","波紋環","金紋礦脈"].every(k=>heroSrcS.includes(k)) &&
+     dataSrcS.includes('thunder:{name:"雷",css:"#9333ea",color:0xa855f7'),
+     "八武器本體元素色造型（風青綠羽翼/火紅橙/冰晶/雷紫電弧/水波紋/岩金紋）、雷元素改紫");
+  ok(shopSrcS.includes("elemBadge")&&shopSrcS.includes("rarStars")&&growSrcS.includes("elemBadge"),
+     "格子元素徽章＋稀有度星級（商店/背包/鍛造/養成）");
+  ok(!/border(?:-(?:top|bottom|left|right))?\s*:[^;}]*\b(?:solid|dashed|dotted)\b/.test(uiSrc) &&
+     !/border(?:-(?:top|bottom|left|right))?\s*:[^;}]*\b(?:solid|dashed|dotted)\b/.test(cssSrc),
+     "全遊戲無邊框：格子/卡片/tab/貨幣膠囊/容器靠底色間距選中態區分");
+  ok(uiSrc.includes("#growInner{background:")&&uiSrc.includes("linear-gradient(165deg,#2c1e4e")&&
+     uiSrc.includes('grid-template-areas:"tabs stage panel" "tabs op op"')&&
+     growSrcS.includes('class=\"growTabs\"')&&growSrcS.includes('class=\"growOpWrap\"'),
+     "武器強化深紫星空底、左分頁/中央大預覽/右數值/下材料");
+  ok(mapUiSrc.includes("原神式右側傳送面板")&&uiSrc.includes("#mapPop{position:absolute;display:none;width:224px"),
+     "地圖右側傳送面板（深色半透明無邊框）");
+  ok(cssSrc.includes("#quest.plate{background:linear-gradient(90deg,rgba(10,16,20,.55)")&&
+     uiSrc.includes("#npcDialog{position:absolute"),
+     "HUD委託追蹤/NPC對話深色羽化淺字（全遊戲原神風格稽核）");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -9,8 +9,11 @@ function ownedWeapons(){
 }
 function growWeaponCard(item){
   var g=growOf(item);
-  return '<button type="button" class="growWeapon r-'+item.rarity+(growSelId===item.id?" sel":"")+
+  return '<button type="button" class="growWeapon r-'+item.rarity+" e-"+item.elem+(growSelId===item.id?" sel":"")+
     '" data-grow-id="'+item.id+'" aria-label="養成 '+item.name+'">'+
+    '<span class="elemBadge" aria-hidden="true">'+ELEM_EMOJI[item.elem]+'</span>'+
+    '<span class="rarStars" aria-hidden="true">'+
+    ({common:"★",rare:"★★",epic:"★★★",legend:"★★★★"}[item.rarity]||"")+'</span>'+
     itemIconHtml(item)+
     '<span class="nm">'+item.name+'</span>'+
     '<span class="meta">Lv.'+g.lv+'・R'+g.rank+'</span></button>';
@@ -135,8 +138,9 @@ function growMainHtml(item){
       '" data-grow-tab="'+t[0]+'" aria-pressed="'+(growTab===t[0])+'">'+t[1]+'</button>';
   }).join("");
   var opCard=growTab==="break"?btCard:(growTab==="refine"?rfCard:enhCard);
-  return hero+'<div class="growTabs" role="tablist" aria-label="養成操作">'+tabs+'</div>'+
-    '<div class="growOpWrap">'+opCard+'</div></div>';
+  /* 原神武器介面：左分頁、中央大武器、右數值、下材料操作 */
+  return '<div class="growTabs" role="tablist" aria-label="養成操作">'+tabs+'</div>'+
+    hero+'<div class="growOpWrap">'+opCard+'</div>';
 }
 /* ===== 武器預覽：重用遊戲內 3D 模型，獨立小畫布緩慢旋轉 =====
    畫布節點常駐重用（renderGrow 重建版面時搬移），避免反覆建立 WebGL context。

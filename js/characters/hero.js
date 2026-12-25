@@ -55,7 +55,11 @@ function buildHero(){
   (function(){
     function dagger(){
       var g=new THREE.Group();
-      var b=bladeMesh(0.036,0.58,0x2f7d99,0x0d9488,0.045);b.position.y=0.17;b.material.emissiveIntensity=0.14;g.add(b);
+      var b=bladeMesh(0.036,0.58,0x0f9d8a,0x14b8a6,0.045);b.position.y=0.17;b.material.emissiveIntensity=0.30;g.add(b);
+      [-1,1].forEach(function(sd){ /* 羽翼護手：三片青綠羽 */
+        for(var fi=0;fi<3;fi++){var fe=H.panel(0.20-fi*0.035,0.045,0x0d9488,0x99f6e4,1.5);
+          fe.position.set(sd*(0.07+fi*0.035),0.20-fi*0.035,-0.01);
+          fe.rotation.z=sd*(1.15+fi*0.28);g.add(fe);}});
       gripParts(g,0x0f766e,0x1c1917,0x2dd4bf,0.20);
       var rib=H.panel(0.20,0.04,0x0f766e,0x5eead4,1.2);
       rib.position.set(0.04,-0.15,0);rib.rotation.z=0.3;g.add(rib);
@@ -70,7 +74,11 @@ function buildHero(){
   /* 火・雙手大劍：寬厚巨刃、長握把、熔岩核心 */
   (function(){
     var g=new THREE.Group();
-    var b=bladeMesh(0.092,1.34,0xb06a35,0xff5a00,0);b.position.y=0.24;b.material.emissiveIntensity=0.28;g.add(b);
+    var b=bladeMesh(0.092,1.34,0xc2410c,0xff5a00,0);b.position.y=0.24;b.material.emissiveIntensity=0.42;g.add(b);
+    [-1,1].forEach(function(sd){ /* 刃側火焰紋：上竄火舌 */
+      [0.55,0.95,1.32].forEach(function(fy,fi){
+        var fl=H.cone(0.045-fi*0.008,0.30-fi*0.05,fi%2?0xffd166:0xff7b1c,sd*0.10,fy,0,7);
+        fl.scale.z=0.4;fl.rotation.z=-sd*0.55;g.add(fl);});});
     var core=H.cyl(0.02,0.032,1.08,0xff7b1c,0,0.8,0,8);
     core.material=new THREE.MeshBasicMaterial({color:0xff8c1a,transparent:true,opacity:0.85});
     g.add(core);
@@ -85,10 +93,13 @@ function buildHero(){
   /* 冰・長槍：長槍桿＋冰晶槍頭＋雪花護手，握點在槍桿下段 */
   (function(){
     var g=new THREE.Group();
-    g.add(H.cyl(0.03,0.034,2.05,0x1e3a5f,0,0.55,0,10));
+    g.add(H.cyl(0.03,0.034,2.05,0x2e7fb8,0,0.55,0,10));
+    [0.05,0.62,1.12].forEach(function(sy,si){ /* 桿身冰晶簇 */
+      [-1,1].forEach(function(sd){var sh=H.cone(0.035,0.20-si*0.03,0xa5f3fc,sd*0.055,sy,0,6);
+        sh.scale.z=0.55;sh.rotation.z=-sd*0.9;g.add(sh);});});
     [-0.3,0.25,0.8].forEach(function(ry){g.add(H.torus(0.037,0.011,silver,0,ry,0));});
     var tip=H.mesh(new THREE.ConeGeometry(0.075,0.62,6),
-      new THREE.MeshStandardMaterial({color:0x7fb6cc,metalness:0.75,
+      new THREE.MeshStandardMaterial({color:0x9fdcf5,metalness:0.75,
         roughness:0.3,emissive:0x0284c7,emissiveIntensity:0.35}));
     tip.position.y=1.86;g.add(tip);
     var tipGem=H.gem(0x38bdf8,0.06,0x0284c7);tipGem.position.y=1.52;g.add(tipGem);
@@ -105,7 +116,11 @@ function buildHero(){
   /* 雷・太刀：細長微彎刀身、圓鍔、纏繩握把（無刀鞘） */
   (function(){
     var g=new THREE.Group();
-    var b=bladeMesh(0.027,1.02,0x8b98a8,0xa855f7,0.09);b.position.y=0.2;b.material.emissiveIntensity=0.10;g.add(b);
+    var b=bladeMesh(0.027,1.02,0x8b5cc7,0xa855f7,0.09);b.position.y=0.2;b.material.emissiveIntensity=0.34;g.add(b);
+    for(var zi=0;zi<5;zi++){ /* 刃面紫電弧：折線電光段 */
+      var seg=H.cyl(0.008,0.008,0.20,0xe9d5ff,(zi%2?0.035:-0.01)+zi*0.012,0.38+zi*0.17,0.035,5);
+      seg.material=new THREE.MeshBasicMaterial({color:0xd8b4fe});
+      seg.rotation.z=(zi%2?-0.65:0.65);g.add(seg);}
     var tsuba=H.cyl(0.085,0.085,0.026,0x4c1d95,0,0.17,0,18);g.add(tsuba);
     g.add(H.cyl(0.03,0.03,0.28,0x1e1b2e,0,0,0,10));
     [-0.09,-0.02,0.05].forEach(function(ry){g.add(H.torus(0.037,0.009,0xa855f7,0,ry,0));});
@@ -137,6 +152,15 @@ function buildHero(){
       drop.position.set(Math.cos(a)*0.3,Math.sin(a*2)*0.06,Math.sin(a)*0.3);
       drop.scale.y=1.35;orbSpin.add(drop);
     }
+    [0,1].forEach(function(wi){ /* 波紋環 */
+      var wv=H.mesh(new THREE.TorusGeometry(0.21+wi*0.07,0.012,8,40),
+        new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:0.75-wi*0.25}));
+      wv.rotation.x=Math.PI/2+wi*0.35;wv.position.y=-0.14-wi*0.07;orbSpin.add(wv);});
+    for(var bi=0;bi<6;bi++){var ba=bi/6*TAU; /* 環繞泡泡 */
+      var bb=H.mesh(new THREE.SphereGeometry(0.022+(bi%3)*0.01,10,8),
+        new THREE.MeshPhongMaterial({color:0xbae6fd,transparent:true,opacity:0.65,
+          shininess:160,specular:0xffffff,emissive:0x0284c7,emissiveIntensity:0.5}));
+      bb.position.set(Math.cos(ba)*0.34,Math.sin(ba*3)*0.12,Math.sin(ba)*0.34);orbSpin.add(bb);}
     orbFloat.visible=false;
     weaponModels.orb=orbFloat;weaponGlowMats.orb=ball.material;
   })();
@@ -144,7 +168,7 @@ function buildHero(){
   var bowArrow=null;
   (function(){
     var g=new THREE.Group();
-    var limbMat=H.toon(0x5b3a1e);
+    var limbMat=H.toon(0x2f7a3d);
     [-1,1].forEach(function(sd){
       var limb=H.mesh(new THREE.TorusGeometry(0.62,0.035,8,20,1.5),limbMat,0,0,0);
       limb.rotation.z=sd>0?-0.35:Math.PI+0.35;
@@ -154,6 +178,11 @@ function buildHero(){
       var leaf=H.panel(0.2,0.07,0x16a34a,0x86efac,1.6);
       leaf.position.set(0.16,sd*0.42,0);leaf.rotation.z=sd*0.9;g.add(leaf);
     });
+    [-0.55,-0.28,0.28,0.55].forEach(function(vy,vi){ /* 藤蔓纏弓+葉 */
+      var vn=H.torus(0.045,0.011,0x22c55e,0.02,vy,0);vn.rotation.x=0.5;g.add(vn);
+      var lf=H.panel(0.16,0.06,0x16a34a,0xbbf7d0,1.6);
+      lf.position.set(0.13,vy+0.05,0);lf.rotation.z=(vi%2?2.2:0.9);g.add(lf);
+      if(vi%2){var fw=H.gem(0xfbcfe8,0.032,0xec4899);fw.position.set(0.1,vy-0.06,0.03);g.add(fw);}});
     g.add(H.cyl(0.042,0.042,0.22,0x14532d,0,0,0,10));
     var centerGem=H.gem(0x4ade80,0.055,0x16a34a);
     centerGem.position.set(0.05,0,0);g.add(centerGem);
@@ -180,7 +209,7 @@ function buildHero(){
     g.add(H.cyl(0.036,0.042,1.35,0x5b3a1e,0,0.42,0,10));
     [-0.12,0.05,0.55].forEach(function(ry){g.add(H.torus(0.045,0.012,0x78716c,0,ry,0));});
     var headG2=new THREE.Group();headG2.position.y=1.18;g.add(headG2);
-    var stoneMat=new THREE.MeshStandardMaterial({color:0x8a7a68,roughness:0.95,
+    var stoneMat=new THREE.MeshStandardMaterial({color:0x9a7a4e,roughness:0.95,
       emissive:0xb45309,emissiveIntensity:0.35,flatShading:true});
     var head3=H.mesh(new THREE.DodecahedronGeometry(0.34,0),stoneMat,0,0,0);
     head3.scale.set(1.35,1,1);headG2.add(head3);
@@ -191,6 +220,12 @@ function buildHero(){
       spike.rotation.z=-Math.PI/2*sd;headG2.add(spike);
     });
     var crack=H.gem(0xf59e0b,0.09,0xd97706);crack.position.set(0,0.1,0.3);headG2.add(crack);
+    [-0.18,0.05,0.24].forEach(function(vx,vi){ /* 金紋礦脈 */
+      var vein=H.cyl(0.014,0.014,0.42-vi*0.07,0xfbbf24,vx,0.02,0.30,6);
+      vein.material=new THREE.MeshBasicMaterial({color:0xfcd34d});
+      vein.rotation.z=0.7-vi*0.55;headG2.add(vein);});
+    [-1,1].forEach(function(sd){var rk=H.cone(0.09,0.26,0xb08954,sd*0.22,0.34,0,6);
+      rk.rotation.z=-sd*0.5;headG2.add(rk);});
     var pom2=H.sph(0.055,0x57534e,0,-0.3,0);g.add(pom2);
     g.visible=false;weaponR.add(g);
     weaponModels.hammer=g;weaponGlowMats.hammer=stoneMat;
@@ -201,7 +236,7 @@ function buildHero(){
     g.add(H.cyl(0.032,0.036,1.15,gold,0,0.4,0,10));
     [-0.1,0.12,0.62].forEach(function(ry){g.add(H.torus(0.04,0.011,white,0,ry,0));});
     var headG3=new THREE.Group();headG3.position.y=1.08;g.add(headG3);
-    var maceMat=new THREE.MeshStandardMaterial({color:0xfde68a,roughness:0.3,
+    var maceMat=new THREE.MeshStandardMaterial({color:0xfff3c4,roughness:0.25,
       metalness:0.55,emissive:0xf59e0b,emissiveIntensity:0.55});
     var ball2=H.mesh(new THREE.SphereGeometry(0.21,20,16),maceMat,0,0,0);
     ball2.scale.set(1.25,0.95,0.95);headG3.add(ball2);
