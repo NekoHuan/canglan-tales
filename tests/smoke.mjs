@@ -652,7 +652,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(coreSrc.includes("testInventory"),"測試期全裝備擁有維持");
 
   /* 原神式視覺：米白奶油面板/深棕字/淺金選中/米白膠囊按鈕/圓形淺底圖示 */
-  ok(uiSrc.includes("--u-paper:linear-gradient(175deg,rgba(28,58,64,.72)") &&
+  ok(uiSrc.includes("--u-paper:linear-gradient(175deg,rgba(38,78,86,.42)") &&
      uiSrc.includes("--u-ink:#f2ead8") && uiSrc.includes("--u-deep:#14292e"),
      "深色半透明漸層底＋淺色文字（原神背包式）");
   ok(uiSrc.includes(".item.sel,.growWeapon.sel{filter:brightness(1.16)") &&
@@ -660,8 +660,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:0 1 auto;width:auto;min-width:min(148px,100%)") &&
      !uiSrc.includes(".buyBtn,.growBtn,.boardBtn{flex:1"),
      "格子選中亮度上浮（無邊框）、按鈕正常膠囊尺寸不拉全寬");
-  ok(uiSrc.includes(".item.r-legend,.growWeapon.r-legend{--rar:linear-gradient(180deg,rgba(242,201,107,.94)") &&
-     uiSrc.includes(".e-thunder{--e1:rgba(196,141,250,.95)") &&
+  ok(uiSrc.includes(".item.r-legend,.growWeapon.r-legend{--rar:linear-gradient(180deg,rgba(242,201,107,.60)") &&
+     uiSrc.includes(".e-thunder{--e1:rgba(196,141,250,.92)") &&
      uiSrc.includes(".cntBadge{position:absolute;right:6px;bottom:4px") &&
      uiSrc.includes(".elemBadge{position:absolute") && uiSrc.includes(".rarStars{position:absolute"),
      "格子稀有度底＋元素光暈、元素徽章＋星級、數量右下小字");
@@ -901,8 +901,12 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261225z")&&!html.includes("20261225w"),
-     "版本參數 20261225z");
+  ok(html.includes("20261226a")&&!html.includes("20261225z"),
+     "版本參數 20261226a");
+  ok((uiSrc.match(/backdrop-filter:blur\(14px\)/g)||[]).length===2 &&
+     uiSrc.includes("rgba(26,58,64,.52)") && uiSrc.includes("rgba(8,22,27,.78)") &&
+     uiSrc.includes("rgba(52,36,96,.58)") && !uiSrc.includes("#1b3a40"),
+     "全屏介面霧感：根層唯一 backdrop blur＋上淺下深半透明漸層，養成紫星空半透明");
   /* 武器元素造型＋全遊戲無邊框＋原神版面（20261225s） */
   const heroSrcS=readFileSync(join(root,"js/characters/hero.js"),"utf8");
   const dataSrcS=readFileSync(join(root,"js/data.js"),"utf8");
@@ -916,7 +920,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(!/border(?:-(?:top|bottom|left|right))?\s*:[^;}]*\b(?:solid|dashed|dotted)\b/.test(uiSrc) &&
      !/border(?:-(?:top|bottom|left|right))?\s*:[^;}]*\b(?:solid|dashed|dotted)\b/.test(cssSrc),
      "全遊戲無邊框：格子/卡片/tab/貨幣膠囊/容器靠底色間距選中態區分");
-  ok(uiSrc.includes("#growInner{background:")&&uiSrc.includes("linear-gradient(165deg,#2c1e4e")&&
+  ok(uiSrc.includes("#growInner{background:")&&uiSrc.includes("linear-gradient(180deg,rgba(52,36,96,.58)")&&
      uiSrc.includes('grid-template-areas:"tabs stage panel" "tabs op op"')&&
      growSrcS.includes('class=\"growTabs\"')&&growSrcS.includes('class=\"growOpWrap\"'),
      "武器強化深紫星空底、左分頁/中央大預覽/右數值/下材料");
@@ -980,7 +984,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes(".codexCell.locked"),
      "成就文案不接已解鎖/進度，右側金勾或進度條，未解鎖灰階disable，圖鑑同理");
 
-  /* 星輝兌換原神格（20261225z） */
+  /* 星輝兌換原神格 */
   ok(!progSrc.includes("顆星輝換")&&progSrc.includes('class="exGrid"')&&
      progSrc.includes('class="exPrice"')&&progSrc.includes('class="exWallet"')&&
      uiSrc.includes(".exCell.cant{filter:grayscale(1)"),
@@ -990,7 +994,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(!bagSrcX.includes("✓</span>已擁有")&&!bagSrcX.includes("目前裝備中"),
      "背包詳情無已擁有/目前裝備中廢話標籤");
 
-  /* 圖鑑原神生物誌式（20261225z） */
+  /* 圖鑑原神生物誌式 */
   ok(!progSrc.includes("未知的怪物")&&!progSrc.includes("擊敗後解鎖")&&
      progSrc.includes('class="codexLayout"')&&progSrc.includes("data-csel")&&
      progSrc.includes('class="codexDetail"')&&progSrc.includes('class="codexRow"')&&
