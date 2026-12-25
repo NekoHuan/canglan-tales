@@ -920,11 +920,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226k")&&!html.includes("20261226j"),
-     "版本參數 20261226k");
+  ok(html.includes("20261226l")&&!html.includes("20261226k"),
+     "版本參數 20261226l");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226k"&&html.includes('window.BUILD_VERSION="20261226k"'),
+    ok(verTxt==="20261226l"&&html.includes('window.BUILD_VERSION="20261226l"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1185,5 +1185,34 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      cssSrc.includes("#newGameConfirm{position:absolute;z-index:25;")&&
      readFileSync(join(root,"js/main/start.js"),"utf8").includes("hideNewGameConfirm"),
      "重新開始確認浮層：左列上方小浮層不擋三選項、取消可回去");
+  /* 敵人名牌原神式：頭上只有 Lv.＋細紅血條，無精英/BOSS/名字大標籤；
+     頂部交戰血條名字・稱號 Lv.；模型分層與金冠飾 */
+  {
+    const markersSrc=readFileSync(join(root,"js/characters/markers.js"),"utf8");
+    const detailSrc=readFileSync(join(root,"js/characters/monster-detail.js"),"utf8");
+    const enemiesSrc=readFileSync(join(root,"js/enemies.js"),"utf8");
+    const aiSrc=readFileSync(join(root,"js/enemy-ai.js"),"utf8");
+    const behSrc=readFileSync(join(root,"js/enemy-behavior.js"),"utf8");
+    ok(markersSrc.includes('g.fillText("Lv."+level')&&
+       markersSrc.includes('g.fillStyle="#e5322d"')&&
+       !markersSrc.includes("tierMarkerSprite")&&
+       !markersSrc.includes("💀")&&!markersSrc.includes("👑")&&
+       !enemiesSrc.includes("tierMarkerSprite"),
+       "敵人頭上只有 Lv.＋細紅血條，無精英/BOSS 文字標籤");
+    ok(aiSrc.includes('boss.def.name+(boss.def.title?"・"+boss.def.title:"")+"　Lv."')&&
+       !aiSrc.includes("· 區域 Boss")&&
+       aiSrc.includes("e.elite&&engaged&&!pSafe")&&
+       readFileSync(join(root,"css/style.css"),"utf8").includes("#bossTrack{height:7px"),
+       "頂部交戰血條：名字・稱號 Lv.＋細長紅條，交戰才出現");
+    ok(Object.values(MONSTER_TYPES).filter(m=>m.boss).every(m=>!!m.title)&&
+       detailSrc.includes("function mPolish")&&
+       detailSrc.includes("MeshStandardMaterial")&&
+       detailSrc.includes("金冠飾")&&
+       enemiesSrc.includes("mPolish(group,def,elem"),
+       "Boss 皆有稱號；模型材質分層＋元素核心＋金冠飾");
+    ok(aiSrc.includes("前搖蓄勢姿態")&&aiSrc.includes("死亡消散")&&
+       aiSrc.includes("auraElem")&&behSrc.includes("不跳招式名稱"),
+       "前搖後仰蓄勢/死亡消散粒子/元素附著圖示/技能不跳名稱");
+  }
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -58,7 +58,7 @@ function ebInit(e){
     skillCd:rand(3.5,6),skill:null,strafeDir:Math.random()<0.5?-1:1,
     strafeT:rand(1.5,3.5),phase:1,slot:rand(0,TAU),returning:false};
   e.eb.alertMark=ebAlertSprite();
-  e.eb.alertMark.position.y=e.def.barY+0.95;
+  e.eb.alertMark.position.y=e.def.barY+0.62;
   e.group.add(e.eb.alertMark);
   return e;
 }
@@ -228,10 +228,7 @@ function ebMaybeSkill(e,dist,frozen,pSafe){
     scene.add(lm);meshes.push(lm);
   }
   eb.skill={def:sk,t:0,dur:sk.dur,meshes:meshes,spots:spots,face:e.face,x:e.x,z:e.z,eliteMul:eliteMul};
-  if(dist<26){
-    var p=e.group.position.clone();p.y+=e.def.barY*e.scale+0.4;
-    dmgNum(p,(e.elite?"👑":"")+sk.name,"hurt");
-  }
+  /* 技能前搖只靠姿態＋地面預警，不跳招式名稱（原神式） */
   SFX.slam();
   return true;
 }

@@ -1123,3 +1123,11 @@ body.forced-land #cardInner{padding-left:max(clamp(18px,4cqw,54px),var(--sa-left
   #newGameConfirm{bottom:calc(164px + var(--sa-bottom));padding:13px 15px 12px}
   .ngcBtns button{min-height:38px}
 }
+
+/* 頂部交戰血條（原神式）：名字・稱號 Lv.＋細長紅血條，無框無底 */
+#bossBar{width:min(560px,62cqw)}
+#bossBar .name{font-size:15px;font-weight:800;letter-spacing:.14em;color:#fff;
+  text-shadow:0 1px 5px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.55)}
+#bossTrack{height:7px;border-radius:4px;background:rgba(0,0,0,.5);
+  box-shadow:0 1px 6px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.35)}
+#bossFill{background:linear-gradient(90deg,#c81e1e,#ef4444)}

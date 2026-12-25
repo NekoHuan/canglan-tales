@@ -392,7 +392,7 @@ var MONSTER_TYPES={
     g.userData.body=skull;return g;
   }},
 
-  ancienttree:{name:"森羅古樹",hp:6600,atk:100,speed:2.0,radius:1.25,range:4.0,xp:300,coins:380,barY:5.0,boss:true,attack:"bossGrass",slamR:6.0,build:function(){
+  ancienttree:{name:"森羅古樹",title:"翠影森林的守護者",hp:6600,atk:100,speed:2.0,radius:1.25,range:4.0,xp:300,coins:380,barY:5.0,boss:true,attack:"bossGrass",slamR:6.0,build:function(){
     var g=new THREE.Group(),bark=0x5b3a22,dark=0x3d2716,leaf=0x2e7d46,leaf2=0x4da85e;
     var trunk=cyl(0.72,1.18,3.1,bark,0,1.55,0,10);g.add(trunk);
     var belly=sph(0.92,bark,0,2.35,0.12,0.95,1.25,0.82);g.add(belly);
@@ -435,7 +435,7 @@ var MONSTER_TYPES={
     mSpot(g,-1.05,3.2,0.55,0.19,0xdc2626,0.6);
     g.userData.body=belly;g.userData.core=core;return g;
   }},
-  tideguard:{name:"星湖潮汐守衛",hp:7500,atk:112,speed:2.7,radius:1.15,range:4.4,xp:350,coins:450,barY:4.2,boss:true,attack:"bossWater",slamR:6.2,build:function(){
+  tideguard:{name:"星湖潮汐守衛",title:"星湖潮汐的看守者",hp:7500,atk:112,speed:2.7,radius:1.15,range:4.4,xp:350,coins:450,barY:4.2,boss:true,attack:"bossWater",slamR:6.2,build:function(){
     var g=new THREE.Group(),skin=0x0e7490,deep=0x155e75,belly=0xa5f3fc,crystal=0x67e8f9;
     var body=sph(0.82,skin,0,1.75,-0.25,0.88,0.95,1.55);g.add(body);
     g.add(sph(0.62,belly,0,1.42,0.3,0.78,0.78,1.3));
@@ -477,7 +477,7 @@ var MONSTER_TYPES={
     mSpot(g,0,1.3,-3.62,0.3,0xa5f3fc,0.7,[1.2,0,0]);
     g.userData.body=body;g.userData.core=core;return g;
   }},
-  frostqueen:{name:"霜雪女王",hp:8800,atk:124,speed:2.6,radius:1.05,range:4.2,xp:420,coins:520,barY:4.3,boss:true,attack:"bossIce",slamR:6.2,build:function(){
+  frostqueen:{name:"霜雪女王",title:"霜雪高原的女王",hp:8800,atk:124,speed:2.6,radius:1.05,range:4.2,xp:420,coins:520,barY:4.3,boss:true,attack:"bossIce",slamR:6.2,build:function(){
     var g=new THREE.Group(),ice=0x9fdcff,deep=0x0369a1,white=0xf0f9ff;
     var dress=cone(1.25,2.6,deep,0,1.3,0,14);g.add(dress);
     var dress2=cone(0.95,2.2,0x38bdf8,0,1.55,0.12,14);g.add(dress2);
@@ -513,7 +513,7 @@ var MONSTER_TYPES={
     mGlow(g,0,4.38,0.2,0.09,0x38bdf8);
     g.userData.body=torso;g.userData.core=core;return g;
   }},
-  lavadragon:{name:"熔火巨龍",hp:10200,atk:138,speed:2.9,radius:1.35,range:4.6,xp:520,coins:640,barY:4.6,boss:true,attack:"bossFire",slamR:6.8,build:function(){
+  lavadragon:{name:"熔火巨龍",title:"熔火火山的霸主",hp:10200,atk:138,speed:2.9,radius:1.35,range:4.6,xp:520,coins:640,barY:4.6,boss:true,attack:"bossFire",slamR:6.8,build:function(){
     var g=new THREE.Group(),scale=0x7c2d12,dark=0x451a08,belly=0xf59e0b;
     var body=sph(1.05,scale,0,1.75,-0.2,0.95,0.92,1.45);g.add(body);
     g.add(sph(0.78,belly,0,1.45,0.25,0.82,0.8,1.25));
@@ -558,7 +558,7 @@ var MONSTER_TYPES={
       mPart(g,"dode",dark,q[0],q[1],q[2],0.3,0.22,0.24,[0.3,0.4,0.2]);});
     g.userData.body=body;g.userData.core=core;return g;
   }},
-  golem:{name:"石像魔像",hp:7800,atk:118,speed:2.2,radius:1.15,range:3.4,xp:380,coins:480,barY:3.9,boss:true,attack:"slam",slamR:5.6,build:function(){
+  golem:{name:"石像魔像",title:"古代遺跡的石像",hp:7800,atk:118,speed:2.2,radius:1.15,range:3.4,xp:380,coins:480,barY:3.9,boss:true,attack:"slam",slamR:5.6,build:function(){
     var g=new THREE.Group(),rock=0x7d8590,dark=0x565e68;
     var torso=new THREE.Mesh(new THREE.DodecahedronGeometry(1.05,0),lam(rock));
     torso.position.y=1.95;torso.scale.set(1.15,1.05,0.9);torso.castShadow=true;g.add(torso);

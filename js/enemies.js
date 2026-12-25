@@ -35,19 +35,21 @@ function spawnEnemy(type,x,z,elite,opts){
   var y=groundH(x,z)+(def.flying?2.3:0);
   group.position.set(x,y,z);
   scene.add(group);
-  var bar=hpBarSprite();
-  bar.sprite.position.y=def.barY;
-  if(isBoss)bar.sprite.scale.set(3.0,0.44,1);
-  else if(elite)bar.sprite.scale.set(2.15,0.32,1);
-  group.add(bar.sprite);
   var elem=BOSS_ELEM[type]||ZONE_ELEM[zoneAt(x,z).id]||"wind";
-  var elemIcon=elemIconSprite(elem,isBoss);
-  elemIcon.position.y=def.barY+0.58;
+  var zonePower0=zoneAt(x,z).power||1;
+  /* 敵人等級（原神式頭頂 Lv.）：依區域強度/階級/波次推導，只顯示不改數值 */
+  var level=Math.max(1,Math.round(1+(zonePower0-1)*16+(elite?4:0)+(isBoss?7:0)+(G.wave-1)*2));
+  /* 模型分層＋元素核心＋精英/Boss 金冠飾（視覺辨識，頭上不寫字） */
+  if(typeof mPolish==="function")mPolish(group,def,elem,elite||isBoss,isBoss);
+  var bar=hpBarSprite(level);
+  bar.sprite.position.y=def.barY+0.12;
+  if(isBoss)bar.sprite.scale.set(2.3,0.71,1);
+  else if(elite)bar.sprite.scale.set(1.85,0.57,1);
+  group.add(bar.sprite);
+  var elemIcon=elemIconSprite(elem);
+  elemIcon.position.y=def.barY+0.52;
   group.add(elemIcon);
   if(elite||isBoss){
-    var marker=tierMarkerSprite(isBoss);
-    marker.position.y=def.barY+1.28;
-    group.add(marker);
     var ring=new THREE.Mesh(telegraphPolarGeo(def.radius*1.25,def.radius*1.5),
       fxConformMat(new THREE.MeshBasicMaterial({color:isBoss?0xa855f7:0xf59e0b,transparent:true,opacity:0.85,
         side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),0.14));
@@ -59,7 +61,7 @@ function spawnEnemy(type,x,z,elite,opts){
      與五段怪物強度倍率疊乘；原野（神像附近）power=1 最弱。 */
   var zonePower=zoneAt(x,z).power||1;
   var e={type:type,def:def,group:group,bar:bar,elem:elem,elemIcon:elemIcon,
-    x:x,z:z,y:y,scale:scale,zonePower:zonePower,
+    x:x,z:z,y:y,scale:scale,zonePower:zonePower,level:level,auraT:0,auraElem:elem,
     hp:def.hp*hpMul*diff().hp*zonePower,maxHp:def.hp*hpMul*diff().hp*zonePower,
     atk:def.atk*(1+(G.wave-1)*CFG.enemy.waveAtk)*(elite&&!isBoss?CFG.enemy.eliteAtkMul:1)*diff().atk*(1+(zonePower-1)*CFG.enemy.zoneAtkFactor),
     face:rand(0,TAU),state:"idle",t:rand(0,TAU),atkCd:rand(0.4,1.2),windup:0,
@@ -68,7 +70,7 @@ function spawnEnemy(type,x,z,elite,opts){
     burnT:0,burnTick:0,burnDps:0,slowT:0,freezeT:0,stunT:0,rootT:0,armorBreakT:0,
     wanderT:rand(1,4),wanderA:rand(0,TAU),
     skillCd:rand(3.2,4.6),skillIdx:0,telegraph:null};
-  bar.draw(1,e.elite);
+  bar.draw(1);
   if(typeof ebInit==="function")ebInit(e);
   enemies.push(e);
   burst(new THREE.Vector3(x,y+0.8,z),isBoss?0xa855f7:(elite?0xf59e0b:0xa78bfa),
@@ -193,7 +195,7 @@ function updateRespawns(dt){
           q=clampWorld(q.x,q.z);
         }
         var we=spawnEnemy(pool[randi(0,pool.length-1)],q.x,q.z,true);
-        toast("👑 精英"+we.def.name+"出現！");
+        toast("精英"+we.def.name+"出現！");
       }
       continue;
     }
@@ -205,7 +207,7 @@ function updateRespawns(dt){
       toast("⚠️ 「"+r.name+"」已重生！");
       SFX.slam();
     }else if(r.elite&&Math.hypot(G.px-r.x,G.pz-r.z)<70){
-      toast("👑 精英"+spawned.def.name+"已重生（"+zoneAt(r.x,r.z).name+"）");
+      toast("精英"+spawned.def.name+"已重生（"+zoneAt(r.x,r.z).name+"）");
     }
   }
   if(hudDirty)updateBossRespawnHud();
@@ -218,7 +220,8 @@ function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
   if(e.armorBreakT>0)dmg*=CFG.combat.armorBreakMul;
   e.hp-=dmg;e.flash=0.14;e.hitSquash=1;
   if(!playerInVillage())e.state="chase";
-  e.bar.draw(e.hp/e.maxHp,e.elite);
+  e.bar.draw(e.hp/e.maxHp);
+  e.auraT=2.6;e.auraElem=(typeof wind==="string")?wind:e.elem;
   var pos=e.group.position.clone();pos.y+=e.def.barY*e.scale*0.82;
   var cls=crit?"crit":(typeof wind==="string"?wind:(wind?"wind":""));
   var dmgCls=cls+(match.kind==="strong"?" strong":(match.kind==="weak"?" weak":""));
@@ -290,7 +293,7 @@ function killEnemy(e){
       grantCore(e.elem,Math.max(1,Math.round(rw*0.8)))];
     if(Math.random()<Math.min(0.85,0.3*rw))eliteLoot.push(grantRandomCore());
     if(Math.random()<0.18)eliteLoot.push(grantRandomEquipment(e.elem));
-    toast("👑 擊敗精英"+e.def.name+"！星石 +"+eliteGems+"・"+eliteLoot.join("・"));
+    toast("擊敗精英"+e.def.name+"！星石 +"+eliteGems+"・"+eliteLoot.join("・"));
     addPickup("apple",e.x+rand(-1,1),e.z+rand(-1,1));
     addPickup("energy",e.x+rand(-0.8,0.8),e.z+rand(-0.8,0.8));
     burst(pos,0xf59e0b,44,4.2,0.95,0.42,5);

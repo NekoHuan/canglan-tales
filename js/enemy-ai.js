@@ -232,11 +232,18 @@ function updateEnemies(dt){
   for(var i=enemies.length-1;i>=0;i--){
     var e=enemies[i];
     if(e.dead){
+      /* 死亡消散：縮小上浮＋中途元素粒子爆散，不直接消失 */
       e.deathT+=dt;
-      e.group.scale.setScalar(Math.max(0.01,e.scale*(1-e.deathT*2.2)));
-      e.group.rotation.y+=dt*9;
-      e.group.position.y+=dt*1.2;
-      if(e.deathT>0.5){scene.remove(e.group);disposeObj(e.group);enemies.splice(i,1);}
+      if(e.bar)e.bar.sprite.visible=false;
+      if(e.elemIcon)e.elemIcon.visible=false;
+      if(e.eb&&e.eb.alertMark)e.eb.alertMark.visible=false;
+      if(!e._dissolved&&e.deathT>0.22){e._dissolved=true;
+        elemBurst(new THREE.Vector3(e.x,e.group.position.y+e.def.barY*e.scale*0.45,e.z),
+          e.elem,e.boss?46:22,3.2,0.85,0.4,3.4);}
+      e.group.scale.setScalar(Math.max(0.01,e.scale*(1-e.deathT*1.7)));
+      e.group.rotation.y+=dt*7;
+      e.group.position.y+=dt*1.0;
+      if(e.deathT>0.62){scene.remove(e.group);disposeObj(e.group);enemies.splice(i,1);}
       continue;
     }
     e.t+=dt;e.atkCd-=dt;
@@ -549,7 +556,20 @@ function updateEnemies(dt){
     /* 倒地/硬直姿態：倒地傾倒、硬直後仰 */
     if(e.eb&&e.eb.downT>0&&!e.def.flying)e.group.rotation.x=-1.15*Math.min(1,e.eb.downT*3);
     else if(e.eb&&e.eb.staggerT>0)e.group.rotation.x=-0.28;
+    /* 前搖蓄勢姿態（原神式）：普攻/技能/Boss 絕招蓄力時明顯後仰舉勢，
+       元素核心同步脈動發光，玩家看姿態就知道要閃 */
+    else if(e.windup>0||e.telegraph||(e.eb&&e.eb.skill)){
+      var wprog=e.telegraph?Math.min(1,e.telegraph.t/(e.telegraph.dur||e.telegraph.sk.dur||1))
+        :(e.eb&&e.eb.skill?Math.min(1,e.eb.skill.t/e.eb.skill.dur):0.65);
+      e.group.rotation.x=-0.3*Math.sin(Math.min(1,wprog)*Math.PI*0.72);
+      if(e.group.userData.elemCore){
+        var cp=1+Math.sin(e.t*22)*0.45+wprog*0.7;
+        e.group.userData.elemCore.scale.setScalar((e.boss?0.17:0.1)*cp);
+      }
+    }
     else if(e.type!=="wolf"&&e.type!=="boar")e.group.rotation.x=0;
+    if(!(e.windup>0||e.telegraph||(e.eb&&e.eb.skill))&&e.group.userData.elemCore)
+      e.group.userData.elemCore.scale.setScalar(e.boss?0.17:0.1);
     if(e.group.userData.core)e.group.userData.core.rotation.y+=dt*2;
     if(e.group.userData.tierRing){
       e.group.userData.tierRing.rotation.z+=dt*(e.boss?1.6:2.2);
@@ -578,15 +598,30 @@ function updateEnemies(dt){
         }
       });
     }
-    e.bar.sprite.visible=dist<34;
-    if(e.elemIcon)e.elemIcon.visible=dist<42;
-    /* 安全圈內不跳精英／Boss 血條：一傳送不會被 Boss 介面嚇到 */
-    if(e.elite&&!pSafe&&dist<(e.boss?62:38)&&G.playing&&(!boss||dist<Math.hypot(boss.x-G.px,boss.z-G.pz)))boss=e;
+    /* 頭頂 Lv.＋細紅血條（原神式）：近距離/交戰才明顯，遠處淡出；
+       平常低調（半透明），受擊或交戰中全亮 */
+    var engaged=e.state==="chase"||e.windup>0||!!e.telegraph||(e.eb&&!!e.eb.skill);
+    var barRange=e.boss?52:36;
+    e.bar.sprite.visible=dist<barRange;
+    if(e.bar.sprite.visible){
+      var fade=dist>barRange*0.72?1-(dist-barRange*0.72)/(barRange*0.28):1;
+      e.bar.sprite.material.opacity=Math.max(0.12,fade)*(engaged||e.flash>0||e.hp<e.maxHp?1:0.55);
+    }
+    /* 元素附著圖示：燃燒/緩速/凍結/麻痺/纏繞/破防或剛受擊附著期間才顯示 */
+    e.auraT=Math.max(0,(e.auraT||0)-dt);
+    var auraElem=e.burnT>0?"fire":(e.freezeT>0||e.slowT>0?"ice":
+      (e.stunT>0?"thunder":(e.rootT>0?"grass":(e.armorBreakT>0?"rock":
+      (e.auraT>0?e.auraElem:null)))));
+    if(e.elemIcon){
+      e.elemIcon.visible=!!auraElem&&dist<40;
+      if(auraElem&&e.elemIcon.userData.setElem)e.elemIcon.userData.setElem(auraElem);
+    }
+    /* 頂部長血條只在真正交戰時出現；安全圈內不跳 */
+    if(e.elite&&engaged&&!pSafe&&dist<(e.boss?64:42)&&G.playing&&(!boss||dist<Math.hypot(boss.x-G.px,boss.z-G.pz)))boss=e;
   }
-  /* BOSS 血條（值有變才寫 DOM，避免每幀觸發樣式重算） */
+  /* 頂部交戰血條（原神式）：名字・稱號 Lv.等級＋長血條，不寫精英/BOSS/血量數字 */
   if(boss){
-    var bName=(boss.boss?"💀 ":"👑 ")+ELEM_EMOJI[boss.elem]+boss.def.name+
-      (boss.boss?" · 區域 Boss":" · 精英")+"　"+Math.ceil(Math.max(0,boss.hp))+" / "+Math.round(boss.maxHp);
+    var bName=boss.def.name+(boss.def.title?"・"+boss.def.title:"")+"　Lv."+(boss.level||1);
     var bPct=Math.round(clamp(boss.hp/boss.maxHp*100,0,100)*2)/2;
     if(bossBarCache!==bName+"|"+bPct){
       bossBarCache=bName+"|"+bPct;

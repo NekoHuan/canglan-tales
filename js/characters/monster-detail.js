@@ -92,3 +92,49 @@ function mTail(g,x,y,z,len,r,color,tipColor,rot){
 function mInnerEar(g,x,y,z,s,color,rot){
   return mPart(g,"cone",color||0xf8a5b8,x,y,z,s*0.55,s*1.5,s*0.3,rot);
 }
+
+/* ===== 原神式模型分層（20261226l）=====
+   材質分層：敵人 Lambert 平面色換成 Standard 材質快取——
+   毛皮/布料高粗糙、甲殼/金屬低粗糙帶金屬度、發光件保留 Basic。
+   依顏色亮度與飽和粗分三檔，材質全域共用不新增燈光。
+   元素色只點綴：胸前小發光核心（元素色），不整隻染色。
+   精英/Boss 辨識靠視覺記號：金冠飾（金色尖片環）＋體型，
+   頭上不寫精英/BOSS 文字。 */
+var _mStdCache={};
+function _mStdMat(color){
+  if(!_mStdCache[color]){
+    var r=((color>>16)&255)/255,g=((color>>8)&255)/255,b=(color&255)/255;
+    var mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?((mx-mn)/mx):0;
+    var metal=(sat<0.18&&mx>0.45&&mx<0.92)?0.55:0.05;   /* 灰銀/骨金屬感 */
+    var rough=metal>0.2?0.38:(sat>0.55?0.55:0.88);      /* 甲殼亮面/毛皮霧面 */
+    _mStdCache[color]=new THREE.MeshStandardMaterial({
+      color:color,roughness:rough,metalness:metal});
+  }
+  return _mStdCache[color];
+}
+function mPolish(group,def,elem,elite,boss){
+  group.traverse(function(o){
+    if(o.isMesh&&o.material&&o.material.isMeshLambertMaterial)
+      o.material=_mStdMat(o.material.color.getHex());
+  });
+  var elemColor=(typeof ELEM!=="undefined"&&ELEM[elem])?ELEM[elem].color:0xffffff;
+  /* 胸前元素核心：小發光寶石＋金托，飛行怪貼身體正面 */
+  var cy=def.flying?-0.18:def.barY*0.46;
+  var cz=(def.radius||0.6)*0.86;
+  var core=mGlow(group,0,cy,cz,boss?0.17:0.1,elemColor);
+  core.castShadow=false;
+  mRing(group,0,cy,cz-0.03,boss?0.24:0.15,0.028,0xd9b96a,[0,0,0],true);
+  group.userData.elemCore=core;
+  if(elite||boss){
+    /* 金冠飾：頭頂一圈金色尖片（Boss 更大＋元素寶石），取代文字標籤 */
+    var n=boss?7:5,cr=boss?0.52:0.36,cyTop=def.barY-(boss?0.42:0.3);
+    for(var i=0;i<n;i++){
+      var a=(i/(n-1)-0.5)*1.9;
+      mShard(group,Math.sin(a)*cr,cyTop+Math.cos(a*1.4)*0.08,Math.cos(a)*cr*0.55,
+        boss?0.09:0.065,boss?0.42:0.3,0xf6c453,[0.25,0,-a*0.55],true);
+    }
+    mRing(group,0,cyTop-0.1,0,cr,0.035,0xd9b96a,null,true);
+    if(boss)mGlow(group,0,cyTop+0.16,cr*0.55,0.11,elemColor);
+  }
+  return group;
+}
