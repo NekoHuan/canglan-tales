@@ -18,12 +18,6 @@ function skillDamage(cx,cz,radius,mult,knock,pull,elem,power){
     }
   });
 }
-function bannerStyle(el,elem){
-  var c=ELEM[elem];
-  el.style.background="linear-gradient("+c.css+"40,"+c.css+"40),rgba(8,14,20,.45)";
-  el.style.borderColor=c.css+"b3";
-  el.style.textShadow="0 0 10px "+c.css+",0 1px 3px rgba(0,0,0,.65)";
-}
 function flashStyle(el,elem){
   var c=ELEM[elem];
   el.style.background="radial-gradient(circle at 50% 55%,"+c.css+"f2,"+c.css+"8c 42%,"+c.css+"38 72%,transparent 88%)";
@@ -69,12 +63,7 @@ function doSkill(){
   else if(se==="grass"){SFX.grassSwing(1);}
   else if(se==="rock"){SFX.rockSwing(1);SFX.slam();}
   else SFX.windCharge();
-  $("skName").textContent="戰技";
-  $("skSub").textContent=sec.name.split("").join(" ")+" 屬 性 ・ 元 素 戰 技";
-  bannerStyle($("skName"),se);
-  flashStyle($("skillFlash"),se);
-  var banner=$("skillBanner");
-  banner.classList.remove("show");void banner.offsetWidth;banner.classList.add("show");
+  flashStyle($("skillFlash"),se);   /* 只留特效，不跳技能名稱 */
   setGlow(sec.color,1.7);hero._glow="skill";
   castFx(se,cx,groundH(cx,cz),cz,false);
   if(!reduced){G.fovKick=Math.max(G.fovKick,8);G.shake=Math.max(G.shake,0.14);}

@@ -17,12 +17,7 @@ canvas{display:block}
 #regionBannerSub{margin-top:4px;font-size:clamp(12px,1.7cqw,16px);font-weight:700;letter-spacing:.22em;text-indent:.22em;color:#fde9bb;text-shadow:0 1px 10px rgba(0,20,50,.85)}
 #regionBannerRule{width:min(300px,44cqw);height:2px;margin:10px auto 0;background:linear-gradient(90deg,transparent,#d9b96a,transparent)}
 @media (prefers-reduced-motion:reduce){#regionBanner{transition:opacity .2s}}
-/* 桌機快捷鍵徽章（左下，觸控裝置不顯示） */
-#keyHints{display:none}
 @media (pointer:fine){
-  #keyHints{position:absolute;left:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:9;display:flex;gap:6px;pointer-events:none}
-  #keyHints span{padding:4px 9px;border-radius:999px;background:rgba(10,24,40,.55);border:0;color:#e8f1ff;font-size:11px;font-weight:700;letter-spacing:.04em}
-  #keyHints b{color:#f6d38a}
 }
 #quest{padding:8px 12px;max-width:230px}
 #quest b{font-size:13px;letter-spacing:.06em}
@@ -84,9 +79,6 @@ body.forced-land #testModeBadge{top:118px}
 /* 連擊指示：依武器屬性上色 */
 #comboHud{position:absolute;right:16px;bottom:calc(234px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:right;opacity:0;transform:translateX(10px);transition:opacity .22s,transform .22s;pointer-events:none}
 #comboHud.show{opacity:1;transform:none}
-#comboName{font-size:15px;font-weight:900;letter-spacing:.14em;text-shadow:0 2px 6px rgba(0,30,50,.75)}
-#comboHud.elem-fire #comboName{color:#ffb020}
-#comboHud.elem-wind #comboName{color:#5eead4}
 #comboPips{margin-top:5px;display:flex;gap:6px;justify-content:flex-end;align-items:center}
 #comboPips i{width:14px;height:14px;border-radius:50%;border:0;opacity:.32;transition:opacity .15s,transform .15s}
 #comboPips i.fire{background:#f97316}
@@ -104,23 +96,13 @@ body.forced-land #comboHud{bottom:calc(198px + max(env(safe-area-inset-bottom,0p
 #npcPrompt .snackHint{color:#fde68a}
 /* 火焰大招演出 */
 #ultFlash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(255,220,150,.95),rgba(255,120,20,.55) 42%,rgba(160,30,0,.25) 72%,transparent 88%)}
-/* 招式名稱只做上方邊緣的小標籤：特效是主角，文字不擋中央畫面 */
-#ultBanner{position:absolute;top:96px;left:0;right:0;text-align:center;pointer-events:none;opacity:0}
-#ultBanner .ultName{display:inline-block;font-size:clamp(14px,2.4cqw,19px);font-weight:800;letter-spacing:.16em;padding:4px 14px 5px 17px;color:#fff;background:rgba(8,14,20,.45);border:0;border-radius:999px;text-shadow:0 1px 3px rgba(0,0,0,.65)}
-#ultBanner .ultSub{display:none}
-#ultBanner.show{animation:ultBannerIn 1.15s ease-out forwards}
-@keyframes ultBannerIn{0%{opacity:0;transform:translateY(-6px)}16%{opacity:.94;transform:translateY(0)}72%{opacity:.94}100%{opacity:0;transform:translateY(-4px)}}
-/* 大招觸發演出只留名稱橫幅＋閃光＋慢動作特寫，不加黑邊遮罩（用戶偏好原本的畫面） */
+/* 技能不跳名稱：只留特效與傷害數字，中央畫面保持乾淨 */
 /* 設定頁左欄分段按鈕（怪物強度／畫面品質）；遊戲永遠固定橫式，無方向切換 */
 .oriLabel{flex:none;font-size:12px;font-weight:900;letter-spacing:.12em;padding:4px 4px 0}
 #diffBar button{letter-spacing:.02em}
 #diffHint{flex:none;font-size:10.5px;line-height:1.5;font-weight:700;padding:0 4px;overflow-wrap:break-word}
-/* 戰技演出 */
+/* 戰技演出閃光 */
 #skillFlash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(204,251,241,.95),rgba(45,212,191,.5) 42%,rgba(8,90,80,.22) 72%,transparent 88%)}
-#skillBanner{position:absolute;top:96px;left:0;right:0;text-align:center;pointer-events:none;opacity:0}
-#skillBanner .skName{display:inline-block;font-size:clamp(12.5px,2.1cqw,17px);font-weight:800;letter-spacing:.16em;padding:3px 12px 4px 15px;color:#fff;background:rgba(8,14,20,.45);border:0;border-radius:999px;text-shadow:0 1px 3px rgba(0,0,0,.65)}
-#skillBanner .skSub{display:none}
-#skillBanner.show{animation:ultBannerIn .9s ease-out forwards}
 #btnSkill.ready{animation:pulse .7s infinite alternate}
 /* start / end card：開場只留標題、一句話與開始按鈕，說明都在設定頁 */
 body:not(.started) #hud{display:none}
@@ -170,7 +152,6 @@ body:not(.started) #hud{display:none}
   #joyKnob{width:67px;height:67px}
   #actions{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:scale(.86);transform-origin:bottom right}
   #toast{top:15%}
-  #ultBanner,#skillBanner{top:44px;right:30%}
   #card{padding-top:8px}
   #cardInner{width:min(880px,96cqw);max-height:52cqh;padding:9px 20px 8px}
   #cardInner h1{font-size:32px;margin:1px 0}
@@ -191,7 +172,6 @@ body.forced-land #joyBase{left:calc(18px + env(safe-area-inset-left,0px));bottom
 body.forced-land #joyKnob{width:67px;height:67px}
 body.forced-land #actions{transform:scale(.86);transform-origin:bottom right}
 body.forced-land #toast{top:15%}
-body.forced-land #ultBanner,body.forced-land #skillBanner{top:44px;right:30%}
 body.forced-land #card{padding-top:8px}
 body.forced-land #cardInner{width:min(880px,96cqw);max-height:52cqh;padding:9px 20px 8px}
 body.forced-land #cardInner h1{font-size:32px;margin:1px 0}
@@ -392,7 +372,6 @@ body.selecting #nameTag{z-index:35}
 }
 @media (prefers-reduced-motion:reduce){#buffTag{box-shadow:none}}
 
-@media (prefers-reduced-motion:reduce){#btnUlt.ready{animation:none}#ultBanner.show{animation-duration:.4s}}
 
 /* ================================================================
    《蒼嵐物語》UI 設計系統 v2（2026-12-24 全面介面更新）
@@ -517,9 +496,9 @@ body.forced-land #nickOverlay.land #nickAvatar{width:42px;height:42px;font-size:
 .lgYou{color:#2563eb}
 /* NPC 功能選項 */
 #npcOptions{display:none;gap:8px;margin-top:10px;flex-wrap:wrap}
-/* 首次操作提示 snackbar：底部置中、不擋中央、點按關閉 */
+/* 開局教學提示：下方中央一次一條，做完換下一條 */
 #tutorialSnack{position:absolute;left:50%;transform:translateX(-50%) translateY(8px);
-  bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   z-index:15;max-width:min(560px,92cqw);padding:9px 18px;border-radius:999px;cursor:pointer;
   background:var(--ui-panel);border:0;color:var(--ui-ink);
   font-size:13.5px;font-weight:800;letter-spacing:.03em;text-align:center;
@@ -736,13 +715,11 @@ body.forced-land #changeCharBtn,body.forced-land #newGameBtn{min-height:38px;fon
   animation:modelSpin .8s linear infinite;filter:drop-shadow(0 2px 8px rgba(20,40,70,.5))}
 @keyframes modelSpin{to{transform:rotate(360deg)}}
 
-/* 首次提示小膠囊：右下小字半透明，不擋中央視野 */
-#tutorialSnack{left:auto;right:14px;transform:translateY(8px);
-  bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  max-width:min(300px,62cqw);padding:5px 11px;font-size:11.5px;font-weight:700;
-  background:rgba(248,242,225,.82);box-shadow:0 4px 14px rgba(0,15,40,.35)}
-#tutorialSnack.show{transform:none;opacity:.92}
-#tutorialSnack .tutClose{margin-left:6px}
+/* 開局教學：下方中央血條上方小膠囊，一次一條（原神式） */
+#tutorialSnack{left:50%;right:auto;transform:translateX(-50%) translateY(8px);
+  bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  max-width:min(420px,80cqw);padding:6px 22px;font-size:13px;font-weight:700}
+#tutorialSnack.show{transform:translateX(-50%);opacity:.95}
 
 /* HUD 原神式重排：左上小地圖+委託小字、右上小圓圖示鈕，頂部不常駐貨幣/波次 */
 #topLeft,body.forced-land #topLeft{flex-direction:column;gap:6px;align-items:flex-start}
@@ -799,8 +776,7 @@ body.forced-land #actions{right:calc(12px + max(env(safe-area-inset-bottom,0px),
   bottom:calc(10px + env(safe-area-inset-right,0px))}
 body.forced-land #status{bottom:calc(9px + env(safe-area-inset-right,0px))}
 body.forced-land #quickBar{bottom:calc(50px + env(safe-area-inset-right,0px))}
-body.forced-land #tutorialSnack{right:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  bottom:calc(96px + env(safe-area-inset-right,0px))}
+body.forced-land #tutorialSnack{bottom:calc(118px + max(env(safe-area-inset-right,0px),var(--bottom-padding,0px)))}
 body.forced-land #bossBar{top:56px}
 body.forced-land #bossRespawn{top:102px}
 
@@ -882,14 +858,11 @@ body.forced-land #startBtn{font-size:18px;padding:14px 40px 17px calc(40px + .38
   text-shadow:0 1px 4px rgba(0,0,0,.85)}
 .snackPrompt .snackHint,#statuePrompt .snackHint{color:#ffe9b0}
 .snackPrompt kbd{background:rgba(255,255,255,.18);border:0;border-bottom:0}
-/* 首次提示：純字陰影小字，無膠囊 */
+/* 開局教學：羽化深漸層小膠囊，白字陰影 */
 #tutorialSnack{background:linear-gradient(90deg,transparent,rgba(10,14,20,.5) 20%,rgba(10,14,20,.5) 80%,transparent);
   border:0;border-radius:0;box-shadow:none;color:#fff;padding:5px 26px;
   text-shadow:0 1px 4px rgba(0,0,0,.85)}
 #tutorialSnack .tutClose{color:#ffe9b0}
-/* 戰技/大招標籤：純字＋陰影，去膠囊底框 */
-#ultBanner .ultName,#skillBanner .skName{background:none;border:0;border-radius:0;
-  box-shadow:none;padding:0;text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 24px rgba(246,211,138,.5)}
 /* Boss 血條/重生/招式警告：無框，半透明深底 */
 #bossBar .name{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.85)}
 #bossTrack{border:0;background:rgba(0,0,0,.45);box-shadow:0 1px 6px rgba(0,0,0,.5)}
@@ -925,8 +898,6 @@ body.forced-land #startBtn{font-size:18px;padding:14px 40px 17px calc(40px + .38
 #joyKnob{border:0;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(255,255,255,.55));
   box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #comboPips i{border:0;background:rgba(255,255,255,.35)}
-#keyHints span{background:rgba(10,14,20,.45);border:0;color:#fff;
-  text-shadow:0 1px 3px rgba(0,0,0,.8)}
 /* 名牌（選角預覽）：純字陰影 */
 #nameTag{background:none;border:0;box-shadow:none;color:#fff;
   text-shadow:0 1px 5px rgba(0,0,0,.9)}

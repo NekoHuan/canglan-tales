@@ -106,8 +106,6 @@ function updateComboHud(){
   }
   if(G.comboT<=0){hud.className="";btn.className="abtn";return;}
   hud.className="show";
-  $("comboName").textContent="普攻";
-  $("comboName").style.color=ELEM[cfg.stageElems[G.combo]].css;
   for(var j=0;j<pips.length;j++)
     pips[j].className=(j<=G.combo?"on":"");
   btn.className="abtn elem-"+(G.comboNext>=0?cfg.stageElems[G.comboNext]:cfg.stageElems[0]);

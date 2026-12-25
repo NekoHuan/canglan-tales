@@ -304,7 +304,18 @@ ok(new Set(regional.map(q => q.event)).size >= 4 &&
   ok(!codexEntries().find(e => e.id === "wolf").unlocked, "未擊敗圖鑑鎖定");
 }
 eq(TUTORIAL_STEPS.map(s => s.id).join(),
-   "move,attack,charge,skillUlt,mouseLock", "教學提示五步依序");
+   "move,camera,attack,charge,skill,ult,interact", "開局教學七步依序（原神流程）");
+ok(TUTORIAL_STEPS.every(s => s.pc && s.touch), "教學每步有桌機/手機文案");
+{ // 技能不跳名稱彈字/橫幅，右下左下不堆提示
+  const allJs = [...html.matchAll(/<script src="([^"?]+)/g)]
+    .map(m => readFileSync(join(root, m[1]), "utf8")).join("\n");
+  for (const dead of ["skillBanner", "ultBanner", "comboName", "skName",
+                      "ultName", "keyHints", "bannerStyle"])
+    ok(!html.includes(dead) && !allJs.includes(dead) &&
+       !readFileSync(join(root, "css/style.css"), "utf8").includes(dead), `無技能名稱彈字殘留 ${dead}`);
+  ok(readFileSync(join(root, "css/style.css"), "utf8").includes("#tutorialSnack{left:50%"),
+     "教學提示下方中央");
+}
 for (const id of ["board", "boardContent", "deathOverlay", "btnRevive",
                   "levelBanner", "tutorialSnack", "musicVol", "sfxVol",
                   "muteBar", "npcOptions", "btnBoard"])
@@ -550,8 +561,9 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
     "js/combat/charge.js"].map(p=>readFileSync(join(root,p),"utf8")).join("\n");
   ok(!/\.(skill|ult)\.(name|short)/.test(visSrc) && !visSrc.includes("refineName"),
      "玩家可見程式不引用戰技/大招/被動專名");
-  ok(visSrc.includes('textContent="戰技"') && visSrc.includes('textContent="大招"'),
-     "施放標籤只寫戰技/大招");
+  ok(!visSrc.includes('textContent="戰技"') && !visSrc.includes('textContent="大招"') &&
+     !visSrc.includes('textContent="普攻"') && !visSrc.includes('textContent="蓄力"'),
+     "施放不跳技能名稱彈字");
   const descKey={w_wind:"雙短劍",w_fire:"雙手大劍",w_ice:"長槍",w_thunder:"太刀",
     w_water:"法器",w_grass:"長弓",w_rock:"大錘",w_light:"聖錘權杖"};
   ok(weapons.every(w=>w.desc.includes(descKey[w.id]) && !/戰技<|大招</.test(w.desc)),
@@ -676,9 +688,9 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   /* 首頁登入式＋選角不閃 fallback */
   ok(cssSrc.includes("首頁登入式")&&cssSrc.includes("var(--key-visual) 62% 64%/cover")&&
      !cssSrc.includes("background:#8fd3f4"),"首頁主視覺全屏 cover、無藍帶");
-  ok(cssSrc.includes("首次提示小膠囊")&&cssSrc.includes("right:14px")&&
-     readFileSync(join(root,"js/progression.js"),"utf8").includes("showT=4.5"),
-     "首次提示右下小膠囊、4.5秒消失");
+  ok(cssSrc.includes("開局教學：下方中央")&&
+     readFileSync(join(root,"js/progression.js"),"utf8").includes("G.questIdx>0"),
+     "開局教學下方中央一次一條、進城結束");
   ok(readFileSync(join(root,"js/main/charselect.js"),"utf8")
        .includes("世界中不顯示自己名牌"),"自己名牌僅選角預覽、世界中移除");
   ok(html.includes('id="modelLoading"')&&
@@ -908,11 +920,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226e")&&!html.includes("20261226d"),
-     "版本參數 20261226e");
+  ok(html.includes("20261226f")&&!html.includes("20261226e"),
+     "版本參數 20261226f");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226e"&&html.includes('window.BUILD_VERSION="20261226e"'),
+    ok(verTxt==="20261226f"&&html.includes('window.BUILD_VERSION="20261226f"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&

@@ -315,15 +315,20 @@ function exchangeStar(id){
   return true;
 }
 
-/* ================= 首次操作提示（snackbar，依序出現一次、不強制） ================= */
+/* ================= 開局教學（照原神流程） =================
+   城門外醒來→依序教移動/鏡頭/攻擊/蓄力/戰技/大招/互動：
+   一次只出現一條（下方中央血條上方小膠囊），做完該動作淡出換下一條；
+   全部完成或進城（首條主線完成）即結束，存檔記錄不再重播，重新開始才重播。 */
 var TUTORIAL_STEPS=[
-  {id:"move",text:"🧭 WASD／左搖桿移動"},
-  {id:"attack",text:"⚔️ J／左鍵攻擊"},
-  {id:"charge",text:"💥 右鍵按住蓄力"},
-  {id:"skillUlt",text:"✨ E 戰技・Q 大招"},
-  {id:"mouseLock",text:"🖱️ 點畫面鎖定滑鼠"}
+  {id:"move",    pc:"WASD 移動",            touch:"左搖桿移動"},
+  {id:"camera",  pc:"滑鼠／方向鍵 轉動視角", touch:"拖曳畫面 轉動視角"},
+  {id:"attack",  pc:"J 普通攻擊",           touch:"點攻擊鈕 普通攻擊"},
+  {id:"charge",  pc:"按住右鍵 蓄力攻擊",     touch:"長按攻擊鈕 蓄力攻擊"},
+  {id:"skill",   pc:"E 戰技",               touch:"點戰技鈕 施放戰技"},
+  {id:"ult",     pc:"Q 大招",               touch:"點大招鈕 施放大招"},
+  {id:"interact",pc:"靠近村民按 F 對話",     touch:"靠近村民 點對話提示"}
 ];
-var tutorialState={idx:-1,showT:0,waitT:5,active:false};
+var tutorialState={idx:-1,waitT:1.2,active:false,camYaw0:0,camPitch0:0};
 function tutorialDone(id){
   return !!(G.tutorial&&G.tutorial.done&&G.tutorial.done[id]);
 }
@@ -332,14 +337,25 @@ function markTutorial(id){
   if(!G.tutorial.done)G.tutorial.done={};
   if(!G.tutorial.done[id]){G.tutorial.done[id]=true;saveGame();}
 }
+function tutorialTouch(){
+  return typeof window!=="undefined"&&window.matchMedia&&
+    window.matchMedia("(pointer:coarse)").matches&&
+    !window.matchMedia("(pointer:fine)").matches;
+}
 function tutorialPerformed(id){
   if(id==="move")return Math.hypot(G.vx||0,G.vz||0)>2.2;
+  if(id==="camera"){
+    var dy=Math.abs((G.camYaw||0)-tutorialState.camYaw0);
+    dy=Math.min(dy,Math.PI*2-dy);
+    return dy+Math.abs((G.camPitch||0)-tutorialState.camPitch0)>0.35;
+  }
   if(id==="attack")return G.atkAnim>0||G.combo>0;
   if(id==="charge")
     return typeof chargeState!=="undefined"&&chargeState.active;
-  if(id==="skillUlt")return G.skillAnim>0||G.ultAnim>0;
-  if(id==="mouseLock")
-    return typeof mouseLocked!=="undefined"&&mouseLocked;
+  if(id==="skill")return G.skillAnim>0;
+  if(id==="ult")return G.ultAnim>0;
+  if(id==="interact")
+    return typeof npcDialogNpc!=="undefined"&&!!npcDialogNpc;
   return false;
 }
 function hideTutorialSnack(){
@@ -351,21 +367,19 @@ function hideTutorialSnack(){
 }
 function updateTutorial(dt){
   if(typeof document==="undefined")return;
-  if(!G.playing||G.over||anyMenuOpen()){
+  /* 只在開局（首條主線「前往風鈴村」未完成）進行；進城即結束，
+     舊存檔已進城者不重播。 */
+  if(!G.playing||G.over||G.questIdx>0){
     if(tutorialState.active)hideTutorialSnack();
     return;
   }
-  /* 已做過的動作直接標記完成（不重複教） */
-  TUTORIAL_STEPS.forEach(function(s){
-    if(!tutorialDone(s.id)&&tutorialPerformed(s.id))markTutorial(s.id);
-  });
+  if(anyMenuOpen())return;   /* 開介面時暫停教學，關閉後續接同一條 */
   if(tutorialState.active){
     var cur=TUTORIAL_STEPS[tutorialState.idx];
-    tutorialState.showT-=dt;
-    if(tutorialDone(cur.id)||tutorialState.showT<=0){
-      markTutorial(cur.id);          /* 看過一次就標記，不強制完成 */
+    if(tutorialPerformed(cur.id)){
+      markTutorial(cur.id);
       hideTutorialSnack();
-      tutorialState.waitT=2.2;
+      tutorialState.waitT=0.45;   /* 淡出後短暫間隔再出下一條 */
     }
     return;
   }
@@ -374,19 +388,13 @@ function updateTutorial(dt){
   for(var i=0;i<TUTORIAL_STEPS.length;i++){
     var s=TUTORIAL_STEPS[i];
     if(tutorialDone(s.id))continue;
-    if(s.id==="mouseLock"&&
-       (typeof mouseLockEnabled!=="undefined"&&!mouseLockEnabled)){
-      markTutorial(s.id);continue;
-    }
-    if(s.id==="mouseLock"&&window.matchMedia&&
-       window.matchMedia("(pointer:coarse)").matches&&
-       !window.matchMedia("(pointer:fine)").matches){
-      markTutorial(s.id);continue;   /* 純觸控裝置跳過滑鼠鎖定 */
-    }
-    tutorialState.idx=i;tutorialState.active=true;tutorialState.showT=4.5;
+    tutorialState.idx=i;tutorialState.active=true;
+    tutorialState.camYaw0=G.camYaw||0;
+    tutorialState.camPitch0=G.camPitch||0;
     var el=document.getElementById("tutorialSnack");
     if(el){
-      document.getElementById("tutorialText").textContent=s.text;
+      document.getElementById("tutorialText").textContent=
+        tutorialTouch()?s.touch:s.pc;
       el.classList.add("show");
     }
     return;
@@ -700,7 +708,7 @@ if(typeof document!=="undefined"){
     if(tut)tut.addEventListener("click",function(){
       if(tutorialState.active){
         markTutorial(TUTORIAL_STEPS[tutorialState.idx].id);
-        hideTutorialSnack();tutorialState.waitT=2.2;
+        hideTutorialSnack();tutorialState.waitT=0.45;
       }
     });
   };

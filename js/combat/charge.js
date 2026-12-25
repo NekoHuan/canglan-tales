@@ -310,7 +310,6 @@ function doChargeAttack(tier){
   else castFx(dmgElem,G.px,G.py,G.pz,false);
   if(hit){SFX.hit();if(!reduced&&full){G.hitStop=Math.max(G.hitStop,CFG.combat.hitStopChargeFull);G.fovPunch=Math.max(G.fovPunch||0,CFG.combat.fovPunchFinal);}}
   updateComboHud();
-  $("comboName").textContent="蓄力";
   $("comboHud").classList.add("show");
 }
 

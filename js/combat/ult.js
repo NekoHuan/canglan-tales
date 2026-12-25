@@ -371,14 +371,9 @@ function doUlt(){
   else if(ue==="grass"){SFX.grassSwing(1);}
   else if(ue==="rock"){SFX.rockSwing(1);SFX.slam();}
   else{SFX.lightSwing(1);SFX.chest();}
-  /* 觸發演出：慢動作特寫＋名稱橫幅（無黑邊遮罩） */
+  /* 觸發演出：慢動作特寫＋閃光，不跳技能名稱、不加黑邊遮罩 */
   G.ultCineT=reduced?0:0.5;
-  $("ultName").textContent="大招";
-  $("ultSub").textContent="";
-  bannerStyle($("ultName"),ue);
   flashStyle($("ultFlash"),ue);
-  var banner=$("ultBanner");
-  banner.classList.remove("show");void banner.offsetWidth;banner.classList.add("show");
   setGlow(uec.color,1.6);hero._glow="ult";
   ultOpener(welem,ue);   /* 起手每把不同，不再共用圓法陣＋爆發環 */
   fireLight.color=new THREE.Color(uec.color);
