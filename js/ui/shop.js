@@ -163,7 +163,7 @@ function buyShopMat(m){
   if(m.elem)INV.mats.cores[m.elem]=(INV.mats.cores[m.elem]||0)+1;
   else INV.mats.ore++;
   SFX.buy();
-  shopMsg("買了「"+m.name+"」，現在有 "+shopMatCount(m)+" 個。");
+  shopMsg("已購買");
   updateHUD();renderShop();saveGame();
 }
 function matCard(m){

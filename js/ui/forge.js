@@ -33,14 +33,14 @@ function forgeCostHtml(item){
 }
 function forgeItem(item){
   if(item.slot!=="weapon"&&INV.owned[item.id]){
-    SFX.deny();forgeMsg("「"+item.name+"」已擁有");return;
+    SFX.deny();forgeMsg("已擁有");return;
   }
   if(!canForge(item)){SFX.deny();forgeMsg("材料不足");return;}
   var c=forgeCost(item);
   INV.mats.ore-=c.ore;G.coins-=c.coins;INV.mats.cores[c.elem]-=c.coreN;
   var got=grantEquipment(item);
   SFX.buy();
-  forgeMsg("🔨 鍛造完成："+got);
+  forgeMsg("已鍛造");
   updateHUD();renderForge();saveGame();
 }
 function forgeFootHtml(item){

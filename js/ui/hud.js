@@ -184,7 +184,7 @@ function buyItem(item){
   if(p){G.coins-=(p.coins||0);G.gems-=(p.gems||0);}
   SFX.buy();
   INV.potions[item.id]++;
-  shopMsg("買了「"+item.name+"」，現在有 "+INV.potions[item.id]+" 瓶。");
+  shopMsg("已購買");
   updateHUD();renderShop();saveGame();
 }
 /* ===== 武器養成操作（強化／突破／精煉／買精鍛礦） ===== */
@@ -209,7 +209,6 @@ function enhanceWeapon(item,times){
     return;
   }
   SFX.buy();growFlashPending=true;
-  uiMsg(item.name+"　Lv."+g.lv+"・基礎攻擊力 "+weaponAtk(item));
   afterGrow(item);
 }
 function breakthroughWeapon(item){
@@ -225,8 +224,6 @@ function breakthroughWeapon(item){
   Object.keys(bc.cores).forEach(function(e){INV.mats.cores[e]-=bc.cores[e];});
   G.coins-=bc.coins;g.stars++;
   SFX.levelup();growFlashPending=true;
-  uiMsg(item.name+"　突破 "+starText(g)+"・基礎攻擊力 "+weaponAtk(item)+
-    (g.stars>=2?"・✨發光":""));
   afterGrow(item);
 }
 function refineWeapon(item){
@@ -236,7 +233,6 @@ function refineWeapon(item){
     uiMsg("同名武器不足");return;}
   INV.dup[item.id]--;g.rank++;
   SFX.levelup();growFlashPending=true;
-  uiMsg(item.name+"　精煉 R"+g.rank+"・被動提升 "+refineBonusPct(item)+"%");
   afterGrow(item);
 }
 function equipItem(item){

@@ -901,8 +901,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261225u")&&!html.includes("20261225t"),
-     "版本參數 20261225u");
+  ok(html.includes("20261225v")&&!html.includes("20261225u"),
+     "版本參數 20261225v");
   /* 武器元素造型＋全遊戲無邊框＋原神版面（20261225s） */
   const heroSrcS=readFileSync(join(root,"js/characters/hero.js"),"utf8");
   const dataSrcS=readFileSync(join(root,"js/data.js"),"utf8");
@@ -958,6 +958,16 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      hudSrcU.includes('uiMsg("已裝備");')&&hudSrcU.includes('uiMsg("已卸下");')&&
      !hudSrcU.includes("已裝備「")&&!hudSrcU.includes("已卸下「"),
      "介面提示羽化小字浮現無底部黑條、裝備/卸下只顯示已裝備/已卸下");
+
+  /* 養成去底部訊息條＋提示簡短（20261225v） */
+  const forgeSrcV=readFileSync(join(root,"js/ui/forge.js"),"utf8");
+  ok(!hudSrcU.includes("uiMsg(item.name")&&!hudSrcU.includes("・基礎攻擊力 \"+weaponAtk")&&
+     !hudSrcU.includes("被動提升"),
+     "養成強化/突破/精煉成功無底部訊息條，結果看右側數值");
+  ok(hudSrcU.includes('shopMsg("已購買");')&&shopSrcS.includes('shopMsg("已購買");')&&
+     forgeSrcV.includes('forgeMsg("已鍛造");')&&forgeSrcV.includes('forgeMsg("已擁有")')&&
+     !hudSrcU.includes("買了「")&&!shopSrcS.includes("買了「")&&!forgeSrcV.includes("鍛造完成"),
+     "商店/鍛造/背包提示只留已裝備/已卸下/已購買/已鍛造羽化小字");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
