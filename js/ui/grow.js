@@ -3,7 +3,17 @@
    對外介面見 hud.js 的 UI_API；設計系統在 css/style.css 檔尾 --ui-* 變數。 */
 /* ===== 獨立武器養成介面：左武器列表、右大圖數值＋三張操作卡 ===== */
 var growSelId=null;
-var growTab="enhance"; /* 強化/突破/精煉分頁籤，一次只顯示一組操作 */
+var growTab="grow"; /* 原神式三頁：詳情/強化(到上限自動變突破)/精煉 */
+var growFilled=false; /* 快捷放入：材料已自動填到上限 */
+var growResult=null;  /* 完成結算 {title,lines} */
+/* 快捷放入計畫：模擬升到當前上限，材料/金幣不足就停在能到的等級 */
+function growPlan(item){
+  var g=growOf(item),cap=lvCapOf(g),lv=g.lv,ore=0,coins=0;
+  while(lv<cap){var c=enhanceCost(lv);
+    if(INV.mats.ore<ore+c.ore||G.coins<coins+c.coins)break;
+    ore+=c.ore;coins+=c.coins;lv++;}
+  return {toLv:lv,levels:lv-g.lv,ore:ore,coins:coins,cap:cap};
+}
 function ownedWeapons(){
   return ITEMS.filter(function(it){return it.slot==="weapon"&&INV.owned[it.id];});
 }
@@ -61,28 +71,30 @@ function growMainHtml(item){
     '</div>'+
     '<div class="growPassive"><span class="growPassiveLb">被動</span>'+
     '戰技與大招傷害提升 <b>'+refineBonusPct(item)+'%</b>・'+refineSpecText(item)+'</div>';
-  /* 強化卡 */
-  var ec=g.lv<cap?enhanceCost(g.lv):null;
-  var canEnh=!!ec&&INV.mats.ore>=ec.ore&&G.coins>=ec.coins;
+  /* 強化卡：快捷放入自動填材料到上限，預覽等級/攻擊/費用，一次升多級 */
+  var plan=growPlan(item),showLv=growFilled?plan.toLv:Math.min(cap,g.lv+1);
+  var ec1=g.lv<cap?enhanceCost(g.lv):null;
+  var needOre=growFilled?plan.ore:(ec1?ec1.ore:0);
+  var needCoins=growFilled?plan.coins:(ec1?ec1.coins:0);
+  var canEnh=g.lv<cap&&plan.levels>0;
   var enhRows;
   if(g.lv>=WEAPON_MAX_LV){
     enhRows=growRow("攻擊",weaponAtk(item))+growRow("等級","Lv.30・已滿級");
-  }else if(g.lv>=cap){
-    enhRows=growRow("攻擊",weaponAtk(item))+
-      growRow("等級","Lv."+g.lv+"/"+cap)+
-      growRow("上限","Lv."+(g.stars===0?20:30));
   }else{
-    enhRows=growRow("攻擊",growArrow(weaponAtk(item),weaponAtkAt(item,g.lv+1,g.stars)))+
-      growRow("等級",growArrow("Lv."+g.lv,"Lv."+(g.lv+1)))+
-      '<div class="matRow">'+matChip("⛏️","精鍛礦",INV.mats.ore,ec.ore)+
-      matChip("🪙","金幣",G.coins,ec.coins)+'</div>';
+    enhRows=growRow("攻擊",growArrow(weaponAtk(item),weaponAtkAt(item,showLv,g.stars)))+
+      growRow("等級",growArrow("Lv."+g.lv+" / "+cap,"Lv."+showLv+" / "+cap))+
+      '<div class="matRow">'+matChip("⛏️","精鍛礦",INV.mats.ore,needOre)+
+      matChip("🪙","金幣",G.coins,needCoins)+'</div>';
   }
   var enhCard='<div class="growOp"><div class="growOpTitle">強化'+
     '<span class="state">Lv.'+g.lv+'/'+cap+'</span></div>'+
     '<div class="growRows">'+enhRows+'</div>'+
     '<div class="growOpActions">'+
-    '<button type="button" class="growBtn" data-act="enhance" data-id="'+item.id+'"'+(canEnh?"":" disabled")+'>強化</button>'+
-    '<button type="button" class="growBtn mini" data-act="enhance10" data-id="'+item.id+'"'+(canEnh?"":" disabled")+'>強化 ×10</button>'+
+    '<button type="button" class="growBtn mini" data-act="quickfill" data-id="'+item.id+'"'+
+    ((canEnh&&!growFilled)?"":" disabled")+'>快捷放入</button>'+
+    '<button type="button" class="growBtn" data-act="enhancePlan" data-id="'+item.id+
+    '" data-times="'+(growFilled?plan.levels:1)+'"'+(canEnh?"":" disabled")+'>強化'+
+    (growFilled&&plan.levels>1?"（升至 Lv."+plan.toLv+"）":"")+'</button>'+
     '</div></div>';
   /* 突破卡 */
   var bc=breakthroughCost(item),btRows,canBt=false;
@@ -133,14 +145,30 @@ function growMainHtml(item){
     ((g.rank<5&&dup>0)?"":" disabled")+'>精煉</button>'+
 
     '</div></div>';
-  var tabs=[["enhance","強化"],["break","突破"],["refine","精煉"]].map(function(t){
+  if(growTab==="enhance"||growTab==="break")growTab="grow";
+  var atCap=g.lv>=cap&&g.stars<2; /* 到上限中間頁自動變突破，突破完自動回強化 */
+  var detailCard='<div class="growOp"><div class="growOpTitle">詳情'+
+    '<span class="state">Lv.'+g.lv+'/'+cap+'</span></div>'+
+    '<div class="growRows">'+
+    growRow("基礎攻擊力",weaponAtk(item))+
+    growRow("突破",starText(g)+"・上限 Lv."+cap)+
+    growRow("精煉","R"+g.rank+" / R5")+
+    growRow("被動","戰技與大招傷害提升 "+refineBonusPct(item)+"%・"+refineSpecText(item))+
+    '</div></div>';
+  var tabs=[["detail","詳情"],["grow",atCap?"突破":"強化"],["refine","精煉"]].map(function(t){
     return '<button type="button" class="growTab'+(growTab===t[0]?" on":"")+
       '" data-grow-tab="'+t[0]+'" aria-pressed="'+(growTab===t[0])+'">'+t[1]+'</button>';
   }).join("");
-  var opCard=growTab==="break"?btCard:(growTab==="refine"?rfCard:enhCard);
+  var opCard=growTab==="detail"?detailCard:
+    (growTab==="refine"?rfCard:(atCap?btCard:enhCard));
+  var resultHtml=growResult?'<div class="growResult" role="status">'+
+    '<div class="growResultTitle">'+growResult.title+'</div>'+
+    growResult.lines.map(function(l){return '<div class="growRow"><span class="lb">'+
+      l[0]+'</span><span class="vl">'+l[1]+'</span></div>';}).join("")+
+    '<button type="button" class="growBtn mini" data-grow-result="1">確認</button></div>':"";
   /* 原神武器介面：左分頁、中央大武器、右數值、下材料操作 */
   return '<div class="growTabs" role="tablist" aria-label="養成操作">'+tabs+'</div>'+
-    hero+'<div class="growOpWrap">'+opCard+'</div>';
+    hero+'<div class="growOpWrap">'+opCard+'</div>'+resultHtml;
 }
 /* ===== 武器預覽：重用遊戲內 3D 模型，獨立小畫布緩慢旋轉 =====
    畫布節點常駐重用（renderGrow 重建版面時搬移），避免反覆建立 WebGL context。

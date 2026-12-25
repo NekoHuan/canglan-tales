@@ -610,3 +610,14 @@ body.forced-land #boardTabs,body.forced-land #growList{touch-action:none}
   .growTab{padding:9px 4px}
   .growOpWrap{min-height:128px;padding:10px 14px 12px}
 }
+
+/* 養成完成結算：霧感小浮層，確認後回原頁 */
+.growResult{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;
+  min-width:min(320px,86%);padding:20px 26px;border-radius:16px;text-align:center;
+  background:linear-gradient(180deg,rgba(52,36,96,.72),rgba(14,10,32,.86));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--u-ink)}
+.growResultTitle{font-size:19px;font-weight:900;letter-spacing:.2em;color:var(--u-gold2);margin-bottom:12px}
+.growResult .growRow{padding:5px 2px;font-size:14.5px}
+.growResult .growBtn{margin-top:14px}
+#growMain{position:relative}

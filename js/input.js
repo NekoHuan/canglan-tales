@@ -339,7 +339,7 @@ function shopActionClick(e){
   var act=btn.getAttribute("data-act");
   /* 功能分開：商店只買、背包裝備/卸下/使用、鍛造只鍛造、養成只強化/突破/精煉 */
   var allowed=G.shopOpen?["buy","buymat"]:G.bagOpen?["equip","unequip","use"]:
-    G.forgeOpen?["forge"]:G.growOpen?["enhance","enhance10","breakthrough","refine"]:[];
+    G.forgeOpen?["forge"]:G.growOpen?["enhance","enhance10","quickfill","enhancePlan","breakthrough","refine"]:[];
   if(allowed.indexOf(act)<0)return true;
   if(act==="buymat"){var m=shopMatById(btn.getAttribute("data-id"));
     if(m)buyShopMat(m);return true;}
@@ -349,6 +349,8 @@ function shopActionClick(e){
   else if(act==="equip")equipItem(item);
   else if(act==="unequip")unequipItem(item);
   else if(act==="use")usePotion(item.id);
+  else if(act==="quickfill"){growFilled=true;growResult=null;renderGrow();SFX.equip();}
+  else if(act==="enhancePlan")enhanceWeapon(item,Number(btn.getAttribute("data-times"))||1);
   else if(act==="enhance")enhanceWeapon(item,1);
   else if(act==="enhance10")enhanceWeapon(item,10);
   else if(act==="breakthrough")breakthroughWeapon(item);
@@ -392,14 +394,17 @@ $("bagList").addEventListener("click",function(e){
 });
 $("bagDetailFoot").addEventListener("click",shopActionClick);
 $("growMain").addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("button[data-grow-result]")){
+    growResult=null;renderGrow();return;}
   var tab=e.target.closest?e.target.closest("button[data-grow-tab]"):null;
-  if(tab){growTab=tab.getAttribute("data-grow-tab");renderGrow();SFX.equip();return;}
+  if(tab){growTab=tab.getAttribute("data-grow-tab");growFilled=false;growResult=null;
+    renderGrow();SFX.equip();return;}
   shopActionClick(e);
 });   /* 養成介面：分頁籤切換＋操作卡 */
 $("growList").addEventListener("click",function(e){
   var card=e.target.closest?e.target.closest("button[data-grow-id]"):null;
   if(card&&card.getAttribute("data-grow-id")!==growSelId){
-    growSelId=card.getAttribute("data-grow-id");
+    growSelId=card.getAttribute("data-grow-id");growFilled=false;growResult=null;
     renderGrow();$("growMain").scrollTop=0;SFX.equip();
   }
 });

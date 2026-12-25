@@ -195,7 +195,7 @@ function afterGrow(item){
   saveGame();
 }
 function enhanceWeapon(item,times){
-  var g=growOf(item),done=0;
+  var g=growOf(item),done=0,beforeLv=g.lv,beforeAtk=weaponAtk(item);
   while(done<times&&g.lv<lvCapOf(g)){
     var c=enhanceCost(g.lv);
     if(INV.mats.ore<c.ore||G.coins<c.coins)break;
@@ -208,7 +208,9 @@ function enhanceWeapon(item,times){
       :"材料不足");
     return;
   }
-  SFX.buy();growFlashPending=true;
+  SFX.buy();growFlashPending=true;growFilled=false;
+  growResult={title:"強化完成",lines:[["等級","Lv."+beforeLv+" → Lv."+g.lv],
+    ["基礎攻擊力",beforeAtk+" → "+weaponAtk(item)]]};
   afterGrow(item);
 }
 function breakthroughWeapon(item){
@@ -221,9 +223,12 @@ function breakthroughWeapon(item){
   if(lackCore.length){SFX.deny();
     uiMsg("突破核不足");return;}
   if(G.coins<bc.coins){SFX.deny();uiMsg("金幣不足");return;}
+  var beforeAtk2=weaponAtk(item),beforeCap=lvCapOf(g);
   Object.keys(bc.cores).forEach(function(e){INV.mats.cores[e]-=bc.cores[e];});
   G.coins-=bc.coins;g.stars++;
-  SFX.levelup();growFlashPending=true;
+  SFX.levelup();growFlashPending=true;growTab="grow"; /* 突破完自動回強化頁 */
+  growResult={title:"突破完成",lines:[["等級上限","Lv."+beforeCap+" → Lv."+lvCapOf(g)],
+    ["基礎攻擊力",beforeAtk2+" → "+weaponAtk(item)]]};
   afterGrow(item);
 }
 function refineWeapon(item){
@@ -231,8 +236,11 @@ function refineWeapon(item){
   if(g.rank>=5){SFX.deny();uiMsg("已精煉 R5");return;}
   if((INV.dup[item.id]||0)<=0){SFX.deny();
     uiMsg("同名武器不足");return;}
+  var beforePct=refineBonusPct(item);
   INV.dup[item.id]--;g.rank++;
   SFX.levelup();growFlashPending=true;
+  growResult={title:"精煉完成",lines:[["精煉","R"+(g.rank-1)+" → R"+g.rank],
+    ["技能傷害提升",beforePct+"% → "+refineBonusPct(item)+"%"]]};
   afterGrow(item);
 }
 function equipItem(item){
