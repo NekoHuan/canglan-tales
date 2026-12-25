@@ -1103,3 +1103,23 @@ body.forced-land #cardInner{padding-left:max(clamp(18px,4cqw,54px),var(--sa-left
   #newGameBtn{bottom:calc(20px + var(--sa-bottom))}
   #cardInner #warmWrap{bottom:calc(152px + var(--sa-bottom))}
 }
+
+/* 重新開始確認浮層：左列選項上方小浮層，無全屏遮罩、不擋三選項點擊 */
+#newGameConfirm{position:absolute;z-index:25;
+  left:max(clamp(28px,5cqw,72px),calc(var(--sa-left-x) + 18px));
+  bottom:calc(188px + var(--sa-bottom));width:min(300px,72cqw);
+  padding:16px 18px 14px;border-radius:14px;color:#fff;
+  background:linear-gradient(180deg,rgba(16,24,34,.78),rgba(10,14,20,.82));
+  box-shadow:0 14px 36px rgba(0,0,0,.45);text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#newGameConfirm[hidden]{display:none}
+.ngcText{font-size:15px;font-weight:800;letter-spacing:.06em}
+.ngcBtns{display:flex;gap:10px;margin-top:13px}
+.ngcBtns button{flex:1;min-height:42px;border:0;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:14px;font-weight:800;letter-spacing:.12em}
+#newGameCancel{background:rgba(255,255,255,.16);color:#fff}
+#newGameOk{background:linear-gradient(180deg,rgba(238,214,156,.94),rgba(201,164,92,.94));color:#2e2410}
+.ngcBtns button:active{transform:scale(.97)}
+@container (max-height:450px){
+  #newGameConfirm{bottom:calc(164px + var(--sa-bottom));padding:13px 15px 12px}
+  .ngcBtns button{min-height:38px}
+}

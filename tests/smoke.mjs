@@ -920,11 +920,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226j")&&!html.includes("20261226i"),
-     "版本參數 20261226j");
+  ok(html.includes("20261226k")&&!html.includes("20261226j"),
+     "版本參數 20261226k");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226j"&&html.includes('window.BUILD_VERSION="20261226j"'),
+    ok(verTxt==="20261226k"&&html.includes('window.BUILD_VERSION="20261226k"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1140,7 +1140,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
        "鏡頭防穿牆：射線對碰撞圓柱求交、平滑拉近回遠、首幀定位");
   }
 
-  /* 安全區換軸＋名牌文字（20261226j） */
+  /* 安全區換軸＋名牌文字（20261226k） */
   {
     const decorSrc=readFileSync(join(root,"js/world/decor.js"),"utf8");
     const villageSrc2=readFileSync(join(root,"js/world/village.js"),"utf8");
@@ -1180,5 +1180,10 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      cssSrc.includes("#startBtn{bottom:calc(66px + var(--sa-bottom))")&&
      cssSrc.includes("#newGameBtn{bottom:calc(28px + var(--sa-bottom))"),
      "首頁選項組：左緣對齊往內移＋安全區、繼續冒險主選項");
+
+  ok(html.includes('id="newGameConfirm"')&&html.includes('id="newGameCancel"')&&
+     cssSrc.includes("#newGameConfirm{position:absolute;z-index:25;")&&
+     readFileSync(join(root,"js/main/start.js"),"utf8").includes("hideNewGameConfirm"),
+     "重新開始確認浮層：左列上方小浮層不擋三選項、取消可回去");
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

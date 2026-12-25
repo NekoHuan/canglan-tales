@@ -223,24 +223,17 @@ function resetGame(){
   spawnInitial();
   updateHUD();updateQuest();
 }
-$("startBtn").addEventListener("click",startButtonAction);
+$("startBtn").addEventListener("click",function(){hideNewGameConfirm();startButtonAction();});
 $("btnRevive").addEventListener("click",function(){audio();reviveAtStatue();});
-$("changeCharBtn").addEventListener("click",function(){audio();openCharacterSelect("change");});
-/* 重新開始：二次確認才清存檔，避免誤觸 */
-var newGameArmT=0;
+$("changeCharBtn").addEventListener("click",function(){audio();hideNewGameConfirm();openCharacterSelect("change");});
+/* 重新開始：二次確認才清存檔，避免誤觸。
+   確認浮層在左列選項上方，不遮三選項、無全屏遮罩，取消直接回去。 */
+function hideNewGameConfirm(){var el=$("newGameConfirm");if(el)el.hidden=true;}
 $("newGameBtn").addEventListener("click",function(){
-  var btn=$("newGameBtn"),now=Date.now();
-  if(now<newGameArmT){
-    newGameArmT=0;btn.classList.remove("confirm");btn.textContent="重新開始";
-    openCharacterSelect("restart"); /* 確認暱稱後才清存檔，取消可保留原進度 */
-  }else{
-    newGameArmT=now+3500;btn.classList.add("confirm");
-    btn.textContent="確定清除存檔？再按一次";
-    setTimeout(function(){
-      if(Date.now()>=newGameArmT){
-        btn.classList.remove("confirm");btn.textContent="重新開始";
-      }
-    },3600);
-  }
+  audio();var el=$("newGameConfirm");if(el)el.hidden=false;
 });
-
+$("newGameCancel").addEventListener("click",function(){audio();hideNewGameConfirm();});
+$("newGameOk").addEventListener("click",function(){
+  audio();hideNewGameConfirm();
+  openCharacterSelect("restart"); /* 確認暱稱後才清存檔，取消可保留原進度 */
+});
