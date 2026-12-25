@@ -1081,3 +1081,25 @@ body.forced-land #cardInner{padding-left:max(clamp(18px,4cqw,54px),var(--sa-left
 #quest b,#quest div{text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.55)}
 #charInfo{-webkit-mask-image:linear-gradient(180deg,transparent,#000 4%,#000 96%,transparent);
   mask-image:linear-gradient(180deg,transparent,#000 4%,#000 96%,transparent)}
+
+
+/* 首頁左下選項組（20261226j）：更換角色/繼續冒險/重新開始左緣對齊成一列，
+   整組往內移（左距與標題同線 clamp(28px,5cqw,72px)＋安全區、下距加大），
+   不貼角落、不擋主視覺兄妹；繼續冒險主選項大字＋細金線，其餘小字。 */
+#cardInner{padding-left:max(clamp(28px,5cqw,72px),var(--sa-left-x))}
+#startBtn,#changeCharBtn,#newGameBtn{left:max(clamp(28px,5cqw,72px),calc(var(--sa-left-x) + 18px));
+  transform:none;text-align:left}
+#startBtn{bottom:calc(66px + var(--sa-bottom));padding:14px 34px 17px 2px}
+#startBtn::after{left:2px;transform:none;width:72%}
+#startBtn:active{transform:scale(.97)}
+#changeCharBtn{bottom:calc(138px + var(--sa-bottom));padding:8px 14px 8px 2px}
+#newGameBtn{bottom:calc(28px + var(--sa-bottom));padding:8px 14px 8px 2px}
+#cardInner #warmWrap{left:max(clamp(28px,5cqw,72px),calc(var(--sa-left-x) + 18px));
+  bottom:calc(178px + var(--sa-bottom));transform:none;width:min(240px,42cqw)}
+#warmText{text-align:left}
+@container (max-height:450px){
+  #startBtn{bottom:calc(54px + var(--sa-bottom));padding:11px 28px 14px 2px}
+  #changeCharBtn{bottom:calc(116px + var(--sa-bottom))}
+  #newGameBtn{bottom:calc(20px + var(--sa-bottom))}
+  #cardInner #warmWrap{bottom:calc(152px + var(--sa-bottom))}
+}
