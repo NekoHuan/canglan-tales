@@ -25,13 +25,8 @@
   -webkit-backdrop-filter:blur(var(--u-blur,14px)) saturate(1.15);backdrop-filter:blur(var(--u-blur,14px)) saturate(1.15);
   text-shadow:0 1px 5px rgba(0,0,0,.68);
   box-shadow:inset 0 0 140px rgba(0,0,0,.5),inset 0 -70px 100px rgba(0,0,0,.45);
-  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body.forced-land #shopInner,body.forced-land #bagInner,body.forced-land #forgeInner,
-body.forced-land #growInner,body.forced-land #settingsInner,body.forced-land #boardInner,
-body.forced-land #mapInner{
-  padding-left:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-bottom,0px);
-  padding-top:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-left,0px)}
+  padding-left:var(--sa-left,0px);padding-right:var(--sa-right,0px);
+  padding-top:var(--sa-top,0px);padding-bottom:var(--sa-bottom,0px)}
 /* 標題列 */
 #shopHead,#bagHead,#forgeHead,#growHead,#settingsHead,#boardHead,#mapHead{
   flex:none;display:flex;align-items:center;gap:14px;padding:14px 20px 10px;position:relative}
@@ -555,3 +550,15 @@ body.forced-land #boardTabs,body.forced-land #growList{touch-action:none}
 .elemBadge{position:absolute;top:3px;right:5px;font-size:13px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));pointer-events:none}
 .rarStars{position:absolute;left:5px;bottom:3px;font-size:9.5px;letter-spacing:.06em;color:#ffe9b0;text-shadow:0 1px 2px rgba(0,0,0,.75);pointer-events:none}
 .growWeapon .rarStars{left:5px;top:3px;bottom:auto}
+
+
+/* 安全區換軸（20261226g）：介面提示與 NPC 對話貼邊用舞台軸變數 --sa-*
+   （定義與換邊規則見 css/style.css 檔尾；forced-land 已換軸） */
+#shopMsg,#forgeMsg,#growMsg,#bagMsg{bottom:calc(16px + var(--sa-bottom,0px))}
+#npcDialog{padding-left:max(24px,var(--sa-left,0px));padding-right:max(24px,var(--sa-right,0px));
+  padding-bottom:calc(36px + var(--sa-bottom,0px))}
+#npcOptions{right:max(26px,var(--sa-right,0px));
+  bottom:calc(138px + var(--sa-bottom,0px))}
+@media (max-height:540px){
+  #npcDialog{padding-bottom:calc(24px + var(--sa-bottom,0px))}
+  #npcOptions{bottom:calc(104px + var(--sa-bottom,0px))}}

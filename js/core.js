@@ -303,7 +303,7 @@ function setPerfMeter(on){
   perfMeterOn=!!on;
   if(perfMeterOn&&!perfEl&&typeof document!=="undefined"){
     perfEl=document.createElement("div");perfEl.id="perfMeter";
-    perfEl.style.cssText="position:absolute;left:10px;top:calc(64px + env(safe-area-inset-top,0px));"+
+    perfEl.style.cssText="position:absolute;left:calc(10px + var(--sa-left,0px));top:calc(64px + var(--sa-top,0px));"+
       "z-index:90;pointer-events:none;background:rgba(8,18,22,.72);color:#d9f2e2;"+
       "font:12px/1.55 ui-monospace,Menlo,monospace;padding:7px 10px;border-radius:8px;"+
       "white-space:pre;text-shadow:0 1px 3px rgba(0,0,0,.7)";

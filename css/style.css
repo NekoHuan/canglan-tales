@@ -1016,3 +1016,46 @@ body.forced-land #startBtn{font-size:18px;padding:14px 40px 17px calc(40px + .38
 #charNickMeta{color:rgba(255,255,255,.85)}
 .deathHint{color:rgba(255,255,255,.82)}
 #charInfo .species,#charAffinity,#charStoryLabel{color:#ffe9b0}
+
+
+/* ===== 安全區換軸＋名牌文字（20261226g，iPhone 直握實機截圖）=====
+   舞台軸安全區變數：--sa-* 永遠指「舞台自己的」上/右/下/左邊。
+   真橫式/桌機直接對應裝置同名邊；forced-land 舞台順時針旋轉 90°，
+   裝置 top(瀏海/狀態列)→舞台左、bottom(home indicator)→舞台右、
+   left→舞台上、right→舞台下。所有貼邊內容只用 --sa-*，不再直接
+   套 env(safe-area-inset-*) 猜方向；桌機 insets 為 0，版面不變。 */
+body{--sa-top:env(safe-area-inset-top,0px);--sa-right:env(safe-area-inset-right,0px);
+  --sa-bottom:env(safe-area-inset-bottom,0px);--sa-left:env(safe-area-inset-left,0px)}
+body.forced-land{--sa-top:env(safe-area-inset-left,0px);--sa-right:env(safe-area-inset-bottom,0px);
+  --sa-bottom:env(safe-area-inset-right,0px);--sa-left:env(safe-area-inset-top,0px)}
+/* 選角：標題/返回/角色卡避開瀏海邊，暱稱欄與進入世界鈕避開 home 邊 */
+#charHead{left:max(22px,var(--sa-left));top:max(18px,var(--sa-top))}
+#charBack{left:max(22px,var(--sa-left));bottom:calc(116px + var(--sa-bottom))}
+#charDragHint{bottom:calc(104px + var(--sa-bottom))}
+#charInfo{padding-right:max(30px,var(--sa-right))}
+#charRailWrap{padding-left:max(14px,var(--sa-left));padding-right:max(14px,var(--sa-right));
+  padding-bottom:calc(10px + var(--sa-bottom))}
+@container (max-height:520px){
+  #charHead{top:max(9px,var(--sa-top))}
+  #charBack{bottom:calc(94px + var(--sa-bottom))}
+  #charInfo{padding-right:max(14px,var(--sa-right))}
+}
+/* HUD 貼邊補齊同一套變數（左上/右上/搖桿/技能/血條/藥水/教學既有換邊不變） */
+#comboHud{right:calc(16px + var(--sa-right));bottom:calc(234px + var(--sa-bottom))}
+body.forced-land #comboHud{bottom:calc(198px + var(--sa-bottom))}
+@media (orientation:landscape) and (max-height:540px){
+  #comboHud{bottom:calc(198px + var(--sa-bottom))}}
+#snackBar{bottom:calc(88px + var(--sa-bottom))}
+#bossBar{top:calc(56px + var(--sa-top))}
+#bossRespawn{top:calc(102px + var(--sa-top))}
+#bossSkill{top:calc(140px + var(--sa-top))}
+#testModeBadge{left:calc(10px + var(--sa-left))}
+#err{left:calc(10px + var(--sa-left));right:calc(10px + var(--sa-right));
+  top:max(10px,var(--sa-top))}
+#deathOverlay{padding:var(--sa-top) var(--sa-right) var(--sa-bottom) var(--sa-left)}
+/* 名牌/名字文字：白或淡金＋柔和深色陰影，不用綠字貼草地天空 */
+#zoneName{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.45)}
+#quest .prog{color:#ffe9a8}
+#statuePrompt .snackHint{color:#ffe9a8}
+#nameTag{color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.5)}
+#bossBar .name{color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.5)}

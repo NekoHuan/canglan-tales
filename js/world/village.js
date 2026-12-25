@@ -12,10 +12,13 @@ function nameplateSprite(name,title){
   var g=c.getContext("2d");
   g.textAlign="center";
   g.shadowColor="rgba(0,0,0,.85)";g.shadowBlur=7;g.shadowOffsetY=2;
-  g.fillStyle="#ffffff";g.font="900 42px 'PingFang TC','Microsoft JhengHei',sans-serif";
-  g.fillText(name,192,70);
-  g.fillStyle="#fde68a";g.font="800 27px 'PingFang TC','Microsoft JhengHei',sans-serif";
-  g.fillText(title,192,98);
+  g.lineWidth=7;g.strokeStyle="rgba(0,0,0,.55)";
+  g.font="900 42px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  g.strokeText(name,192,70);
+  g.fillStyle="#ffffff";g.fillText(name,192,70);
+  g.font="800 27px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  g.lineWidth=5;g.strokeText(title,192,98);
+  g.fillStyle="#fde68a";g.fillText(title,192,98);
   var sp=new THREE.Sprite(new THREE.SpriteMaterial({
     map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
   sp.scale.set(2.7,0.9,1);sp.renderOrder=20;

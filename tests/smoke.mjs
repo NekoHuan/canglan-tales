@@ -704,7 +704,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
 
   ok(cssSrc.includes("安全區＋直放無黃框")&&
      cssSrc.includes("#stage{border:0;outline:none;box-shadow:none")&&
-     uiSrc.includes("padding-left:env(safe-area-inset-left,0px)")&&
+     uiSrc.includes("padding-left:var(--sa-left,0px)")&&
      cssSrc.includes("body.forced-land #topLeft{top:7px;left:max(10px,env(safe-area-inset-top,0px))}"),
      "舞台無邊框、全屏面板吃 safe-area、forced-land insets 換邊");
   ok(readFileSync(join(root,"js/core.js"),"utf8").includes("overscan")&&
@@ -920,11 +920,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226f")&&!html.includes("20261226e"),
-     "版本參數 20261226f");
+  ok(html.includes("20261226g")&&!html.includes("20261226f"),
+     "版本參數 20261226g");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226f"&&html.includes('window.BUILD_VERSION="20261226f"'),
+    ok(verTxt==="20261226g"&&html.includes('window.BUILD_VERSION="20261226g"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1138,6 +1138,30 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
        loopSrcE.includes("鏡頭防穿牆")&&loopSrcE.includes("camClipSm")&&
        loopSrcE.includes("拉近快（不穿牆）、回遠慢"),
        "鏡頭防穿牆：射線對碰撞圓柱求交、平滑拉近回遠、首幀定位");
+  }
+
+  /* 安全區換軸＋名牌文字（20261226g） */
+  {
+    const decorSrc=readFileSync(join(root,"js/world/decor.js"),"utf8");
+    const villageSrc2=readFileSync(join(root,"js/world/village.js"),"utf8");
+    const mapSrc=readFileSync(join(root,"js/ui/map.js"),"utf8");
+    ok(cssSrc.includes("body.forced-land{--sa-top:env(safe-area-inset-left,0px);--sa-right:env(safe-area-inset-bottom,0px);")&&
+       cssSrc.includes("--sa-bottom:env(safe-area-inset-right,0px);--sa-left:env(safe-area-inset-top,0px)}")&&
+       cssSrc.includes("#charHead{left:max(22px,var(--sa-left));top:max(18px,var(--sa-top))}")&&
+       cssSrc.includes("#charRailWrap{padding-left:max(14px,var(--sa-left));padding-right:max(14px,var(--sa-right));")&&
+       cssSrc.includes("#charInfo{padding-right:max(30px,var(--sa-right))}")&&
+       cssSrc.includes("#comboHud{right:calc(16px + var(--sa-right))")&&
+       cssSrc.includes("#snackBar{bottom:calc(88px + var(--sa-bottom))}")&&
+       uiSrc.includes("padding-left:var(--sa-left,0px)")&&
+       uiSrc.includes("#npcOptions{right:max(26px,var(--sa-right,0px));"),
+       "安全區換軸：--sa-* 舞台軸變數（forced-land 瀏海→舞台左、home→舞台右），選角/HUD/介面/對話共用");
+    ok(cssSrc.includes("#zoneName{color:#fff;")&&
+       cssSrc.includes("#quest .prog{color:#ffe9a8}")&&
+       decorSrc.includes('g.fillStyle="#fde68a";g.fillText("靠近回復生命"')&&
+       !decorSrc.includes('fillStyle="#99f6e4"')&&
+       villageSrc2.includes("g.strokeText(name,192,70)")&&
+       !mapSrc.includes("#065f46"),
+       "名牌文字：白/淡金＋深色陰影描邊，不用綠字貼草地天空");
   }
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

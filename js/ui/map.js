@@ -247,7 +247,7 @@ function drawMap(){
   g.font="700 11.5px "+SERIF;
   g.lineWidth=3.5;g.strokeStyle="rgba(247,236,210,.94)";
   g.strokeText("風之神像",sp[0]-4,sp[1]-11);
-  g.fillStyle="#065f46";g.fillText("風之神像",sp[0]-4,sp[1]-11);
+  g.fillStyle="#7c4a12";g.fillText("風之神像",sp[0]-4,sp[1]-11);
   g.font="900 12.5px "+SERIF;
   g.strokeText("風鈴村",vp[0]+2,vp[1]+CFG.world.villageR*scale+15);
   g.fillStyle="#6b4423";g.fillText("風鈴村",vp[0]+2,vp[1]+CFG.world.villageR*scale+15);
@@ -264,7 +264,7 @@ function drawMap(){
   g.font="900 11.5px "+SERIF;
   g.lineWidth=3.5;g.strokeStyle="rgba(247,236,210,.94)";
   g.strokeText(sanitizeNickname(G.nickname),pp[0],pp[1]-17);
-  g.fillStyle="#1e40af";g.fillText(sanitizeNickname(G.nickname),pp[0],pp[1]-17);
+  g.fillStyle="#7c4a12";g.fillText(sanitizeNickname(G.nickname),pp[0],pp[1]-17);
   /* 羅盤 */
   var nx=w-34,ny=36;
   g.strokeStyle="rgba(255,250,235,.8)";g.lineWidth=1.3;

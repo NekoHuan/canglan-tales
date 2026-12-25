@@ -370,10 +370,10 @@ function scatterIn(zone,maxD){
     var g=c.getContext("2d");
     g.textAlign="center";
     g.shadowColor="rgba(0,0,0,.85)";g.shadowBlur=8;g.shadowOffsetY=2;
-    g.fillStyle="#ecfdf5";g.font="900 52px 'PingFang TC','Microsoft JhengHei',sans-serif";
-    g.fillText("🕊️ 風之神像",256,62);
-    g.fillStyle="#99f6e4";g.font="800 34px 'PingFang TC','Microsoft JhengHei',sans-serif";
-    g.fillText("靠近回復生命",256,106);
+    g.lineWidth=8;g.strokeStyle="rgba(0,0,0,.55)";g.font="900 52px 'PingFang TC','Microsoft JhengHei',sans-serif";
+    g.strokeText("🕊️ 風之神像",256,62);g.fillStyle="#ffffff";g.fillText("🕊️ 風之神像",256,62);
+    g.font="800 34px 'PingFang TC','Microsoft JhengHei',sans-serif";
+    g.lineWidth=6;g.strokeText("靠近回復生命",256,106);g.fillStyle="#fde68a";g.fillText("靠近回復生命",256,106);
     var tex=new THREE.CanvasTexture(c);
     var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
     sp.scale.set(5.6,1.4,1);sp.position.set(0,groundH(0,-9)+5.6,-9);sp.renderOrder=21;
