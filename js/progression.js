@@ -336,7 +336,7 @@ function hideDeathOverlay(){
 }
 
 /* ================= 委託板面板（委託／圖鑑／成就／兌換） ================= */
-var boardTab="quests",boardSelId=null;
+var boardTab="quests",boardSelId=null,codexSelId=null;
 var QUEST_DESC={kill:"原野上的魔物愈來愈不安分，擊敗牠們，讓旅人能安心通行。",
   zoneKill:"前往指定區域巡邏，擊敗盤據在那裡的怪物。",
   elite:"精英怪出沒，實力遠勝一般魔物，擊敗牠證明你的身手。",
@@ -410,20 +410,42 @@ function renderBoard(){
       '</div><div class="questDetail">'+
       questDetailHtml(boardQuestById(boardSelId))+"</div></div>";
   }else if(boardTab==="codex"){
+    /* 原神生物誌式：左縮圖格牆（名稱在格下、未解鎖？灰階格）＋右大圖詳情 */
     var entries=codexEntries();
     var got=entries.filter(function(e){return e.unlocked;}).length;
-    html="<h3>📖 怪物圖鑑 <small>"+got+" / "+entries.length+
-      "</small></h3><div class=\"codexGrid\">"+
+    var sel=null;
+    entries.forEach(function(e){if(e.id===codexSelId)sel=e;});
+    if(!sel){sel=entries.filter(function(e){return e.unlocked;})[0]||entries[0];
+      codexSelId=sel?sel.id:null;}
+    var detail="";
+    if(sel&&sel.unlocked){
+      var el=sel.elem&&ELEM[sel.elem];
+      detail='<div class="codexBigIcon">'+(sel.elem?ELEM_EMOJI[sel.elem]:"👾")+"</div>"+
+        '<h3 class="codexName">'+sel.name+(sel.boss?" 👑":"")+"</h3>"+
+        (el?'<span class="codexElem" style="background:'+el.css+'">'+
+          ELEM_EMOJI[sel.elem]+" "+el.name+"</span>":"")+
+        '<div class="codexRows">'+
+        '<div class="codexRow"><span>擊敗</span><b>×'+sel.count+"</b></div>"+
+        '<div class="codexRow"><span>生命</span><b>'+sel.hp+"</b></div>"+
+        '<div class="codexRow"><span>攻擊</span><b>'+sel.atk+"</b></div></div>";
+    }else if(sel){
+      detail='<div class="codexBigIcon locked">？</div>'+
+        '<h3 class="codexName locked">？？？</h3>';
+    }
+    html='<div class="codexHead"><h3>怪物圖鑑</h3>'+
+      '<span class="codexCount">'+got+" / "+entries.length+"</span></div>"+
+      '<div class="codexLayout"><div class="codexGrid">'+
       entries.map(function(e){
         if(!e.unlocked)
-          return '<div class="codexCard locked"><div class="codexIcon">？</div>'+
-            "<b>未知的怪物</b><span>擊敗後解鎖</span></div>";
-        return '<div class="codexCard'+(e.boss?" boss":"")+'">'+
-          '<div class="codexIcon">'+(e.elem?ELEM_EMOJI[e.elem]:"👾")+"</div>"+
-          "<b>"+e.name+(e.boss?" 👑":"")+"</b>"+
-          "<span>擊敗 ×"+e.count+"</span>"+
-          "<span>生命 "+e.hp+"・攻擊 "+e.atk+"</span></div>";
-      }).join("")+"</div>";
+          return '<button class="codexCell locked'+(e.id===codexSelId?" sel":"")+
+            '" data-csel="'+e.id+'" aria-label="？？？">'+
+            '<span class="codexCellIcon">？</span>'+
+            '<span class="codexCellName">？？？</span></button>';
+        return '<button class="codexCell'+(e.id===codexSelId?" sel":"")+
+          '" data-csel="'+e.id+'" aria-label="'+e.name+'">'+
+          '<span class="codexCellIcon">'+(e.elem?ELEM_EMOJI[e.elem]:"👾")+"</span>"+
+          '<span class="codexCellName">'+e.name+"</span></button>";
+      }).join("")+'</div><div class="codexDetail">'+detail+"</div></div>";
   }else if(boardTab==="ach"){
     var snap=achSnapshot();
     var doneN=ACHIEVEMENTS.filter(function(a){
@@ -568,6 +590,8 @@ if(typeof document!=="undefined"){
     if(content)content.addEventListener("click",function(e){
       var sel=e.target.closest?e.target.closest("button[data-qsel]"):null;
       if(sel){boardSelId=sel.getAttribute("data-qsel");SFX.equip();renderBoard();return;}
+      var csel=e.target.closest?e.target.closest("button[data-csel]"):null;
+      if(csel){codexSelId=csel.getAttribute("data-csel");SFX.equip();renderBoard();return;}
       var btn=e.target.closest?e.target.closest("button[data-act]"):null;
       if(!btn||btn.disabled)return;
       var act=btn.getAttribute("data-act"),id=btn.getAttribute("data-id");
