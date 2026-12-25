@@ -108,7 +108,14 @@
 - 效能儀表（開發用）：設定「效能儀表」或 F9 開關，預設隱藏；顯示 FPS/幀時/最慢幀/場景（村莊・Boss戰・霧感介面）/畫質檔/霧感 blur/繪製次數。調參先量測再改。
 - 委託變化：每日池含夜晚擊敗、不喝藥水打精英、游到星湖浮標、找居民/指定 NPC 聊聊、造訪傳送點等現有系統目標；六區委託各有特色（原野找居民、森林/雪原夜晚、星湖浮標、火山不喝藥水打精英、遺跡打石像魔像）。舊存檔未接取區域委託自動換新目標，進行中保留到領獎。
 
-## 7. 套用方式
+## 7. 版本與自動更新
+
+- 固定連結 https://nekohuan.github.io/canglan-tales/ 為唯一交付連結；開啟時 index 內嵌
+  `BUILD_VERSION` 以 no-cache 抓 `version.txt` 比對，有新版自動 `location.replace` 帶
+  `?v=新版` 只跳一次（sessionStorage 標記防迴圈），同版本不動作，file:// 與離線不檢查不報錯。
+- 每次更新三處同步改版號：index 全站 `?v=` 參數、`BUILD_VERSION`、`version.txt`（推送清單必含）。
+
+## 8. 套用方式
 
 `index.html` 載入：`key-visual.css` → `style.css`（舞台/HUD）→ `ui.css`（介面）。
 新介面直接用 ui.css 既有結構（標題列＋頂部 tab＋格子＋詳情，或左清單右詳情），

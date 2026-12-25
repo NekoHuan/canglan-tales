@@ -908,8 +908,23 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226b")&&!html.includes("20261226a"),
-     "版本參數 20261226b");
+  ok(html.includes("20261226c")&&!html.includes("20261226b"),
+     "版本參數 20261226c");
+  { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
+    const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
+    ok(verTxt==="20261226c"&&html.includes('window.BUILD_VERSION="20261226c"'),
+       "version.txt 與 index 內嵌 BUILD_VERSION 一致");
+    ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
+       html.includes('sessionStorage.getItem("canglan-auto-update")')&&
+       html.includes('sessionStorage.setItem("canglan-auto-update",latest)')&&
+       html.includes('u.searchParams.set("v",latest)')&&
+       html.includes("location.replace(u.toString())"),
+       "自動更新：no-cache 比對版本、不同跳 ?v=新版、sessionStorage 防迴圈只跳一次");
+    ok(html.includes("/^https?:$/.test(location.protocol)")&&
+       html.includes(".catch(function(){})")&&
+       html.includes("latest===window.BUILD_VERSION"),
+       "自動更新：file:// 不檢查、離線不報錯、同版本不動作");
+  }
   ok((uiSrc.match(/backdrop-filter:blur\(var\(--u-blur,14px\)\)/g)||[]).length===2 &&
      uiSrc.includes("rgba(26,58,64,.52)") && uiSrc.includes("rgba(8,22,27,.78)") &&
      uiSrc.includes("rgba(52,36,96,.58)") && !uiSrc.includes("#1b3a40"),
@@ -1014,7 +1029,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      "圖鑑詳情無生命/攻擊數值，改介紹＋出現區域＋已擊敗次數");
 
 
-  /* 載入瘦身＋效能守門＋委託變化＋文字對比（20261226b） */
+  /* 載入瘦身＋效能守門＋委託變化＋文字對比（20261226b，版本參數已升 20261226c） */
   ok(!existsSync(join(root,"js/models/senluo.js"))&&
      !existsSync(join(root,"js/models/xingyao.js"))&&
      !existsSync(join(root,"js/models/xueling.js"))&&
