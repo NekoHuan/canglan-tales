@@ -350,7 +350,7 @@ for (const old of ["js/combat.js", "js/fx.js", "js/world.js",
 eq(CFG.combat.critMul, 1.8, "CFG 暴擊倍率 ×1.8");
 eq(CFG.combat.critRateNormal, 0.22, "CFG 普攻暴擊率");
 eq(CFG.combat.armorBreakMul, 1.25, "CFG 破防倍率");
-eq(CFG.enemy.bossRespawn, 5, "CFG 領完星輝之花 Boss 重生 5 秒");
+eq(CFG.enemy.bossRespawn, 60, "CFG 領完星輝之花 Boss 至少 60 秒才重生");
 eq(CFG.enemy.eliteHpMul, 4.2, "CFG 精英血量倍率");
 eq(CFG.enemy.waveSize, 14, "CFG 每波擊敗數");
 eq(CFG.world.radius, 252, "CFG 世界半徑");
@@ -920,11 +920,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226o")&&!html.includes("20261226k"),
-     "版本參數 20261226o");
+  ok(html.includes("20261226p")&&!html.includes("20261226k"),
+     "版本參數 20261226p");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226o"&&html.includes('window.BUILD_VERSION="20261226o"'),
+    ok(verTxt==="20261226p"&&html.includes('window.BUILD_VERSION="20261226p"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1224,8 +1224,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
       .matchAll(/\{type:"(\w+)",\s*x:-?\d+,\s*z:-?\d+,\s*r:(\d+),elem:"\w+"\}/g)]
       .map(m=>({type:m[1],r:Number(m[2])}));
     ok(arenaDefs.length===5&&
-       arenaDefs.every(a=>a.r>=22&&a.r<=28&&MONSTER_TYPES[a.type]&&MONSTER_TYPES[a.type].boss),
-       "五隻 Boss 各有專屬競技場（半徑 22-28 可繞圈）");
+       arenaDefs.every(a=>a.r>=36&&a.r<=40&&MONSTER_TYPES[a.type]&&MONSTER_TYPES[a.type].boss),
+       "五隻 Boss 各有專屬場地（半徑 36-40 大場繞圈）");
     ok(enemiesSrc2.includes("pushOutOfBossArenas")&&
        enemiesSrc2.includes("增援不刷進 Boss 競技場")&&
        aiSrc2.includes("非 Boss 不進場")&&aiSrc2.includes("Boss 不出自己的場地"),
@@ -1257,5 +1257,9 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
        growSrc.includes("強化完成")===false&&hudSrc2.includes("強化完成")&&
        hudSrc2.includes("突破完成")&&hudSrc2.includes("精煉完成"),
        "快捷放入填到上限一次升多級，完成有數值結算");
+    const arenaSrc2=readFileSync(join(root,"js/boss-arena.js"),"utf8");
+    ok(arenaSrc2.includes("不畫地面圓圈")&&arenaSrc2.includes("地景標記")&&
+       arenaSrc2.includes("pDist>a.r-9")&&arenaSrc2.includes("等玩家離開場地"),
+       "場地自然界定無地面圓環，邊界微光僅交戰近邊浮現，重生等玩家離場");
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

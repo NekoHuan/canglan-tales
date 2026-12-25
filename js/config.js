@@ -32,7 +32,7 @@ var CFG={
   },
   /* 敵人參數（生成縮放/波次成長/擊退抗性/獎勵/升級/受擊） */
   enemy:{
-    bossRespawn:5,         /* 領完星輝之花後 Boss 重生秒數（原神式） */
+    bossRespawn:60,        /* 領完星輝之花後 Boss 重生秒數（改慢，玩家在場內再延後） */
     bossScale:1.38,eliteScale:1.72,
     waveHpBoss:0.15,waveHp:0.22,eliteHpMul:4.2,
     waveAtk:0.12,eliteAtkMul:1.7,zoneAtkFactor:0.7,

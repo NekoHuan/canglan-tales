@@ -38,15 +38,16 @@ var PORTALS=[
   {zoneId:"ruins",  x:98,  z:-78, dx:98,   dz:-70.5,color:0xd97706,css:"#92400e"}
 ];
 
-/* 五隻世界 Boss 專屬競技場（原神式）：Boss 在場地中央沉睡，
-   玩家走進場地或先手攻擊才觸發；場內淨空、邊界環提示範圍，
-   離場太遠脫戰回中央回滿再沉睡。星湖場在湖畔可站立岸邊。 */
+/* 五隻世界 Boss 專屬場地（原神式）：Boss 在場地中央沉睡，
+   玩家走進場地或先手攻擊才觸發；場內淨空、靠地景自然界定
+   （不畫地面圓圈），離場太遠脫戰回中央回滿再沉睡。
+   星湖場移至東南岸邊，放大後不淹進湖心、不壓傳送點。 */
 var BOSS_ARENAS=[
-  {type:"ancienttree",x:-185,z:-118,r:25,elem:"grass"},
-  {type:"tideguard",  x:-90, z:140, r:24,elem:"water"},
-  {type:"frostqueen", x:30,  z:-202,r:25,elem:"ice"},
-  {type:"lavadragon", x:182, z:112, r:25,elem:"fire"},
-  {type:"golem",      x:135, z:-122,r:24,elem:"rock"}
+  {type:"ancienttree",x:-185,z:-118,r:38,elem:"grass"},
+  {type:"tideguard",  x:-78, z:150, r:36,elem:"water"},
+  {type:"frostqueen", x:30,  z:-202,r:38,elem:"ice"},
+  {type:"lavadragon", x:182, z:112, r:38,elem:"fire"},
+  {type:"golem",      x:135, z:-122,r:37,elem:"rock"}
 ];
 
 /* 角色 registry：八位人類角色各自在 js/characters/<id>.js 以
