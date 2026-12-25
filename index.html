@@ -19,7 +19,7 @@
 <script>
 /* 自動更新：固定連結開啟時比對線上版本，有新版自動跳一次（防迴圈），
    之後交付只給固定連結 https://nekohuan.github.io/canglan-tales/ */
-window.BUILD_VERSION="20261226c";
+window.BUILD_VERSION="20261226d";
 (function(){try{
   if(!/^https?:$/.test(location.protocol))return; /* file:// 不檢查 */
   fetch("version.txt",{cache:"no-store"}).then(function(r){
@@ -38,11 +38,11 @@ window.BUILD_VERSION="20261226c";
   }).catch(function(){}); /* 離線/抓不到就照常玩目前版本 */
 }catch(e){}})();
 </script>
-<!-- 資源版本參數：全站統一 ?v=20261226c（每次更新改此字串，
+<!-- 資源版本參數：全站統一 ?v=20261226d（每次更新改此字串，
      所有 css/js 一起換版，朋友不會吃到舊快取；寫法保持一致） -->
-<link rel="stylesheet" href="css/key-visual.css?v=20261226c">
-<link rel="stylesheet" href="css/style.css?v=20261226c">
-<link rel="stylesheet" href="css/ui.css?v=20261226c">
+<link rel="stylesheet" href="css/key-visual.css?v=20261226d">
+<link rel="stylesheet" href="css/style.css?v=20261226d">
+<link rel="stylesheet" href="css/ui.css?v=20261226d">
 </head>
 <body>
 <div id="stage">
@@ -76,13 +76,13 @@ window.BUILD_VERSION="20261226c";
     <div id="npcOptions"></div>
   </div>
   <div id="topRight">
-    <button class="chip plate" id="btnMap" title="地圖 (M)" aria-label="開啟地圖與傳送門"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>地圖<kbd class="keyBadge">M</kbd></button>
-    <button class="chip plate" id="btnShop" title="商店 (B)" aria-label="開啟雜貨商店"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>商店<kbd class="keyBadge">B</kbd></button>
-    <button class="chip plate" id="btnForge" title="鍛造 (H)" aria-label="開啟鐵匠鋪鍛造"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6M11 3l7 7-2.5 2.5-7-7zM9.5 10.5L3 17l4 4 6.5-6.5"/></svg>鍛造<kbd class="keyBadge">H</kbd></button>
-    <button class="chip plate" id="btnBag" title="背包 (I)" aria-label="開啟背包"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 21v-8.5a5.5 5.5 0 0 1 11 0V21"/><path d="M4.5 21h15"/><path d="M9.5 21v-4.5h5V21"/><path d="M10 7.2V5.6A2.4 2.4 0 0 1 12 3.2a2.4 2.4 0 0 1 2 2.4v1.6"/></svg>背包<kbd class="keyBadge">I</kbd></button>
-    <button class="chip plate" id="btnGrow" title="養成 (G)" aria-label="開啟武器養成"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5M11 3l7 7-3.5 3.5-7-7zM10.5 10.5L3 18l3 3 7.5-7.5"/></svg>養成<kbd class="keyBadge">G</kbd></button>
-    <button class="chip plate" id="btnBoard" title="委託 (L)" aria-label="開啟委託板、圖鑑與成就"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2.2L12 21l-3-2.2L6 21z"/><path d="M9 8h6M9 12h6"/></svg>委託<kbd class="keyBadge">L</kbd></button>
-    <button class="chip plate" id="btnSettings" title="設定 (P)" aria-label="開啟設定與說明"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>設定<kbd class="keyBadge">P</kbd></button>
+    <button class="chip plate" id="btnMap" data-tip="地圖 M" aria-label="開啟地圖與傳送門"><svg viewBox="0 0 24 24" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="M2.5 5L7.6 3.35V18.75L2.5 20.6ZM8.4 3.1L15.6 4.95V20.65L8.4 18.8ZM16.4 5.15L21.5 3.4V19L16.4 20.85ZM10.6 8.6a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0-2.1 0ZM12.3 13.4a1.05 1.05 0 1 0 2.1 0a1.05 1.05 0 1 0-2.1 0Z"/></svg>地圖<kbd class="keyBadge">M</kbd></button>
+    <button class="chip plate" id="btnShop" data-tip="商店 B" aria-label="開啟雜貨商店"><svg viewBox="0 0 24 24" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="M3.2 3.5h17.6L21.5 9a2.375 2.375 0 0 1-4.75 0 2.375 2.375 0 0 1-4.75 0 2.375 2.375 0 0 1-4.75 0A2.375 2.375 0 0 1 2.5 9ZM5 12.2h14V21H5ZM10 21v-5.3a2 2 0 0 1 4 0V21ZM6.6 14h2.2v2.6H6.6Z M15.2 14h2.2v2.6h-2.2Z"/></svg>商店<kbd class="keyBadge">B</kbd></button>
+    <button class="chip plate" id="btnForge" data-tip="鍛造 H" aria-label="開啟鐵匠鋪鍛造"><svg viewBox="0 0 24 24" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="M13.4 2.2L20 8.8l-2.6 2.6-6.6-6.6ZM11.8 8.2l2 2-5 5-2-2ZM3 14h18l-5.2 2.7H8.2ZM9.4 16.7h5.2l1 3.1H8.4ZM6.3 19.8h11.4v2.2H6.3Z"/></svg>鍛造<kbd class="keyBadge">H</kbd></button>
+    <button class="chip plate" id="btnBag" data-tip="背包 I" aria-label="開啟背包"><svg viewBox="0 0 24 24" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="M9.6 6.4V4.9a2.4 2.4 0 0 1 4.8 0v1.5h-2V4.9a.4.4 0 0 0-.8 0v1.5Z"/><path d="M6.5 21V9.2a3.2 3.2 0 0 1 3.2-3.2h4.6a3.2 3.2 0 0 1 3.2 3.2V21ZM8.5 9.3h1.35v3.1H8.5Z M14.15 9.3h1.35v3.1h-1.35Z M6.5 12.4h11v1.15h-11ZM9.6 15.9h4.8v3.5H9.6Z"/></svg>背包<kbd class="keyBadge">I</kbd></button>
+    <button class="chip plate" id="btnGrow" data-tip="養成 G" aria-label="開啟武器養成"><svg viewBox="0 0 24 24" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="M8 2.3L10.6 6v8H5.4V6ZM3.4 14.4h9.2v2.3H3.4ZM6.9 16.7h2.2v3.1H6.9ZM6.6 21a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0ZM16.4 21v-6.6h-2.5l3.9-6 3.9 6h-2.5V21Z"/></svg>養成<kbd class="keyBadge">G</kbd></button>
+    <button class="chip plate" id="btnBoard" data-tip="委託・圖鑑・成就 L" aria-label="開啟委託板、圖鑑與成就"><svg viewBox="0 0 24 24" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="M4.8 2.5h2.5V21.5H4.8ZM7.3 3.6h12.2l-3.1 4.1 3.1 4.1H7.3ZM12.7 5.3h1.9l-.35 3.9h-1.2ZM12.75 10.1h1.8v1.8h-1.8Z"/></svg>委託<kbd class="keyBadge">L</kbd></button>
+    <button class="chip plate" id="btnSettings" data-tip="設定 P" aria-label="開啟設定與說明"><svg viewBox="0 0 24 24" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="M9.75 4.74L10.37 1.93L13.63 1.93L14.25 4.74L15.55 5.28L17.97 3.73L20.27 6.03L18.72 8.45L19.26 9.75L22.07 10.37L22.07 13.63L19.26 14.25L18.72 15.55L20.27 17.97L17.97 20.27L15.55 18.72L14.25 19.26L13.63 22.07L10.37 22.07L9.75 19.26L8.45 18.72L6.03 20.27L3.73 17.97L5.28 15.55L4.74 14.25L1.93 13.63L1.93 10.37L4.74 9.75L5.28 8.45L3.73 6.03L6.03 3.73L8.45 5.28ZM8.9 12a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0-6.2 0Z"/></svg>設定<kbd class="keyBadge">P</kbd></button>
   </div>
   <div id="regionBanner" aria-hidden="true"><div id="regionBannerName"></div><div id="regionBannerRule"></div><div id="regionBannerSub"></div></div>
   <div id="keyHints" aria-hidden="true"><span><b>WASD</b> 移動</span><span><b>J</b> 攻擊</span><span><b>E</b> 戰技</span><span><b>Q</b> 大招</span><span><b>M</b> 地圖</span><span><b>F</b> 互動</span></div>
@@ -344,55 +344,55 @@ window.BUILD_VERSION="20261226c";
   <div id="charRailWrap"><div id="charRail" role="listbox" aria-label="角色列表"></div></div>
 </div>
 </div>
-<script src="js/vendor/three.min.js?v=20261226c"></script>
-<script src="js/config.js?v=20261226c"></script>
-<script src="js/bus.js?v=20261226c"></script>
-<script src="js/data.js?v=20261226c"></script>
-<script src="js/core.js?v=20261226c"></script>
-<script src="js/world/terrain.js?v=20261226c"></script>
-<script src="js/world/decor.js?v=20261226c"></script>
-<script src="js/world/atmosphere.js?v=20261226c"></script>
-<script src="js/world/village.js?v=20261226c"></script>
-<script src="js/characters/humanoid.js?v=20261226c"></script>
-<script src="js/characters/lanyin.js?v=20261226c"></script>
-<script src="js/characters/lanya.js?v=20261226c"></script>
-<script src="js/characters/vrm-loader.js?v=20261226c"></script>
-<script src="js/characters/hero.js?v=20261226c"></script>
-<script src="js/characters/markers.js?v=20261226c"></script>
-<script src="js/characters/monster-detail.js?v=20261226c"></script>
-<script src="js/audio.js?v=20261226c"></script>
-<script src="js/fx/core.js?v=20261226c"></script>
-<script src="js/fx/particles.js?v=20261226c"></script>
-<script src="js/fx/ribbons.js?v=20261226c"></script>
-<script src="js/fx/signatures.js?v=20261226c"></script>
-<script src="js/fx/composite.js?v=20261226c"></script>
-<script src="js/fx/update.js?v=20261226c"></script>
-<script src="js/state.js?v=20261226c"></script>
-<script src="js/ui/core.js?v=20261226c"></script>
-<script src="js/ui/shop.js?v=20261226c"></script>
-<script src="js/ui/forge.js?v=20261226c"></script>
-<script src="js/ui/bag.js?v=20261226c"></script>
-<script src="js/ui/grow.js?v=20261226c"></script>
-<script src="js/ui/settings.js?v=20261226c"></script>
-<script src="js/ui/map.js?v=20261226c"></script>
-<script src="js/ui/hud.js?v=20261226c"></script>
-<script src="js/progression.js?v=20261226c"></script>
-<script src="js/enemies.js?v=20261226c"></script>
-<script src="js/combat/attack.js?v=20261226c"></script>
-<script src="js/combat/charge.js?v=20261226c"></script>
-<script src="js/combat/skill.js?v=20261226c"></script>
-<script src="js/combat/ult.js?v=20261226c"></script>
-<script src="js/combat/ult-weapons.js?v=20261226c"></script>
-<script src="js/input.js?v=20261226c"></script>
-<script src="js/player/move.js?v=20261226c"></script>
-<script src="js/player/animate.js?v=20261226c"></script>
-<script src="js/enemy-behavior.js?v=20261226c"></script>
-<script src="js/enemy-ai.js?v=20261226c"></script>
-<script src="js/minimap.js?v=20261226c"></script>
-<script src="js/save.js?v=20261226c"></script>
-<script src="js/main/loop.js?v=20261226c"></script>
-<script src="js/main/charselect.js?v=20261226c"></script>
-<script src="js/main/start.js?v=20261226c"></script>
-<script src="js/main/init.js?v=20261226c"></script>
+<script src="js/vendor/three.min.js?v=20261226d"></script>
+<script src="js/config.js?v=20261226d"></script>
+<script src="js/bus.js?v=20261226d"></script>
+<script src="js/data.js?v=20261226d"></script>
+<script src="js/core.js?v=20261226d"></script>
+<script src="js/world/terrain.js?v=20261226d"></script>
+<script src="js/world/decor.js?v=20261226d"></script>
+<script src="js/world/atmosphere.js?v=20261226d"></script>
+<script src="js/world/village.js?v=20261226d"></script>
+<script src="js/characters/humanoid.js?v=20261226d"></script>
+<script src="js/characters/lanyin.js?v=20261226d"></script>
+<script src="js/characters/lanya.js?v=20261226d"></script>
+<script src="js/characters/vrm-loader.js?v=20261226d"></script>
+<script src="js/characters/hero.js?v=20261226d"></script>
+<script src="js/characters/markers.js?v=20261226d"></script>
+<script src="js/characters/monster-detail.js?v=20261226d"></script>
+<script src="js/audio.js?v=20261226d"></script>
+<script src="js/fx/core.js?v=20261226d"></script>
+<script src="js/fx/particles.js?v=20261226d"></script>
+<script src="js/fx/ribbons.js?v=20261226d"></script>
+<script src="js/fx/signatures.js?v=20261226d"></script>
+<script src="js/fx/composite.js?v=20261226d"></script>
+<script src="js/fx/update.js?v=20261226d"></script>
+<script src="js/state.js?v=20261226d"></script>
+<script src="js/ui/core.js?v=20261226d"></script>
+<script src="js/ui/shop.js?v=20261226d"></script>
+<script src="js/ui/forge.js?v=20261226d"></script>
+<script src="js/ui/bag.js?v=20261226d"></script>
+<script src="js/ui/grow.js?v=20261226d"></script>
+<script src="js/ui/settings.js?v=20261226d"></script>
+<script src="js/ui/map.js?v=20261226d"></script>
+<script src="js/ui/hud.js?v=20261226d"></script>
+<script src="js/progression.js?v=20261226d"></script>
+<script src="js/enemies.js?v=20261226d"></script>
+<script src="js/combat/attack.js?v=20261226d"></script>
+<script src="js/combat/charge.js?v=20261226d"></script>
+<script src="js/combat/skill.js?v=20261226d"></script>
+<script src="js/combat/ult.js?v=20261226d"></script>
+<script src="js/combat/ult-weapons.js?v=20261226d"></script>
+<script src="js/input.js?v=20261226d"></script>
+<script src="js/player/move.js?v=20261226d"></script>
+<script src="js/player/animate.js?v=20261226d"></script>
+<script src="js/enemy-behavior.js?v=20261226d"></script>
+<script src="js/enemy-ai.js?v=20261226d"></script>
+<script src="js/minimap.js?v=20261226d"></script>
+<script src="js/save.js?v=20261226d"></script>
+<script src="js/main/loop.js?v=20261226d"></script>
+<script src="js/main/charselect.js?v=20261226d"></script>
+<script src="js/main/start.js?v=20261226d"></script>
+<script src="js/main/init.js?v=20261226d"></script>
 </body>
 </html>

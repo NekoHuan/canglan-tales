@@ -908,11 +908,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226c")&&!html.includes("20261226b"),
-     "版本參數 20261226c");
+  ok(html.includes("20261226d")&&!html.includes("20261226c"),
+     "版本參數 20261226d");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226c"&&html.includes('window.BUILD_VERSION="20261226c"'),
+    ok(verTxt==="20261226d"&&html.includes('window.BUILD_VERSION="20261226d"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -924,6 +924,15 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
        html.includes(".catch(function(){})")&&
        html.includes("latest===window.BUILD_VERSION"),
        "自動更新：file:// 不檢查、離線不報錯、同版本不動作");
+  }
+  { /* 右上 icon 具象剪影（20261226d）：實心白 SVG＋data-tip 名稱提示 */
+    const tips=["地圖 M","商店 B","鍛造 H","背包 I","養成 G","委託・圖鑑・成就 L","設定 P"];
+    ok(tips.every(t=>html.includes('data-tip="'+t+'"'))&&
+       (html.match(/fill="#fff" fill-rule="evenodd"/g)||[]).length>=7&&
+       cssSrc.includes("#topRight .chip::after{content:attr(data-tip)")&&
+       cssSrc.includes("@media(hover:hover)")&&
+       readFileSync(join(root,"DESIGN.md"),"utf8").includes("鐵鎚敲鐵砧"),
+       "右上七顆具象剪影 icon（地圖/店鋪/鎚砧/背包/劍+箭頭/旗幟驚嘆號/齒輪）＋hover 名稱提示");
   }
   ok((uiSrc.match(/backdrop-filter:blur\(var\(--u-blur,14px\)\)/g)||[]).length===2 &&
      uiSrc.includes("rgba(26,58,64,.52)") && uiSrc.includes("rgba(8,22,27,.78)") &&
