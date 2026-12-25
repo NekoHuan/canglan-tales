@@ -208,10 +208,10 @@ function codexEntries(){
    已收集星輝的實體不會重生（starsTaken 存檔不變），總量 14 顆，
    兌換表以「出口」為目的、數值保守，不暴改經濟。 */
 var STAR_EXCHANGE=[
-  {id:"gems",icon:"💎",name:"星石 ×40",cost:1,desc:"1 顆星輝換 40 星石"},
-  {id:"ore",icon:"⛏️",name:"精鍛礦 ×12",cost:1,desc:"1 顆星輝換 12 精鍛礦"},
-  {id:"core",icon:"🔮",name:"隨機元素核 ×2",cost:2,desc:"2 顆星輝換 2 顆隨機突破核"},
-  {id:"coins",icon:"🪙",name:"金幣 ×600",cost:1,desc:"1 顆星輝換 600 金幣"}
+  {id:"gems",icon:"💎",name:"星石",qty:40,cost:1,rare:3},
+  {id:"ore",icon:"⛏️",name:"精鍛礦",qty:12,cost:1,rare:2},
+  {id:"core",icon:"🔮",name:"隨機元素核",qty:2,cost:2,rare:4},
+  {id:"coins",icon:"🪙",name:"金幣",qty:600,cost:1,rare:2}
 ];
 function exchangeStar(id){
   var item=null;
@@ -438,22 +438,24 @@ function renderBoard(){
           '<div class="achIcon">'+a.icon+'</div><div class="achMain"><b>'+a.name+"</b>"+
           '<span class="achDesc">'+a.desc+"</span></div>"+
           '<div class="achState">'+(done
-            ?'<span class="achCheck" role="img" aria-label="已完成">✓</span>'
+            ?'<span class="achCheck" role="img" aria-label="已完成">✓</span>'+(G.achievements[a.id]>1?'<span class="achDate">'+new Date(G.achievements[a.id]).toLocaleDateString()+"</span>":"")
             :'<span class="achProg">'+cur+" / "+a.target+"</span>"+
              '<span class="achBar"><i style="width:'+pct+'%"></i></span>')+
           "</div></div>";
       }).join("")+"</div>";
   }else{
-    html="<h3>✨ 星輝兌換 <small>目前星輝 "+(G.stars||0)+
-      " 顆</small></h3>"+
+    /* 原神塵輝兌換式：格子圖示＋名稱×數量，價格在格子下方（星輝圖示＋數字），無敘述句 */
+    html='<div class="exHead"><h3>星輝兌換</h3>'+
+      '<span class="exWallet">✨ '+(G.stars||0)+'</span></div><div class="exGrid">'+
       STAR_EXCHANGE.map(function(x){
         var can=(G.stars||0)>=x.cost;
-        return '<div class="boardCard"><div class="boardCardMain"><b>'+
-          x.icon+" "+x.name+"</b><span class=\"boardReward\">"+x.desc+
-          '</span></div><button class="boardBtn'+(can?" claim":"")+
+        return '<button class="exCell rare'+x.rare+(can?"":" cant")+
           '" data-act="exchange" data-id="'+x.id+'"'+(can?"":" disabled")+
-          ">兌換（"+x.cost+" 星輝）</button></div>";
-      }).join("");
+          ' aria-label="兌換'+x.name+" ×"+x.qty+'">'+
+          '<span class="exIcon">'+x.icon+'</span>'+
+          '<span class="exName">'+x.name+" ×"+x.qty+'</span>'+
+          '<span class="exPrice">✨ '+x.cost+'</span></button>';
+      }).join("")+"</div>";
   }
   body.innerHTML=html;
   if(typeof bindBoardScroll==="function")bindBoardScroll();

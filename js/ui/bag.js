@@ -16,11 +16,9 @@ function bagFootHtml(item){
     var acts="";
     if(item.id!=="w_wind"&&item.id!=="a_navy")
       acts='<button type="button" class="buyBtn unequip" data-act="unequip" data-id="'+item.id+'">卸下</button>';
-    return '<div class="footMeta"><span class="own"><span class="ownTick">✓</span>目前裝備中</span></div>'+
-      (acts?'<div class="footActions">'+acts+'</div>':"");
+    return acts?'<div class="footActions">'+acts+'</div>':"";
   }
-  return '<div class="footMeta"><span class="own"><span class="ownTick">✓</span>已擁有</span></div>'+
-    '<div class="footActions"><button type="button" class="buyBtn equip" data-act="equip" data-id="'+
+  return '<div class="footActions"><button type="button" class="buyBtn equip" data-act="equip" data-id="'+
     item.id+'">裝備</button></div>';
 }
 /* 材料總覽：精鍛礦＋八種元素核＋同名武器（精煉材料） */
