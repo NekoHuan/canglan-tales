@@ -562,3 +562,51 @@ body.forced-land #boardTabs,body.forced-land #growList{touch-action:none}
 @media (max-height:540px){
   #npcDialog{padding-bottom:calc(24px + var(--sa-bottom,0px))}
   #npcOptions{bottom:calc(104px + var(--sa-bottom,0px))}}
+
+
+/* ===== 矮高度緊湊卡片（20261226i，手機實機截圖）=====
+   舞台是 container，矮高度判斷用 @container 看舞台高（橫式約 390px）；
+   @media(max-height) 看的是裝置視窗高，手機直握 forced-land 時視窗是
+   高的、壓縮規則永遠不觸發，卡片維持桌機尺寸一屏只看得到幾張。
+   桌機舞台高 >450px 不受影響。 */
+@container (max-height:450px){
+  /* 委託板標題列＋分頁壓扁，內容區多留給清單 */
+  #boardHead{padding:7px 16px 5px}
+  #boardHead h2{font-size:19px}
+  #boardTabs button{height:30px;padding:0 13px;font-size:12.5px}
+  #boardContent{margin:6px 12px 8px;padding:6px 8px}
+  /* 成就：緊湊橫列，一屏 5-6 列可捲；狀態仍靠灰階＋右側進度區 */
+  .achGrid{gap:6px}
+  .achCard{gap:10px;padding:7px 12px;font-size:12.5px;line-height:1.4}
+  .achIcon{width:34px;height:34px;font-size:20px;border-radius:8px}
+  .achMain b{font-size:13.5px}
+  .achDesc{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .achState{width:92px}
+  .achBar{margin-top:3px}
+  .achCheck{width:24px;height:24px;font-size:14px}
+  .achDate{margin-top:2px}
+  /* 星輝兌換：格子縮到背包格級（88px），多欄兩列 */
+  .exHead{margin:0 0 8px}
+  .exGrid{grid-template-columns:repeat(auto-fill,88px);gap:10px}
+  .exCell{gap:4px;padding:12px 6px 0}
+  .exIcon{font-size:32px}
+  .exName{font-size:12px;white-space:nowrap}
+  .exPrice{margin:6px -6px 0;padding:5px 0;font-size:13px}
+  /* 同批稽核：委託列/圖鑑/商店/背包/鍛造/養成矮高度同步壓縮 */
+  .questItem{min-height:32px;padding:5px 11px}
+  .questDetail{padding:12px 18px 10px}.questTitle{font-size:19px}
+  .questDesc{font-size:12.5px;line-height:1.5}
+  .codexGrid{grid-template-columns:repeat(auto-fill,72px);gap:8px}
+  .codexCellIcon{font-size:24px}
+  .codexBigIcon{font-size:64px}
+  .codexName{font-size:20px}
+  .codexRow{padding:5px 4px}
+  #shopHead,#bagHead,#forgeHead,#growHead,#settingsHead,#mapHead{padding:9px 16px 7px}
+  #shopHead h2,#bagHead h2,#forgeHead h2,#growHead h2,#settingsHead h2,#mapHead h2{font-size:19px}
+  #shopTabs button,#bagTabs button,#forgeTabs button{width:46px;height:46px;font-size:10.5px}
+  #shopList,#bagList,#forgeList{grid-template-columns:repeat(auto-fill,72px);grid-auto-rows:72px;gap:7px;padding:11px}
+  .growWeapon{width:72px;height:72px}.growWeapon .icon{width:30px;height:30px}
+  .growWeapon .nm{font-size:10.5px}
+  .growTab{padding:9px 4px}
+  .growOpWrap{min-height:128px;padding:10px 14px 12px}
+}

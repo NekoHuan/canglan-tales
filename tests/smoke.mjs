@@ -920,11 +920,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226h")&&!html.includes("20261226g"),
-     "版本參數 20261226h");
+  ok(html.includes("20261226i")&&!html.includes("20261226h"),
+     "版本參數 20261226i");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226h"&&html.includes('window.BUILD_VERSION="20261226h"'),
+    ok(verTxt==="20261226i"&&html.includes('window.BUILD_VERSION="20261226i"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1140,7 +1140,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
        "鏡頭防穿牆：射線對碰撞圓柱求交、平滑拉近回遠、首幀定位");
   }
 
-  /* 安全區換軸＋名牌文字（20261226h） */
+  /* 安全區換軸＋名牌文字（20261226i） */
   {
     const decorSrc=readFileSync(join(root,"js/world/decor.js"),"utf8");
     const villageSrc2=readFileSync(join(root,"js/world/village.js"),"utf8");
@@ -1169,5 +1169,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      cssSrc.includes("#charRailWrap{padding-left:max(14px,var(--sa-left-x))}")&&
      cssSrc.includes("mask-image:linear-gradient(180deg,transparent,#000 4%,#000 96%,transparent)"),
      "左緣糊字：瀏海邊再多讓12px避狀態列模糊帶、羽化遮罩縮至4%不蓋文字");
+
+  ok(uiSrc.includes("@container (max-height:450px)")&&
+     uiSrc.includes(".achCard{gap:10px;padding:7px 12px")&&
+     uiSrc.includes(".exGrid{grid-template-columns:repeat(auto-fill,88px);gap:10px}")&&
+     uiSrc.includes("#shopList,#bagList,#forgeList{grid-template-columns:repeat(auto-fill,72px);grid-auto-rows:72px;gap:7px;padding:11px}"),
+     "矮高度緊湊卡片：@container看舞台高，成就橫列/兌換88px/背包類72px");
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
