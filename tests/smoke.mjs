@@ -920,11 +920,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226m")&&!html.includes("20261226k"),
-     "版本參數 20261226m");
+  ok(html.includes("20261226n")&&!html.includes("20261226k"),
+     "版本參數 20261226n");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226m"&&html.includes('window.BUILD_VERSION="20261226m"'),
+    ok(verTxt==="20261226n"&&html.includes('window.BUILD_VERSION="20261226n"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1246,5 +1246,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
     ok(arenaSrc.includes("不領獎離開場地一段距離")&&arenaSrc.includes("pDist>a.r+30"),
        "不領獎花留著不重生，離場一段距離才重置");
   }
+    ok(readFileSync(join(root,"index.html"),"utf8").includes('rel="icon" type="image/svg+xml" href="favicon.svg"')&&
+       readFileSync(join(root,"favicon.svg"),"utf8").includes("<svg"),
+       "書籤 favicon 為可推送的 SVG（不再指向線上 404 的 PNG）");
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
