@@ -71,8 +71,9 @@ placeWorldItems();
 var TEST_MODE=true;
 
 /* ================= 遊戲狀態 ================= */
-/* 初始點＝風之神像（0,-9）旁；新玩家出生、死亡復活都在這裡 */
-var STATUE_X=0,STATUE_Z=-9,SPAWN_X=0,SPAWN_Z=-4.2;
+/* 出生點＝風鈴村廣場南側（26,26.5，水井南邊空地），面朝村莊中心；
+   選角進入世界、重新開始、死亡復活都在這裡。風之神像在村外西北（0,-9）。 */
+var STATUE_X=0,STATUE_Z=-9,SPAWN_X=26,SPAWN_Z=26.5;
 var G={
   playing:false,over:false,time:0,charId:"lanyin",nickname:"冒險者",
   px:SPAWN_X,pz:SPAWN_Z,py:0,vy:0,face:Math.PI,grounded:true,gliding:false,

@@ -63,13 +63,13 @@ function drawMap(){
   function P(x,z){var q=mapProject(x,z,w,h);return [q[0],q[1]];}
   var scale=mapProject(0,0,w,h)[2];
   var SERIF="'Noto Serif TC','Songti TC',serif";
-  /* ---- 羊皮紙底：暖色漸層＋紙紋斑點＋暗角＋雙線邊框 ---- */
-  var grad=g.createRadialGradient(w/2,h/2,Math.min(w,h)*0.15,w/2,h/2,Math.max(w,h)*0.75);
-  grad.addColorStop(0,"#f3e5c3");grad.addColorStop(0.72,"#e9d6ab");grad.addColorStop(1,"#d9c08d");
+  /* ---- 全屏地形底：海面青綠漸層＋島嶼地形色，無羊皮紙框 ---- */
+  var grad=g.createRadialGradient(w/2,h/2,Math.min(w,h)*0.15,w/2,h/2,Math.max(w,h)*0.78);
+  grad.addColorStop(0,"#b9d6c2");grad.addColorStop(0.62,"#93bfae");grad.addColorStop(1,"#5f8f8c");
   g.fillStyle=grad;g.fillRect(0,0,w,h);
   for(var si=0;si<420;si++){
     var sx=hashRand(si*3.7)*w,sy=hashRand(si*7.9+1)*h;
-    g.fillStyle="rgba(146,110,58,"+(0.04+hashRand(si*5.1)*0.07)+")";
+    g.fillStyle="rgba(255,255,255,"+(0.03+hashRand(si*5.1)*0.05)+")";
     g.beginPath();g.arc(sx,sy,0.6+hashRand(si*9.3)*1.7,0,TAU);g.fill();
   }
   /* 不規則島嶼輪廓（諧波擾動的平滑閉合曲線，不是正圓） */
@@ -92,14 +92,14 @@ function drawMap(){
   }
   var c0=P(0,0);
   /* 海面淡淡波紋（島外） */
-  g.strokeStyle="rgba(122,140,110,.35)";g.lineWidth=1.2;
+  g.strokeStyle="rgba(240,252,248,.4)";g.lineWidth=1.2;
   for(var wi=0;wi<26;wi++){
     var wa=hashRand(wi*4.9)*TAU,wd=(272+hashRand(wi*6.3)*46)*scale;
     var wx=c0[0]+Math.cos(wa)*wd,wy=c0[1]+Math.sin(wa)*wd;
     g.beginPath();g.arc(wx,wy,7+hashRand(wi*8.1)*8,Math.PI*1.08,Math.PI*1.72);g.stroke();
   }
   blobPath(c0[0],c0[1],CFG.world.radius*scale,1.2,0.045);
-  g.fillStyle="#f0dfb4";g.fill();
+  g.fillStyle="#e7e3bc";g.fill();
   g.save();
   blobPath(c0[0],c0[1],CFG.world.radius*scale,1.2,0.045);
   g.clip();
@@ -190,9 +190,9 @@ function drawMap(){
   g.restore();
   /* 島嶼岸線 */
   blobPath(c0[0],c0[1],CFG.world.radius*scale,1.2,0.045);
-  g.strokeStyle="rgba(122,90,40,.72)";g.lineWidth=2;g.stroke();
+  g.strokeStyle="rgba(255,250,225,.75)";g.lineWidth=3;g.stroke();
   blobPath(c0[0],c0[1],(CFG.world.radius+7)*scale,1.2,0.045);
-  g.strokeStyle="rgba(122,90,40,.30)";g.lineWidth=1.2;g.stroke();
+  g.strokeStyle="rgba(240,252,248,.35)";g.lineWidth=1.4;g.stroke();
   /* ---- 風鈴村安全區虛線圈＋房屋小圖示 ---- */
   var vp=P(26,20);
   g.fillStyle="rgba(46,125,107,.08)";
@@ -258,15 +258,16 @@ function drawMap(){
   g.fillStyle="#1e40af";g.fillText(sanitizeNickname(G.nickname),pp[0],pp[1]-17);
   /* 羅盤 */
   var nx=w-34,ny=36;
-  g.strokeStyle="rgba(122,90,40,.65)";g.lineWidth=1.3;
+  g.strokeStyle="rgba(255,250,235,.8)";g.lineWidth=1.3;
   g.beginPath();g.arc(nx,ny,17,0,TAU);g.stroke();
-  g.fillStyle="#7a5a28";
+  g.fillStyle="rgba(255,250,235,.95)";
   g.beginPath();g.moveTo(nx,ny-14);g.lineTo(nx+4.5,ny+3);g.lineTo(nx,ny);g.lineTo(nx-4.5,ny+3);
   g.closePath();g.fill();
   g.font="900 12px "+SERIF;g.fillText("N",nx,ny+29);
-  /* 羊皮紙雙線邊框 */
-  g.strokeStyle="rgba(122,90,40,.55)";g.lineWidth=1.6;g.strokeRect(5.5,5.5,w-11,h-11);
-  g.strokeStyle="rgba(122,90,40,.32)";g.lineWidth=1;g.strokeRect(10.5,10.5,w-21,h-21);
+  /* 四周暗角融入介面底，無邊框 */
+  var vg=g.createRadialGradient(w/2,h/2,Math.min(w,h)*0.42,w/2,h/2,Math.max(w,h)*0.72);
+  vg.addColorStop(0,"rgba(10,24,28,0)");vg.addColorStop(1,"rgba(10,24,28,.38)");
+  g.fillStyle=vg;g.fillRect(0,0,w,h);
   /* 傳送門小徽章按鈕定位（選中才有細光環，見 CSS） */
   PORTALS.forEach(function(pt){
     var btn=$("mapPortal-"+pt.zoneId);if(!btn)return;

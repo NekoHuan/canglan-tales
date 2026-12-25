@@ -270,6 +270,10 @@ function confirmCharacterAndNickname(){
     G.hp=G.maxHp;G.stamina=100;
   }
   G.nickname=nick;
+  /* 選角進入世界（新玩家/更換角色/重新開始）一律出生在風鈴村廣場、面朝村莊中心 */
+  G.px=SPAWN_X;G.pz=SPAWN_Z;G.py=groundH(SPAWN_X,SPAWN_Z);G.vy=0;G.vx=0;G.vz=0;
+  G.face=Math.PI;G.zoneId="plain";
+  $("zoneName").textContent="📍 🌿 風之原野";
   updateCharacterLabels();
   saveArmed=true;saveGame();
   startGame();
@@ -277,8 +281,6 @@ function confirmCharacterAndNickname(){
 function bindCharacterSelect(){
   if(selectBound)return;
   selectBound=true;
-  $("charPrev").addEventListener("click",function(){switchCharacterTo(selectIdx-1);});
-  $("charNext").addEventListener("click",function(){switchCharacterTo(selectIdx+1);});
   $("charBack").addEventListener("click",function(){audio();SFX.equip();closeCharacterSelect(true);});
   $("charConfirm").addEventListener("click",function(){audio();SFX.equip();confirmCharacterAndNickname();});
   $("charNickInput").addEventListener("input",updateCharNickCount);

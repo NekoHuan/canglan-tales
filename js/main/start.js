@@ -137,7 +137,7 @@ function startGame(){
   toast("委託："+QUESTS[G.questIdx].text);
   updateHUD();updateQuest();
 }
-/* 死亡不再整場重置：倒下後直接在風之神像復活，
+/* 死亡不再整場重置：倒下後直接在風鈴村廣場復活，
    生命全滿、等級／裝備／委託等進度全部保留。 */
 var deathReviveTimer=null;
 function gameOver(){
@@ -151,7 +151,7 @@ function gameOver(){
   SFX.die();SFX.deathSting();
   burst(new THREE.Vector3(G.px,G.py+1.4,G.pz),0xffffff,50,4,1.2,0.4,5);
   hero.group.rotation.x=-Math.PI/2.3;
-  toast(sanitizeNickname(G.nickname)+"倒下了……風之神像的光芒包覆了你");
+  toast(sanitizeNickname(G.nickname)+"倒下了……村民把你帶回了風鈴村");
   /* 死亡畫面：深藍淡出＋金邊面板；可按鈕立即復活，4.2 秒後自動復活 */
   if(typeof showDeathOverlay==="function")showDeathOverlay();
   clearTimeout(deathReviveTimer);
@@ -167,7 +167,7 @@ function reviveAtStatue(){
   hero.group.rotation.x=0;hero.group.visible=true;
   recalcStats();G.hp=G.maxHp;G.stamina=100;G.invuln=2.5;G.over=false;
   G.zoneId="plain";$("zoneName").textContent="📍 🌿 風之原野";
-  clearSafeArrival(0,-9);   /* 神像周圍同樣是安全區 */
+  clearSafeArrival(SPAWN_X,SPAWN_Z);   /* 村莊是安全區 */
   G.camYaw=G.face+Math.PI;
   G.camLook=null;G.camDistSm=undefined;camera.position.set(G.px+Math.sin(G.camYaw)*G.camDist,G.py+4,
     G.pz+Math.cos(G.camYaw)*G.camDist);

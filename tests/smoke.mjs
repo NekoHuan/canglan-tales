@@ -901,8 +901,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261225s")&&!html.includes("20261225r"),
-     "版本參數 20261225s");
+  ok(html.includes("20261225t")&&!html.includes("20261225s"),
+     "版本參數 20261225t");
   /* 武器元素造型＋全遊戲無邊框＋原神版面（20261225s） */
   const heroSrcS=readFileSync(join(root,"js/characters/hero.js"),"utf8");
   const dataSrcS=readFileSync(join(root,"js/data.js"),"utf8");
@@ -925,6 +925,21 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(cssSrc.includes("#quest.plate{background:linear-gradient(90deg,rgba(10,16,20,.55)")&&
      uiSrc.includes("#npcDialog{position:absolute"),
      "HUD委託追蹤/NPC對話深色羽化淺字（全遊戲原神風格稽核）");
+
+  /* 地圖傳送點擊＋選角重做＋村莊出生（20261225t） */
+  const inputSrcT=readFileSync(join(root,"js/input.js"),"utf8");
+  const stateSrcT=readFileSync(join(root,"js/state.js"),"utf8");
+  const charSrcT=readFileSync(join(root,"js/main/charselect.js"),"utf8");
+  ok(uiSrc.includes("#mapPop.show{display:block}")&&inputSrcT.includes("點錨點附近也算選中")&&
+     inputSrcT.includes('if(mapSelZone)teleportTo(mapSelZone)'),
+     "地圖點傳送門右側面板出現、點傳送真的傳送、點其他處關閉");
+  ok(!html.includes("charPrev")&&!html.includes("charNext")&&!cssSrc.includes(".charArrow")&&
+     cssSrc.includes(".charChoice.on{border:0;background:linear-gradient(180deg,rgba(232,207,150,.92)")&&
+     !cssSrc.includes("box-shadow:0 0 0 2px rgba(255,233,176,.8)"),
+     "選角無左右箭頭、底部卡選中金漸層無邊框環");
+  ok(stateSrcT.includes("SPAWN_X=26,SPAWN_Z=26.5")&&charSrcT.includes("出生在風鈴村廣場")&&
+     readFileSync(join(root,"js/main/start.js"),"utf8").includes("clearSafeArrival(SPAWN_X,SPAWN_Z)"),
+     "選角進世界與死亡復活出生在風鈴村廣場");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

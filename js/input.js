@@ -128,7 +128,15 @@ $("btnTeleport").addEventListener("click",function(){
 /* 點地圖其他處關閉錨點彈窗（原神流程）；點錨點/彈窗本身不關 */
 $("mapWrap").addEventListener("pointerdown",function(e){
   if(e.target.closest&&e.target.closest(".mapPortal,#mapPop"))return;
-  deselectMapPortal();
+  /* 點錨點附近也算選中（用按鈕實際畫面中心距離，旋轉舞台也準） */
+  var best=null,bd=46;
+  PORTALS.forEach(function(pt){
+    var b=$("mapPortal-"+pt.zoneId);if(!b)return;
+    var r=b.getBoundingClientRect();
+    var d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));
+    if(d<bd){bd=d;best=pt.zoneId;}
+  });
+  if(best)selectMapPortal(best);else deselectMapPortal();
 });
 /* 建立地圖上的傳送門按鈕 */
 PORTALS.forEach(function(pt){

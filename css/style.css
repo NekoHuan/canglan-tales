@@ -305,7 +305,7 @@ body.forced-land #quickBar{bottom:calc(50px + max(env(safe-area-inset-bottom,0px
 #charHead{position:absolute;left:max(22px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));z-index:4;text-shadow:0 2px 14px rgba(0,20,50,.55)}
 #charHead .kicker{font-size:11px;font-weight:900;letter-spacing:.34em;color:rgba(255,255,255,.82)}
 #charHead h2{margin:3px 0 0;font-size:clamp(24px,4.2cqw,40px);line-height:1.1;letter-spacing:.12em}
-#charBack{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;border:0;border-radius:999px;background:rgba(8,20,38,.74);color:#fff;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:900;letter-spacing:.12em;cursor:pointer}
+#charBack{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:calc(116px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;border:0;background:none;color:rgba(255,255,255,.92);padding:6px 2px;font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:.14em;cursor:pointer;text-shadow:0 1px 6px rgba(0,20,50,.65)}
 #charBack:active{transform:scale(.96)}
 #charDragHint{position:absolute;left:42%;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:3;padding:4px 12px;border-radius:999px;background:rgba(8,20,38,.38);border:0;font-size:11.5px;font-weight:800;letter-spacing:.12em;white-space:nowrap;pointer-events:none}
  #charInfo{touch-action:pan-y;position:absolute;right:max(22px,env(safe-area-inset-right));top:50%;transform:translateY(-56%);z-index:4;width:min(322px,33cqw);max-height:calc(100cqh - 156px);overflow:auto;padding:22px 23px 20px;border-radius:20px;border:0;box-shadow:0 16px 44px rgba(0,10,30,.38)}
@@ -320,12 +320,8 @@ body.forced-land #quickBar{bottom:calc(50px + max(env(safe-area-inset-bottom,0px
 #charNickInput:focus{box-shadow:0 0 0 3px rgba(125,211,252,.25)}
 #charNickMeta{display:flex;justify-content:space-between;gap:12px;margin-top:5px;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.72)}
 body.selecting #nameTag{z-index:35}
-#charConfirm{width:100%;min-height:52px;margin-top:13px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffe08a,#f59e0b);color:#3a2403;font-family:inherit;font-size:17px;font-weight:900;letter-spacing:.24em;text-indent:.24em;cursor:pointer;box-shadow:0 8px 24px rgba(245,158,11,.48)}
+#charConfirm{width:100%;min-height:50px;margin-top:13px;border:0;border-radius:999px;background:linear-gradient(180deg,#e8cf96,#c9a45c);color:#2e2410;font-family:inherit;font-size:16.5px;font-weight:800;letter-spacing:.24em;text-indent:.24em;cursor:pointer;box-shadow:0 4px 16px rgba(160,120,50,.35)}
 #charConfirm:active{transform:scale(.98)}
-.charArrow{position:absolute;top:44%;z-index:5;width:44px;height:44px;transform:translateY(-50%);border-radius:50%;border:0;font-family:inherit;font-size:30px;font-weight:900;line-height:1;cursor:pointer}
-.charArrow:active{transform:translateY(-50%) scale(.93)}
-#charPrev{left:calc(42% - min(30cqh,248px))}
-#charNext{left:calc(42% + min(26cqh,204px))}
 #charRailWrap{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(14px,env(safe-area-inset-left));background:linear-gradient(180deg,transparent,rgba(5,14,30,.58) 28%,rgba(5,14,30,.78))}
 #charRail{display:flex;gap:10px;justify-content:center;overflow-x:auto;overflow-y:hidden;padding:8px 4px 4px;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}
 #charRail::-webkit-scrollbar{display:none}
@@ -333,6 +329,7 @@ body.selecting #nameTag{z-index:35}
 .charChoice .avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:27px;line-height:1;border:0;box-shadow:inset 0 -8px 14px rgba(0,0,0,.16),0 5px 14px rgba(0,0,0,.25)}
 .charChoice b{font-size:14px;letter-spacing:.08em;line-height:1.15}
 .charChoice span{font-size:10.5px;font-weight:800;color:rgba(255,255,255,.78);line-height:1.1;white-space:nowrap}
+.charChoice.on span{color:rgba(46,36,16,.75)}
 .charChoice.on{transform:translateY(-4px);background:rgba(9,22,44,.78)}
 .charChoice:active{transform:scale(.96)}
 #nickOverlay{position:fixed;inset:0;z-index:210;display:none;justify-content:center;background:rgba(8,18,38,.66);padding:max(14px,env(safe-area-inset-top)) 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));touch-action:pan-y;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -362,8 +359,8 @@ body.selecting #nameTag{z-index:35}
   #charNickInput{margin-top:5px;padding:7px 12px;font-size:15px}
   #charRailWrap{padding-top:4px}.charChoice{width:88px;min-height:66px;border-radius:16px;padding:5px 4px}
   .charChoice .avatar{width:34px;height:34px;font-size:22px}.charChoice b{font-size:12.5px}
-  #charBack{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:7px 12px;font-size:12px}
-  #charDragHint{display:none}.charArrow{width:40px;height:40px;font-size:25px}
+  #charBack{bottom:calc(94px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:12px}
+  #charDragHint{display:none}
 }
 @media (max-height:520px){
   #nickCard{padding:15px;gap:9px}#nickCard h2{font-size:20px}#nickAvatar{width:44px;height:44px;font-size:28px}
@@ -372,8 +369,7 @@ body.selecting #nameTag{z-index:35}
   #charRail{justify-content:flex-start}
 }
 @container (max-width:760px){
-  #charPrev{left:calc(38% - min(30cqh,220px))}#charNext{left:calc(38% + min(26cqh,178px))}
-  #charInfo{right:10px;width:min(270px,40cqw)}
+  #charInfo{right:0;width:min(330px,46cqw);padding-left:52px}
   #charDragHint{left:38%}
 }
 @media (prefers-reduced-motion:reduce){
@@ -479,7 +475,6 @@ body.selecting #nameTag{z-index:35}
 #charName{font-family:var(--ui-serif)}
 .charChoice{background:rgba(9,19,48,.76)}
 .charChoice.on{box-shadow:0 10px 24px rgba(2,8,30,.4)}
-.charArrow{background:rgba(9,19,48,.78);color:var(--ui-gold-bright)}
 #nickChar{background:rgba(56,189,248,.12);border:0}
 #nickChar b{color:#fff}
 #nickChar span{color:var(--ui-ink-dim)}
@@ -681,7 +676,6 @@ body.forced-land #charRail,body.forced-land #charInfo{touch-action:none}
 .charChoice.on{
   background:linear-gradient(180deg,#f6e8c2,#efdcab);
   box-shadow:0 8px 20px rgba(96,76,40,.25)}
-.charArrow{background:rgba(248,242,225,.92);color:#6b5836}
 #nickChar{background:rgba(95,156,141,.12);border:0}
 #nickChar b{color:#453d31}
 #nickChar span{color:var(--ui-ink-dim)}
@@ -946,18 +940,20 @@ body.forced-land #startBtn{font-size:18px;padding:14px 40px 17px calc(40px + .38
   font-family:var(--ui-serif);letter-spacing:.3em;text-indent:.3em;
   text-shadow:0 1px 10px rgba(0,0,0,.9),0 0 22px rgba(255,214,140,.5)}
 /* 選角資訊卡：右側羽化深漸層，無框；暱稱輸入半透明深底無框 */
-#charInfo{background:linear-gradient(90deg,transparent,rgba(8,10,16,.58) 22%,rgba(8,10,16,.72));
+#charInfo{right:0;width:min(400px,40cqw);padding:30px max(30px,env(safe-area-inset-right)) 28px 78px;
+  background:linear-gradient(90deg,transparent,rgba(8,12,18,.42) 34%,rgba(8,12,18,.60) 72%,rgba(8,12,18,.66));
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);
+  mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);
   border:0;border-top:0;border-radius:0;box-shadow:none;color:#fff}
 #charName{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 #charDesc{color:rgba(255,255,255,.88);text-shadow:0 1px 5px rgba(0,0,0,.85)}
 #charNickLabel{color:#ffe9b0}
-#charNickInput{color:#fff;background:rgba(255,255,255,.14);border:0;box-shadow:none}
+#charNickInput{color:#fff;background:rgba(255,255,255,.13);border:0;border-radius:10px;box-shadow:none}
 #charNickInput:focus{border:0;box-shadow:0 0 0 2px rgba(255,233,176,.55)}
 #charNickMeta{color:rgba(255,255,255,.65)}
-.charChoice{border:0;background:rgba(10,14,20,.42);color:#fff;box-shadow:none}
-.charChoice.on{border:0;background:rgba(120,90,30,.55);
-  box-shadow:0 0 0 2px rgba(255,233,176,.8)}
-.charArrow{border:0;background:rgba(10,14,20,.42);color:#fff;box-shadow:none}
+.charChoice{border:0;background:linear-gradient(180deg,rgba(16,24,34,.38),rgba(10,14,20,.52));color:#fff;box-shadow:none}
+.charChoice.on{border:0;background:linear-gradient(180deg,rgba(232,207,150,.92),rgba(201,164,92,.92));color:#2e2410;
+  box-shadow:0 6px 22px rgba(217,185,106,.45)}
 /* 錯誤條（開發用）：去圓角框感，半透明深紅條 */
 #err{background:rgba(90,10,10,.85);border:0;border-radius:0}
 /* 右下技能鈕（原神式）：半透明白灰圓底＋細白環、純圖示無文字標籤、弧形排列。
