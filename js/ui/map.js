@@ -193,7 +193,7 @@ function drawMap(){
   g.strokeStyle="rgba(255,250,225,.75)";g.lineWidth=3;g.stroke();
   blobPath(c0[0],c0[1],(CFG.world.radius+7)*scale,1.2,0.045);
   g.strokeStyle="rgba(240,252,248,.35)";g.lineWidth=1.4;g.stroke();
-  /* ---- 風鈴村安全區虛線圈＋房屋小圖示 ---- */
+  /* ---- 風鈴村城鎮安全區虛線圈＋房屋群/城門小圖示 ---- */
   var vp=P(26,20);
   g.fillStyle="rgba(46,125,107,.08)";
   g.beginPath();g.arc(vp[0],vp[1],CFG.world.villageR*scale,0,TAU);g.fill();
@@ -207,9 +207,18 @@ function drawMap(){
     g.beginPath();g.moveTo(x-sz*0.66,y-sz*0.12);g.lineTo(x,y-sz*0.78);g.lineTo(x+sz*0.66,y-sz*0.12);
     g.closePath();g.fill();
   }
-  house(vp[0]-8,vp[1]+1,11,"#b5502e");
-  house(vp[0]+5,vp[1]-4,13,"#2e7d7b");
-  house(vp[0]+9,vp[1]+7,9,"#c46a2e");
+  /* 城鎮房屋群（主街兩排＋廣場）＋南城門 */
+  [[-8.5,16],[8.5,16],[-8.5,7],[8.5,7],[-8.5,-9],[8.5,-9],[-8.5,-18],[8.5,-18],
+   [-6,-24.5],[6,-24.5],[-15.5,12],[15.5,12],[-15.5,-5],[15.5,-5]].forEach(function(off,hi){
+    var hp=P(26+off[0],20+off[1]);
+    house(hp[0],hp[1],8.5,["#b5502e","#2e7d7b","#c46a2e","#4a6b9e","#8a4a6e"][hi%5]);
+  });
+  var gtp=P(26,44);
+  g.fillStyle="#8a5a2e";g.fillRect(gtp[0]-7,gtp[1]-3,14,6);
+  g.strokeStyle="#fff8e7";g.lineWidth=1.4;g.strokeRect(gtp[0]-7,gtp[1]-3,14,6);
+  g.fillStyle="#b5502e";
+  g.beginPath();g.arc(gtp[0]-7,gtp[1],3.4,0,TAU);g.fill();
+  g.beginPath();g.arc(gtp[0]+7,gtp[1],3.4,0,TAU);g.fill();
   /* ---- 區域名稱（每區只出現一次：小圖示＋襯線名） ---- */
   var LABEL_OFF={plain:[-46,-34],forest:[0,-40],lake:[6,-52],
     snow:[0,-14],volcano:[0,-46],ruins:[0,-42]};

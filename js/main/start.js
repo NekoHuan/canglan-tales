@@ -35,7 +35,7 @@ function applySave(s){
   G.energy=clamp(num(s.energy,35),0,100);
   G.coins=num(s.coins,0);G.gems=num(s.gems,0);
   G.kills=num(s.kills,0);G.stars=num(s.stars,0);G.wave=Math.max(1,s.wave|0||1);
-  G.questIdx=clamp(s.questIdx|0,0,QUESTS.length-1);
+  G.questIdx=clamp((s.questIdx|0)+(s.questVer===2?0:1),0,QUESTS.length-1); /* 舊存檔主線索引+1（新首條前往風鈴村） */
   G.questCount=num(s.questCount,0);G.golemDown=!!s.golemDown;
   if(s.zonesVisited&&typeof s.zonesVisited==="object")G.zonesVisited=s.zonesVisited;
   /* v2 體驗欄位（舊存檔由 migrateSave 補預設；此處再防禦式套用） */
@@ -134,8 +134,7 @@ function startGame(){
         toast("📋 "+readyN+" 條委託可領獎勵");
     },5200);
   }
-  toast("委託："+QUESTS[G.questIdx].text);
-  updateHUD();updateQuest();
+  updateHUD();updateQuest(); /* 進世界不跳委託橫幅，左上追蹤已顯示目標 */
 }
 /* 死亡不再整場重置：倒下後直接在風鈴村廣場復活，
    生命全滿、等級／裝備／委託等進度全部保留。 */
@@ -161,13 +160,13 @@ function reviveAtStatue(){
   if(!G.over)return;
   clearTimeout(deathReviveTimer);deathReviveTimer=null;
   if(typeof hideDeathOverlay==="function")hideDeathOverlay();
-  G.px=SPAWN_X;G.pz=SPAWN_Z;G.py=groundH(SPAWN_X,SPAWN_Z);G.vy=0;G.face=Math.PI;
+  G.px=REVIVE_X;G.pz=REVIVE_Z;G.py=groundH(REVIVE_X,REVIVE_Z);G.vy=0;G.face=Math.PI;
   G.vx=0;G.vz=0;G.dashT=0;G.gliding=false;hero.glider.visible=false;
   G.combo=0;G.comboT=0;updateComboHud();G.atkAnim=0;G.skillAnim=0;G.ultAnim=0;
   hero.group.rotation.x=0;hero.group.visible=true;
   recalcStats();G.hp=G.maxHp;G.stamina=100;G.invuln=2.5;G.over=false;
   G.zoneId="plain";$("zoneName").textContent="📍 🌿 風之原野";
-  clearSafeArrival(SPAWN_X,SPAWN_Z);   /* 村莊是安全區 */
+  clearSafeArrival(REVIVE_X,REVIVE_Z);   /* 城鎮是安全區 */
   G.camYaw=G.face+Math.PI;
   G.camLook=null;G.camDistSm=undefined;camera.position.set(G.px+Math.sin(G.camYaw)*G.camDist,G.py+4,
     G.pz+Math.cos(G.camYaw)*G.camDist);

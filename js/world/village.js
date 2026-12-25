@@ -1,7 +1,10 @@
 /* 《蒼嵐物語》js/world/village.js — 風鈴村/NPC（由 js/world.js 純切分，載入順序見 index.html；classic script 共享全域） */
-/* ================= 風鈴村＋動物 NPC（線上遊戲的村莊感） =================
-   神像東南方的小村莊：房屋、攤位、路燈、旗幟、炊煙；五位動物村民
-   頭頂名牌＋任務驚嘆號，會在村裡走動待機，靠近按 F／點提示對話。 */
+/* ================= 風鈴村城鎮＋動物 NPC =================
+   神像東南方的城鎮：南城門雙塔拱門＋城牆段落、南北主街道石板路、
+   中央廣場噴泉、街道兩排連棟商店房屋、鐵匠鋪/雜貨店建築、風車塔、
+   路燈花圃攤位、旗幟炊煙；五位動物村民分布街道廣場，靠近按 F／點提示對話。
+   建築全部碰撞、街道淨空可走；安全區半徑涵蓋全城（CFG.world.villageR）。
+   共用幾何/材質（decor 快取）、全城只用一盞暖光，不爆燈光數量。 */
 var VILLAGE={x:26,z:20};
 var villageFlags=[],villageSmoke=[],villageGlows=[],npcs=[],npcNear=null,npcDialogNpc=null;
 function nameplateSprite(name,title){
@@ -40,13 +43,17 @@ function glowSprite(color,scale,opacity){
 }
 (function buildVillage(){
   var gy0=groundH(VILLAGE.x,VILLAGE.z);
-  var wallCols=[0xf7ead2,0xf3e2c2,0xeef0e2,0xf9e8dd,0xe8eef7,0xf7ead2,0xf3e8f0];
-  var roofCols=[0xb5502e,0x2e7d7b,0x8a4a6e,0xc46a2e,0x4a6b9e,0xa83e2e,0x5b7d3a];
+  var wallCols=[0xf7ead2,0xf3e2c2,0xeef0e2,0xf9e8dd,0xe8eef7,0xf7ead2,0xf3e8f0,0xfdf3d8];
+  var roofCols=[0xb5502e,0x2e7d7b,0x8a4a6e,0xc46a2e,0x4a6b9e,0xa83e2e,0x5b7d3a,0x7a4a8e];
+  /* 主街道（x=26）兩排連棟＋北排＋外圍：門面朝街道，街道淨寬約 11 */
   var houses=[
-    {x:16.5,z:9.5,ry:0.65,s:1.0},{x:24,z:6.5,ry:0.12,s:1.12},
-    {x:33.5,z:8.5,ry:-0.55,s:0.95},{x:38,z:17.5,ry:-1.25,s:1.08},
-    {x:34.5,z:29.5,ry:-2.25,s:1.0},{x:25,z:34,ry:3.05,s:1.15},
-    {x:15.5,z:28.5,ry:2.35,s:0.92}
+    {x:17.5,z:36,ry:Math.PI/2,s:1.0},{x:17.5,z:27,ry:Math.PI/2,s:1.08,shop:"grocery"},
+    {x:17.5,z:11,ry:Math.PI/2,s:0.98},{x:17.5,z:2,ry:Math.PI/2,s:1.05},
+    {x:34.5,z:36,ry:-Math.PI/2,s:1.05},{x:34.5,z:27,ry:-Math.PI/2,s:1.1,shop:"forge"},
+    {x:34.5,z:11,ry:-Math.PI/2,s:1.0},{x:34.5,z:2,ry:-Math.PI/2,s:0.95},
+    {x:20,z:-4.5,ry:0,s:1.02},{x:32,z:-4.5,ry:0,s:1.08},
+    {x:10.5,z:32,ry:1.05,s:0.94},{x:41.5,z:32,ry:-1.05,s:0.98},
+    {x:10.5,z:15,ry:1.35,s:1.0},{x:41.5,z:15,ry:-1.35,s:1.04}
   ];
   function house(h,idx){
     var g=new THREE.Group();
@@ -101,25 +108,67 @@ function glowSprite(color,scale,opacity){
     colliders.push({x:h.x,z:h.z,r:2.85*h.s,h:6.2*h.s});
   }
   houses.forEach(house);
-  /* 廣場水井 */
-  (function well(){
+  /* 鐵匠鋪/雜貨店建築：招牌＋遮篷＋門前物件，對應阿焰 NPC 與鍛造/商店功能 */
+  function shopSign(text,x,y,z,ry,bg){
+    var c=document.createElement("canvas");c.width=256;c.height=80;
+    var g=c.getContext("2d");
+    g.fillStyle=bg;g.fillRect(0,0,256,80);
+    g.strokeStyle="#f6c453";g.lineWidth=5;g.strokeRect(5,5,246,70);
+    g.fillStyle="#fff7e0";g.font="900 42px 'PingFang TC','Microsoft JhengHei',sans-serif";
+    g.textAlign="center";g.fillText(text,128,55);
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(2.5,0.78),
+      new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));
+    m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);
+  }
+  (function shops(){
+    /* 雜貨店（西排 z=27，門面朝東） */
+    var gy=groundH(17.5,27);
+    shopSign("雜貨店",20.15,gy+3.35,27,Math.PI/2,"#0d6e63");
+    var awn=box(0.12,1.9,3.4,0x2e7d7b,20.35,gy+2.75,27);awn.rotation.z=0.5;scene.add(awn);
+    scene.add(cyl(0.42,0.48,0.85,0x9a6b3f,20.6,groundH(20.6,24.6)+0.43,24.6,11));
+    scene.add(box(0.8,0.8,0.8,0xb08a56,20.6,groundH(20.6,29.4)+0.4,29.4));
+    colliders.push({x:20.6,z:24.6,r:0.55,h:1.0});
+    colliders.push({x:20.6,z:29.4,r:0.6,h:1.0});
+    /* 鐵匠鋪（東排 z=27，門面朝西） */
+    var fy=groundH(34.5,27);
+    shopSign("鐵匠鋪",31.85,fy+3.4,27,-Math.PI/2,"#7a3b1e");
+    var awn2=box(0.12,1.9,3.4,0xa83e2e,31.65,fy+2.8,27);awn2.rotation.z=-0.5;scene.add(awn2);
+    scene.add(box(0.95,0.32,0.45,0x4a4a55,31.3,groundH(31.3,25.2)+0.72,25.2)); /* 鐵砧 */
+    scene.add(cyl(0.34,0.42,0.6,0x6b4a2e,31.3,groundH(31.3,25.2)+0.3,25.2,9));
+    scene.add(cyl(0.42,0.48,0.85,0x5d6a72,31.4,groundH(31.4,28.8)+0.43,28.8,11)); /* 淬火桶 */
+    colliders.push({x:31.3,z:25.2,r:0.62,h:1.1});
+    colliders.push({x:31.4,z:28.8,r:0.55,h:1.0});
+  })();
+  /* 中央廣場噴泉 */
+  (function fountain(){
     var g=new THREE.Group();
     g.position.set(VILLAGE.x,groundH(VILLAGE.x,VILLAGE.z),VILLAGE.z);
-    g.add(cyl(1.15,1.3,1.0,0xa8a29a,0,0.5,0,14));
-    var water=new THREE.Mesh(new THREE.CircleGeometry(0.95,18),
-      new THREE.MeshPhongMaterial({color:0x2ea8d8,shininess:200,specular:0xffffff}));
-    water.rotation.x=-Math.PI/2;water.position.y=0.92;g.add(water);
-    g.add(box(0.2,2.3,0.2,0x6b4a2e,-1.05,1.55,0));
-    g.add(box(0.2,2.3,0.2,0x6b4a2e,1.05,1.55,0));
-    var wr=new THREE.Mesh(new THREE.ConeGeometry(1.85,0.95,4),
-      new THREE.MeshLambertMaterial({color:0xb5502e,flatShading:true}));
-    wr.position.y=3.1;wr.rotation.y=Math.PI/4;wr.castShadow=true;g.add(wr);
-    g.add(cyl(0.09,0.09,2.1,0x8a6a44,0,2.45,0,8)).children;
-    g.children[g.children.length-1].rotation.z=Math.PI/2;
-    var gl=glowSprite(0xffc46b,2.0,0.55);gl.position.set(0,2.2,0);g.add(gl);
-    villageGlows.push({sp:gl,base:0.55,phase:0.6});
+    g.add(cyl(2.25,2.45,0.72,0xb8b0a0,0,0.36,0,20));
+    g.add(cyl(2.0,2.0,0.16,0xcfc6b2,0,0.76,0,20));
+    var water=new THREE.Mesh(new THREE.CircleGeometry(1.95,24),
+      new THREE.MeshPhongMaterial({color:0x2ea8d8,shininess:200,specular:0xffffff,
+        transparent:true,opacity:0.92}));
+    water.rotation.x=-Math.PI/2;water.position.y=0.82;g.add(water);
+    g.add(cyl(0.3,0.48,1.7,0xa8a29a,0,1.55,0,12));
+    g.add(cyl(0.95,0.55,0.34,0xb8b0a0,0,2.42,0,16));
+    var jetMat=new THREE.MeshBasicMaterial({color:0x9fdcff,transparent:true,opacity:0.55,
+      depthWrite:false});
+    var jet=new THREE.Mesh(new THREE.ConeGeometry(0.55,1.5,12,1,true),jetMat);
+    jet.position.y=3.25;g.add(jet);
+    var jet2=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.16,1.1,8),jetMat);
+    jet2.position.y=3.0;g.add(jet2);
+    for(var ji=0;ji<6;ji++){
+      var ja=ji/6*TAU;
+      var arc=new THREE.Mesh(new THREE.ConeGeometry(0.16,1.7,7,1,true),jetMat);
+      arc.position.set(Math.cos(ja)*0.95,2.15,Math.sin(ja)*0.95);
+      arc.rotation.z=Math.cos(ja)*0.85;arc.rotation.x=-Math.sin(ja)*0.85;
+      g.add(arc);
+    }
+    window.__fountainJet=jet;
+    var gl=glowSprite(0x9fdcff,3.2,0.4);gl.position.set(0,2.6,0);g.add(gl);
+    villageGlows.push({sp:gl,base:0.4,phase:0.6});
     scene.add(g);
-    colliders.push({x:VILLAGE.x,z:VILLAGE.z,r:1.55,h:3.6});
+    colliders.push({x:VILLAGE.x,z:VILLAGE.z,r:2.5,h:3.4});
   })();
   /* 市集攤位（條紋遮棚＋貨物） */
   function stall(x,z,ry,c1,c2){
@@ -144,8 +193,10 @@ function glowSprite(color,scale,opacity){
     scene.add(g);
     colliders.push({x:x,z:z,r:1.72,h:3.0});
   }
-  stall(20.5,15.5,0.85,"#d94f3d","#fff3e0");
-  stall(31.5,24.5,-2.2,"#2e7d7b","#fff3e0");
+  stall(20,24.5,0.85,"#d94f3d","#fff3e0");
+  stall(32,15.5,-2.2,"#2e7d7b","#fff3e0");
+  stall(21,33.5,1.35,"#c46a2e","#fff3e0");
+  stall(31,6.5,-1.8,"#8a4a6e","#fff3e0");
   /* 路燈（廣場四角＋進村小徑） */
   function lampPost(x,z){
     var g=new THREE.Group();
@@ -163,8 +214,9 @@ function glowSprite(color,scale,opacity){
     scene.add(g);
     colliders.push({x:x,z:z,r:0.34,h:4.1});
   }
-  lampPost(20.5,14.5);lampPost(31.5,14.5);lampPost(20.5,25.5);lampPost(31.5,25.5);
-  lampPost(12.5,1.5);lampPost(18,8.5);
+  lampPost(21.5,38.5);lampPost(30.5,38.5);lampPost(21.5,29.5);lampPost(30.5,20.5);
+  lampPost(21.5,20.5);lampPost(30.5,9.5);lampPost(21.5,9.5);lampPost(30.5,0.5);
+  lampPost(21.5,0.5);lampPost(14,20);lampPost(38,20);
   /* 旗幟柱＋三角旗串（廣場上空） */
   function flagPole(x,z,color){
     var g=new THREE.Group();
@@ -178,12 +230,12 @@ function glowSprite(color,scale,opacity){
     scene.add(g);
     colliders.push({x:x,z:z,r:0.32,h:5.8});
   }
-  flagPole(21,20,0x2dd4bf);
-  flagPole(31,20,0xf59e0b);
+  flagPole(20,20,0x2dd4bf);
+  flagPole(32,20,0xf59e0b);
   (function bunting(){
     var cols=[0xff7eb6,0xffd34d,0x2dd4bf,0xc4b5fd,0xff9f6e];
-    var a=new THREE.Vector3(21,groundH(21,20)+5.5,20);
-    var b=new THREE.Vector3(31,groundH(31,20)+5.5,20);
+    var a=new THREE.Vector3(20,groundH(20,20)+5.5,20);
+    var b=new THREE.Vector3(32,groundH(32,20)+5.5,20);
     for(var i=1;i<14;i++){
       var t=i/14;
       var p=a.clone().lerp(b,t);p.y-=Math.sin(t*Math.PI)*1.15;
@@ -211,8 +263,8 @@ function glowSprite(color,scale,opacity){
           ry:Math.atan2(x2-x1,z2-z1),sx:1,sy:1,sz:len,color:0xb08a56});
       });
     }
-    fenceRun(13.5,13,13.5,24);fenceRun(13.5,24,19,27.5);
-    fenceRun(33,12.5,38.5,13.5);fenceRun(19,32.5,24,36.5);
+    fenceRun(12.8,23,12.8,34);fenceRun(39.2,23,39.2,34);
+    fenceRun(12.8,-1,12.8,8);fenceRun(39.2,-1,39.2,8);
     var dummy=new THREE.Object3D(),tmpC2=new THREE.Color();
     function inst(geo,list){
       var im=new THREE.InstancedMesh(geo,lam(0xffffff),list.length);
@@ -227,16 +279,119 @@ function glowSprite(color,scale,opacity){
     }
     inst(new THREE.BoxGeometry(0.14,0.88,0.14),posts);
     inst(new THREE.BoxGeometry(0.09,0.13,1),rails);
-    var hay=cyl(0.85,0.95,1.15,0xe3c878,36.5,groundH(36.5,24)+0.58,24,12);
-    scene.add(hay);colliders.push({x:36.5,z:24,r:1.05,h:1.5});
+    var hay=cyl(0.85,0.95,1.15,0xe3c878,38.5,groundH(38.5,38)+0.58,38,12);
+    scene.add(hay);colliders.push({x:38.5,z:38,r:1.05,h:1.5});
     var sign=new THREE.Group();
-    sign.position.set(10.5,groundH(10.5,-1),-1);sign.rotation.y=0.7;
+    sign.position.set(21.6,groundH(21.6,49),49);sign.rotation.y=0.35;
     sign.add(cyl(0.09,0.11,2.5,0x6b4a2e,0,1.25,0,8));
     sign.add(box(1.7,0.42,0.1,0xa87c50,0.55,2.15,0));
     sign.add(box(1.45,0.42,0.1,0x96703f,-0.45,1.62,0));
-    scene.add(sign);colliders.push({x:10.5,z:-1,r:0.34,h:2.8});
+    scene.add(sign);colliders.push({x:21.6,z:49,r:0.34,h:2.8});
   })();
-  /* 村莊暖光 */
+  /* ===== 主街道石板路（南北主街＋東西橫街，貼地形分段） ===== */
+  (function stoneStreets(){
+    var slabs=[];
+    for(var z=42.5;z>=-2.5;z-=2.25)slabs.push({x:26,z:z,sx:8.8,sz:2.35});
+    for(var x=11.5;x<=40.5;x+=2.25){
+      if(Math.abs(x-26)<5.2)continue;      /* 中央廣場已有石板圓盤 */
+      slabs.push({x:x,z:20,sx:2.35,sz:8.8});
+    }
+    var dummy=new THREE.Object3D(),tmpC=new THREE.Color();
+    var im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,0.16,1),lam(0xffffff),slabs.length);
+    slabs.forEach(function(sl,i){
+      dummy.position.set(sl.x,groundH(sl.x,sl.z)+0.1,sl.z);
+      dummy.rotation.set(0,0,0);dummy.scale.set(sl.sx,1,sl.sz);
+      dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
+      im.setColorAt(i,tmpC.setHex(i%2?0xbfb49c:0xcdc2a8));
+    });
+    if(im.instanceColor)im.instanceColor.needsUpdate=true;
+    im.receiveShadow=true;scene.add(im);
+  })();
+  /* ===== 南城門：雙塔＋拱門＋旗幟＋城牆段落 ===== */
+  (function cityGate(){
+    var stone=0xd8d2c2,stoneD=0xb8b0a0,timber=0x6b4a2e;
+    [20,32].forEach(function(tx,ti){
+      var gy=groundH(tx,44),g=new THREE.Group();
+      g.position.set(tx,gy,44);
+      g.add(cyl(2.0,2.35,8.6,stone,0,4.3,0,14));
+      g.add(cyl(2.35,2.35,0.55,stoneD,0,8.75,0,14));
+      var roof=new THREE.Mesh(new THREE.ConeGeometry(2.9,2.6,10),
+        new THREE.MeshLambertMaterial({color:ti?0x2e7d7b:0xb5502e,flatShading:true}));
+      roof.position.y=10.3;roof.castShadow=true;g.add(roof);
+      g.add(box(0.85,1.5,0.16,0xffd98a,0,5.6,2.02));       /* 塔窗暖光 */
+      g.add(box(0.85,1.1,0.16,0xffd98a,0,2.9,2.18));
+      var flag=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.05,6,1),
+        new THREE.MeshLambertMaterial({color:ti?0xf59e0b:0x2dd4bf,side:THREE.DoubleSide}));
+      flag.position.set(1.0,11.15,0);flag.castShadow=true;g.add(flag);
+      villageFlags.push({mesh:flag,phase:tx,base:flag.geometry.attributes.position.array.slice()});
+      g.add(cyl(0.06,0.08,2.2,timber,0,11.2,0,7));
+      var gl=glowSprite(0xffc46b,3.4,0.55);gl.position.set(0,5.6,2.4);g.add(gl);
+      villageGlows.push({sp:gl,base:0.55,phase:tx*0.4});
+      scene.add(g);
+      colliders.push({x:tx,z:44,r:2.45,h:11});
+    });
+    /* 拱門橫樑＋拱圈（門洞淨寬約 7.6、淨高約 6.4，可走可騎） */
+    var gyC=groundH(26,44);
+    var beam=box(13.6,1.15,2.6,stone,26,gyC+7.35,44);scene.add(beam);
+    var beam2=box(12.2,0.6,2.9,stoneD,26,gyC+8.15,44);scene.add(beam2);
+    var arch=new THREE.Mesh(new THREE.TorusGeometry(4.35,0.42,9,24,Math.PI),lam(stoneD));
+    arch.position.set(26,gyC+3.1,45.15);arch.castShadow=true;scene.add(arch);
+    var arch2=arch.clone();arch2.position.z=42.85;scene.add(arch2);
+    shopSign("風鈴村",26,gyC+7.35,45.38,0,"#5d3d24");
+    /* 城牆段落：南牆自雙塔向東西延伸＋兩側短牆，全部碰撞 */
+    function wallRun(x1,z1,x2,z2){
+      var len=Math.hypot(x2-x1,z2-z1),n=Math.max(1,Math.round(len/2.4));
+      var ry=Math.atan2(x2-x1,z2-z1);
+      for(var i=0;i<n;i++){
+        var t=(i+0.5)/n,x=lerp(x1,x2,t),z=lerp(z1,z2,t),gy=groundH(x,z);
+        var seg=box(1.15,3.7,len/n+0.06,stone,x,gy+1.85,z);seg.rotation.y=ry;scene.add(seg);
+        var cap=box(1.45,0.42,len/n+0.1,stoneD,x,gy+3.9,z);cap.rotation.y=ry;scene.add(cap);
+        var mer=box(0.55,0.65,0.55,stone,x,gy+4.4,z);mer.rotation.y=ry;scene.add(mer);
+        colliders.push({x:x,z:z,r:1.05,h:4.6});
+      }
+    }
+    wallRun(17.8,44,5,44);wallRun(34.2,44,47,44);
+    wallRun(5,44,5,35);wallRun(47,44,47,35);
+  })();
+  /* ===== 風車塔（西北，葉片轉動） ===== */
+  (function windmill(){
+    var x=10,z=-3,gy=groundH(x,z),g=new THREE.Group();
+    g.position.set(x,gy,z);g.rotation.y=0.65;
+    g.add(cyl(1.55,2.25,9.5,0xf3e2c2,0,4.75,0,14));
+    g.add(cyl(1.8,1.8,0.5,0x9a938a,0,0.25,0,14));
+    var roof=new THREE.Mesh(new THREE.ConeGeometry(2.35,2.5,10),
+      new THREE.MeshLambertMaterial({color:0x8a4a6e,flatShading:true}));
+    roof.position.y=10.7;roof.castShadow=true;g.add(roof);
+    g.add(box(1.0,1.9,0.16,0x5d3d24,0,1.35,2.02));
+    g.add(box(0.8,1.0,0.16,0xffd98a,0,6.4,1.78));
+    var blades=new THREE.Group();blades.position.set(0,8.6,1.95);
+    for(var bi=0;bi<4;bi++){
+      var holder=new THREE.Group();holder.rotation.z=bi*Math.PI/2+0.4;
+      var blade=box(0.95,3.6,0.09,0xfff6e0,0.42,2.15,0);
+      holder.add(blade);
+      holder.add(box(0.14,4.1,0.14,0x6b4a2e,0,2.0,0.06));
+      blades.add(holder);
+    }
+    blades.add(sph(0.34,0x6b4a2e,0,0,0.12));
+    g.add(blades);
+    window.__windmillBlades=blades;
+    scene.add(g);
+    colliders.push({x:x,z:z,r:2.35,h:12});
+  })();
+  /* ===== 街道花圃 ===== */
+  (function flowerBeds(){
+    var cols=[0xff7eb6,0xffd34d,0xff9f6e,0xc4b5fd,0xffffff];
+    [[21.2,33.5],[30.8,33.5],[21.2,15.5],[30.8,15.5],[21.2,5.5],[30.8,5.5]].forEach(function(bp,bi){
+      var gy=groundH(bp[0],bp[1]);
+      scene.add(box(1.5,0.5,2.6,0x7a5230,bp[0],gy+0.25,bp[1]));
+      scene.add(box(1.3,0.22,2.4,0x3f9e4d,bp[0],gy+0.58,bp[1]));
+      for(var fi=0;fi<6;fi++)
+        scene.add(sph(0.17,cols[(bi+fi)%cols.length],
+          bp[0]+((fi%2)?0.34:-0.34),gy+0.82,bp[1]-1.0+fi*0.4));
+      colliders.push({x:bp[0],z:bp[1],r:0.95,h:0.9});
+    });
+  })();
+  /* 城鎮暖光（全城一盞） */
   var vLight=new THREE.PointLight(0xffc46b,2.3,36,1.5);
   vLight.position.set(VILLAGE.x,gy0+5,VILLAGE.z);
   scene.add(vLight);
@@ -310,19 +465,19 @@ function buildNpcBody(def){
 }
 var NPC_DEFS=[
   {name:"米菲",title:"麵包師",species:"rabbit",fur:0xfff1f7,outfit:0xf472b6,shoe:0x9d174d,
-   home:{x:20.5,z:17.5},lines:["剛出爐的胡蘿蔔麵包最香了！冒險前先吃飽，體力才夠衝刺喔。",
+   home:{x:21,z:11},lines:["剛出爐的胡蘿蔔麵包最香了！冒險前先吃飽，體力才夠衝刺喔。",
    "聽說霜雪高原的雪兔跳得比我還高，真想去看看。"]},
   {name:"阿焰",title:"雜貨商",species:"fox",fur:0xe86a2a,outfit:0x0d9488,shoe:0x5d3d24,
-   home:{x:29.5,z:22.5},lines:["藥水、材料都備齊了嗎？雜貨商店和鐵匠鋪隨時歡迎你。",
+   home:{x:21.5,z:27},lines:["藥水、材料都備齊了嗎？雜貨商店和鐵匠鋪隨時歡迎你。",
    "熔火火山的熔晶最值錢，但巨龍可不好惹，量力而為啊。"]},
   {name:"竹翁",title:"村長",species:"panda",fur:0xf8fafc,outfit:0x166534,shoe:0x2b2b33,
-   home:{x:26,z:16.5},lines:["歡迎來到風鈴村。風之神像就在村外西北方，累了就去祈禱回復。",
+   home:{x:26,z:15.8},lines:["歡迎來到風鈴村。風之神像就在村外西北方，累了就去祈禱回復。",
    "累了就回村裡休息吧。"]},
   {name:"星野",title:"學者",species:"owl",fur:0x7c5cbf,outfit:0x4c1d95,shoe:0x2e1065,
-   home:{x:23,z:25},lines:["挑對屬性武器，打起來輕鬆很多。",
+   home:{x:31,z:11},lines:["挑對屬性武器，打起來輕鬆很多。",
    "古代遺跡的石像魔像守著祭壇，牠的絕招都有紅色預警，記得閃開。"]},
   {name:"鈴音",title:"巡邏員",species:"deer",fur:0xb7793f,outfit:0x92400e,shoe:0x451a03,
-   home:{x:8,z:3},lines:["我負責巡邏神像到村莊這條路。",
+   home:{x:23.5,z:41},lines:["我負責巡邏神像到村莊這條路。",
    "精英怪頭上有皇冠，準備好再挑戰。"]}
 ];
 NPC_DEFS.forEach(function(def,i){
@@ -362,6 +517,11 @@ function closeNpcDialog(){
 }
 function updateVillage(dt){
   var t=(typeof G!=="undefined"&&G)?G.time:0;
+  if(window.__windmillBlades)window.__windmillBlades.rotation.z+=dt*0.75;
+  if(window.__fountainJet){
+    var fs=1+Math.sin(t*5.2)*0.08;
+    window.__fountainJet.scale.set(fs,1+Math.sin(t*6.1)*0.12,fs);
+  }
   villageFlags.forEach(function(f){
     if(f.bunting){
       f.mesh.rotation.z=Math.sin(t*2.2+f.phase)*0.24;
@@ -412,8 +572,8 @@ function updateVillage(dt){
         if(npc.t<=0){
           npc.state="walk";npc.t=rand(4,9);
           var a=rand(0,TAU),d=rand(2.5,7.5);
-          npc.tx=clamp(npc.def.home.x+Math.cos(a)*d,8,42);
-          npc.tz=clamp(npc.def.home.z+Math.sin(a)*d,-4,40);
+          npc.tx=clamp(npc.def.home.x+Math.cos(a)*d,9,43);
+          npc.tz=clamp(npc.def.home.z+Math.sin(a)*d,-2,42);
           if(Math.hypot(npc.tx-VILLAGE.x,npc.tz-VILLAGE.z)<2.6){
             npc.tx+=3.4;npc.tz+=2.2;
           }

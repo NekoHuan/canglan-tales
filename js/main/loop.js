@@ -2,6 +2,41 @@
    依賴：全部系統（含 js/save.js）。對外：loop、applySave。
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 鏡頭與主迴圈 ================= */
+/* 鏡頭防穿牆距離：回傳不穿障礙的鏡頭距離（平滑拉近/回遠） */
+function camClipDistance(dt,wantDist,camYaw,camPitch,snap){
+  var dirX=Math.sin(camYaw),dirZ=Math.cos(camYaw);
+  var cosP=Math.max(0.25,Math.cos(camPitch)),tanP=Math.tan(camPitch);
+  var horiz=wantDist*cosP,limit=horiz;
+  var oy=G.py+1.6;
+  if(typeof colliders!=="undefined"){
+    for(var i=0;i<colliders.length;i++){
+      var c=colliders[i],rr=c.r+0.38;
+      var dx=c.x-G.px,dz=c.z-G.pz;
+      var reach=horiz+rr;
+      if(dx*dx+dz*dz>reach*reach)continue;          /* 快速排除：太遠 */
+      var along=dx*dirX+dz*dirZ;                    /* 投影到鏡頭方向 */
+      if(along<-rr||along>horiz+rr)continue;
+      var perp2=dx*dx+dz*dz-along*along;
+      if(perp2>rr*rr)continue;                      /* 射線沒碰到圓 */
+      var entry=along-Math.sqrt(rr*rr-perp2);       /* 進入障礙的水平距離 */
+      if(entry>=limit)continue;
+      if(c.y==null)c.y=groundH(c.x,c.z);
+      if(oy+tanP*Math.max(0,entry)>c.y+(c.h||2.6)+0.25)continue; /* 射線高過障礙頂 */
+      /* entry<=0＝障礙就貼在角色背後，鏡頭直接拉到最近，不穿過去 */
+      limit=entry;
+    }
+  }
+  var target=Math.max(1.15,Math.min(wantDist,limit/cosP-0.15));
+  if(snap||G.camClipSm===undefined)G.camClipSm=target;
+  else{
+    /* 拉近快（不穿牆）、回遠慢（不彈跳） */
+    var rate=target<G.camClipSm?16:3.2;
+    G.camClipSm=lerp(G.camClipSm,target,1-Math.exp(-dt*rate));
+    if(target<G.camClipSm-0.02&&G.camClipSm>target+0.6)
+      G.camClipSm=target+0.6;                       /* 硬上限：平滑也不許深入障礙 */
+  }
+  return Math.min(wantDist,G.camClipSm);
+}
 function updateCamera(dt){
   if(!G.playing&&typeof selectOpen!=="undefined"&&selectOpen){
     /* 選角預覽：角色正面朝鏡頭、清晰站在世界場景中（置中偏左，
@@ -75,10 +110,16 @@ function updateCamera(dt){
   if(ultCam)dist*=ultCam.distMul;                  /* 大招專屬鏡頭 */
   else if(G.dashT>0)dist*=1.1;
   /* 鏡頭距離平滑：衝刺/大招起訖不再瞬間拉遠拉近（跳變感來源） */
-  if(G.camDistSm===undefined)G.camDistSm=dist;
+  var camSnap=G.camDistSm===undefined;             /* 進遊戲/傳送/復活首幀直接定位 */
+  if(camSnap)G.camDistSm=dist;
   G.camDistSm=lerp(G.camDistSm,dist,1-Math.exp(-dt*6));dist=G.camDistSm;
   var camYaw=G.camYaw+(ultCam?ultCam.yawOff:0);
   var camPitch=clamp(G.camPitch+(ultCam?ultCam.pitchOff:0),0.02,1.25);
+  /* 鏡頭防穿牆：角色→鏡頭射線對 colliders（房屋/樹/石/城牆等圓柱）
+     做 2D 線段-圓求交＋高度檢查，被擋時鏡頭拉近到障礙前、離開後平滑回遠，
+     不穿進建築、不整屏被屋頂擋住。先以距離平方快速排除遠處碰撞物，
+     每幀只對少數候選做完整計算，不全掃描昂貴運算。 */
+  dist=camClipDistance(dt,dist,camYaw,camPitch,camSnap);
   var cx=G.px+Math.sin(camYaw)*Math.cos(camPitch)*dist;
   var cz=G.pz+Math.cos(camYaw)*Math.cos(camPitch)*dist;
   var cy=G.py+1.7+Math.sin(camPitch)*dist;

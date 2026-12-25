@@ -119,7 +119,8 @@ var ROAD_LINES=[
   [[26,20],[52,-8],[74,-38],[92,-66],[98,-76]],
   [[26,20],[52,36],[80,52],[106,64],[126,72]],
   [[-2,-6],[3,-5.5],[8,-3],[13,2],[18,9],[22.5,15],[26,20]],
-  [[0,-3],[-1,6],[-3,16],[-5,28],[-4,42],[-1,56]]
+  [[0,-3],[-1,6],[-3,16],[-5,28],[-4,42],[-1,56]],
+  [[26,20],[26,34],[26,44],[26,56],[24,72]]   /* 南城門主街＋城外出生小徑 */
 ];
 /* ---- 土路小徑：神像→傳送門→風鈴村、放射道路連接各區、傳送門前引道 ---- */
 (function buildPaths(){
@@ -186,7 +187,7 @@ var ROAD_LINES=[
     scene.add(apron);
   });
   /* 村莊廣場石板地 */
-  var plaza=new THREE.Mesh(new THREE.CircleGeometry(7.6,34),
+  var plaza=new THREE.Mesh(new THREE.CircleGeometry(9.6,38),
     new THREE.MeshLambertMaterial({color:0xc9b48c,transparent:true,opacity:0.92,
       depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
   plaza.rotation.x=-Math.PI/2;

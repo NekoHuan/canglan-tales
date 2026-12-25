@@ -86,7 +86,7 @@ function collectSave(){
     level:G.level,xp:G.xp,xpNeed:G.xpNeed,atk:G.atk,hp:Math.round(G.hp),
     energy:Math.round(G.energy),coins:G.coins,gems:G.gems,kills:G.kills,
     stars:G.stars,wave:G.wave,
-    questIdx:G.questIdx,questCount:G.questCount,golemDown:G.golemDown,
+    questIdx:G.questIdx,questCount:G.questCount,questVer:2,golemDown:G.golemDown,
     zonesVisited:G.zonesVisited,
     px:Math.round(G.px*10)/10,pz:Math.round(G.pz*10)/10,face:G.face,
     diffIdx:diffIdx,mouseLock:mouseLockEnabled,

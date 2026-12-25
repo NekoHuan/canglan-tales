@@ -344,7 +344,7 @@ eq(CFG.enemy.eliteHpMul, 4.2, "CFG 精英血量倍率");
 eq(CFG.enemy.waveSize, 14, "CFG 每波擊敗數");
 eq(CFG.world.radius, 252, "CFG 世界半徑");
 eq(CFG.world.safeR, 32, "CFG 安全圈半徑");
-eq(CFG.world.villageR, 20, "CFG 風鈴村半徑");
+eq(CFG.world.villageR, 32, "CFG 風鈴村城鎮安全區半徑（涵蓋全城）");
 eq(LAKE.r, CFG.world.lakeR, "LAKE 半徑走 CFG");
 { // Bus cast/finale 訂閱：統計計數（audio 音色層在 node 靜默）
   const c0 = COMBAT_STATS.casts, f0 = COMBAT_STATS.finales;
@@ -908,11 +908,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226d")&&!html.includes("20261226c"),
-     "版本參數 20261226d");
+  ok(html.includes("20261226e")&&!html.includes("20261226d"),
+     "版本參數 20261226e");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226d"&&html.includes('window.BUILD_VERSION="20261226d"'),
+    ok(verTxt==="20261226e"&&html.includes('window.BUILD_VERSION="20261226e"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -972,9 +972,10 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      cssSrc.includes(".charChoice.on{border:0;background:linear-gradient(180deg,rgba(232,207,150,.92)")&&
      !cssSrc.includes("box-shadow:0 0 0 2px rgba(255,233,176,.8)"),
      "選角無左右箭頭、底部卡選中金漸層無邊框環");
-  ok(stateSrcT.includes("SPAWN_X=26,SPAWN_Z=26.5")&&charSrcT.includes("出生在風鈴村廣場")&&
-     readFileSync(join(root,"js/main/start.js"),"utf8").includes("clearSafeArrival(SPAWN_X,SPAWN_Z)"),
-     "選角進世界與死亡復活出生在風鈴村廣場");
+  ok(stateSrcT.includes("SPAWN_X=26,SPAWN_Z=56")&&charSrcT.includes("南城門外小徑")&&
+     stateSrcT.includes("REVIVE_X=26,REVIVE_Z=24.5")&&
+     readFileSync(join(root,"js/main/start.js"),"utf8").includes("clearSafeArrival(REVIVE_X,REVIVE_Z)"),
+     "選角進世界出生城門外小徑、死亡復活回廣場噴泉南側");
 
   /* NPC 對話原神式＋介面提示去底部黑條（20261225u） */
   const villageSrcU=readFileSync(join(root,"js/world/village.js"),"utf8");
@@ -1103,5 +1104,28 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      cssSrc.includes(".lgYou{color:#7dd3fc}"),
      "文字對比：深底淺字（次字/tab/灰字提亮、設定標籤淺金、tag陰影）");
 
+  /* 開局引導＋城鎮擴建＋鏡頭防穿牆（20261226e） */
+  {
+    const villageSrc=readFileSync(join(root,"js/world/village.js"),"utf8");
+    const loopSrcE=readFileSync(join(root,"js/main/loop.js"),"utf8");
+    const startSrcE=readFileSync(join(root,"js/main/start.js"),"utf8");
+    const moveSrcE=readFileSync(join(root,"js/player/move.js"),"utf8");
+    const decorSrcE=readFileSync(join(root,"js/world/decor.js"),"utf8");
+    ok(QUESTS[0].text==="前往風鈴村"&&QUESTS[0].event==="village"&&
+       QUESTS[1].event==="kill"&&moveSrcE.includes('questEvent("village")')&&
+       moveSrcE.includes("questProg")&&startSrcE.includes("questVer===2")&&
+       !startSrcE.includes('toast("委託："'),
+       "開局首條主線前往風鈴村（追蹤距離、進城完成、舊存檔索引遷移、進世界不跳委託橫幅）");
+    ok(villageSrc.includes("南城門：雙塔")&&villageSrc.includes("主街道石板路")&&
+       villageSrc.includes("中央廣場噴泉")&&villageSrc.includes("風車塔")&&
+       villageSrc.includes('shopSign("鐵匠鋪"')&&villageSrc.includes('shopSign("雜貨店"')&&
+       villageSrc.includes("__windmillBlades")&&CFG.world.villageR===32&&
+       decorSrcE.includes("_geoCache")&&decorSrcE.includes("出生小徑"),
+       "風鈴村城鎮：城門雙塔/主街石板/廣場噴泉/風車/鐵匠鋪雜貨店、安全區涵蓋全城、共用幾何材質");
+    ok(loopSrcE.includes("function camClipDistance")&&
+       loopSrcE.includes("鏡頭防穿牆")&&loopSrcE.includes("camClipSm")&&
+       loopSrcE.includes("拉近快（不穿牆）、回遠慢"),
+       "鏡頭防穿牆：射線對碰撞圓柱求交、平滑拉近回遠、首幀定位");
+  }
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

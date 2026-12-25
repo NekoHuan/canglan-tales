@@ -71,9 +71,10 @@ placeWorldItems();
 var TEST_MODE=true;
 
 /* ================= 遊戲狀態 ================= */
-/* 出生點＝風鈴村廣場南側（26,26.5，水井南邊空地），面朝村莊中心；
-   選角進入世界、重新開始、死亡復活都在這裡。風之神像在村外西北（0,-9）。 */
-var STATUE_X=0,STATUE_Z=-9,SPAWN_X=26,SPAWN_Z=26.5;
+/* 出生點＝風鈴村南城門外小徑（26,56），面朝城門與城鎮全景，背後鏡頭淨空；
+   選角進入世界/重新開始在此出生，死亡復活回中央廣場噴泉南側（26,24.5）。
+   風之神像在城外西北（0,-9）。 */
+var STATUE_X=0,STATUE_Z=-9,SPAWN_X=26,SPAWN_Z=56,REVIVE_X=26,REVIVE_Z=24.5;
 var G={
   playing:false,over:false,time:0,charId:"lanyin",nickname:"冒險者",
   px:SPAWN_X,pz:SPAWN_Z,py:0,vy:0,face:Math.PI,grounded:true,gliding:false,

@@ -24,7 +24,7 @@ function drawMinimap(){
   /* 星湖 */
   var lp=plot(LAKE.x,LAKE.z);
   mm.fillStyle="#3db6e8";mm.beginPath();mm.arc(lp[0],lp[1],LAKE.r/range*c,0,TAU);mm.fill();
-  /* 道路網＋風鈴村（北朝上固定） */
+  /* 道路網＋風鈴村城鎮（北朝上固定） */
   if(typeof ROAD_LINES!=="undefined"){
     mm.lineCap="round";mm.lineJoin="round";
     ROAD_LINES.forEach(function(line){
@@ -37,8 +37,17 @@ function drawMinimap(){
       mm.stroke();
     });
   }
+  /* 風鈴村城鎮：主街/橫街/南城門標示 */
+  mm.strokeStyle="rgba(255,246,220,.95)";mm.lineWidth=3;mm.lineCap="round";
+  [[26,44,26,-3],[11,20,41,20]].forEach(function(ln){
+    var a2=plot(ln[0],ln[1]),b2=plot(ln[2],ln[3]);
+    mm.beginPath();mm.moveTo(a2[0],a2[1]);mm.lineTo(b2[0],b2[1]);mm.stroke();
+  });
+  var gp=plot(26,44);
+  mm.fillStyle="#8a5a2e";mm.fillRect(gp[0]-4.5,gp[1]-2.5,9,5);
+  mm.strokeStyle="#fff";mm.lineWidth=1.2;mm.strokeRect(gp[0]-4.5,gp[1]-2.5,9,5);
   var vp2=plot(26,20);
-  /* 風鈴村安全區虛線圈 */
+  /* 風鈴村城鎮安全區虛線圈（涵蓋全城） */
   mm.strokeStyle="rgba(46,125,107,.9)";mm.lineWidth=1.6;mm.setLineDash([4,3]);
   mm.beginPath();mm.arc(vp2[0],vp2[1],CFG.world.villageR/range*c,0,TAU);mm.stroke();
   mm.setLineDash([]);

@@ -1,21 +1,32 @@
 /* 《蒼嵐物語》js/world/decor.js — 材質工具/場景裝飾（由 js/world.js 純切分，載入順序見 index.html；classic script 共享全域） */
 /* ================= 材質工具 ================= */
 function mat(color,rough,metal){return new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.8:rough,metalness:metal||0})}
-function lam(color){return new THREE.MeshLambertMaterial({color:color})}
+/* 共用材質/幾何快取：城鎮房屋量大，同色同尺寸不重複建立（效能） */
+var _lamCache={},_geoCache={};
+function lam(color){
+  if(!_lamCache[color])_lamCache[color]=new THREE.MeshLambertMaterial({color:color});
+  return _lamCache[color];
+}
+function _geo(key,make){
+  if(!_geoCache[key])_geoCache[key]=make();
+  return _geoCache[key];
+}
 function box(w,h,d,color,x,y,z){
-  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),lam(color));
+  var m=new THREE.Mesh(_geo("b"+w+","+h+","+d,function(){return new THREE.BoxGeometry(w,h,d)}),lam(color));
   m.position.set(x||0,y||0,z||0);m.castShadow=true;return m;
 }
 function sph(r,color,x,y,z,sx,sy,sz){
-  var m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),lam(color));
+  var m=new THREE.Mesh(_geo("s"+r,function(){return new THREE.SphereGeometry(r,18,14)}),lam(color));
   m.position.set(x||0,y||0,z||0);m.scale.set(sx||1,sy||1,sz||1);m.castShadow=true;return m;
 }
 function cone(r,h,color,x,y,z,seg){
-  var m=new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||10),lam(color));
+  seg=seg||10;
+  var m=new THREE.Mesh(_geo("c"+r+","+h+","+seg,function(){return new THREE.ConeGeometry(r,h,seg)}),lam(color));
   m.position.set(x||0,y||0,z||0);m.castShadow=true;return m;
 }
 function cyl(rt,rb,h,color,x,y,z,seg){
-  var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||12),lam(color));
+  seg=seg||12;
+  var m=new THREE.Mesh(_geo("y"+rt+","+rb+","+h+","+seg,function(){return new THREE.CylinderGeometry(rt,rb,h,seg)}),lam(color));
   m.position.set(x||0,y||0,z||0);m.castShadow=true;return m;
 }
 
@@ -112,6 +123,8 @@ function scatterPos(minR,maxR){
   for(var t=0;t<40;t++){
     var a=rand(0,TAU),d=rand(minR,maxR),x=Math.cos(a)*d,z=Math.sin(a)*d;
     if(Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+5)continue;
+    if(Math.hypot(x-26,z-20)<34)continue;             /* 城鎮內不散佈寶箱/蘋果 */
+    if(Math.abs(x-26)<8&&z>42&&z<74)continue;         /* 出生小徑淨空 */
     return {x:x,z:z};
   }
   return {x:20,z:20};
@@ -122,8 +135,9 @@ function scatterIn(zone,maxD){
     var x=zone.x+Math.cos(a)*d,z=zone.z+Math.sin(a)*d;
     if(Math.hypot(x,z)>CFG.world.radius-18)continue;
     if(Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+4)continue;
-    if(Math.hypot(x,z-2)<17)continue;                 /* 出生點淨空 */
-    if(Math.hypot(x-26,z-20)<21)continue;             /* 風鈴村範圍淨空（房屋/廣場） */
+    if(Math.hypot(x,z-2)<17)continue;                 /* 神像淨空 */
+    if(Math.hypot(x-26,z-20)<34)continue;             /* 風鈴村城鎮範圍淨空（城牆/街道/房屋） */
+    if(Math.abs(x-26)<8&&z>42&&z<74)continue;         /* 南城門外出生小徑＋鏡頭走廊淨空 */
     var bad=false;
     for(var i=1;i<FLAT_SPOTS.length;i++)
       if(Math.hypot(x-FLAT_SPOTS[i].x,z-FLAT_SPOTS[i].z)<17)bad=true;

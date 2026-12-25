@@ -836,6 +836,7 @@ var ZONE_POOLS={
 };
 
 var QUESTS=[
+  {text:"前往風鈴村",need:1,event:"village"},
   {text:"擊敗任意怪物",need:5,event:"kill"},
   {text:"收集星輝（青色晶體）",need:3,event:"star"},
   {text:"開啟寶箱",need:2,event:"chest"},

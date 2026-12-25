@@ -47,7 +47,7 @@ var CFG={
   world:{
     radius:252,            /* 世界半徑 WORLD_R */
     lakeR:36,
-    safeR:32,villageR:20,  /* 傳送門/神像安全圈、風鈴村半徑 */
+    safeR:32,villageR:32,  /* 傳送門/神像安全圈、風鈴村城鎮安全區半徑（涵蓋全城） */
     grassCell:16,grassRad:2,grassCap:300,
     ambN:700              /* 環境粒子數 */
   },

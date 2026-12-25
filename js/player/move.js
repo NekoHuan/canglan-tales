@@ -274,6 +274,15 @@ function updatePlayer(dt){
       updateHUD();
     }
   });
+  /* 開局引導：首條主線「前往風鈴村」，追蹤顯示距離，進城門/城內完成 */
+  if(QUESTS[G.questIdx]&&QUESTS[G.questIdx].event==="village"){
+    var vd=Math.hypot(G.px-26,G.pz-20);
+    if(vd<CFG.world.villageR)questEvent("village");
+    else{
+      var vtxt=Math.round(vd)+"m";
+      if(G._villageDistTxt!==vtxt){G._villageDistTxt=vtxt;$("questProg").textContent=vtxt;}
+    }
+  }
   /* 區域偵測：進入新區域提示＋委託進度 */
   var zn=zoneAt(G.px,G.pz);
   if(zn.id!==G.zoneId){
