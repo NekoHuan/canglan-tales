@@ -242,7 +242,7 @@ function refineWeapon(item){
 function equipItem(item){
   INV.equip[item.slot]=item.id;
   recalcStats();applyEquipmentVisuals();SFX.equip();
-  uiMsg("已裝備「"+item.name+"」。");
+  uiMsg("已裝備");
   updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();if(G.forgeOpen)renderForge();
   saveGame();
 }
@@ -251,7 +251,7 @@ function unequipItem(item){
   else if(item.slot==="armor")INV.equip.armor="a_navy";
   else INV.equip.acc=null;
   recalcStats();applyEquipmentVisuals();SFX.equip();
-  uiMsg("已卸下「"+item.name+"」。");
+  uiMsg("已卸下");
   updateHUD();if(G.shopOpen)renderShop();if(G.growOpen)renderGrow();if(G.bagOpen)renderBag();if(G.forgeOpen)renderForge();
   saveGame();
 }

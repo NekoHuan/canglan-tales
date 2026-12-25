@@ -901,8 +901,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261225t")&&!html.includes("20261225s"),
-     "版本參數 20261225t");
+  ok(html.includes("20261225u")&&!html.includes("20261225t"),
+     "版本參數 20261225u");
   /* 武器元素造型＋全遊戲無邊框＋原神版面（20261225s） */
   const heroSrcS=readFileSync(join(root,"js/characters/hero.js"),"utf8");
   const dataSrcS=readFileSync(join(root,"js/data.js"),"utf8");
@@ -940,6 +940,24 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(stateSrcT.includes("SPAWN_X=26,SPAWN_Z=26.5")&&charSrcT.includes("出生在風鈴村廣場")&&
      readFileSync(join(root,"js/main/start.js"),"utf8").includes("clearSafeArrival(SPAWN_X,SPAWN_Z)"),
      "選角進世界與死亡復活出生在風鈴村廣場");
+
+  /* NPC 對話原神式＋介面提示去底部黑條（20261225u） */
+  const villageSrcU=readFileSync(join(root,"js/world/village.js"),"utf8");
+  const hudSrcU=readFileSync(join(root,"js/ui/hud.js"),"utf8");
+  ok(uiSrc.includes("#npcDialog{position:absolute;left:0;right:0;bottom:0;z-index:60;display:none;pointer-events:auto")&&
+     uiSrc.includes("#npcOptions{position:absolute;right:")&&uiSrc.includes("flex-direction:column")&&
+     uiSrc.includes(".npcOptBtn:hover")&&uiSrc.includes("body.npc-talk #status")&&
+     villageSrcU.includes('classList.add("npc-talk")')&&villageSrcU.includes('classList.remove("npc-talk")'),
+     "NPC對話無框羽化、選項右側直列可點、開啟時收起HUD");
+  ok(progSrc.includes("<kbd aria-hidden=\"true\">'+(i+1)")&&progSrc.includes('{label:"離開",act:"leave"}')&&
+     inputSrcT.includes("(?:Digit|Numpad)([1-9])")&&inputSrcT.includes("b.click()"),
+     "NPC選項提示數字快捷鍵、按鍵可選、含離開");
+  ok(uiSrc.includes("#shopMsg,#forgeMsg,#growMsg,#bagMsg{position:absolute;left:50%")&&
+     uiSrc.includes("pointer-events:none;opacity:0")&&
+     !uiSrc.includes("#bagMsg:not(:empty)")&&
+     hudSrcU.includes('uiMsg("已裝備");')&&hudSrcU.includes('uiMsg("已卸下");')&&
+     !hudSrcU.includes("已裝備「")&&!hudSrcU.includes("已卸下「"),
+     "介面提示羽化小字浮現無底部黑條、裝備/卸下只顯示已裝備/已卸下");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

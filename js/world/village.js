@@ -348,6 +348,7 @@ function talkToNpc(npc){
   npc.lineIdx++;
   if(typeof renderNpcOptions==="function")renderNpcOptions(npc);
   $("npcDialog").classList.add("show");
+  document.body.classList.add("npc-talk"); /* 收起 HUD 血條/藥水/技能鈕，不擋對話選項 */
   var pr=$("npcPrompt");if(pr)pr.classList.remove("show"); /* 對話開啟世界暫停，提示先收起 */
   if(typeof SFX!=="undefined")SFX.pickup();
 }
@@ -355,6 +356,7 @@ function closeNpcDialog(){
   var wasOpen=!!npcDialogNpc;
   npcDialogNpc=null;
   var d=$("npcDialog");if(d)d.classList.remove("show");
+  document.body.classList.remove("npc-talk");
   if(wasOpen&&typeof resumeGameInput==="function")resumeGameInput();
 }
 function updateVillage(dt){

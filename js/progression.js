@@ -501,12 +501,13 @@ function renderNpcOptions(npc){
   if(typeof document==="undefined")return;
   var box=document.getElementById("npcOptions");
   if(!box)return;
-  var opts=npcOptions(npc.def);
-  box.innerHTML=opts.map(function(o){
-    return '<button type="button" class="npcOptBtn" data-npc-act="'+
-      o.act+'">'+o.label+"</button>";
+  var opts=npcOptions(npc.def).concat([{label:"離開",act:"leave"}]);
+  box.innerHTML=opts.map(function(o,i){
+    return '<button type="button" class="npcOptBtn" data-npc-act="'+o.act+
+      '" aria-label="'+o.label+'（快捷鍵 '+(i+1)+'）"><kbd aria-hidden="true">'+(i+1)+
+      "</kbd>"+o.label+"</button>";
   }).join("");
-  box.style.display=opts.length?"flex":"none";
+  box.style.display="flex";
 }
 function npcOptionAction(act){
   if(typeof closeNpcDialog==="function")closeNpcDialog();
@@ -573,6 +574,7 @@ if(typeof document!=="undefined"){
       e.preventDefault();e.stopPropagation();audio();toggleBoard();
     });
     var npcBox=document.getElementById("npcOptions");
+    if(npcBox)npcBox.addEventListener("pointerdown",function(e){e.stopPropagation();});
     if(npcBox)npcBox.addEventListener("click",function(e){
       var btn=e.target.closest?e.target.closest("button[data-npc-act]"):null;
       if(btn)npcOptionAction(btn.getAttribute("data-npc-act"));

@@ -16,6 +16,19 @@ addEventListener("keydown",function(e){
   }
   var tag=e.target&&e.target.tagName;
   if(tag==="INPUT"||tag==="TEXTAREA"){if(e.code!=="Escape")return;} /* 打字時不觸發遊戲快捷鍵 */
+  if(typeof npcDialogNpc!=="undefined"&&npcDialogNpc){
+    /* 對話中：數字鍵選選項（與選項上提示一致）、Esc/F 離開，其餘快捷鍵不穿透 */
+    if(e.code==="Escape"||(e.code==="KeyF"&&!e.repeat)){e.preventDefault();closeNpcDialog();}
+    else{
+      var dm=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+      if(dm&&!e.repeat){
+        var btns=document.querySelectorAll("#npcOptions .npcOptBtn");
+        var b=btns[Number(dm[1])-1];
+        if(b){e.preventDefault();b.click();}
+      }
+    }
+    return;
+  }
   if(e.code.indexOf("Arrow")===0)e.preventDefault(); /* 方向鍵轉視角，不捲動頁面 */
   if(e.code==="KeyM"&&!e.repeat){toggleMap();return;}
   if(e.code==="KeyB"&&!e.repeat){toggleShop();return;}
