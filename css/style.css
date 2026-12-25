@@ -1131,3 +1131,28 @@ body.forced-land #cardInner{padding-left:max(clamp(18px,4cqw,54px),var(--sa-left
 #bossTrack{height:7px;border-radius:4px;background:rgba(0,0,0,.5);
   box-shadow:0 1px 6px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.35)}
 #bossFill{background:linear-gradient(90deg,#c81e1e,#ef4444)}
+
+/* 首頁左緣糊字＋確認框破版修（20261226r，iPhone 直握實機截圖）：
+   狀態列模糊帶比 safe-area 再寬，選項首字仍被糊——forced-land 時
+   標題與三選項左緣再往內讓（安全區+34px），文字層級在漸層之上、
+   陰影加強，漸層只墊底不蓋字。確認浮層縮成小尺寸霧感浮層：
+   寬上限 262px、按鈕正常膠囊高、底色半透明霧感不做大黑框，
+   定位三選項正上方，不蓋標題、不擋三選項。 */
+body.forced-land #cardInner{padding-left:max(clamp(36px,6cqw,80px),calc(var(--sa-left-x) + 34px))}
+body.forced-land #startBtn,body.forced-land #changeCharBtn,body.forced-land #newGameBtn{
+  left:max(clamp(36px,6cqw,80px),calc(var(--sa-left-x) + 34px))}
+#cardInner .sub,#cardInner h1,#startBtn,#changeCharBtn,#newGameBtn{position:relative;z-index:2}
+#changeCharBtn,#newGameBtn{text-shadow:0 1px 4px rgba(10,16,28,.95),0 0 12px rgba(10,16,28,.6)}
+#newGameConfirm{width:min(262px,64cqw);max-height:132px;
+  left:max(clamp(28px,5cqw,72px),calc(var(--sa-left-x) + 18px));
+  bottom:calc(178px + var(--sa-bottom));padding:12px 14px 11px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(24,34,48,.62),rgba(14,20,30,.66));
+  box-shadow:0 10px 26px rgba(0,0,0,.35)}
+body.forced-land #newGameConfirm{left:max(clamp(36px,6cqw,80px),calc(var(--sa-left-x) + 34px))}
+.ngcText{font-size:14px}
+.ngcBtns{gap:8px;margin-top:10px}
+.ngcBtns button{min-height:38px;padding:0 10px;font-size:13px}
+@container (max-height:450px){
+  #newGameConfirm{bottom:calc(158px + var(--sa-bottom));padding:11px 13px 10px}
+  .ngcBtns button{min-height:36px}
+}

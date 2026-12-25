@@ -920,11 +920,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226q")&&!html.includes("20261226k"),
-     "版本參數 20261226q");
+  ok(html.includes("20261226r")&&!html.includes("20261226k"),
+     "版本參數 20261226r");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226q"&&html.includes('window.BUILD_VERSION="20261226q"'),
+    ok(verTxt==="20261226r"&&html.includes('window.BUILD_VERSION="20261226r"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1261,5 +1261,8 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
     ok(arenaSrc2.includes("不畫地面圓圈")&&arenaSrc2.includes("地景標記")&&
        arenaSrc2.includes("pDist>a.r-9")&&arenaSrc2.includes("等玩家離開場地"),
        "場地自然界定無地面圓環，邊界微光僅交戰近邊浮現，重生等玩家離場");
+ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px")&&
+     cssSrc.includes("calc(var(--sa-left-x) + 34px)"),
+     "首頁確認浮層小尺寸霧感、直握左緣避開狀態列模糊帶");
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
