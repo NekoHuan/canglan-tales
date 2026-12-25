@@ -4,9 +4,9 @@
 /* ===== 獨立武器養成介面：左武器列表、右大圖數值＋三張操作卡 ===== */
 var growSelId=null;
 var growTab="grow"; /* 原神式三頁：詳情/強化(到上限自動變突破)/精煉 */
-var growFilled=false; /* 快捷放入：材料已自動填到上限 */
+var growFilled=false; /* 一鍵放入：材料已自動填到上限 */
 var growResult=null;  /* 完成結算 {title,lines} */
-/* 快捷放入計畫：模擬升到當前上限，材料/金幣不足就停在能到的等級 */
+/* 一鍵放入計畫：模擬升到當前上限，材料/金幣不足就停在能到的等級 */
 function growPlan(item){
   var g=growOf(item),cap=lvCapOf(g),lv=g.lv,ore=0,coins=0;
   while(lv<cap){var c=enhanceCost(lv);
@@ -71,7 +71,7 @@ function growMainHtml(item){
     '</div>'+
     '<div class="growPassive"><span class="growPassiveLb">被動</span>'+
     '戰技與大招傷害提升 <b>'+refineBonusPct(item)+'%</b>・'+refineSpecText(item)+'</div>';
-  /* 強化卡：快捷放入自動填材料到上限，預覽等級/攻擊/費用，一次升多級 */
+  /* 強化卡：一鍵放入自動填材料到上限，預覽等級/攻擊/費用，一次升多級 */
   var plan=growPlan(item),showLv=growFilled?plan.toLv:Math.min(cap,g.lv+1);
   var ec1=g.lv<cap?enhanceCost(g.lv):null;
   var needOre=growFilled?plan.ore:(ec1?ec1.ore:0);
@@ -91,7 +91,7 @@ function growMainHtml(item){
     '<div class="growRows">'+enhRows+'</div>'+
     '<div class="growOpActions">'+
     '<button type="button" class="growBtn mini" data-act="quickfill" data-id="'+item.id+'"'+
-    ((canEnh&&!growFilled)?"":" disabled")+'>快捷放入</button>'+
+    ((canEnh&&!growFilled)?"":" disabled")+'>一鍵放入</button>'+
     '<button type="button" class="growBtn" data-act="enhancePlan" data-id="'+item.id+
     '" data-times="'+(growFilled?plan.levels:1)+'"'+(canEnh?"":" disabled")+'>強化'+
     (growFilled&&plan.levels>1?"（升至 Lv."+plan.toLv+"）":"")+'</button>'+

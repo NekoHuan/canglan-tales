@@ -920,11 +920,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226p")&&!html.includes("20261226k"),
-     "版本參數 20261226p");
+  ok(html.includes("20261226q")&&!html.includes("20261226k"),
+     "版本參數 20261226q");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226p"&&html.includes('window.BUILD_VERSION="20261226p"'),
+    ok(verTxt==="20261226q"&&html.includes('window.BUILD_VERSION="20261226q"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1253,10 +1253,10 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
     ok(growSrc.includes('atCap?"突破":"強化"')&&growSrc.includes('["detail","詳情"]')&&
        hudSrc2.includes('growTab="grow"; /* 突破完自動回強化頁 */'),
        "養成三頁詳情/強化/精煉，上限自動變突破、突破完自動回強化");
-    ok(growSrc.includes("function growPlan")&&growSrc.includes("快捷放入")&&
+    ok(growSrc.includes("function growPlan")&&growSrc.includes("一鍵放入")&&
        growSrc.includes("強化完成")===false&&hudSrc2.includes("強化完成")&&
        hudSrc2.includes("突破完成")&&hudSrc2.includes("精煉完成"),
-       "快捷放入填到上限一次升多級，完成有數值結算");
+       "一鍵放入填到上限一次升多級，完成有數值結算");
     const arenaSrc2=readFileSync(join(root,"js/boss-arena.js"),"utf8");
     ok(arenaSrc2.includes("不畫地面圓圈")&&arenaSrc2.includes("地景標記")&&
        arenaSrc2.includes("pDist>a.r-9")&&arenaSrc2.includes("等玩家離開場地"),
