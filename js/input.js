@@ -50,7 +50,8 @@ addEventListener("keydown",function(e){
   if(e.code==="KeyQ"&&!e.repeat)doUlt();
   if(e.code==="KeyR"&&!e.repeat)useQuickPotion();
   if(e.code==="KeyF"&&!e.repeat){
-    if(npcDialogNpc)closeNpcDialog();
+    if(typeof claimBossFlowerNear==="function"&&claimBossFlowerNear()){}
+    else if(npcDialogNpc)closeNpcDialog();
     else if(npcNear)talkToNpc(npcNear);
     else prayAtStatue();
   }

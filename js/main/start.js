@@ -189,6 +189,7 @@ function resetGame(){
   chests.length=0;
   colliders=colliders.filter(function(c){return !c.chest;});
   respawnQueue.length=0;updateBossRespawnHud();
+  if(typeof resetBossArenas==="function")resetBossArenas();
   G.px=SPAWN_X;G.pz=SPAWN_Z;G.py=groundH(SPAWN_X,SPAWN_Z);G.vy=0;G.face=Math.PI;
   G.hp=1200;G.maxHp=1200;G.stamina=100;G.energy=35;
   G.level=1;G.xp=0;G.xpNeed=100;G.atk=95;

@@ -289,7 +289,7 @@ function updateEnemies(dt){
     }
     var moving=0;
     /* Boss 絕招：預警期間站定蓄力，紅色範圍閃爍，結束才判定 */
-    if(e.boss&&G.playing&&!frozen){
+    if(e.boss&&e.bossState==="awake"&&G.playing&&!frozen){
       if(e.telegraph){
         e.telegraph.t+=dt;
         var tg=e.telegraph;
@@ -304,7 +304,7 @@ function updateEnemies(dt){
           e.group.scale.setScalar(e.scale);
           executeBossSkill(e);
         }
-      }else if(dist<30&&!pSafe){
+      }else if(dist<30&&!pSafe&&e.state==="chase"){
         e.skillCd-=dt;
         if(e.skillCd<=0&&e.windup<=0)startBossSkill(e);
       }
@@ -529,6 +529,19 @@ function updateEnemies(dt){
       var vilQ2=pushOutOfVillage(e.x,e.z,0.8);
       e.x=vilQ2.x;e.z=vilQ2.z;
     }
+    /* 競技場邊界：非 Boss 不進場（場外怪不亂入）；Boss 不出自己的場地 */
+    if(e.boss){
+      var ba=null;
+      for(var bai=0;bai<BOSS_ARENAS.length;bai++)
+        if(BOSS_ARENAS[bai].type===e.type)ba=BOSS_ARENAS[bai];
+      if(ba){
+        var bdx=e.x-ba.x,bdz=e.z-ba.z,bd=Math.hypot(bdx,bdz),bMax=ba.r-1.2;
+        if(bd>bMax&&bd>0.01){e.x=ba.x+bdx/bd*bMax;e.z=ba.z+bdz/bd*bMax;}
+      }
+    }else if(typeof pushOutOfBossArenas==="function"){
+      var arenaQ2=pushOutOfBossArenas(e.x,e.z,0.5);
+      e.x=arenaQ2.x;e.z=arenaQ2.z;
+    }
     /* 位置與動畫 */
     var gy=groundH(e.x,e.z);
     var bob=0;
@@ -575,6 +588,18 @@ function updateEnemies(dt){
       e.group.userData.tierRing.rotation.z+=dt*(e.boss?1.6:2.2);
       e.group.userData.tierRing.material.opacity=0.65+Math.sin(e.t*5)*0.3;
     }
+    /* Boss 沉睡：低調呼吸＋核心微光脈動，玩家進場/先手才甦醒 */
+    if(e.boss&&e.bossState==="sleeping"){
+      var br=1+Math.sin(e.t*1.6)*0.025;
+      e.group.scale.set(e.scale,e.scale*br,e.scale);
+      e.group.rotation.x=0.12;
+      if(e.group.userData.elemCore)
+        e.group.userData.elemCore.scale.setScalar(0.13+Math.sin(e.t*1.6)*0.03);
+    }
+    /* 破勢窗口：核心外露放大發光，玩家看得到反擊時機 */
+    e.coreExposeT=Math.max(0,(e.coreExposeT||0)-dt);
+    if(e.coreExposeT>0&&e.group.userData.elemCore)
+      e.group.userData.elemCore.scale.setScalar((e.boss?0.17:0.1)*(1.9+Math.sin(e.t*18)*0.35));
     /* 距離剔除：遠處怪物不繪製，地圖變大也不拖效能 */
     e.group.visible=dist<(e.boss?135:102);
     /* 受擊閃白 */
@@ -602,7 +627,7 @@ function updateEnemies(dt){
        平常低調（半透明），受擊或交戰中全亮 */
     var engaged=e.state==="chase"||e.windup>0||!!e.telegraph||(e.eb&&!!e.eb.skill);
     var barRange=e.boss?52:36;
-    e.bar.sprite.visible=dist<barRange;
+    e.bar.sprite.visible=dist<barRange&&!(e.boss&&e.bossState==="sleeping");
     if(e.bar.sprite.visible){
       var fade=dist>barRange*0.72?1-(dist-barRange*0.72)/(barRange*0.28):1;
       e.bar.sprite.material.opacity=Math.max(0.12,fade)*(engaged||e.flash>0||e.hp<e.maxHp?1:0.55);

@@ -117,6 +117,17 @@ function drawMinimap(){
       mm.strokeStyle="rgba(255,255,255,.9)";mm.lineWidth=1.2;mm.stroke();
     }
   });
+  /* 星輝之花標記（打贏 Boss 待領獎） */
+  if(typeof bossArenaState!=="undefined")BOSS_ARENAS.forEach(function(a){
+    var st=bossArenaState[a.type];
+    if(!st||!st.flower)return;
+    var q=plot(a.x,a.z);
+    if(q[0]<0||q[0]>S||q[1]<0||q[1]>S)return;
+    mm.fillStyle="#fbbf24";mm.beginPath();mm.arc(q[0],q[1],7,0,TAU);mm.fill();
+    mm.strokeStyle="#fff";mm.lineWidth=1.8;mm.stroke();
+    mm.fillStyle="#7c4a03";mm.font="900 9px sans-serif";mm.textAlign="center";
+    mm.fillText("✿",q[0],q[1]+3.2);
+  });
   /* Boss 重生倒數標記 */
   respawnQueue.forEach(function(r){
     if(!r.boss)return;

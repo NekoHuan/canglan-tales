@@ -350,7 +350,7 @@ for (const old of ["js/combat.js", "js/fx.js", "js/world.js",
 eq(CFG.combat.critMul, 1.8, "CFG 暴擊倍率 ×1.8");
 eq(CFG.combat.critRateNormal, 0.22, "CFG 普攻暴擊率");
 eq(CFG.combat.armorBreakMul, 1.25, "CFG 破防倍率");
-eq(CFG.enemy.bossRespawn, 75, "CFG Boss 重生 75 秒");
+eq(CFG.enemy.bossRespawn, 5, "CFG 領完星輝之花 Boss 重生 5 秒");
 eq(CFG.enemy.eliteHpMul, 4.2, "CFG 精英血量倍率");
 eq(CFG.enemy.waveSize, 14, "CFG 每波擊敗數");
 eq(CFG.world.radius, 252, "CFG 世界半徑");
@@ -662,9 +662,9 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      forgeSrc.includes("INV.mats.cores[c.elem]-=c.coreN")&&
      forgeSrc.includes("G.coins-=c.coins")&&coreSrc.includes("grantDup(item)"),
      "鍛造耗精鍛礦+元素核+金幣、重複武器得同名");
-  ok(enemiesSrc.includes("weaponByElem(e.elem)")&&
-     enemiesSrc.includes("grantEquipment(bossWeapon)"),
-     "Boss 必掉對應元素武器");
+  ok(readFileSync(join(root,"js/boss-arena.js"),"utf8").includes("weaponByElem(f.elem)")&&
+     readFileSync(join(root,"js/boss-arena.js"),"utf8").includes("grantEquipment(weapon)"),
+     "Boss 必掉對應元素武器（星輝之花領獎）");
   ok(enemiesSrc.includes("grantRandomEquipment(e.elem)")&&
      moveSrc.includes("grantRandomEquipment(null)"),
      "精英小機率掉裝備、寶箱掉裝備/材料");
@@ -920,11 +920,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226l")&&!html.includes("20261226k"),
-     "版本參數 20261226l");
+  ok(html.includes("20261226m")&&!html.includes("20261226k"),
+     "版本參數 20261226m");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226l"&&html.includes('window.BUILD_VERSION="20261226l"'),
+    ok(verTxt==="20261226m"&&html.includes('window.BUILD_VERSION="20261226m"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1213,6 +1213,38 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
     ok(aiSrc.includes("前搖蓄勢姿態")&&aiSrc.includes("死亡消散")&&
        aiSrc.includes("auraElem")&&behSrc.includes("不跳招式名稱"),
        "前搖後仰蓄勢/死亡消散粒子/元素附著圖示/技能不跳名稱");
+  }
+  /* Boss 競技場流程（原神式）：專屬場地淨空/沉睡觸發/脫戰重置/星輝之花領獎重生 */
+  {
+    const arenaSrc=readFileSync(join(root,"js/boss-arena.js"),"utf8");
+    const enemiesSrc2=readFileSync(join(root,"js/enemies.js"),"utf8");
+    const aiSrc2=readFileSync(join(root,"js/enemy-ai.js"),"utf8");
+    const behSrc2=readFileSync(join(root,"js/enemy-behavior.js"),"utf8");
+    const arenaDefs=[...readFileSync(join(root,"js/data.js"),"utf8")
+      .matchAll(/\{type:"(\w+)",\s*x:-?\d+,\s*z:-?\d+,\s*r:(\d+),elem:"\w+"\}/g)]
+      .map(m=>({type:m[1],r:Number(m[2])}));
+    ok(arenaDefs.length===5&&
+       arenaDefs.every(a=>a.r>=22&&a.r<=28&&MONSTER_TYPES[a.type]&&MONSTER_TYPES[a.type].boss),
+       "五隻 Boss 各有專屬競技場（半徑 22-28 可繞圈）");
+    ok(enemiesSrc2.includes("pushOutOfBossArenas")&&
+       enemiesSrc2.includes("增援不刷進 Boss 競技場")&&
+       aiSrc2.includes("非 Boss 不進場")&&aiSrc2.includes("Boss 不出自己的場地"),
+       "競技場淨空：小怪不生成不進入、場外怪不亂入、Boss 不出界");
+    ok(enemiesSrc2.includes('bossState:isBoss?"sleeping"')&&
+       arenaSrc.includes("function wakeBoss")&&arenaSrc.includes("pDist<a.r-2")&&
+       behSrc2.includes('e.bossState==="sleeping"'),
+       "Boss 中央沉睡，玩家進場或先手攻擊才甦醒");
+    ok(arenaSrc.includes("function disengageBoss")&&arenaSrc.includes("pDist>a.r+14")&&
+       arenaSrc.includes("function resetBossToSleep")&&arenaSrc.includes("e.hp=e.maxHp")&&
+       arenaSrc.includes("G.over&&e.bossState"),
+       "離場太遠/死亡脫戰，回中央回滿再沉睡");
+    ok(arenaSrc.includes("function spawnBossFlower")&&arenaSrc.includes("function claimBossFlower")&&
+       arenaSrc.includes("weaponByElem(f.elem)")&&arenaSrc.includes("respawnT=CFG.enemy.bossRespawn")&&
+       enemiesSrc2.includes("spawnBossFlower(e,rw)")&&
+       readFileSync(join(root,"index.html"),"utf8").includes('id="bossFlowerPrompt"'),
+       "星輝之花領獎一次給齊（武器必掉），領完重生沉睡");
+    ok(arenaSrc.includes("不領獎離開場地一段距離")&&arenaSrc.includes("pDist>a.r+30"),
+       "不領獎花留著不重生，離場一段距離才重置");
   }
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

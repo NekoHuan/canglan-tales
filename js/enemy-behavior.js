@@ -90,6 +90,10 @@ function ebThink(e,dt,dist,aggro,pSafe,pVillage){
     if(eb.launchY<=0&&eb.launchVy<0){eb.launchVy=0;
       if(!e.def.flying)eb.downT=Math.max(eb.downT,0.55);}
   }
+  if(e.boss&&e.bossState==="sleeping"){
+    eb.alert=0;eb.alertMark.visible=false;
+    return{canAct:false,moveMul:0,busy:true,sleeping:true};
+  }
   var homeDist=Math.hypot(e.x-e.homeX,e.z-e.homeZ);
   var safeBlock=pVillage||(e.elite&&pSafe);
   if(!G.playing||safeBlock){
@@ -110,7 +114,10 @@ function ebThink(e,dt,dist,aggro,pSafe,pVillage){
     e.face=angLerp(e.face,Math.atan2(G.px-e.x,G.pz-e.z),dt*8);
     if(eb.alertT<=0){e.state="chase";eb.alertMark.visible=false;}
   }else if(e.state==="chase"){
-    if(dist>62||homeDist>78){e.state="return";eb.returning=true;eb.alert=0;}
+    /* Boss 牽繩＝競技場：玩家離場太遠就脫戰回中央（boss-arena 同步重置） */
+    var leash=e.boss?38:62,homeLeash=e.boss?30:78;
+    if(dist>leash||homeDist>homeLeash){e.state="return";eb.returning=true;eb.alert=0;
+      if(e.boss)e.bossState="returning";}
   }
   if(e.state==="return"){
     /* 脫戰返回領地並緩慢回血、霸體回復 */
@@ -176,6 +183,7 @@ function ebOnDamaged(e,dmg,crit,knock,fromAngle){
       if(e.telegraph&&typeof clearTelegraph==="function")clearTelegraph(e);
       ebClearSkill(e);
       var p=e.group.position.clone();p.y+=e.def.barY*e.scale;
+      e.coreExposeT=eb.staggerT;   /* 破勢窗口：核心外露發光（enemy-ai 呈現） */
       dmgNum(p,"破勢！","matchUp");
       ringFx(e.group.position,0xffd34d,3.4*e.scale,0.7);
       SFX.crit();
@@ -317,9 +325,12 @@ function ebBossPhase(e){
   if(e.hp>e.maxHp*0.5)return;
   eb.phase=2;
   e.skillCd=Math.min(e.skillCd,1.2);
+  e.coreExposeT=Math.max(e.coreExposeT||0,1.2);
   toast("⚠️ "+e.def.name+" 狂暴了！");
   ringFx(e.group.position,0xef4444,9,1.1);
+  ringFx(e.group.position,(ELEM[e.elem]||{}).color||0xef4444,13,1.4);
   elemBurst(new THREE.Vector3(e.x,e.y+2,e.z),e.elem,60,5.5,1.0,0.48,6);
+  if(typeof elemPillar==="function")elemPillar(e.x,e.z,7,1.6,1.0,e.elem);
   SFX.heavyBoom();
   if(!reduced)G.shake=Math.max(G.shake,0.5);
 }

@@ -3,10 +3,24 @@
    classic script，依 index.html 載入順序共享全域；勿改順序。 */
 /* ================= 敵人 ================= */
 var enemies=[],projectiles=[];
-/* 重生系統：營地小怪約 19–27 秒重生、區域 Boss 75 秒重生（有倒數提示），
+/* 重生系統：營地小怪約 19–27 秒重生、Boss 領完星輝之花約 5 秒重生沉睡，
    比舊版波次刷新快約一半，但不會瞬間刷在玩家臉上——玩家太靠近重生點時延後。 */
 var respawnQueue=[];
-/* Boss 重生秒數見 CFG.enemy.bossRespawn */
+/* Boss 重生秒數見 CFG.enemy.bossRespawn（領完星輝之花後） */
+/* 競技場淨空：非 Boss 怪物不生成、不進入 Boss 場地（原神式場內只有 Boss） */
+function bossArenaAt(x,z,pad){
+  for(var i=0;i<BOSS_ARENAS.length;i++){var a=BOSS_ARENAS[i];
+    if(Math.hypot(x-a.x,z-a.z)<a.r+(pad||0))return a;}
+  return null;
+}
+function pushOutOfBossArenas(x,z,pad){
+  var a=bossArenaAt(x,z,pad||0);
+  if(!a)return{x:x,z:z};
+  var dx=x-a.x,dz=z-a.z,d=Math.hypot(dx,dz);
+  if(d<0.01){dx=1;dz=0;d=1;}
+  var rr=a.r+(pad||0)+1.5;
+  return{x:a.x+dx/d*rr,z:a.z+dz/d*rr};
+}
 function spawnEnemy(type,x,z,elite,opts){
   opts=opts||{};
   var def=MONSTER_TYPES[type];
@@ -28,6 +42,7 @@ function spawnEnemy(type,x,z,elite,opts){
       }
     });
   }
+  if(!isBoss){var arenaQ=pushOutOfBossArenas(x,z,2);x=arenaQ.x;z=arenaQ.z;}
   var scale=(isBoss?CFG.enemy.bossScale:(elite?CFG.enemy.eliteScale:1))*rand(0.94,1.08);
   var hpMul=isBoss?(1+(G.wave-1)*CFG.enemy.waveHpBoss):(1+(G.wave-1)*CFG.enemy.waveHp)*(elite?CFG.enemy.eliteHpMul:1);
   var group=def.build();
@@ -69,13 +84,13 @@ function spawnEnemy(type,x,z,elite,opts){
     homeX:x,homeZ:z,camp:!!opts.camp,atkCount:0,chargeT:0,leapT:0,leapVy:0,leapY:0,
     burnT:0,burnTick:0,burnDps:0,slowT:0,freezeT:0,stunT:0,rootT:0,armorBreakT:0,
     wanderT:rand(1,4),wanderA:rand(0,TAU),
+    bossState:isBoss?"sleeping":null,coreExposeT:0,
     skillCd:rand(3.2,4.6),skillIdx:0,telegraph:null};
   bar.draw(1);
   if(typeof ebInit==="function")ebInit(e);
   enemies.push(e);
-  burst(new THREE.Vector3(x,y+0.8,z),isBoss?0xa855f7:(elite?0xf59e0b:0xa78bfa),
-    isBoss?48:(elite?30:16),2.8,0.65,0.36,3);
-  if(isBoss)ringFx(new THREE.Vector3(x,y,z),0xa855f7,7.5,1.0,groundH(x,z)+0.2);
+  if(!isBoss)burst(new THREE.Vector3(x,y+0.8,z),elite?0xf59e0b:0xa78bfa,
+    elite?30:16,2.8,0.65,0.36,3);
   else if(elite)ringFx(new THREE.Vector3(x,y,z),0xf59e0b,4.2,0.8,groundH(x,z)+0.18);
   return e;
 }
@@ -97,6 +112,7 @@ function spawnWave(n){
       if(Math.hypot(cand.x-G.px,cand.z-G.pz)<24)continue;
       if(pSafe&&safeSpotAt(cand.x,cand.z,2))continue;
       if(villageSpotAt(cand.x,cand.z,2))continue;   /* 增援不刷進村 */
+      if(bossArenaAt(cand.x,cand.z,2))continue;     /* 增援不刷進 Boss 競技場 */
       q=cand;break;
     }
     if(!q){
@@ -104,6 +120,7 @@ function spawnWave(n){
       q=clampWorld(G.px+Math.cos(a2)*34,G.pz+Math.sin(a2)*34);
       if(pSafe)q=pushOutOfSafe(q.x,q.z,3);
       q=pushOutOfVillage(q.x,q.z,3);
+      q=pushOutOfBossArenas(q.x,q.z,3);
     }
     spawnEnemy(pool[randi(0,pool.length-1)],q.x,q.z,false);
   }
@@ -127,28 +144,26 @@ function spawnInitial(){
     ["snowman",-2,-196],["snowman",58,-168],["wolf",58,-138],
     /* 熔火火山（傳送門在西南入口，圈內：熔岩史萊姆／面具獸各一） */
     ["lavaslime",148,62],["lavaslime",196,86],["lavaslime",158,132],
-    ["imp",150,112],["imp",198,126],["maskbeast",108,98],
+    ["imp",150,112],["imp",206,132],["maskbeast",108,98],
     /* 古代遺跡（傳送門在西南入口，圈內：骷髏劍士／蕈獸各一） */
-    ["skeleton",116,-96],["skeleton",152,-98],["skeleton",128,-140],
+    ["skeleton",116,-96],["skeleton",152,-98],["skeleton",118,-148],
     ["eye",108,-124],["eye",158,-132],["shroom",122,-62]
   ];
   camps.forEach(function(c){spawnEnemy(c[0],c[1],c[2],false,{camp:true});});
   /* 每區常駐一隻精英怪（皇冠標記、體型大、掉落好），死了 45 秒重生；
      領地都在傳送門安全圈外深處，不會守在傳送點旁 */
   [["wolf",40,-20],["boar",-112,-104],["crab",-128,102],
-   ["snowman",40,-188],["imp",172,102],["skeleton",140,-112]
+   ["snowman",48,-172],["imp",162,84],["skeleton",112,-142]
   ].forEach(function(c){spawnEnemy(c[0],c[1],c[2],true,{camp:true});});
   /* 五隻區域 Boss（風之原野為新手區，無 Boss；領地皆在安全圈外深處，
      離傳送抵達點 61 以上） */
-  spawnEnemy("ancienttree",-185,-118,false,{boss:true,camp:true});
-  spawnEnemy("tideguard",-90,140,false,{boss:true,camp:true});
-  spawnEnemy("golem",135,-122,false,{boss:true,camp:true});
-  spawnEnemy("frostqueen",30,-202,false,{boss:true,camp:true});
-  spawnEnemy("lavadragon",182,112,false,{boss:true,camp:true});
+  BOSS_ARENAS.forEach(function(a){
+    spawnEnemy(a.type,a.x,a.z,false,{boss:true,camp:true});
+  });
 }
 function scheduleRespawn(e){
   if(e.boss){
-    respawnQueue.push({t:CFG.enemy.bossRespawn,type:e.type,x:e.homeX,z:e.homeZ,boss:true,name:e.def.name});
+    /* Boss 不走倒數重生：中央出現星輝之花，領完才重生（boss-arena.js） */
     updateBossRespawnHud();
   }else if(e.camp){
     respawnQueue.push({t:e.elite?45:rand(19,27),type:e.type,x:e.homeX,z:e.homeZ,
@@ -187,12 +202,14 @@ function updateRespawns(dt){
           var cand=clampWorld(G.px+Math.cos(a)*30,G.pz+Math.sin(a)*30);
           if(Math.hypot(cand.x-G.px,cand.z-G.pz)<28)continue;
           if(safeSpotAt(cand.x,cand.z,6))continue;
+          if(bossArenaAt(cand.x,cand.z,3))continue;
           q=cand;break;
         }
         if(!q){
           var a2=rand(0,TAU);
           q=pushOutOfSafe(G.px+Math.cos(a2)*34,G.pz+Math.sin(a2)*34,6);
           q=clampWorld(q.x,q.z);
+          q=pushOutOfBossArenas(q.x,q.z,3);
         }
         var we=spawnEnemy(pool[randi(0,pool.length-1)],q.x,q.z,true);
         toast("精英"+we.def.name+"出現！");
@@ -214,6 +231,7 @@ function updateRespawns(dt){
 }
 function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
   if(e.dead)return;
+  if(e.boss&&e.bossState==="sleeping"&&typeof wakeBoss==="function")wakeBoss(e,true);
   /* 元素克制結算：克制 ×1.5／被克制 ×0.7，破防中再 ×1.25 */
   var match=weaponMatch(e.elem);
   dmg*=match.mul;
@@ -265,8 +283,8 @@ function killEnemy(e){
   if(typeof ebDeathFx==="function")ebDeathFx(e,pos);
   burst(pos,0xfbbf24,14,2.6,0.7,0.3,3);
   ringFx(e.group.position,0xa78bfa,2.4,0.5);
-  if(Math.random()<0.4)addPickup("energy",e.x+rand(-0.6,0.6),e.z+rand(-0.6,0.6));
-  if(Math.random()<0.22)addPickup("apple",e.x+rand(-1,1),e.z+rand(-1,1));
+  if(!e.boss&&Math.random()<0.4)addPickup("energy",e.x+rand(-0.6,0.6),e.z+rand(-0.6,0.6));
+  if(!e.boss&&Math.random()<0.22)addPickup("apple",e.x+rand(-1,1),e.z+rand(-1,1));
   /* 武器養成材料掉落：小怪精鍛礦（飄字不洗版）；精英/Boss 突破核＋同名武器 */
   if(!e.boss&&!e.elite&&Math.random()<Math.min(0.9,0.35*rw)){
     var oreN=1+(rw>=1.9&&Math.random()<0.5?1:0)+(rw>=3.6?1:0);
@@ -275,14 +293,12 @@ function killEnemy(e){
     dmgNum(op,"⛏️精鍛礦+"+oreN,"heal");
   }
   if(e.boss){
-    var bossGems=Math.round(60*rw);
-    G.gems+=bossGems;
-    var bossLoot=[grantOre(Math.round(8*rw)),grantCore(e.elem,1+Math.round(rw))];
-    var bossWeapon=weaponByElem(e.elem);   /* Boss 必掉對應元素武器（重複轉同名） */
-    if(bossWeapon)bossLoot.push(grantEquipment(bossWeapon));
-    if(Math.random()<Math.min(0.95,0.6*rw))bossLoot.push(grantRandomCore());
-    toast("🏆 擊敗「"+e.def.name+"」！星石 +"+bossGems+"・"+bossLoot.join("・"));
-    SFX.chest();
+    /* 原神式獎勵流程：掉落不噴一地，場地中央出現星輝之花，
+       走過去互動一次領齊（對應元素武器必掉維持）；委託/圖鑑/成就
+       計數在擊敗時照常記（下方 questEvent/recordKill）。 */
+    e.bossState="defeated";
+    if(typeof spawnBossFlower==="function")spawnBossFlower(e,rw);
+    toast("🏆 擊敗「"+e.def.name+"」！星輝之花出現了");
     burst(pos,0xfbbf24,70,5,1.2,0.46,6);
     ringFx(e.group.position,0xfbbf24,8,1);
     G.golemDown=true;questEvent("boss");

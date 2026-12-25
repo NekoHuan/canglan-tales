@@ -342,6 +342,7 @@ function loop(now){
       updateSkill(dt);
       updateUlt(dt);
       updateFinisher(dt);
+      if(typeof updateBossArenas==="function")updateBossArenas(wdt);
       updateEnemies(wdt);
       updatePlayerProjectiles(wdt);
       if(G.shield>0){G.shieldT-=dt;if(G.shieldT<=0){G.shield=Math.max(0,G.shield-dt*G.maxHp*0.05);if(G.shield===0)updateHUD();}}
