@@ -182,6 +182,11 @@ function updateStatue(dt){
   }
 }
 function updateAmbient(dt){
+  if(window.__buoy){ /* 星湖浮標隨波起伏 */
+    window.__buoy.position.y=(window.__lakeY||0)+Math.sin(G.time*1.6)*0.12;
+    window.__buoy.rotation.z=Math.sin(G.time*1.3)*0.08;
+    window.__buoy.rotation.x=Math.cos(G.time*1.1)*0.06;
+  }
   window.__clouds.forEach(function(cl){
     cl.position.x+=dt*1.35;
     if(cl.position.x>400)cl.position.x=-400;
@@ -278,6 +283,7 @@ function loop(now){
       }
     }
     if(typeof updateAudio==="function")updateAudio(dtRaw); /* BGM/環境音（選單開啟也持續） */
+    if(typeof perfTick==="function")perfTick(dtRaw,menuOpen); /* 效能儀表（預設隱藏） */
     if(menuOpen){renderer.render(scene,camera);return;} /* 商店／養成／設定開啟時暫停遊戲 */
     /* 時間縮放平滑進出：hitstop/大招慢動作不再瞬間切換速度 */
     if(G.hitStop>0)G.hitStop-=dt;

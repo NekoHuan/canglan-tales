@@ -30,6 +30,8 @@ addEventListener("keydown",function(e){
     return;
   }
   if(e.code.indexOf("Arrow")===0)e.preventDefault(); /* 方向鍵轉視角，不捲動頁面 */
+  if(e.code==="F9"&&!e.repeat){e.preventDefault();
+    if(typeof setPerfMeter==="function")setPerfMeter(!perfMeterOn);return;}
   if(e.code==="KeyM"&&!e.repeat){toggleMap();return;}
   if(e.code==="KeyB"&&!e.repeat){toggleShop();return;}
   if(e.code==="KeyH"&&!e.repeat){toggleForge();return;}
@@ -504,6 +506,11 @@ if(window.visualViewport){
 $("qAuto").addEventListener("click",function(){setQualityMode("auto");toast("畫質：自動調節");});
 $("qSmooth").addEventListener("click",function(){setQualityMode("smooth");toast("畫質：流暢優先");});
 $("qFine").addEventListener("click",function(){setQualityMode("fine");toast("畫質：精緻優先");});
+$("perfBar").addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("button[data-perf]"):null;
+  if(!btn)return;
+  setPerfMeter(btn.getAttribute("data-perf")==="1");SFX.equip();
+});
 $("camBar").addEventListener("click",function(e){
   var btn=e.target.closest?e.target.closest("button[data-cam]"):null;
   if(!btn)return;

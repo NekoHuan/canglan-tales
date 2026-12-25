@@ -346,6 +346,7 @@ function talkToNpc(npc){
   $("npcDialogName").innerHTML=npc.def.name+"<small>"+npc.def.title+"</small>";
   $("npcDialogText").textContent=npc.def.lines[npc.lineIdx%npc.def.lines.length];
   npc.lineIdx++;
+  if(typeof boardEvent==="function")boardEvent("npcTalk",{npc:npc.def.name});
   if(typeof renderNpcOptions==="function")renderNpcOptions(npc);
   $("npcDialog").classList.add("show");
   document.body.classList.add("npc-talk"); /* 收起 HUD 血條/藥水/技能鈕，不擋對話選項 */

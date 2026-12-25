@@ -255,22 +255,29 @@ for (const q of daily1) {
 const regional = makeRegionalQuests();
 eq(regional.length, 6, "區域委託六區各一");
 for (const q of regional)
-  ok(q.event === "zoneKill" && q.need === 10 && q.coins > 0,
-     `區域委託 ${q.id} 完整`);
+  ok(q.need > 0 && q.coins > 0 && q.text, `區域委託 ${q.id} 完整`);
+ok(new Set(regional.map(q => q.event)).size >= 4 &&
+   regional.find(q => q.id === "r_lake").event === "swimBuoy" &&
+   regional.find(q => q.id === "r_volcano").event === "eliteNoPotion",
+   "六區委託各有特色（找居民/夜晚/浮標/不喝藥水/打Boss）");
 { // 接取→進度→完成→領獎→可重複接取（區域委託）
   ctx.G.board = { day: "2026-12-24", daily: makeDailyQuests("2026-12-24"),
                   regional: makeRegionalQuests() };
   // ensureBoard 會因日期非今日重置 daily，但 regional 保留
   const qid = "r_plain";
   ok(acceptBoardQuest(qid), "區域委託可接取");
-  for (let i = 0; i < 10; i++) boardEvent("kill", { zone: "plain" });
+  boardEvent("npcTalk", { npc: "米菲" });
+  boardEvent("npcTalk", { npc: "米菲" }); // 同一位不重複計
+  eq(boardQuestById(qid).count, 1, "找居民聊聊同一位不重複計");
+  boardEvent("npcTalk", { npc: "阿焰" });
+  boardEvent("npcTalk", { npc: "竹翁" });
   eq(boardQuestById(qid).state, "done", "區域委託進度滿→可領獎");
   const coinsBefore = ctx.G.coins;
   ok(claimBoardQuest(qid), "區域委託可領獎");
   ok(ctx.G.coins > coinsBefore, "領獎金幣入帳");
   eq(boardQuestById(qid).state, "available", "區域委託領獎後可重複接取");
   eq(ctx.G.stats.boardDone, 1, "委託完成統計 +1");
-  boardEvent("kill", { zone: "forest" });
+  boardEvent("npcTalk", { npc: "星野" });
   eq(boardQuestById(qid).count, 0, "未接取委託不計進度");
 }
 { // 星輝兌換出口
@@ -675,9 +682,9 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(readFileSync(join(root,"js/main/charselect.js"),"utf8")
        .includes("世界中不顯示自己名牌"),"自己名牌僅選角預覽、世界中移除");
   ok(html.includes('id="modelLoading"')&&
-     readFileSync(join(root,"js/characters/hero.js"),"utf8").includes("preloadCharacters")&&
-     readFileSync(join(root,"js/main/init.js"),"utf8").includes("hero.preloadCharacters()"),
-     "首頁預載兩位模型、選角載入轉圈");
+     readFileSync(join(root,"js/characters/hero.js"),"utf8").includes("armModelLoad")&&
+     readFileSync(join(root,"js/main/init.js"),"utf8").includes("hero.armModelLoad(G.charId)"),
+     "只載上次玩的模型、另一位選角才載、載入轉圈等待");
 
   ok(!html.includes('id="uiCoins"')&&!html.includes('id="uiKills"')&&
      cssSrc.includes("HUD 原神式重排")&&cssSrc.includes("#topRight .chip{width:42px"),
@@ -901,9 +908,9 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226a")&&!html.includes("20261225z"),
-     "版本參數 20261226a");
-  ok((uiSrc.match(/backdrop-filter:blur\(14px\)/g)||[]).length===2 &&
+  ok(html.includes("20261226b")&&!html.includes("20261226a"),
+     "版本參數 20261226b");
+  ok((uiSrc.match(/backdrop-filter:blur\(var\(--u-blur,14px\)\)/g)||[]).length===2 &&
      uiSrc.includes("rgba(26,58,64,.52)") && uiSrc.includes("rgba(8,22,27,.78)") &&
      uiSrc.includes("rgba(52,36,96,.58)") && !uiSrc.includes("#1b3a40"),
      "全屏介面霧感：根層唯一 backdrop blur＋上淺下深半透明漸層，養成紫星空半透明");
@@ -1005,6 +1012,72 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      progSrc.includes("已擊敗")&&progSrc.includes("CODEX_DESC")&&
      codexEntries().every(e=>e.desc&&e.zones),
      "圖鑑詳情無生命/攻擊數值，改介紹＋出現區域＋已擊敗次數");
+
+
+  /* 載入瘦身＋效能守門＋委託變化＋文字對比（20261226b） */
+  ok(!existsSync(join(root,"js/models/senluo.js"))&&
+     !existsSync(join(root,"js/models/xingyao.js"))&&
+     !existsSync(join(root,"js/models/xueling.js"))&&
+     statSync(join(root,"css/key-visual.css")).size<280*1024,
+     "已移除角色模型檔清除、主視覺壓至 280KB 以下");
+  const coreSrcB=readFileSync(join(root,"js/core.js"),"utf8");
+  const cfgSrcB=readFileSync(join(root,"js/config.js"),"utf8");
+  ok(cfgSrcB.includes("blur:14")&&cfgSrcB.includes("blur:3")&&
+     coreSrcB.includes('setProperty("--u-blur"')&&
+     coreSrcB.includes("perfMeterOn=false")&&coreSrcB.includes("function perfTick")&&
+     coreSrcB.includes("霧感介面")&&html.includes('id="perfBar"')&&
+     inputSrcT.includes('"F9"'),
+     "效能儀表預設隱藏、設定/F9開關、霧感blur跟畫質檔位走");
+  ok(ctx.BOARD_DAILY_POOL.some(t=>t.event==="nightKill")&&
+     ctx.BOARD_DAILY_POOL.some(t=>t.event==="eliteNoPotion")&&
+     ctx.BOARD_DAILY_POOL.some(t=>t.event==="swimBuoy")&&
+     ctx.BOARD_DAILY_POOL.some(t=>t.event==="portal")&&
+     ctx.BOARD_DAILY_POOL.some(t=>t.event==="npcTalk"&&t.npc),
+     "每日池含夜晚/不喝藥水/浮標/傳送點/找居民目標");
+  { // 新委託事件行為＋舊存檔遷移
+    const today=ctx.boardDayStr();
+    ctx.G.board={day:today,daily:[],regional:[
+      {id:"r_plain",kind:"regional",event:"zoneKill",zone:"plain",need:10,
+       count:0,state:"available",text:"舊",coins:1,gems:1,ore:1},
+      {id:"r_forest",kind:"regional",event:"zoneKill",zone:"forest",need:10,
+       count:4,state:"active",text:"舊進行中",coins:1,gems:1,ore:1}]};
+    ensureBoard();
+    eq(boardQuestById("r_plain").event,"npcTalk","舊存檔未接取區域委託換新特色目標");
+    eq(boardQuestById("r_forest").count,4,"舊存檔進行中委託保留進度到領獎");
+    ctx.G.board={day:today,daily:[
+      {id:"d0_nightKill",kind:"daily",event:"nightKill",need:2,count:0,
+       state:"available",text:"夜",coins:1,gems:1,ore:1,zone:null,seen:[]},
+      {id:"d1_eliteNoPotion",kind:"daily",event:"eliteNoPotion",need:1,count:0,
+       state:"available",text:"精英",coins:1,gems:1,ore:1,zone:null,seen:[]},
+      {id:"d2_portal",kind:"daily",event:"portal",need:3,count:0,
+       state:"available",text:"傳送",coins:1,gems:1,ore:1,zone:null,seen:[]}],
+      regional:makeRegionalQuests()};
+    acceptBoardQuest("d0_nightKill");
+    boardEvent("kill",{zone:"plain",night:false});
+    eq(boardQuestById("d0_nightKill").count,0,"白天擊敗不計夜晚委託");
+    boardEvent("kill",{zone:"plain",night:true});
+    boardEvent("kill",{zone:"forest",night:true});
+    eq(boardQuestById("d0_nightKill").state,"done","夜晚擊敗計入夜晚委託");
+    acceptBoardQuest("d1_eliteNoPotion");
+    boardEvent("potion",{});
+    boardEvent("kill",{zone:"plain",elite:true});
+    eq(boardQuestById("d1_eliteNoPotion").state,"active","喝藥水後打的精英不算");
+    boardEvent("kill",{zone:"plain",elite:true});
+    eq(boardQuestById("d1_eliteNoPotion").state,"done","不喝藥水打精英完成");
+    acceptBoardQuest("d2_portal");
+    boardEvent("portal",{zone:"forest"});
+    boardEvent("portal",{zone:"forest"});
+    eq(boardQuestById("d2_portal").count,1,"同一傳送點不重複計");
+    boardEvent("portal",{zone:"lake"});boardEvent("portal",{zone:"snow"});
+    eq(boardQuestById("d2_portal").state,"done","造訪三個傳送點完成");
+  }
+  ok(!uiSrc.includes("#b8ab8e")&&!uiSrc.includes("#9aa0a0")&&
+     uiSrc.includes("--u-ink2:#dccdaa")&&
+     uiSrc.includes("text-shadow:0 1px 3px rgba(0,0,0,.7)")&&
+     cssSrc.includes(".oriLabel{color:#f6d38a}")&&
+     cssSrc.includes("#cardStats div b{color:#ffe9a8")&&
+     cssSrc.includes(".lgYou{color:#7dd3fc}"),
+     "文字對比：深底淺字（次字/tab/灰字提亮、設定標籤淺金、tag陰影）");
 
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

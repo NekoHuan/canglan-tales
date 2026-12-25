@@ -290,6 +290,53 @@ function applyQuality(tier){
   });
   if(typeof setVegDensity==="function")setVegDensity(q.veg);
   if(typeof setFxDensity==="function")setFxDensity(q.fx);
+  /* 霧感模糊跟檔位走：弱裝置變淡保幀率，桌機精緻檔維持 14px */
+  if(document.documentElement&&document.documentElement.style)
+    document.documentElement.style.setProperty("--u-blur",(q.blur||14)+"px");
+}
+/* ===== 效能儀表（開發用，預設隱藏）=====
+   設定「效能儀表」或 F9 開關，玩家平常看不到。顯示 FPS/幀時/
+   畫質檔位/霧感 blur/繪製次數與場景標籤（村莊/Boss/霧感介面），
+   量測後再調參數，不憑感覺。 */
+var perfMeterOn=false,perfEl=null,perfAcc=0,perfN=0,perfWorst=0,perfShowT=0;
+function setPerfMeter(on){
+  perfMeterOn=!!on;
+  if(perfMeterOn&&!perfEl&&typeof document!=="undefined"){
+    perfEl=document.createElement("div");perfEl.id="perfMeter";
+    perfEl.style.cssText="position:absolute;left:10px;top:calc(64px + env(safe-area-inset-top,0px));"+
+      "z-index:90;pointer-events:none;background:rgba(8,18,22,.72);color:#d9f2e2;"+
+      "font:12px/1.55 ui-monospace,Menlo,monospace;padding:7px 10px;border-radius:8px;"+
+      "white-space:pre;text-shadow:0 1px 3px rgba(0,0,0,.7)";
+    (document.getElementById("stage")||document.body).appendChild(perfEl);
+  }
+  if(perfEl)perfEl.style.display=perfMeterOn?"block":"none";
+  var bar=(typeof document!=="undefined")&&document.getElementById("perfBar");
+  if(bar)Array.prototype.forEach.call(bar.children,function(b){
+    b.classList.toggle("on",b.getAttribute("data-perf")===(perfMeterOn?"1":"0"));});
+  perfAcc=0;perfN=0;perfWorst=0;perfShowT=0;
+}
+function perfSceneLabel(menuOpen){
+  if(menuOpen)return "霧感介面";
+  if(typeof G==="undefined"||!G.playing)return "首頁";
+  if(typeof enemies!=="undefined"&&enemies.some(function(e){
+    return e.boss&&!e.dead&&Math.hypot(e.x-G.px,e.z-G.pz)<46;}))return "Boss戰";
+  if(Math.hypot(G.px-26,G.pz-21)<32)return "風鈴村";
+  return "野外";
+}
+function perfTick(dtRaw,menuOpen){
+  if(!perfMeterOn||!perfEl||!(dtRaw>0)||dtRaw>0.5)return;
+  perfAcc+=dtRaw*1000;perfN++;perfWorst=Math.max(perfWorst,dtRaw*1000);
+  perfShowT+=dtRaw;
+  if(perfShowT<0.5)return;
+  var avg=perfN?perfAcc/perfN:0,q=QUALITY_TIERS[qualityTier]||{};
+  var info=(typeof renderer!=="undefined"&&renderer.info)?renderer.info.render:{};
+  perfEl.textContent="FPS "+(avg?Math.round(1000/avg):0)+"  幀時 "+avg.toFixed(1)+"ms"+
+    "  最慢 "+perfWorst.toFixed(1)+"ms\n"+
+    "場景 "+perfSceneLabel(menuOpen)+"  畫質檔 "+qualityTier+"（"+qualityMode+"）"+
+    "  霧感 blur "+(q.blur||14)+"px\n"+
+    "繪製 "+(info.calls||0)+" 次  三角 "+Math.round((info.triangles||0)/1000)+"k"+
+    "  像素比 "+(typeof renderer!=="undefined"?renderer.getPixelRatio().toFixed(2):"-");
+  perfAcc=0;perfN=0;perfWorst=0;perfShowT=0;
 }
 function setQualityMode(mode){
   qualityMode=mode;

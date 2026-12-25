@@ -29,7 +29,13 @@ var BOARD_DAILY_POOL=[
   {event:"zoneKill",need:10,text:"巡邏指定區域並擊敗怪物",coins:420,gems:30,ore:5},
   {event:"swim",need:1,text:"到星湖游泳一次",coins:180,gems:15,ore:2},
   {event:"zoneEnter",need:2,text:"造訪兩個不同區域",coins:260,gems:20,ore:3},
-  {event:"pray",need:1,text:"在風之神像祈禱一次",coins:180,gems:15,ore:2}
+  {event:"pray",need:1,text:"在風之神像祈禱一次",coins:180,gems:15,ore:2},
+  {event:"nightKill",need:6,text:"夜幕下擊敗怪物",coins:380,gems:28,ore:4},
+  {event:"eliteNoPotion",need:1,text:"不喝藥水擊敗任一精英怪",coins:520,gems:45,ore:8},
+  {event:"swimBuoy",need:1,text:"游到星湖中央的浮標",coins:300,gems:22,ore:3},
+  {event:"npcTalk",need:1,text:"跟竹翁聊聊",coins:200,gems:16,ore:2,npc:"竹翁"},
+  {event:"npcTalk",need:3,text:"跟風鈴村居民聊聊",coins:320,gems:24,ore:3},
+  {event:"portal",need:3,text:"造訪三個不同傳送點",coins:340,gems:26,ore:4}
 ];
 function makeDailyQuests(day){
   var rnd=boardSeed("canglan-"+day),pool=BOARD_DAILY_POOL.slice(),out=[];
@@ -37,7 +43,8 @@ function makeDailyQuests(day){
     var t=pool.splice(Math.floor(rnd()*pool.length),1)[0];
     var q={id:"d"+i+"_"+t.event,kind:"daily",event:t.event,need:t.need,
       count:0,state:"available",text:t.text,
-      coins:t.coins,gems:t.gems,ore:t.ore,zone:null};
+      coins:t.coins,gems:t.gems,ore:t.ore,zone:null,
+      npc:t.npc||null,seen:[],potionUsed:false};
     if(t.event==="zoneKill"){
       var zn=ZONES[1+Math.floor(rnd()*(ZONES.length-1))];
       q.zone=zn.id;q.text=t.text+"（"+zn.icon+" "+zn.name+"）";
@@ -47,13 +54,23 @@ function makeDailyQuests(day){
   }
   return out;
 }
+/* 六區委託各有特色：用現有系統拼目標，不只是數擊敗隻數 */
+var REGIONAL_QUESTS={
+  plain:{event:"npcTalk",need:3,text:"跟風鈴村居民聊聊"},
+  forest:{event:"nightKill",need:6,text:"夜晚在🌲 翠影森林擊敗怪物"},
+  lake:{event:"swimBuoy",need:1,text:"游到星湖中央的浮標"},
+  snow:{event:"nightKill",need:6,text:"夜晚在❄️ 霜雪高原擊敗怪物"},
+  volcano:{event:"eliteNoPotion",need:1,text:"不喝藥水擊敗熔火火山的精英怪"},
+  ruins:{event:"boss",need:1,text:"擊敗古代遺跡的石像魔像"}
+};
 function makeRegionalQuests(){
   return ZONES.map(function(zn){
-    return {id:"r_"+zn.id,kind:"regional",event:"zoneKill",zone:zn.id,
-      need:10,count:0,state:"available",
-      text:"在"+zn.icon+" "+zn.name+"擊敗怪物",
+    var t=REGIONAL_QUESTS[zn.id]||{event:"zoneKill",need:10,
+      text:"在"+zn.icon+" "+zn.name+"擊敗怪物"};
+    return {id:"r_"+zn.id,kind:"regional",event:t.event,zone:zn.id,
+      need:t.need,count:0,state:"available",text:t.text,
       coins:Math.round(220*zn.power),gems:Math.round(16*zn.power),
-      ore:Math.round(3*zn.power)};
+      ore:Math.round(3*zn.power),npc:null,seen:[],potionUsed:false};
   });
 }
 function ensureBoard(){
@@ -62,6 +79,16 @@ function ensureBoard(){
     G.board={day:today,daily:makeDailyQuests(today),regional:makeRegionalQuests()};
   if(!Array.isArray(G.board.regional)||!G.board.regional.length)
     G.board.regional=makeRegionalQuests();
+  else{ /* 舊存檔遷移：未接取的區域委託換成新特色目標；
+           進行中/可領獎的舊委託保留，領完下次接取即新目標 */
+    var fresh=makeRegionalQuests();
+    G.board.regional=fresh.map(function(nq){
+      var old=null;
+      G.board.regional.forEach(function(o){if(o.id===nq.id)old=o;});
+      if(old&&(old.state==="active"||old.state==="done"))return old;
+      return nq;
+    });
+  }
   if(G.board.day!==today||!Array.isArray(G.board.daily)){
     G.board.day=today;
     G.board.daily=makeDailyQuests(today);   /* 每日重置，區域進度保留 */
@@ -80,7 +107,7 @@ function boardQuestById(id){
 function acceptBoardQuest(id){
   var q=boardQuestById(id);
   if(!q||q.state!=="available")return false;
-  q.state="active";q.count=0;
+  q.state="active";q.count=0;q.seen=[];q.potionUsed=false;
   SFX.equip();renderBoard();saveGame();
   return true;
 }
@@ -93,25 +120,51 @@ function claimBoardQuest(id){
   G.stats.boardDone=(G.stats.boardDone||0)+1;
   /* 區域委託領獎後回到可接取（可重複）；每日委託領完即完成（隔日重置） */
   q.state=(q.kind==="regional")?"available":"claimed";
-  q.count=0;
+  q.count=0;q.seen=[];q.potionUsed=false;
   SFX.questDone();
   toast("委託獎勵：金幣 +"+q.coins+"・星石 +"+q.gems+"・⛏️精鍛礦 +"+q.ore);
   updateHUD();renderBoard();checkAchievements();saveGame();
   return true;
 }
-/* 事件掛點：kill{zone,elite,boss} / chest / star / swim / zoneEnter{zone} */
+/* 事件掛點：kill{zone,elite,boss,night} / chest / star / swim /
+   swimBuoy / zoneEnter{zone} / pray / npcTalk{npc} / portal{zone} /
+   potion（喝藥水，影響不喝藥水打精英的委託） */
 function boardEvent(ev,ctx){
   ctx=ctx||{};
   var changed=false;
   boardAllQuests().forEach(function(q){
-    if(q.state!=="active")return;
+    if(q.state!=="active"||q.count>=q.need)return;
+    if(ev==="potion"&&q.event==="eliteNoPotion"&&!q.potionUsed){
+      q.potionUsed=true;changed=true;return;
+    }
     var hit=false;
     if(q.event==="kill"&&ev==="kill")hit=true;
     else if(q.event==="zoneKill"&&ev==="kill"&&ctx.zone===q.zone)hit=true;
+    else if(q.event==="nightKill"&&ev==="kill"&&ctx.night&&
+            (!q.zone||ctx.zone===q.zone))hit=true;
     else if(q.event==="elite"&&ev==="kill"&&ctx.elite)hit=true;
-    else if(q.event==="boss"&&ev==="kill"&&ctx.boss)hit=true;
+    else if(q.event==="eliteNoPotion"&&ev==="kill"&&ctx.elite&&
+            (!q.zone||q.kind==="daily"||ctx.zone===q.zone)){
+      if(q.potionUsed){ /* 喝過藥水這隻不算，下一隻重新乾淨挑戰 */
+        q.potionUsed=false;changed=true;
+        toast("🍶 喝過藥水，這隻不算——下一隻精英再挑戰");
+      }else hit=true;
+    }
+    else if(q.event==="boss"&&ev==="kill"&&ctx.boss&&
+            (q.kind==="daily"||!q.zone||ctx.zone===q.zone))hit=true;
+    else if(q.event==="npcTalk"&&ev==="npcTalk"){
+      if(q.npc)hit=(ctx.npc===q.npc);
+      else{ /* 跟不同居民聊：同一位不重複計 */
+        q.seen=q.seen||[];
+        if(ctx.npc&&q.seen.indexOf(ctx.npc)<0){q.seen.push(ctx.npc);hit=true;}
+      }
+    }
+    else if(q.event==="portal"&&ev==="portal"){
+      q.seen=q.seen||[];
+      if(ctx.zone&&q.seen.indexOf(ctx.zone)<0){q.seen.push(ctx.zone);hit=true;}
+    }
     else if(q.event===ev&&(ev==="chest"||ev==="star"||ev==="swim"||
-             ev==="pray"||ev==="zoneEnter"))hit=true;
+             ev==="swimBuoy"||ev==="pray"||ev==="zoneEnter"))hit=true;
     if(!hit)return;
     q.count=Math.min(q.need,q.count+1);changed=true;
     if(q.count>=q.need){
@@ -187,7 +240,8 @@ function recordKill(e){
   if(e.boss)G.stats.bossKills=(G.stats.bossKills||0)+1;
   if(e.elite&&!e.boss)G.stats.eliteKills=(G.stats.eliteKills||0)+1;
   var zn=(typeof zoneAt==="function")?zoneAt(e.x,e.z).id:G.zoneId;
-  boardEvent("kill",{zone:zn,elite:!!e.elite,boss:!!e.boss});
+  boardEvent("kill",{zone:zn,elite:!!e.elite,boss:!!e.boss,
+    night:(typeof nightFactor!=="undefined"&&nightFactor>0.55)});
   checkAchievements();
 }
 /* 圖鑑介紹（照原神生物誌：一句短介紹，不寫生命/攻擊數值） */
@@ -371,7 +425,12 @@ var QUEST_DESC={kill:"原野上的魔物愈來愈不安分，擊敗牠們，讓�
   boss:"區域霸主盤據深處，擊敗牠將大大提升冒險者的名聲。",
   swim:"到星湖湖畔暢游一次，感受湖水的清涼。",
   zoneEnter:"造訪不同區域，拓展你的冒險地圖。",
-  pray:"在風之神像前祈禱，接受風的祝福。"};
+  pray:"在風之神像前祈禱，接受風的祝福。",
+  nightKill:"夜幕低垂時魔物更活躍，在夜色中擊敗牠們。",
+  eliteNoPotion:"不靠藥水，憑身手擊敗精英怪。喝了藥水就換下一隻再挑戰。",
+  swimBuoy:"游向星湖中央的浮標，觸碰它再游回來。",
+  npcTalk:"到風鈴村找居民聊聊，聽聽村裡的消息。",
+  portal:"使用地圖傳送，造訪不同的傳送點。"};
 function questStateLabel(q){
   return q.state==="available"?"可接取":q.state==="active"?"進行中":
     q.state==="done"?"可領獎":"已完成";

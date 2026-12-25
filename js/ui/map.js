@@ -358,6 +358,7 @@ function teleportTo(zoneId){
   ringFx(new THREE.Vector3(G.px,G.py,G.pz),pt.color,4.5,0.9,G.py+0.15);
   SFX.chest();SFX.pickup();
   showRegionBanner(zn);
+  if(typeof boardEvent==="function")boardEvent("portal",{zone:zoneId});
   toast("🌀 "+zn.name);
   updateHUD();saveGame();
 }

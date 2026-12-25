@@ -383,6 +383,8 @@ function buildHero(){
   var vrmModel=null,vrmRetarget=null,vrmForId=null,vrmToken=0;
   var vrmBuiltCache={},vrmPending=false,vrmFade=1,vrmFadeMats=[],vrmPendingSince=0,proxyShown=false;
   var vrmReadyWaiters=[]; /* 等正式模型就緒才進世界 */
+  var modelLoadArmed=false; /* 載入瘦身：init 確認存檔角色前不抓任何模型，
+     只載上次玩的那位；另一位等選角切換才載（載入中等待） */
   function setModelLoading(on){
     var el=document.getElementById("modelLoading");
     if(el)el.classList.toggle("on",!!on);
@@ -473,6 +475,9 @@ function buildHero(){
   }
   function tryLoadVrm(def){
     var token=++vrmToken;
+    if(!modelLoadArmed){ /* 尚未確認要玩哪位：先隱藏＋載入中，不抓模型檔 */
+      vrmPending=true;setRigMeshesVisible(false);setModelLoading(true);return;
+    }
     if(typeof VRM_MODEL_IDS==="undefined"||!VRM_MODEL_IDS[def.id]){
       vrmPending=false;setModelLoading(false);setProxyVisible(false);return;
     }
@@ -503,19 +508,26 @@ function buildHero(){
       }
     });
   }
-  /* 首頁停留時預載兩位：資料＋建模都先完成，選角切換零等待 */
-  function preloadCharacters(){
-    if(typeof VRM_MODEL_IDS==="undefined")return;
-    Object.keys(VRM_MODEL_IDS).forEach(function(id,idx){
-      if(vrmBuiltCache[id])return;
-      setTimeout(function(){loadVrmData(id,null,function(err,data){
-        if(err||!data||vrmBuiltCache[id])return;
-        try{
-          vrmBuiltCache[id]=buildVrmModel(data);
-          if(currentId===id&&vrmPending)tryLoadVrm({id:id,name:id});
-        }catch(e){}
-      });},idx*700); /* 錯開建模，不擠首頁預熱 */
+  /* 只預載上次玩的那位（資料＋建模先完成）；另一位選角切換時
+     才由 tryLoadVrm 按需載入，期間顯示載入中、永不露程序人偶 */
+  function preloadCharacters(id){
+    if(typeof VRM_MODEL_IDS==="undefined"||!VRM_MODEL_IDS[id])return;
+    if(vrmBuiltCache[id])return;
+    loadVrmData(id,null,function(err,data){
+      if(err||!data||vrmBuiltCache[id])return;
+      try{
+        vrmBuiltCache[id]=buildVrmModel(data);
+        if(currentId===id&&vrmPending)tryLoadVrm({id:id,name:id});
+      }catch(e){}
     });
+  }
+  /* init 讀完存檔後呼叫：確認角色才開始載模型，且只載這一位 */
+  function armModelLoad(id){
+    modelLoadArmed=true;
+    if(currentId!==id&&typeof charById==="function")
+      hero.setCharacterVisual(charById(id)); /* 與存檔角色對齊才載 */
+    else tryLoadVrm({id:id,name:id});
+    preloadCharacters(id);
   }
   function syncAttachment(obj,bone,offset){
     if(!obj||!bone||!obj.parent)return;
@@ -639,7 +651,7 @@ function buildHero(){
     species:function(){return currentId;},
     charId:function(){return currentId;},
     vrmActive:function(){return !!vrmModel;},
-    preloadCharacters:preloadCharacters,
+    preloadCharacters:preloadCharacters,armModelLoad:armModelLoad,
     modelReady:modelReady,
     whenModelReady:whenModelReady,
     updateVrm:function(dt){

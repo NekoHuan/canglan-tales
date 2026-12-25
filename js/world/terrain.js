@@ -210,6 +210,22 @@ function groundH(x,z){
     new THREE.MeshPhongMaterial({color:0x2ea8d8,transparent:true,opacity:0.78,shininess:160,specular:0xbbf0ff}));
   lake.rotation.x=-Math.PI/2;lake.position.set(LAKE.x,groundH(LAKE.x,LAKE.z)+2.6,LAKE.z);
   scene.add(lake);
+  /* 星湖中央浮標：委託「游到浮標」的目標，紅白條紋＋小旗 */
+  var buoy=new THREE.Group();
+  var buoyBody=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.7,0.9,12),
+    new THREE.MeshLambertMaterial({color:0xe23b3b}));
+  buoyBody.position.y=0.25;buoy.add(buoyBody);
+  var buoyBand=new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.62,0.3,12),
+    new THREE.MeshLambertMaterial({color:0xffffff}));
+  buoyBand.position.y=0.35;buoy.add(buoyBand);
+  var buoyPole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,1.5,6),
+    new THREE.MeshLambertMaterial({color:0x8a5a2b}));
+  buoyPole.position.y=1.2;buoy.add(buoyPole);
+  var buoyFlag=new THREE.Mesh(new THREE.PlaneGeometry(0.85,0.5),
+    new THREE.MeshBasicMaterial({color:0xffd34d,side:THREE.DoubleSide}));
+  buoyFlag.position.set(0.45,1.72,0);buoy.add(buoyFlag);
+  buoy.position.set(LAKE.x,lake.position.y,LAKE.z);
+  scene.add(buoy);window.__buoy=buoy;
   window.__lakeMat=lake.material;
   window.__lakeY=lake.position.y;
   /* 火山口熔岩池 */

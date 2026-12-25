@@ -1017,3 +1017,22 @@ body.forced-land #startBtn{font-size:18px;padding:14px 40px 17px calc(40px + .38
 #quest b{color:#ffe9b0}
 #quest .prog{color:#cdeeb4}
 #zoneName{color:#fff}
+
+/* ===== 文字對比稽核（20261226b）：深色透明底一律淺字 =====
+   舊奶油層把 --ui-ink* 改成深色，檔尾未覆寫到的標籤/次字
+   （設定 oriLabel、首頁統計、暱稱、地圖圖例等）改淺色系；
+   淺色底上的深字（金主鈕、選中 tab、難度選中）保留不動。 */
+.oriLabel{color:#f6d38a}
+#diffHint{color:#e6dcc0}
+#cardInner p{color:#eef3ff;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+#cardStats div b{color:#ffe9a8;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+#cardStats div span{color:#f2ead8;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+#nickChar b{color:#fff}
+#nickChar span,#nickBack{color:#e6dcc0}
+.lgYou{color:#7dd3fc}
+#levelBanner .lvUp{color:#ffe9a8}
+.chip{color:#fff}
+.plate{color:#f2ead8}
+#charNickMeta{color:rgba(255,255,255,.85)}
+.deathHint{color:rgba(255,255,255,.82)}
+#charInfo .species,#charAffinity,#charStoryLabel{color:#ffe9b0}

@@ -57,12 +57,13 @@ var CFG={
 };
 /* 像素比上限 1.5、陰影上限 2048：桌機發熱主因是 2x 全解析度+4096 陰影，
    1.5x 與 2x 肉眼差異小、像素量少 44%；特效觀感不動。 */
+/* blur：介面霧感模糊強度（px），弱裝置自動變淡而不是卡 */
 var QUALITY_TIERS=[
-  {pr:1.5, shadow:2048,half:true, veg:1,   fx:1},
-  {pr:1.35,shadow:2048,half:true, veg:0.85,fx:0.9},
-  {pr:1.25,shadow:1024,half:true, veg:0.65,fx:0.75},
-  {pr:1.1, shadow:1024,half:true, veg:0.45,fx:0.55},
-  {pr:1,   shadow:512, half:true, veg:0.3, fx:0.4}];
+  {pr:1.5, shadow:2048,half:true, veg:1,   fx:1,   blur:14},
+  {pr:1.35,shadow:2048,half:true, veg:0.85,fx:0.9, blur:12},
+  {pr:1.25,shadow:1024,half:true, veg:0.65,fx:0.75,blur:9},
+  {pr:1.1, shadow:1024,half:true, veg:0.45,fx:0.55,blur:6},
+  {pr:1,   shadow:512, half:true, veg:0.3, fx:0.4, blur:3}];
 
 var DIFFS=[
   {name:"簡單",hp:1.0,atk:1.0,reward:1.0},

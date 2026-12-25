@@ -179,6 +179,9 @@ function updatePlayer(dt){
     }
   }
   if(G.swimming){
+    /* 游到星湖中央浮標（委託目標） */
+    if(Math.hypot(G.px-LAKE.x,G.pz-LAKE.z)<3.2&&
+       typeof boardEvent==="function")boardEvent("swimBuoy",{});
     /* 游泳中不走重力分支 */
   }else if(!G.grounded){
     if(G.gliding){

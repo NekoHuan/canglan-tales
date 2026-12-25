@@ -270,6 +270,7 @@ function usePotion(id){
   }
   INV.potions[id]--;
   SFX.potion();
+  if(typeof boardEvent==="function")boardEvent("potion",{});
   var pos=new THREE.Vector3(G.px,G.py+1.2,G.pz);
   if(item.heal){
     var healed=healPlayer(G.maxHp*item.heal,false);

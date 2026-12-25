@@ -99,7 +99,7 @@ spawnInitial();
 applyLayout();
 updateCharacterLabels();updateHUD();updateQuest();drawMinimap();refreshCardButtons();
 initWarmup();
-/* 首頁停留預載兩位角色模型，選角切換零等待 */
-if(hero.preloadCharacters)hero.preloadCharacters();
+/* 載入瘦身：只載上次玩的角色模型，另一位選角切換才載 */
+if(hero.armModelLoad)hero.armModelLoad(G.charId);
 requestAnimationFrame(loop);
 
