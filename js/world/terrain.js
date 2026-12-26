@@ -228,20 +228,47 @@ function groundH(x,z){
   scene.add(buoy);window.__buoy=buoy;
   window.__lakeMat=lake.material;
   window.__lakeY=lake.position.y;
-  /* 火山口熔岩池 */
-  var lava=new THREE.Mesh(new THREE.CircleGeometry(15,36),
-    new THREE.MeshBasicMaterial({color:0xff6a00}));
-  lava.rotation.x=-Math.PI/2;lava.position.set(182,groundH(182,112)+0.35,112);
-  scene.add(lava);
-  var lavaCore=new THREE.Mesh(new THREE.CircleGeometry(9,30),
-    new THREE.MeshBasicMaterial({color:0xffc21a}));
-  lavaCore.rotation.x=-Math.PI/2;lavaCore.position.set(182,groundH(182,112)+0.45,112);
-  scene.add(lavaCore);
+  /* 自然地表片（冰湖/熔岩池）：不規則湖岸＋貼地形高度＋邊緣羽化融進周圍地面，
+     不用平圓片硬切邊緣（看起來像圓毯鋪在地上）。 */
+  function naturalPatch(cx,cz,r,colCenter,colEdge,opacity,seed,shininess){
+    var rings=7,segs=56,pos=[],col=[],idx=[];
+    var cC=new THREE.Color(colCenter),cE=new THREE.Color(colEdge),tmp=new THREE.Color();
+    for(var i=0;i<=rings;i++){
+      var t=i/rings;
+      for(var j=0;j<=segs;j++){
+        var ang=j/segs*TAU;
+        /* 湖岸半徑隨角度不規則起伏，越靠邊緣起伏越大 */
+        var wob=1+t*(0.16*Math.sin(ang*3+seed)+0.11*Math.sin(ang*5+seed*2.7)
+          +0.07*Math.sin(ang*9+seed*5.1));
+        var rr=r*t*wob;
+        var x=cx+Math.cos(ang)*rr,z=cz+Math.sin(ang)*rr;
+        pos.push(x,groundH(x,z)+0.14,z);
+        /* 中心實色→邊緣融進周圍地面色（羽化帶在外圈 35%） */
+        var f=Math.max(0,Math.min(1,(t-0.62)/0.38));
+        tmp.copy(cC).lerp(cE,f*f*(3-2*f));
+        col.push(tmp.r,tmp.g,tmp.b);
+      }
+    }
+    for(var i2=0;i2<rings;i2++)for(var j2=0;j2<segs;j2++){
+      var b=i2*(segs+1)+j2;
+      idx.push(b,b+segs+1,b+1,b+1,b+segs+1,b+segs+2);
+    }
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    var mesh=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({vertexColors:true,
+      transparent:true,opacity:opacity,shininess:shininess||0,
+      specular:0xffffff,depthWrite:false,polygonOffset:true,
+      polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+    mesh.renderOrder=3;scene.add(mesh);
+    return mesh;
+  }
+  /* 火山口熔岩池（熔火巨龍場地中央）：不規則熔岩面，邊緣融進火山岩地 */
+  var lava=naturalPatch(182,112,15,0xff6a00,0x4a2c22,0.96,1.7,40);
+  var lavaCore=naturalPatch(182,112,8.5,0xffc21a,0xff6a00,0.95,4.2,60);
   window.__lavaCore=lavaCore;
-  /* 雪原冰湖 */
-  var ice=new THREE.Mesh(new THREE.CircleGeometry(17,36),
-    new THREE.MeshPhongMaterial({color:0xbfe6fa,transparent:true,opacity:0.85,shininess:220,specular:0xffffff}));
-  ice.rotation.x=-Math.PI/2;ice.position.set(-8,groundH(-8,-168)+0.55,-168);
-  scene.add(ice);
+  /* 雪原冰湖：不規則冰面，邊緣羽化融進雪地，不再是一片淺色橢圓 */
+  var ice=naturalPatch(-8,-168,17,0xbfe6fa,0xdfe6f2,0.88,2.9,220);
 })();
 

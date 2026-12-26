@@ -926,11 +926,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226v")&&!html.includes("20261226u"),
-     "版本參數 20261226v");
+  ok(html.includes("20261226w")&&!html.includes("20261226u"),
+     "版本參數 20261226w");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226v"&&html.includes('window.BUILD_VERSION="20261226v"'),
+    ok(verTxt==="20261226w"&&html.includes('window.BUILD_VERSION="20261226w"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1270,6 +1270,16 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
        !arenaSrc2.includes("telegraphPolarGeo(a.r-2.2")&&
        arenaSrc2.includes("等玩家離開場地"),
        "場地完全無圓圈線條物件（交戰也不浮現），只靠地景標記");
+    { /* 場地地面無色片（20261226w）：無 disc/材質過渡橢圓，冰湖熔岩不規則羽化 */
+      const terrSrc=readFileSync(join(root,"js/world/terrain.js"),"utf8");
+      ok(!arenaSrc2.includes("telegraphPolarGeo(0,a.r")&&
+         !arenaSrc2.includes("var disc=")&&
+         arenaSrc2.includes("不鋪任何地面色片")&&
+         terrSrc.includes("function naturalPatch")&&
+         !terrSrc.includes("CircleGeometry(17,36)")&&
+         !terrSrc.includes("CircleGeometry(15,36)"),
+         "Boss 場地無地面 disc 色塊，冰湖/熔岩池不規則湖岸羽化貼地形");
+    }
     { /* 警戒遲滯防震盪（20261226u）：邊界距離站著不動狀態穩定 */
       const behSrc=readFileSync(join(root,"js/enemy-behavior.js"),"utf8");
       ok(behSrc.includes("var leash=e.boss?56:62")&&behSrc.includes("eb.aggroCd=3")&&
@@ -1293,7 +1303,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
       ok(switches<=2&&state==="chase",
          `邊界距離停留 5 秒狀態不震盪（切換 ${switches} 次）`);
     }
-    { /* Boss 場地周邊小怪（20261226v）：緩衝帶淨空＋行為脫戰不卡邊界 */
+    { /* Boss 場地周邊小怪（20261226w）：緩衝帶淨空＋行為脫戰不卡邊界 */
       const behSrc3=readFileSync(join(root,"js/enemy-behavior.js"),"utf8");
       const aiSrc3=readFileSync(join(root,"js/enemy-ai.js"),"utf8");
       const enSrc3=readFileSync(join(root,"js/enemies.js"),"utf8");
@@ -1323,7 +1333,7 @@ ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px"
     const vrmSrc=readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8");
     ok(html.includes('href="css/key-visual.css"')&&!html.includes("key-visual.css?v=")&&
        html.includes('src="js/vendor/three.min.js"')&&!html.includes("three.min.js?v=")&&
-       html.includes('href="css/style.css?v=20261226v"'),
+       html.includes('href="css/style.css?v=20261226w"'),
        "主視覺與 three.min.js 不綁版號獨立快取，一般樣式仍帶版號");
     ok(vrmSrc.includes('MODEL_ASSET_VERSION="20261226"')&&
        !vrmSrc.includes("getElementsByTagName"),

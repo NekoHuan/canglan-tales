@@ -450,10 +450,8 @@ function updateAtmosphere(dt){
     window.__lakeMat.opacity=0.74+Math.sin(G.time*1.7)*0.055;
   if(lakeSparkle)
     lakeSparkle.material.opacity=0.34+0.3*(0.5+0.5*Math.sin(G.time*2.9));
-  if(window.__lavaCore){
-    var lp=1+Math.sin(G.time*2.2)*0.045;
-    window.__lavaCore.scale.set(lp,lp,1);
-  }
+  if(window.__lavaCore)  /* 熔岩芯呼吸：改透明度脈動（幾何為世界座標，不縮放位移） */
+    window.__lavaCore.material.opacity=0.9+Math.sin(G.time*2.2)*0.07;
   lavaLight.intensity=(3.1+Math.sin(G.time*3.1)*0.45+Math.sin(G.time*7.3)*0.22)*(0.85+0.55*nightFactor);
   statueLight.intensity=(1.6+Math.sin(G.time*2.4)*0.3)*(0.8+0.8*nightFactor);
 }

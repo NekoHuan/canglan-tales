@@ -25,18 +25,14 @@ function bossOfArena(a){
 }
 
 /* ===== 場地視覺：自然界定（原神式，完全不畫圓圈線條） =====
-   地面材質極淡過渡＋邊緣不規則岩石/元素晶簇地景標記；
+   不鋪任何地面色片（無 disc/材質過渡橢圓），地面與周圍地形完全一致；
+   只靠邊緣不規則岩石/元素晶簇地景標記與 Boss 本身辨識。
    交戰時也不浮現任何邊界環，離場靠頂部血條消失/Boss 回位表現。 */
 function buildBossArenas(){
   BOSS_ARENAS.forEach(function(a){
     if(bossArenaState[a.type]&&bossArenaState[a.type].built)return;
     var col=(ELEM[a.elem]||{}).color||0xfbbf24;
     var g=new THREE.Group();
-    /* 地面自然過渡：草地→踏實土石地的極淡羽化，無紋路無圓環 */
-    var disc=new THREE.Mesh(telegraphPolarGeo(0,a.r*0.98),
-      fxConformMat(new THREE.MeshBasicMaterial({color:0x8a7a5c,transparent:true,
-        opacity:0.04,side:THREE.DoubleSide,depthWrite:false}),0.08));
-    disc.renderOrder=7;disc.frustumCulled=false;g.add(disc);
     /* 地景標記：不規則岩石＋少量元素晶簇，間距高低不一（非整齊石圈） */
     var stoneGeo=new THREE.DodecahedronGeometry(0.8,0);
     var stoneMat=new THREE.MeshStandardMaterial({color:0x8f887d,roughness:0.95});
