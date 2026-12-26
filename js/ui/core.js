@@ -29,26 +29,22 @@ function elemMatchOne(atkElem,defElem){
 function weaponMatch(defElem){
   return elemMatchOne(weaponElem(),defElem);
 }
-/* 🧪 測試期：商店所有裝備預設全部擁有、藥水給足，自由換裝試玩；
-   武器養成材料也給足（精鍛礦 300、各元素突破核 12、每把同名武器 4 把
-   可精煉到 R5、測試金幣/星石），方便逐把測試強化/突破/精煉。
-   【正式版備註】之後做成電腦安裝檔／正式版時，必須先提醒使用者，
-   並把裝備全部清空、只留初始狀態（疾風雙短劍＋深藍騎士斗篷、藥水 1 瓶），
-   武器等級／突破星級／精煉階與所有養成材料、同名武器一併清空回初始，再交付。 */
-function testInventory(){
-  var owned={},grow={},dup={},cores={};
+/* 新存檔初始背包：只留初始疾風雙短劍＋深藍騎士斗篷、
+   少量藥水與精鍛礦；其餘武器/裝備靠 Boss 必掉、精英/寶箱
+   掉落與鐵匠鋪鍛造取得。既有存檔由 applySave 逐欄位覆蓋保留，
+   不會被這份初始表清掉。 */
+function initialInventory(){
+  var grow={},dup={},cores={};
   ITEMS.forEach(function(it){
-    if(it.slot!=="potion")owned[it.id]=true;
-    if(it.slot==="weapon"){grow[it.id]={lv:1,stars:0,rank:1};dup[it.id]=4;}
+    if(it.slot==="weapon"){grow[it.id]={lv:1,stars:0,rank:1};dup[it.id]=0;}
   });
-  ELEM_ORDER.forEach(function(e){cores[e]=12;});
-  if(TEST_MODE){G.coins=30000;G.gems=600;}   /* 測試期養成/購買同名武器用 */
-  return {owned:owned,
+  ELEM_ORDER.forEach(function(e){cores[e]=0;});
+  return {owned:{w_wind:true,a_navy:true},
     equip:{weapon:"w_wind",armor:"a_navy",acc:null},
-    potions:{p_heal:12,p_heal2:8,p_energy:8,p_power:8},
-    grow:grow,dup:dup,mats:{ore:300,cores:cores}};
+    potions:{p_heal:3,p_heal2:0,p_energy:1,p_power:0},
+    grow:grow,dup:dup,mats:{ore:10,cores:cores}};
 }
-var INV=testInventory();
+var INV=initialInventory();
 function itemById(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i];return null;}
 function curWeapon(){return itemById(INV.equip.weapon);}
 function weaponElem(){var w=curWeapon();return w?w.elem:"wind";}
@@ -201,8 +197,20 @@ function statusText(e,text,cls){
   dmgNum(new THREE.Vector3(e.x,e.y+e.def.barY*e.scale,e.z),text,cls);
 }
 /* 屬性狀態：power 1=普攻 2=終結段/戰技 3=大招 */
-function applyStatus(e,elem,power){
-  if(!e||e.dead)return;
+function applyStatus(e,elem,power,source){
+  if(!e||e.dead)return false;
+  /* 元素附著 ICD（原神標準）：同一攻擊來源對同一敵人附著後，
+     2.5 秒內或未滿 3 次命中不再附著，連點不能無限續狀態。 */
+  var icdKey=(source||elem)+":"+elem,now=(typeof G!=="undefined"&&G.time)||0;
+  if(!e._icd)e._icd={};
+  var rec=e._icd[icdKey];
+  if(rec&&now-rec.t<CFG.icd.seconds&&rec.hits<CFG.icd.hits){
+    rec.hits++;return false;
+  }
+  e._icd[icdKey]={t:now,hits:0};
+  /* 精英/Boss 免疫硬控（凍結/麻痺/綁住只轉減速＋削霸體），
+     控制窗口只來自破勢，不能被狀態連鎖鎖死。 */
+  var hardImmune=!!(e.boss||e.elite);
   var resist=e.def.boss?0.35:(e.elite?0.4:1);
   /* 精煉被動：戰技/大招（power>=2）的狀態效果同步提升 */
   var rm=power>=2?refineMul():1,durMul=1+(rm-1)*0.4;
@@ -215,16 +223,21 @@ function applyStatus(e,elem,power){
     if(e.burnTick<=0)e.burnTick=0.5;
   }else if(elem==="ice"){
     e.slowT=Math.max(e.slowT,2.4*durMul*spec);
-    if(power>=2){
-      var fz=(power>=3?1.7:1.15)*resist*durMul*spec;
+    if(power>=2&&!hardImmune){
+      var fz=(power>=3?1.7:1.15)*durMul*spec;
       if(fz>e.freezeT){e.freezeT=fz;statusText(e,"凍結！","ice");SFX.freeze();}
+    }else if(power>=2&&hardImmune&&e.eb){
+      e.eb.poise=Math.max(0,e.eb.poise-power*6);e.eb.poiseIdleT=0;
     }
   }else if(elem==="thunder"){
     if(power>=2||Math.random()<0.45)
       chainLightning(e,totalAtk()*(power>=3?0.65:power===2?0.55:0.45)*rm,(power>=2?3:2)+(weaponElem()==="thunder"?Math.floor(refineRankOf(curWeapon())/2):0));
-    if(power>=2){
-      var st=(power>=3?0.9:0.55)*resist*durMul*spec;
+    if(power>=2&&!hardImmune){
+      var st=(power>=3?0.9:0.55)*durMul*spec;
       if(st>e.stunT){e.stunT=st;statusText(e,"麻痺！","thunder");}
+    }else if(power>=2&&hardImmune){
+      e.slowT=Math.max(e.slowT,1.2*durMul);
+      if(e.eb){e.eb.poise=Math.max(0,e.eb.poise-power*6);e.eb.poiseIdleT=0;}
     }
   }else if(elem==="light"){
     healPlayer(G.maxHp*(power>=3?0.02:power===2?0.012:0.005)*rm*spec,true);
@@ -234,8 +247,13 @@ function applyStatus(e,elem,power){
     if(power>=2)e.slowT=Math.max(e.slowT,1.6*durMul);
   }else if(elem==="grass"){
     /* 草：藤蔓綁住——不能移動（Boss/精英抵抗較強） */
-    var rt=(power>=3?2.2:power===2?1.6:0.9)*resist*durMul*spec;
-    if(rt>e.rootT){e.rootT=rt;statusText(e,"綁住！","grass");}
+    if(hardImmune){
+      e.slowT=Math.max(e.slowT,(power>=3?1.8:1.2)*durMul*spec);
+      if(e.eb){e.eb.poise=Math.max(0,e.eb.poise-power*6);e.eb.poiseIdleT=0;}
+    }else{
+      var rt=(power>=3?2.2:power===2?1.6:0.9)*durMul*spec;
+      if(rt>e.rootT){e.rootT=rt;statusText(e,"綁住！","grass");}
+    }
   }else if(elem==="rock"){
     /* 岩：破防（受傷 +25%）＋玩家累積護盾 */
     if(power>=1){
@@ -245,6 +263,7 @@ function applyStatus(e,elem,power){
     G.shield=Math.min(G.maxHp*0.15*spec,G.shield+G.maxHp*(power>=3?0.05:power===2?0.035:0.02)*rm*spec);
     G.shieldT=6;
   }
+  return true;
 }
 function chainLightning(from,dmg,jumps){
   var hit={},cur=from;

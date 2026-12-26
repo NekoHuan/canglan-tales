@@ -10,7 +10,7 @@ function skillDamage(cx,cz,radius,mult,knock,pull,elem,power){
       var crit=Math.random()<critChance(CFG.combat.critRateSkill);
       damageEnemy(e,totalAtk()*mult*refineMul()*rand(CFG.combat.dmgRandSkill[0],CFG.combat.dmgRandSkill[1])*(crit?CFG.combat.critMul:1),crit,knock,
         Math.atan2(e.x-cx,e.z-cz),elem||"wind");
-      if(!e.dead)applyStatus(e,elem||"wind",power||1);
+      if(!e.dead)applyStatus(e,elem||"wind",power||1,"skill");
       if(pull&&!e.dead&&!e.def.boss){
         var pullK3=pull*refineSpecMul("wind");
         e.x+=(cx-e.x)*pullK3;e.z+=(cz-e.z)*pullK3;
@@ -29,9 +29,9 @@ function endSkillState(){
   skillState=null;
 }
 function doSkill(){
-  /* 🧪 測試期：戰技 0 秒 CD、無消耗，可無限連放（正式版恢復 cfg.skill.cd） */
+  /* 戰技冷卻依武器（ELEM skill.cd），HUD 技能鈕顯示轉圈＋秒數 */
   if(!G.playing||G.ultAnim>0||anyMenuOpen())return;
-  if(!TEST_MODE&&G.skillCd>0)return;
+  if(G.skillCd>0)return;
   if(skillState&&skillState.t<SKILL_DUR*0.52)return;  /* 演出前半不可打斷，後半可連放 */
   endSkillState();
   var welem=weaponElem(),cfg=ELEM[welem],se=cfg.skillElem,sec=ELEM[se];
@@ -39,7 +39,7 @@ function doSkill(){
   if(target)G.face=Math.atan2(target.x-G.px,target.z-G.pz);
   atkBlendState={t:0.12,dur:0.12,pose:capturePose()};recoverState=null;
   SKILL_DUR=cfg.skill.dur||1.1;G.skillDur=SKILL_DUR;
-  G.skillCd=TEST_MODE?0:cfg.skill.cd;
+  G.skillCd=cfg.skill.cd;G.skillCdMax=cfg.skill.cd;updateSkillCd();
   G.skillAnim=SKILL_DUR;G.atkAnim=0;resetCombo();
   G.invuln=Math.max(G.invuln,0.7);
   var fx=Math.sin(G.face),fz=Math.cos(G.face);
@@ -303,7 +303,7 @@ function updateSkill(dt){
       elemBurst(new THREE.Vector3(G.blink.x1,G.py+1.1,G.blink.z1),"thunder",30,3.6,0.5,0.42,3.4);
       SFX.zap();swingSfx("thunder",bi);
       skillDamage(G.blink.x1,G.blink.z1,4.6,mult[Math.min(bi,2)]*0.95,5,0,se,2);
-      if(tgt&&!tgt.dead)applyStatus(tgt,"thunder",2);
+      if(tgt&&!tgt.dead)applyStatus(tgt,"thunder",2,"skill");
     }
     if(frac>=0.92&&!u.f4){
       u.f4=true;SFX.thunderBoom();

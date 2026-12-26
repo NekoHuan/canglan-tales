@@ -222,7 +222,7 @@ function ultWater(u,dt){
         b.position.set(e.x,e.y+1.1*e.scale,e.z);
         scene.add(b);u.constructs.push(b);
         u.trapBubbles.push({obj:b,e:e,ph:rand(0,TAU)});
-        applyStatus(e,"water",3);
+        applyStatus(e,"water",3,"ult");
       }
     });
     SFX.potion();
@@ -298,7 +298,7 @@ function ultGrass(u,dt){
         vineFx(e.x,e.z,rand(3.6,5.2),1.5);
         bloomFx(e.x+rand(-0.8,0.8),e.z+rand(-0.8,0.8),rand(0.8,1.15),1.6);
         n++;
-        applyStatus(e,"grass",3);
+        applyStatus(e,"grass",3,"ult");
       }
     });
     for(var i=0;i<8;i++){
@@ -539,9 +539,9 @@ function doJump(){
   }
 }
 function doDash(){
-  if(!G.playing||G.stamina<18||G.ultAnim>0||anyMenuOpen()||(G.dashCd||0)>0)return;
+  if(!G.playing||G.stamina<CFG.stamina.dash||G.ultAnim>0||anyMenuOpen()||(G.dashCd||0)>0)return;
   G.dashCd=0.45; /* 衝刺冷卻：連點/連發不連續瞬移 */
-  G.stamina-=18;G.invuln=Math.max(G.invuln,0.38);
+  spendStamina(CFG.stamina.dash);G.invuln=Math.max(G.invuln,0.38);
   if(G.atkAnim>0||recoverState)startRecover(0.24,0.5);  /* 衝刺取消後搖也要平滑過渡 */
   atkBlendState=null;
   resetCombo();G.atkAnim=0;   /* 衝刺取消普攻後搖與連擊 */
@@ -556,9 +556,11 @@ function doDash(){
 }
 function updateSkillCd(){
   var el=$("skillCd");
-  if(!TEST_MODE&&G.skillCd>0){el.style.display="flex";el.textContent=Math.ceil(G.skillCd);}
-  else el.style.display="none";
-  $("btnSkill").classList.toggle("ready",(TEST_MODE||G.skillCd<=0)&&G.playing);
+  if(G.skillCd>0){
+    el.style.display="flex";el.textContent=Math.ceil(G.skillCd);
+    el.style.setProperty("--cdPct",clamp(G.skillCd/(G.skillCdMax||1)*100,0,100)+"%");
+  }else el.style.display="none";
+  $("btnSkill").classList.toggle("ready",G.skillCd<=0&&G.playing);
 }
 
 /* ===== COMBAT 對外 API（輸入層只經此入口觸發招式） ===== */

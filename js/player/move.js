@@ -40,12 +40,19 @@ function updatePlayer(dt){
   dt=clamp(isFinite(dt)?dt:0,0,1/30); /* 單幀位移上限防瞬移 */
   var dir=G.ultAnim>0?null:inputDir();
   var mag=dir?dir.mag:0;
-  var sprint=!!(dir&&(keys.ShiftLeft||keys.ShiftRight)&&G.stamina>1&&(G.grounded||G.swimming));
+  var sprint=!!(dir&&(keys.ShiftLeft||keys.ShiftRight)&&G.stamina>0&&
+    !G.staminaExhausted&&(G.grounded||G.swimming));
   G.sprinting=sprint;
-  if(sprint)G.stamina=Math.max(0,G.stamina-dt*15);
-  else G.stamina=Math.min(100,G.stamina+dt*(G.gliding?4:14));
+  /* 體力共用池：疾跑/游泳/滑翔持續消耗，停用延遲 1 秒後回復；
+     游泳耗盡不溺死，只剩慢速划水，留給玩家上岸。 */
+  var staminaDraining=false;
+  if(sprint){drainStamina(dt*(G.swimming?CFG.stamina.swimSprint:CFG.stamina.sprint));staminaDraining=true;}
+  else if(G.swimming&&dir){drainStamina(dt*CFG.stamina.swim);staminaDraining=true;}
+  else if(G.gliding){drainStamina(dt*CFG.stamina.glide);staminaDraining=true;}
+  updateStamina(dt,staminaDraining);
+  if(staminaDraining||G.stamina<CFG.stamina.max)updateHUD();
   G.slowT=Math.max(0,(G.slowT||0)-dt);
-  var topSpeed=(G.swimming?(sprint?5.8:4.3):(G.gliding?10:(sprint?8.2:5.6)))*(G.speedMul||1)*(G.slowT>0?0.52:1)*((typeof chargeState!=="undefined"&&chargeState.active)?0.38:1);
+  var topSpeed=(G.swimming?(sprint?5.8:(G.staminaExhausted?2.6:4.3)):(G.gliding?10:(sprint?8.2:5.6)))*(G.speedMul||1)*(G.slowT>0?0.52:1)*((typeof chargeState!=="undefined"&&chargeState.active)?0.38:1);
   var prevVx=G.vx,prevVz=G.vz;
   if(G.blink){ /* 平滑瞬身插值：easeInOut，結束停在目標點不跳位 */
     var bl=G.blink;bl.t+=dt;
@@ -186,7 +193,6 @@ function updatePlayer(dt){
   }else if(!G.grounded){
     if(G.gliding){
       G.vy=lerp(G.vy,-1.7,1-Math.pow(0.01,dt));
-      G.stamina-=dt*7;
       if(G.stamina<=0){G.gliding=false;hero.glider.visible=false;toast("體力耗盡！");}
       if(Math.random()<dt*22)
         burst(new THREE.Vector3(G.px+rand(-1,1),G.py+1.6,G.pz+rand(-1,1)),0xe0f2fe,1,0.4,0.5,0.3,-0.5);

@@ -1,7 +1,7 @@
 /* 《蒼嵐物語》js/main/start.js — 存檔套用/開始/死亡復活/重置（由 js/main.js 純切分，載入順序見 index.html；classic script 共享全域） */
 /* 存檔收集/讀寫/遷移在 js/save.js；此處只負責把存檔套用到遊戲狀態。 */
 function applySave(s){
-  var tpl=testInventory(),si=s.inv||{};
+  var tpl=initialInventory(),si=s.inv||{}; /* 模板只補缺欄位，既有存檔逐欄位覆蓋保留 */
   INV=tpl;
   /* 存檔遷移：已移除的舊武器（w_dual 炎嵐雙生劍）等不存在的 id
      一律丟棄；裝備中若是舊武器，自動改裝初始疾風雙短劍。 */
@@ -164,7 +164,7 @@ function reviveAtStatue(){
   G.vx=0;G.vz=0;G.dashT=0;G.gliding=false;hero.glider.visible=false;
   G.combo=0;G.comboT=0;updateComboHud();G.atkAnim=0;G.skillAnim=0;G.ultAnim=0;
   hero.group.rotation.x=0;hero.group.visible=true;
-  recalcStats();G.hp=G.maxHp;G.stamina=100;G.invuln=2.5;G.over=false;
+  recalcStats();G.hp=G.maxHp;G.stamina=CFG.stamina.max;G.staminaExhausted=false;G.staminaDelay=0;G.invuln=2.5;G.over=false;
   G.zoneId="plain";$("zoneName").textContent="📍 🌿 風之原野";
   clearSafeArrival(REVIVE_X,REVIVE_Z);   /* 城鎮是安全區 */
   G.camYaw=G.face+Math.PI;
@@ -191,12 +191,12 @@ function resetGame(){
   respawnQueue.length=0;updateBossRespawnHud();
   if(typeof resetBossArenas==="function")resetBossArenas();
   G.px=SPAWN_X;G.pz=SPAWN_Z;G.py=groundH(SPAWN_X,SPAWN_Z);G.vy=0;G.face=Math.PI;
-  G.hp=1200;G.maxHp=1200;G.stamina=100;G.energy=35;
+  G.hp=1200;G.maxHp=1200;G.stamina=CFG.stamina.max;G.staminaExhausted=false;G.staminaDelay=0;G.energy=35;
   G.level=1;G.xp=0;G.xpNeed=100;G.atk=95;
   G.gems=0;G.coins=0;G.kills=0;G.stars=0;G.wave=1;
   G.atkBuffT=0;G.shield=0;G.shieldT=0;closeShop();closeForge();
   playerProjectiles.forEach(function(pp){scene.remove(pp.mesh);disposeObj(pp.mesh)});playerProjectiles.length=0;
-  INV=testInventory();   /* 測試期：重置後仍全裝備擁有 */
+  INV=initialInventory();   /* 重新開始：只留初始裝備，靠掉落/鍛造取得 */
   G.zoneId="plain";G.zonesVisited={plain:true};G.killStreak=0;
   $("zoneName").textContent="📍 🌿 風之原野";
   G.charId="lanyin";G.nickname="冒險者";

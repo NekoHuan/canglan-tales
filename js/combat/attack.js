@@ -167,7 +167,7 @@ function updateLingeringZones(dt){
         }else{
           damageEnemy(e,totalAtk()*0.22,false,1,
             Math.atan2(e.x-zn.x,e.z-zn.z),"fire");
-          if(!e.dead)applyStatus(e,"fire",1);
+          if(!e.dead)applyStatus(e,"fire",1,"normal");
         }
       });
     }
@@ -234,7 +234,7 @@ function vineBurstAt(x,z){
   groundDecalFx(x,z,"grass",1.7);
   enemies.forEach(function(o){
     if(!o.dead&&Math.hypot(o.x-x,o.z-z)<2.3+o.def.radius*o.scale)
-      applyStatus(o,"grass",1);
+      applyStatus(o,"grass",1,"normal");
   });
 }
 function projectileHit(pp,e){
@@ -242,7 +242,7 @@ function projectileHit(pp,e){
   damageEnemy(e,pp.dmg*(crit?CFG.combat.critMul:1),crit,pp.knock,
     Math.atan2(pp.vel.x,pp.vel.z),pp.elem);
   if(crit)SFX.crit();
-  if(!e.dead)applyStatus(e,pp.elem,pp.power);
+  if(!e.dead)applyStatus(e,pp.elem,pp.power,"normal");
   SFX.hit();
   if(pp.splash>0){
     var cx=e.x,cz=e.z;
@@ -255,7 +255,7 @@ function projectileHit(pp,e){
       if(o===e||o.dead)return;
       if(Math.hypot(o.x-cx,o.z-cz)<pp.splash+o.def.radius*o.scale){
         damageEnemy(o,pp.dmg*0.6,false,pp.knock*0.8,Math.atan2(o.x-cx,o.z-cz),pp.elem);
-        if(!o.dead)applyStatus(o,pp.elem,pp.power);
+        if(!o.dead)applyStatus(o,pp.elem,pp.power,"normal");
       }
     });
   }
@@ -323,7 +323,7 @@ function updatePlayerProjectiles(dt){
           if(o.dead)return;
           if(Math.hypot(o.x-gx,o.z-gz)<pp.splash+o.def.radius*o.scale){
             damageEnemy(o,pp.dmg*0.7,false,pp.knock*0.8,Math.atan2(o.x-gx,o.z-gz),pp.elem);
-            if(!o.dead)applyStatus(o,pp.elem,pp.power);
+            if(!o.dead)applyStatus(o,pp.elem,pp.power,"normal");
           }
         });
       }
@@ -674,7 +674,7 @@ function doAttack(){
     hitAny=true;
     if(crit)SFX.crit();
     if(e.dead)return;
-    applyStatus(e,se,st.final?2:1);
+    applyStatus(e,se,st.final?2:1,"normal");
     if(st.pull&&!e.def.boss){
       var pullK2=st.pull*refineSpecMul("wind");
       e.x+=(G.px-e.x)*pullK2;e.z+=(G.pz-e.z)*pullK2;

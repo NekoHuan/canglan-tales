@@ -55,7 +55,7 @@ function ebInit(e){
   var b=ebDef(e);
   e.eb={alert:0,alertT:0,recoverT:0,staggerT:0,downT:0,launchY:0,launchVy:0,
     poise:b.poise*(e.boss?1:(e.elite?2.6:1)),poiseMax:b.poise*(e.boss?1:(e.elite?2.6:1)),
-    skillCd:rand(3.5,6),aggroCd:0,chaseT:0,skill:null,strafeDir:Math.random()<0.5?-1:1,
+    skillCd:rand(3.5,6),aggroCd:0,chaseT:0,poiseIdleT:99,poiseImmuneT:0,skill:null,strafeDir:Math.random()<0.5?-1:1,
     strafeT:rand(1.5,3.5),phase:1,slot:rand(0,TAU),returning:false};
   e.eb.alertMark=ebAlertSprite();
   e.eb.alertMark.position.y=e.def.barY+0.62;
@@ -146,7 +146,12 @@ function ebThink(e,dt,dist,aggro,pSafe,pVillage){
     eb.poise=Math.min(eb.poiseMax,eb.poise+eb.poiseMax*0.1*dt);
     if(homeDist<2.2){e.state="idle";eb.returning=false;}
   }
-  if(e.elite&&eb.staggerT<=0)eb.poise=Math.min(eb.poiseMax,eb.poise+eb.poiseMax*0.006*dt);
+  /* 霸體回復（原神式）：停打 2.5 秒後才開始回，連點削不完也鎖不住；
+     破勢硬直與其後抗打斷期間不扣霸體，避免破勢連鎖永遠不能動。 */
+  eb.poiseIdleT=(eb.poiseIdleT||0)+dt;
+  eb.poiseImmuneT=Math.max(0,(eb.poiseImmuneT||0)-dt);
+  if(e.elite&&eb.staggerT<=0&&eb.poiseIdleT>CFG.poise.regenDelay)
+    eb.poise=Math.min(eb.poiseMax,eb.poise+eb.poiseMax*CFG.poise.regenRate*dt);
   var busy=eb.staggerT>0||eb.downT>0||eb.launchY>0.15;
   return{canAct:!busy,moveMul:busy?0:(eb.recoverT>0?0.35:1),busy:busy};
 }
@@ -200,12 +205,14 @@ function ebOnDamaged(e,dmg,crit,knock,fromAngle){
   if(e.state==="idle"||e.state==="return"||e.state==="alert"){
     e.state="chase";eb.alertMark.visible=false;
   }
-  var poiseDmg=(knock||0)*1.6+(crit?9:3)+dmg/Math.max(1,e.maxHp)*60;
+  var poiseDmg=(knock||0)*2.2+(crit?6:2)+dmg/Math.max(1,e.maxHp)*80;
   if(e.elite){
-    eb.poise-=poiseDmg;
+    if(eb.staggerT>0||(eb.poiseImmuneT||0)>0)return false; /* 破勢窗口/抗打斷期不扣 */
+    eb.poise-=poiseDmg;eb.poiseIdleT=0;
     if(eb.poise<=0){
-      eb.poise=eb.poiseMax;
-      eb.staggerT=e.boss?1.1:1.5;
+      eb.poise=eb.poiseMax; /* 窗口結束霸體回滿 */
+      eb.staggerT=e.boss?CFG.poise.staggerBoss:CFG.poise.staggerElite;
+      eb.poiseImmuneT=eb.staggerT+CFG.poise.immuneAfter;
       e.windup=0;
       if(e.telegraph&&typeof clearTelegraph==="function")clearTelegraph(e);
       ebClearSkill(e);

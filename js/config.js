@@ -1,6 +1,6 @@
 /* 《蒼嵐物語》js/config.js — 設定層（最先載入，純常數、無依賴）
    職責：全域可調參數具名集中，消滅散落魔術數字。
-   依賴：無（不可引用 THREE/DOM/G）。對外：CFG、QUALITY_TIERS、DIFFS。
+   依賴：無（體力函式執行期讀全域 G，載入期不碰）。對外：CFG、QUALITY_TIERS、DIFFS。
    改手感/特效節奏/難度/畫質先看這裡，不要去邏輯檔裡找數字。 */
 var CFG={
   /* 戰鬥時間軸（秒）：anticipation 蓄勢 → burst 爆發 → linger 殘留，層間錯峰 */
@@ -28,8 +28,24 @@ var CFG={
     /* 傷害隨機浮動區間（rand 下限/上限）依招式類型 */
     dmgRandProjectile:[0.92,1.1],dmgRandNormal:[0.9,1.12],dmgRandCharge:[0.94,1.1],dmgRandSkill:[0.92,1.12],
     armorBreakMul:1.25,    /* 破防中受傷倍率 */
-    energyGain:3.2,energyGainCrit:5   /* 命中累積大招能量 */
+    energyGain:3.2,energyGainCrit:5,  /* 命中累積大招能量 */
+    energyGainKill:6,energyGainElite:12,energyGainHurt:4,ultCost:100
   },
+  /* 體力（原神式）：蓄力/疾跑/游泳/滑翔/衝刺共用一條，
+     停用後延遲回復；耗盡進入疲勞，回到門檻前不能蓄力/疾跑。 */
+  stamina:{
+    max:100,regen:18,regenDelay:1.0,exhaustedUntil:20,
+    sprint:15,swim:4,swimSprint:12,glide:7,dash:18,
+    /* 蓄力消耗依武器種類（對應原神：單手20/長柄25/法器較高/弓低耗；
+       雙手大劍與大錘為按住持續消耗 heavyDrain/秒） */
+    charge:{daggers:20,katana:20,spear:25,orb:40,bow:10,mace:25},
+    heavyDrain:22,heavyMin:12
+  },
+  /* 精英/Boss 霸體（原神式隱藏條）：沒破打不斷出招；
+     停打一段時間後回復，破勢窗口結束回滿並短暫抗打斷。 */
+  poise:{regenDelay:2.5,regenRate:0.05,staggerBoss:1.4,staggerElite:1.6,immuneAfter:4},
+  /* 元素附著內建冷卻（原神標準）：同來源同敵人 2.5 秒或 3 次命中 */
+  icd:{seconds:2.5,hits:3},
   /* 敵人參數（生成縮放/波次成長/擊退抗性/獎勵/升級/受擊） */
   enemy:{
     bossRespawn:60,        /* 領完星輝之花後 Boss 重生秒數（改慢，玩家在場內再延後） */
@@ -72,3 +88,26 @@ var DIFFS=[
   {name:"噩夢",hp:2.6,atk:1.95,reward:2.6},
   {name:"地獄",hp:3.6,atk:2.5,reward:3.6}
 ];
+/* 體力共用池函式（數值見 CFG.stamina）：蓄力/疾跑/游泳/滑翔/衝刺共用，
+   停用延遲回復、耗盡疲勞門檻；純邏輯可在 node 冒煙測試模擬。 */
+function spendStamina(n){
+  if(G.stamina<n)return false;
+  G.stamina=Math.max(0,G.stamina-n);
+  G.staminaDelay=CFG.stamina.regenDelay;
+  if(G.stamina<=0)G.staminaExhausted=true;
+  return true;
+}
+function drainStamina(n){ /* 持續消耗（疾跑/游泳/滑翔/重武器蓄力） */
+  G.stamina=Math.max(0,G.stamina-n);
+  G.staminaDelay=CFG.stamina.regenDelay;
+  if(G.stamina<=0)G.staminaExhausted=true;
+}
+function updateStamina(dt,draining){
+  G.staminaDelay=Math.max(0,(G.staminaDelay||0)-dt);
+  if(!draining&&G.staminaDelay<=0)
+    G.stamina=Math.min(CFG.stamina.max,G.stamina+CFG.stamina.regen*dt);
+  if(G.staminaExhausted&&G.stamina>=CFG.stamina.exhaustedUntil)
+    G.staminaExhausted=false;
+}
+function chargeStaminaCost(wtype){return CFG.stamina.charge[wtype]||20;}
+function isHeavyCharge(wtype){return wtype==="greatsword"||wtype==="hammer";}

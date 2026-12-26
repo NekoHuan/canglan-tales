@@ -267,7 +267,7 @@ function confirmCharacterAndNickname(){
     applyCharacter(def.id,true);      /* 保留進度與血量比例 */
   }else{
     applyCharacter(def.id,false);
-    G.hp=G.maxHp;G.stamina=100;
+    G.hp=G.maxHp;G.stamina=CFG.stamina.max;G.staminaExhausted=false;G.staminaDelay=0;
   }
   G.nickname=nick;
   /* 選角進入世界（新玩家/更換角色/重新開始）一律出生在南城門外小徑、面朝城門全景 */

@@ -275,6 +275,7 @@ function killEnemy(e){
   if(e.telegraph)clearTelegraph(e);
   if(typeof ebClearSkill==="function")ebClearSkill(e);
   G.kills++;
+  G.energy=clamp(G.energy+(e.boss?25:(e.elite?CFG.combat.energyGainElite:CFG.combat.energyGainKill))*(G.energyMul||1),0,CFG.combat.ultCost);
   /* 獎勵同步區域強度：越強的區域金幣／經驗／星石／材料越多 */
   var rw=diff().reward*(1+((e.zonePower||1)-1)*CFG.enemy.rewardZoneFactor);
   G.coins+=Math.round(e.def.coins*(e.boss?2:(e.elite?6:1))*rw);
@@ -383,6 +384,7 @@ function hurtPlayer(dmg,fromX,fromZ,src){
     }
   }
   G.hp-=dmg;G.hurtT=0.35;
+  G.energy=clamp(G.energy+CFG.combat.energyGainHurt*(G.energyMul||1),0,CFG.combat.ultCost);
   /* 受擊擊退走衝量通道平滑推出（原本完全無擊退、或直接改座標都會跳） */
   if(typeof addImpulse==="function"&&fromX!==undefined){
     var kdx=G.px-fromX,kdz=G.pz-fromZ,kd=Math.hypot(kdx,kdz);

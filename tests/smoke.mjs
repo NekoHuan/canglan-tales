@@ -9,8 +9,13 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ctx = vm.createContext({ console, TEST_MODE: false,
+const ctx = vm.createContext({ console,
+  THREE: { Vector3: class { constructor(x,y,z){ this.x=x; this.y=y; this.z=z; } } },
+  SFX: { crit(){}, freeze(){} }, dmgNum: () => {}, ringFx: () => {},
+  clearTelegraph: () => {}, enemies: [],
   G: { charId: "lanyin", coins: 0, gems: 0, stars: 0, kills: 0, level: 1, zoneId: "plain",
+       playing: true, over: false, time: 0, px: 0, pz: 0, atk: 95, hp: 1200, maxHp: 1200,
+       stamina: 100, staminaDelay: 0, staminaExhausted: false, energy: 35,
        zonesVisited: { plain: true }, board: null, tutorial: { done: {} },
        codex: {}, achievements: {},
        stats: { chests: 0, bossKills: 0, eliteKills: 0, swims: 0, boardDone: 0 } },
@@ -19,7 +24,7 @@ const ctx = vm.createContext({ console, TEST_MODE: false,
 for (const f of ["js/config.js", "js/bus.js", "js/data.js",
                  "js/characters/humanoid.js",
                  "js/characters/lanyin.js", "js/characters/lanya.js",
-                 "js/ui/core.js",
+                 "js/ui/core.js", "js/enemy-behavior.js",
                  "js/save.js", "js/audio.js", "js/progression.js"]) {
   vm.runInContext(readFileSync(join(root, f), "utf8"), ctx, { filename: f });
 }
@@ -31,7 +36,9 @@ const { CFG, COUNTER, ELEM, ELEM_ORDER, ITEMS, WEAPON_GROW, MONSTER_TYPES,
         boardEvent, boardQuestById, exchangeStar, STAR_EXCHANGE,
         ACHIEVEMENTS, checkAchievements, codexEntries, TUTORIAL_STEPS,
         Bus, COMBAT_STATS, LAKE, CHARACTERS, charById, migrateCharId,
-        LEGACY_CHAR_MAP } = ctx;
+        LEGACY_CHAR_MAP, initialInventory, applyStatus,
+        spendStamina, drainStamina, updateStamina, chargeStaminaCost,
+        isHeavyCharge, ebOnDamaged, ebThink, ENEMY_BEHAVIOR } = ctx;
 
 let pass = 0, fail = 0;
 function ok(cond, label) {
@@ -562,7 +569,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(hum.includes("humAddOutline") && hum.includes("angelRing"),
      "inverted hull 描邊＋頭髮 angel ring");
   /* 招式文案定案：玩家可見處不出現戰技/大招/被動專名，只寫戰技/大招/被動效果 */
-  const visSrc = ["js/ui/shop.js","js/ui/grow.js","js/ui/hud.js","js/ui/core.js",
+  const visSrc = ["js/ui/shop.js","js/ui/grow.js","js/ui/hud.js","js/ui/core.js", "js/enemy-behavior.js",
     "js/ui/settings.js","js/combat/skill.js","js/combat/ult.js","js/combat/attack.js",
     "js/combat/charge.js"].map(p=>readFileSync(join(root,p),"utf8")).join("\n");
   ok(!/\.(skill|ult)\.(name|short)/.test(visSrc) && !visSrc.includes("refineName"),
@@ -674,7 +681,7 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
   ok(enemiesSrc.includes("grantRandomEquipment(e.elem)")&&
      moveSrc.includes("grantRandomEquipment(null)"),
      "精英小機率掉裝備、寶箱掉裝備/材料");
-  ok(coreSrc.includes("testInventory"),"測試期全裝備擁有維持");
+  ok(coreSrc.includes("initialInventory")&&!coreSrc.includes("testInventory"),"新存檔只留初始裝備、無測試全裝備");
 
   /* 原神式視覺：米白奶油面板/深棕字/淺金選中/米白膠囊按鈕/圓形淺底圖示 */
   ok(uiSrc.includes("--u-paper:linear-gradient(175deg,rgba(38,78,86,.42)") &&
@@ -926,11 +933,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226w")&&!html.includes("20261226u"),
-     "版本參數 20261226w");
+  ok(html.includes("20261226x")&&!html.includes("20261226w"),
+     "版本參數 20261226x");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226w"&&html.includes('window.BUILD_VERSION="20261226w"'),
+    ok(verTxt==="20261226x"&&html.includes('window.BUILD_VERSION="20261226x"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1333,7 +1340,7 @@ ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px"
     const vrmSrc=readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8");
     ok(html.includes('href="css/key-visual.css"')&&!html.includes("key-visual.css?v=")&&
        html.includes('src="js/vendor/three.min.js"')&&!html.includes("three.min.js?v=")&&
-       html.includes('href="css/style.css?v=20261226w"'),
+       html.includes('href="css/style.css?v=20261226x"'),
        "主視覺與 three.min.js 不綁版號獨立快取，一般樣式仍帶版號");
     ok(vrmSrc.includes('MODEL_ASSET_VERSION="20261226"')&&
        !vrmSrc.includes("getElementsByTagName"),
@@ -1360,5 +1367,120 @@ ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px"
          "Boss 血條/教學提示縱向偏移改比例 clamp");
     }
   }
+{ /* 戰鬥機制（20261226x）：體力/霸體/ICD/戰技CD/大招能量/初始背包 */
+  const allSrc=["js/state.js","js/ui/core.js","js/combat/skill.js",
+    "js/combat/ult.js","js/combat/charge.js","js/player/move.js",
+    "js/main/start.js","index.html","css/style.css"]
+    .map(f=>readFileSync(join(root,f),"utf8")).join("\n");
+  ok(!allSrc.includes("TEST_MODE")&&!allSrc.includes("testInventory")&&
+     !allSrc.includes("testModeBadge"),"測試功能與標示全移除");
+  eq(CFG.stamina.max,100,"體力上限 100");
+  eq(chargeStaminaCost("daggers"),20,"雙短劍蓄力耗體力 20");
+  eq(chargeStaminaCost("spear"),25,"長槍蓄力耗體力 25");
+  eq(chargeStaminaCost("orb"),40,"法器蓄力耗體力 40");
+  eq(chargeStaminaCost("bow"),10,"長弓蓄力耗體力 10");
+  ok(isHeavyCharge("greatsword")&&isHeavyCharge("hammer")&&
+     CFG.stamina.heavyDrain>0,"雙手大劍/大錘按住持續耗體力");
+  // 體力消耗/延遲回復/疲勞門檻模擬
+  ctx.G.stamina=100;ctx.G.staminaDelay=0;ctx.G.staminaExhausted=false;
+  ok(spendStamina(20)&&ctx.G.stamina===80,"蓄力扣體力");
+  updateStamina(0.5,false);eq(ctx.G.stamina,80,"停用 1 秒內不回復");
+  updateStamina(1,false);ok(ctx.G.stamina>80,"延遲後開始回復");
+  ctx.G.stamina=15;ok(!spendStamina(20)&&ctx.G.stamina===15,"體力不足不能蓄力");
+  drainStamina(15);ok(ctx.G.staminaExhausted,"耗盡進入疲勞");
+  ctx.G.staminaDelay=0;updateStamina(1,false);
+  ok(ctx.G.staminaExhausted,"疲勞未回門檻前維持");
+  updateStamina(1,false);ok(!ctx.G.staminaExhausted,"回滿 20 解除疲勞");
+  // 戰技 CD / 大招能量
+  for(const e of ELEM_ORDER)ok(ELEM[e].skill.cd>=3.6&&ELEM[e].skill.cd<=6,
+    `${e} 戰技冷卻 ${ELEM[e].skill.cd} 秒`);
+  eq(CFG.combat.ultCost,100,"大招能量需求 100");
+  ok(CFG.combat.energyGain>0&&CFG.combat.energyGainKill>0&&
+     CFG.combat.energyGainHurt>0,"命中/擊敗/受擊累積能量");
+  const skillSrc=readFileSync(join(root,"js/combat/skill.js"),"utf8");
+  const ultSrc=readFileSync(join(root,"js/combat/ult.js"),"utf8");
+  ok(skillSrc.includes("G.skillCd=cfg.skill.cd")&&
+     ultSrc.includes("G.energy<CFG.combat.ultCost")&&ultSrc.includes("G.energy=0"),
+     "戰技進冷卻、大招滿能量才放且放完歸零");
+  // 新存檔初始裝備 / 舊存檔保留
+  const inv0=initialInventory();
+  eq(Object.keys(inv0.owned).sort().join(),"a_navy,w_wind","新存檔只擁有初始武器＋斗篷");
+  ok(inv0.potions.p_heal===3&&inv0.mats.ore===10&&
+     Object.values(inv0.dup).every(v=>v===0)&&
+     Object.values(inv0.mats.cores).every(v=>v===0),
+     "新存檔少量藥水材料、無同名武器與突破核");
+  const oldSave=migrateSave({v:3,level:20,coins:9999,
+    inv:{owned:{w_wind:true,w_fire:true,w_light:true},
+         equip:{weapon:"w_light",armor:"a_star",acc:"acc_star"},
+         grow:{w_light:{lv:25,stars:2,rank:4}},dup:{w_light:2},
+         mats:{ore:123,cores:{light:5}},potions:{p_heal:7}}});
+  ok(oldSave.inv.owned.w_light&&oldSave.inv.grow.w_light.lv===25&&
+     oldSave.inv.mats.ore===123&&oldSave.coins===9999,
+     "既有存檔武器等級材料完整保留");
+  ok(readFileSync(join(root,"js/main/start.js"),"utf8")
+     .includes("var tpl=initialInventory()"),
+     "applySave 以初始表補缺欄位、不清既有進度");
+  // ICD + 精英/Boss 硬控免疫
+  const mkEnemy=(boss,elite)=>({dead:false,boss,elite,type:"lavadragon",
+    def:{boss:!!boss,barY:4},x:0,z:0,y:0,scale:1,state:"chase",
+    homeX:0,homeZ:0,windup:0,hp:10000,maxHp:10000,
+    burnT:0,burnTick:0,burnDps:0,slowT:0,freezeT:0,stunT:0,rootT:0,armorBreakT:0,
+    group:{position:{x:0,y:0,z:0,clone(){return{x:0,y:0,z:0};}}},
+    eb:{alert:1,alertT:0,recoverT:0,staggerT:0,downT:0,launchY:0,launchVy:0,
+        poise:460,poiseMax:460,skillCd:9,aggroCd:0,chaseT:0,skill:null,
+        poiseIdleT:99,poiseImmuneT:0,phase:1,slot:0,returning:false,
+        alertMark:{visible:false}}});
+  ctx.G.time=0;
+  const mob=mkEnemy(false,false);
+  ok(applyStatus(mob,"ice",2,"normal")&&mob.freezeT>0,"小怪可被凍結");
+  mob.freezeT=0;ctx.G.time=0.5;
+  ok(!applyStatus(mob,"ice",2,"normal")&&mob.freezeT===0,"ICD 內同來源不重複附著");
+  ctx.G.time=3;
+  ok(applyStatus(mob,"ice",2,"normal")&&mob.freezeT>0,"ICD 結束可再附著");
+  const boss1=mkEnemy(true,true);ctx.G.time=10;
+  applyStatus(boss1,"ice",3,"ult");applyStatus(boss1,"grass",3,"ult");
+  applyStatus(boss1,"thunder",3,"ult");
+  ok(boss1.freezeT===0&&boss1.rootT===0&&boss1.stunT===0&&boss1.slowT>0,
+     "Boss 免疫凍結/綁住/麻痺，只轉減速");
+  // 連點右鍵輕點打火 Boss 模擬 10 秒：Boss 能行動、不被無限硬直
+  const boss2=mkEnemy(true,true);
+  ctx.G.stamina=100;ctx.G.staminaDelay=0;ctx.G.staminaExhausted=false;
+  let canActT=0,staggerTotal=0,strongTaps=0;
+  for(let t=0;t<10;t+=0.25){
+    ctx.G.time=100+t;
+    if(!ctx.G.staminaExhausted&&spendStamina(20)){
+      strongTaps++;
+      ebOnDamaged(boss2,150,false,13*0.45,0); /* 輕點弱擊擊退減半 */
+      applyStatus(boss2,"grass",1,"charge");
+    }
+    updateStamina(0.25,false);
+    const th=ebThink(boss2,0.25,5,30,false,false);
+    if(th.canAct)canActT+=0.25;
+    if(boss2.eb.staggerT>0)staggerTotal+=0.25;
+  }
+  ok(strongTaps<=9,`連點右鍵受體力限制（10 秒 ${strongTaps} 下）`);
+  ok(boss2.freezeT===0&&boss2.rootT===0&&boss2.stunT===0,
+     "連點不能硬控 Boss");
+  ok(canActT>=8.5&&staggerTotal<=1.5,
+     `Boss 大部分時間能出招（可行動 ${canActT}s/10s）`);
+  // 破勢：重擊累積打空霸體→硬直→窗口中不扣→回滿抗打斷
+  const boss3=mkEnemy(true,true);
+  for(let i=0;i<40&&boss3.eb.staggerT<=0;i++)
+    ebOnDamaged(boss3,800,false,15,0);
+  ok(boss3.eb.staggerT>0&&boss3.eb.poise===boss3.eb.poiseMax,
+     "霸體打空破勢硬直且霸體回滿");
+  const poiseAtBreak=boss3.eb.poise;
+  ebOnDamaged(boss3,800,false,15,0);
+  eq(boss3.eb.poise,poiseAtBreak,"破勢窗口中不扣霸體");
+  ok(boss3.eb.poiseImmuneT>CFG.poise.immuneAfter,
+     "破勢後有抗打斷期防連鎖");
+  // 霸體停打回復
+  const boss4=mkEnemy(true,true);boss4.eb.poise=100;boss4.eb.poiseIdleT=0;
+  ebThink(boss4,1,5,30,false,false);
+  eq(boss4.eb.poise,100,"停打 2.5 秒內霸體不回");
+  ebThink(boss4,2,5,30,false,false);
+  ok(boss4.eb.poise>100,"停打超過延遲霸體回復");
+}
+
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

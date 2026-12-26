@@ -62,13 +62,8 @@ function placeWorldItems(){
 }
 placeWorldItems();
 
-/* ================= 🧪 測試模式 =================
-   TEST_MODE=true 期間：戰技與大招 0 秒 CD、完全不消耗能量，可無限連放，
-   方便逐把武器辨識比較普攻／戰技／大招動畫；商店全裝備開放（見 testInventory）。
-   【正式版／電腦安裝檔備註】交付前必須主動提醒使用者，並把 TEST_MODE 改回 false
-   （恢復 ELEM 內的戰技 CD 與大招 100 能量消耗），同時清空測試裝備只留初始狀態，
-   武器等級／突破／精煉與養成材料、同名武器、測試貨幣也一併清空回初始。 */
-var TEST_MODE=true;
+/* 戰鬥資源（正式規則）：戰技有冷卻、大招耗滿能量、
+   蓄力/疾跑/游泳/滑翔/衝刺共用體力（數值在 config.js CFG.stamina）。 */
 
 /* ================= 遊戲狀態 ================= */
 /* 出生點＝風鈴村南城門外小徑（26,56），面朝城門與城鎮全景，背後鏡頭淨空；
@@ -78,10 +73,10 @@ var STATUE_X=0,STATUE_Z=-9,SPAWN_X=26,SPAWN_Z=56,REVIVE_X=26,REVIVE_Z=24.5;
 var G={
   playing:false,over:false,time:0,charId:"lanyin",nickname:"冒險者",
   px:SPAWN_X,pz:SPAWN_Z,py:0,vy:0,face:Math.PI,grounded:true,gliding:false,
-  hp:1200,maxHp:1200,stamina:100,energy:35,level:1,xp:0,xpNeed:100,
+  hp:1200,maxHp:1200,stamina:100,staminaDelay:0,staminaExhausted:false,energy:35,level:1,xp:0,xpNeed:100,
   atk:95,gems:0,coins:0,kills:0,stars:0,wave:1,
   combo:0,comboT:0,comboNext:-1,comboWindow:1,atkCd:0,atkAnim:0,atkDur:0.34,atkBuffered:false,hitStop:0,
-  skillCd:0,skillAnim:0,ultAnim:0,hurtT:0,invuln:0,dashT:0,
+  skillCd:0,skillCdMax:1,skillAnim:0,ultAnim:0,hurtT:0,invuln:0,dashT:0,
   vx:0,vz:0,ix:0,iz:0,coyoteT:0,jumpBufT:0,dashCd:0,dashX:0,dashZ:1,dashTotal:0.32,dashPeak:24,ghostT:0,
   bank:0,lean:0,landT:0,fovKick:0,sprinting:false,
   camYaw:Math.PI,camPitch:0.30,camDist:10.2,shake:0,
@@ -123,7 +118,8 @@ function toast(msg){
 function updateHUD(){
   $("hpFill").style.width=clamp(G.hp/G.maxHp*100,0,100)+"%";
   $("hpFill").style.background=G.hp/G.maxHp<0.28?"linear-gradient(90deg,#dc2626,#f97316)":"linear-gradient(90deg,#22c55e,#a3e635)";
-  $("stFill").style.width=clamp(G.stamina,0,100)+"%";
+  $("stFill").style.width=clamp(G.stamina/CFG.stamina.max*100,0,100)+"%";
+  $("stFill").classList.toggle("exhausted",!!G.staminaExhausted);
   $("uiHp").textContent=Math.ceil(Math.max(0,G.hp))+" / "+G.maxHp;
   $("uiLv").textContent="Lv."+G.level;
   $("uiShield").style.display=G.shield>0?"block":"none";
@@ -133,7 +129,7 @@ function updateHUD(){
   $("btnPotion").classList.toggle("empty",healCnt<=0);
   $("buffTag").style.display=G.atkBuffT>0?"flex":"none";
   if(G.atkBuffT>0)$("buffT").textContent=Math.ceil(G.atkBuffT);
-  $("btnUlt").classList.toggle("ready",TEST_MODE?G.playing:G.energy>=100);
-  $("btnUlt").style.setProperty("--energy",(TEST_MODE?100:clamp(G.energy,0,100))+"%");
+  $("btnUlt").classList.toggle("ready",G.playing&&G.energy>=CFG.combat.ultCost);
+  $("btnUlt").style.setProperty("--energy",clamp(G.energy/CFG.combat.ultCost*100,0,100)+"%");
   /* 受擊/低血 vignette 由主迴圈平滑驅動（見 updateHurtVignette），不在此硬切 */
 }

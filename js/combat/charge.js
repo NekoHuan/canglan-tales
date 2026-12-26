@@ -2,10 +2,13 @@
 /* ================= 蓄力攻擊（八把武器專屬）＋按住連招 =================
    桌機：左鍵按住＝普攻連招自動接段循環；右鍵按住蓄力、放開施放。
    手機：點按攻擊鈕連招；長按攻擊鈕蓄力、放開施放。
-   蓄力 0.6 秒一階（×2.6）、1.2 秒滿階（×4.0），未滿一階放開 ×1.7；
-   蓄力時移速降至 38%。畫面不放進度圈與階段文字，玩家看角色狀態：
+   蓄力 0.6 秒一階（×2.6）、1.2 秒滿階（×4.0），未滿一階放開只出
+   弱擊（×1.0、狀態 power1、擊退減半）；蓄力消耗體力（依武器種類，
+   雙手大劍/大錘按住持續消耗），體力不足或疲勞中不能蓄力，
+   連點右鍵無法無限強擊。蓄力時移速降至 38%。畫面不放進度圈與階段文字，玩家看角色狀態：
    武器發光與匯聚粒子隨蓄力變亮變密，滿階武器明顯閃光一下。 */
-var chargeState={active:false,t:0,tier:0,full:false,source:null,fxT:0,flash:0};
+var chargeState={active:false,t:0,tier:0,full:false,source:null,fxT:0,flash:0,paid:0,heavy:false};
+var _chargeKnockMul=1,_staminaToastT=0;
 var chargeFlashT=0;   /* 滿階釋放閃光計時（借用 ultFlash 覆蓋層淡出） */
 /* 戰鬥共用光源：蓄力/戰技/大招同時只亮一招，共用同一盞
    （windLight/fireLight 為別名），少兩盞點光源的 shader 成本 */
@@ -18,6 +21,15 @@ function canCharge(){
 }
 function startCharge(source,alreadyHeld){
   if(chargeState.active||!canCharge())return false;
+  var w=curWeapon(),wtype=w?w.wtype:"daggers";
+  var heavy=isHeavyCharge(wtype);
+  var cost=heavy?CFG.stamina.heavyMin:chargeStaminaCost(wtype);
+  if(G.staminaExhausted||G.stamina<cost){
+    if(G.time-_staminaToastT>1.6){_staminaToastT=G.time;toast("體力不足");}
+    return false;
+  }
+  chargeState.heavy=heavy;chargeState.paid=0;
+  if(!heavy){spendStamina(cost);chargeState.paid=cost;updateHUD();}
   chargeState.active=true;chargeState.t=alreadyHeld||0;
   chargeState.tier=0;chargeState.full=false;chargeState.source=source;
   chargeState.fxT=0;chargeState.flash=0;
@@ -26,6 +38,10 @@ function startCharge(source,alreadyHeld){
   return true;
 }
 function cancelCharge(){
+  if(chargeState.paid){ /* 中斷蓄力退還已付體力（重武器持續消耗不退） */
+    G.stamina=Math.min(CFG.stamina.max,G.stamina+chargeState.paid);
+    chargeState.paid=0;updateHUD();
+  }
   chargeState.active=false;chargeState.t=0;chargeState.tier=0;chargeState.flash=0;
   chargeLight.intensity=0;
   setGlow(idleGlowColor,idleGlowIntensity());hero._glow="idle";
@@ -33,6 +49,7 @@ function cancelCharge(){
 function releaseCharge(){
   if(!chargeState.active)return;
   var tier=chargeState.tier;
+  chargeState.paid=0; /* 已施放，體力不退 */
   cancelCharge();
   doChargeAttack(tier);
 }
@@ -59,6 +76,10 @@ function updateCharge(dt){
   if(!chargeState.active)return;
   if(!canCharge()){cancelCharge();return;}
   chargeState.t+=dt;
+  if(chargeState.heavy){ /* 雙手大劍/大錘：按住持續消耗，耗盡自動放出 */
+    drainStamina(CFG.stamina.heavyDrain*dt);updateHUD();
+    if(G.stamina<=0){releaseCharge();return;}
+  }
   var tier=chargeState.t>=1.2?2:(chargeState.t>=0.6?1:0);
   var elem=weaponElem(),dmgElem=elem;
   if(tier>chargeState.tier){
@@ -100,9 +121,9 @@ function updateCharge(dt){
 }
 function chargeHit(e,mult,elem,knock,power){
   var crit=Math.random()<critChance(CFG.combat.critRateCharge);
-  damageEnemy(e,totalAtk()*mult*rand(CFG.combat.dmgRandCharge[0],CFG.combat.dmgRandCharge[1])*(crit?CFG.combat.critMul:1),crit,knock,G.face,elem);
+  damageEnemy(e,totalAtk()*mult*rand(CFG.combat.dmgRandCharge[0],CFG.combat.dmgRandCharge[1])*(crit?CFG.combat.critMul:1),crit,knock*_chargeKnockMul,G.face,elem);
   if(crit)SFX.crit();
-  if(!e.dead)applyStatus(e,elem,power);
+  if(!e.dead)applyStatus(e,elem,power,"charge");
   return true;
 }
 function chargeArc(range,arc,mult,elem,knock,power){
@@ -140,7 +161,8 @@ function chargeCircle(cx,cz,r,mult,elem,knock,power){
 function doChargeAttack(tier){
   if(!canCharge())return;
   var elem=weaponElem(),dmgElem=elem;
-  var mult=[1.7,2.6,4.0][tier],power=tier>=2?3:2;
+  var mult=[1.0,2.6,4.0][tier],power=tier>=2?3:(tier===1?2:1);
+  _chargeKnockMul=tier===0?0.45:1; /* 輕點弱擊擊退/削霸體大幅降低 */
   var ranged=elem==="water"||elem==="grass";
   var target=nearestEnemy(ranged?20:12);
   if(target)G.face=Math.atan2(target.x-G.px,target.z-G.pz);
@@ -150,7 +172,7 @@ function doChargeAttack(tier){
   var P=new THREE.Vector3(G.px,G.py,G.pz);
   /* 兩階特效明顯拉開：一階較小較快（粒子約半、尺寸八成、存活短），
      滿階更大更華麗（粒子近兩倍、尺寸放大、衝擊波＋震屏＋拖尾＋亮色）。
-     傷害倍率維持 [1.7,2.6,4.0] 不變。 */
+     傷害倍率 [1.0,2.6,4.0]：未蓄階只是弱擊。 */
   var full=tier>=2;
   var fxN=function(n){return Math.max(4,Math.round(n*(full?1.9:tier===1?0.55:0.38)));};
   var fxS=full?1.38:(tier===1?0.8:0.68);          /* 尺寸倍率 */
@@ -238,7 +260,7 @@ function doChargeAttack(tier){
         helixFx(G.px,G.py+0.05,G.pz,"water",2.4,4.6,1.0,2.8);}
       firePlayerProjectile("bubble",G.face,{speed:full?17:23,vy:1.6,big:true,
         scale:full?2.1:0.85,fxScale:fxS,
-        splash:4.6+tier*1.1,life:2.2,dmg:totalAtk()*mult,knock:12,elem:"water",
+        splash:4.6+tier*1.1,life:2.2,dmg:totalAtk()*mult,knock:12*_chargeKnockMul,elem:"water",
         power:power,homing:target});
       elemBurst(front,"water",fxN(44),3.4*fxS,0.7*fxD,0.46*fxS,4*fxS);
       hit=true;
@@ -248,7 +270,7 @@ function doChargeAttack(tier){
       if(full)haloFx(G.px+fx*1.3,G.py+1.4,G.pz+fz*1.3,G.face,0x86efac,4.0,0.8);
       firePlayerProjectile("arrow",G.face,{speed:full?40:52,vy:0.15,big:true,pierce:true,
         scale:full?2.6:1.05,fxScale:fxS,
-        life:1.5,dmg:totalAtk()*mult,knock:9,elem:"grass",power:power});
+        life:1.5,dmg:totalAtk()*mult,knock:9*_chargeKnockMul,elem:"grass",power:power});
       streakFx(G.px+fx*1.2,G.py+1.4,G.pz+fz*1.2,G.face,0x86efac,30,4.6*fxS,0.45*fxD);
       if(full)for(i=-2;i<=2;i++)streakFx(G.px+fx*1.2,G.py+1.4+Math.abs(i)*0.2,G.pz+fz*1.2,
         G.face+i*0.09,i%2?0x4ade80:0xbbf7d0,34,5.4,0.6);
@@ -432,7 +454,7 @@ function updateFinisher(dt){
       damageEnemy(e,totalAtk()*1.0*refineMul()*rand(CFG.combat.dmgRandSkill[0],CFG.combat.dmgRandSkill[1])*(crit?CFG.combat.critMul:1),crit,12,
         Math.atan2(e.x-cx,e.z-cz),fe);
       hitAny=true;
-      if(!e.dead)applyStatus(e,fe,2);
+      if(!e.dead)applyStatus(e,fe,2,"charge");
     });
     if(hitAny&&!reduced)G.hitStop=Math.max(G.hitStop,CFG.combat.hitStopFinisher);
   }

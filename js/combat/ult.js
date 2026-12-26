@@ -247,7 +247,7 @@ function ultDamageAt(x,z,radius,mult,knock,elem){
       var crit=Math.random()<critChance(CFG.combat.critRateUlt);
       damageEnemy(e,totalAtk()*mult*refineMul()*rand(CFG.combat.dmgRandSkill[0],CFG.combat.dmgRandSkill[1])*(crit?CFG.combat.critMul:1),crit,knock,
         Math.atan2(e.x-x,e.z-z),elem);
-      if(!e.dead)applyStatus(e,elem,3);
+      if(!e.dead)applyStatus(e,elem,3,"ult");
     }
   });
 }
@@ -306,17 +306,16 @@ function clearUltConstructs(u){
 }
 function doUlt(){
   if(anyMenuOpen())return;
-  /* 🧪 測試期：大招 0 秒 CD、完全不消耗能量，可無限連放
-     （正式版恢復：能量滿 100 才能放、放完歸零） */
+  /* 大招：能量滿 100 才能放、放完歸零（命中/擊敗/受擊累積） */
   if(!G.playing)return;
-  if(!TEST_MODE&&G.energy<100){
-    toast("大招能量 "+Math.floor(G.energy)+" / 100");
+  if(G.energy<CFG.combat.ultCost){
+    toast("大招能量 "+Math.floor(G.energy)+" / "+CFG.combat.ultCost);
     return;
   }
   if(G.ultAnim>1.0)return;   /* 演出前段不可打斷，尾段可連放下一發 */
   if(ultState){clearUltConstructs(ultState);ultState=null;$("ultFlash").style.opacity="0";}
   endSkillState();G.skillAnim=0;
-  if(!TEST_MODE)G.energy=0;
+  G.energy=0;updateHUD();
   var welem=weaponElem(),cfg=ELEM[welem],ue=cfg.ultElem,uec=ELEM[ue];
   G.ultDurCur=ULT_DUR_BY[welem]||2.6;
   G.ultAnim=G.ultDurCur;G.invuln=Math.max(G.invuln,G.ultDurCur+0.25);

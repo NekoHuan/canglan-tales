@@ -33,11 +33,6 @@ canvas{display:block}
 #bossRespawn{position:absolute;top:calc(88px + env(safe-area-inset-top,0px) + 46px);left:50%;transform:translateX(-50%);padding:5px 14px;font-size:12.5px;font-weight:800;letter-spacing:.06em;display:none}
 #zoneName{font-size:12px;font-weight:900;letter-spacing:.18em;margin-bottom:2px}
 #testBadge{background:linear-gradient(90deg,#d97706,#f59e0b);color:#fff;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:900;letter-spacing:.08em;white-space:nowrap}
-/* 🧪 測試期標籤：技能無 CD／無消耗，正式版移除 */
-#testModeBadge{position:absolute;top:calc(152px + env(safe-area-inset-top,0px));left:10px;z-index:12;background:linear-gradient(90deg,rgba(217,119,6,.92),rgba(245,158,11,.92));border:0;color:#fff;border-radius:999px;padding:5px 16px;font-size:13px;font-weight:900;letter-spacing:.1em;white-space:nowrap;box-shadow:0 4px 16px rgba(180,83,9,.55);pointer-events:none;text-shadow:0 1px 3px rgba(120,53,15,.7)}
-body.eff-land #testModeBadge{top:118px}
-body.forced-land #testModeBadge{top:118px}
-@media (orientation:landscape) and (max-height:540px){#testModeBadge{top:118px;font-size:12px;padding:4px 13px}}
 /* 主畫面只留底部中央一條細狀態列：等級＋血條＋血量數字（體力是血條下 3px 細線）。
    攻擊／防禦／武器等詳細數值不在主畫面顯示，中央視野保持乾淨。 */
 #status{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(340px,38cqw);display:flex;align-items:center;gap:9px;padding:7px 13px 8px;border-radius:999px;box-shadow:0 3px 14px rgba(0,40,70,.22);pointer-events:none}
@@ -45,9 +40,10 @@ body.forced-land #testModeBadge{top:118px}
 .statusBars{flex:1 1 auto;min-width:0}
 .bar{height:8px;border-radius:5px;background:rgba(0,0,0,.5);border:0;overflow:hidden}
 .bar i{display:block;height:100%;transition:width .18s}
-.bar.stBar{height:3px;border:0;margin-top:3px;background:rgba(0,0,0,.38)}
+.bar.stBar{height:5px;border:0;margin-top:3px;background:rgba(0,0,0,.38)}
 #hpFill{background:linear-gradient(90deg,#22c55e,#a3e635)}
 #stFill{background:linear-gradient(90deg,#f59e0b,#fde68a)}
+#stFill.exhausted{background:linear-gradient(90deg,#dc2626,#f97316)}
 #uiHp{flex:none;font-size:11.5px;font-weight:800;opacity:.96;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 #uiShield{flex:none;display:none;font-size:11px;font-weight:900;color:#bae6fd;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 /* joystick：圓盤與旋鈕放大約 1.4 倍，觸控判定範圍就是圓盤本體同步放大 */
@@ -66,7 +62,7 @@ body.forced-land #testModeBadge{top:118px}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
 #btnJump{right:6px;bottom:132px;width:58px;height:58px;background:rgba(37,99,235,.6)}
 #btnDash{right:150px;bottom:150px;width:52px;height:52px;background:rgba(71,85,105,.6)}
-.abtn .cd{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;font-size:17px;font-variant-numeric:tabular-nums}
+.abtn .cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,rgba(10,16,34,.72) var(--cdPct,0%),rgba(10,16,34,.18) 0);display:none;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
 .abtn .energy{position:absolute;inset:-5px;border-radius:50%;pointer-events:none}
 #toast{position:absolute;top:19%;left:50%;transform:translateX(-50%);padding:8px 20px;font-size:15px;font-weight:800;letter-spacing:.1em;opacity:0;transition:opacity .3s}
 #dmgLayer{position:absolute;inset:0;overflow:hidden}
@@ -1049,7 +1045,6 @@ body.forced-land #comboHud{bottom:calc(198px + var(--sa-bottom))}
 #bossBar{top:calc(56px + var(--sa-top))}
 #bossRespawn{top:calc(102px + var(--sa-top))}
 #bossSkill{top:calc(140px + var(--sa-top))}
-#testModeBadge{left:calc(10px + var(--sa-left))}
 #err{left:calc(10px + var(--sa-left));right:calc(10px + var(--sa-right));
   top:max(10px,var(--sa-top))}
 #deathOverlay{padding:var(--sa-top) var(--sa-right) var(--sa-bottom) var(--sa-left)}
@@ -1075,7 +1070,6 @@ body{--sa-left-x:calc(var(--sa-left) + min(var(--sa-left),12px))}
 #charRailWrap{padding-left:max(14px,var(--sa-left-x))}
 #changeCharBtn,#newGameBtn{left:max(10px,var(--sa-left-x))}
 body.forced-land #cardInner{padding-left:max(clamp(18px,4cqw,54px),var(--sa-left-x))}
-#testModeBadge{left:calc(10px + var(--sa-left-x))}
 #err{left:calc(10px + var(--sa-left-x))}
 #quest.plate{background:linear-gradient(90deg,rgba(10,16,20,.62),rgba(10,16,20,.42) 72%,transparent 100%)}
 #quest b,#quest div{text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.55)}
