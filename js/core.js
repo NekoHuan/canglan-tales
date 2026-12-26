@@ -5,6 +5,23 @@
 /* 錯誤條：fixed overlay、不推擠版面、可點按關閉、6 秒自動消失，
    不要常駐擋畫面（曾因 openBoard 載入順序錯誤整條紅字擋住 HUD） */
 var __errTimer=null;
+/* 最近一次錯誤紀錄：意見回饋送出時自動附上（版本/時間/畫面），
+   朋友說壞了不用來回問。只存這一筆、獨立 key，不碰遊戲存檔。 */
+function recordLastError(msg){
+  try{
+    var screen="首頁";
+    if(typeof G!=="undefined"&&G&&G.playing){
+      screen="遊戲中";
+      try{ if(typeof zoneById==="function"&&G.zoneId)screen+="・"+zoneById(G.zoneId).name; }catch(_){}
+    }
+    var rec={msg:String(msg||"").slice(0,300),
+      time:new Date().toISOString(),
+      version:window.BUILD_VERSION||"",
+      screen:screen};
+    window.__lastError=rec;
+    try{localStorage.setItem("canglan-last-error",JSON.stringify(rec));}catch(_){}
+  }catch(_){}
+}
 window.addEventListener("error",function(e){
   var msg=e.message||(e.error&&e.error.message)||"";
   /* 「Script error.」是 WebKit 對跨來源/注入腳本錯誤的遮罩訊息，
@@ -12,8 +29,10 @@ window.addEventListener("error",function(e){
      只記 console 不顯示紅條；同源真正錯誤有訊息與位置，照常顯示 */
   if(!msg||/^Script error\.?$/.test(msg)){
     if(window.console)console.warn("[masked script error]",msg,e.filename||"",e.lineno||0);
+    if(msg)recordLastError(msg);
     return;
   }
+  recordLastError(msg+((e.filename)?"（"+String(e.filename).split("/").pop()+":"+(e.lineno||0)+"）":""));
   var d=document.getElementById("err");if(!d)return;
   d.style.display="block";
   d.textContent="發生錯誤："+msg+"（點此關閉）";
@@ -24,6 +43,8 @@ window.addEventListener("error",function(e){
    不跳紅條嚇玩家；各呼叫處仍應自行 catch */
 window.addEventListener("unhandledrejection",function(e){
   if(window.console)console.warn("[unhandledrejection]",e.reason);
+  var r=e.reason;
+  recordLastError("promise: "+((r&&r.message)||String(r||"")));
 });
 document.addEventListener("DOMContentLoaded",function(){
   var d=document.getElementById("err");

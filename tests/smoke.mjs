@@ -214,13 +214,19 @@ const html = readFileSync(join(root, "index.html"), "utf8");
 const refs = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m => m[1]);
 ok(refs.length >= 28, `index 引用資源數（${refs.length}）`);
 const versions = new Set();
+/* 靜態大檔獨立快取、不綁版號（20261226s）：主視覺/three 改版不重下載 */
+const UNVERSIONED = new Set(["css/key-visual.css", "js/vendor/three.min.js"]);
 for (const r of refs) {
   const [path, query] = r.split("?");
   ok(existsSync(join(root, path)), `資源存在 ${path}`);
-  ok(/^v=\d{8}[a-z]$/.test(query || ""), `資源有版本參數 ${r}`);
-  versions.add(query);
+  if (UNVERSIONED.has(path)) {
+    ok(!query, `靜態大檔不帶版號 ${r}`);
+  } else {
+    ok(/^v=\d{8}[a-z]$/.test(query || ""), `資源有版本參數 ${r}`);
+    versions.add(query);
+  }
 }
-eq(versions.size, 1, "全部資源同一版本參數");
+eq(versions.size, 1, "程式與一般樣式同一版本參數");
 ok(html.indexOf("css/key-visual.css") < html.indexOf("css/style.css"),
    "key-visual.css 先於 style.css 載入");
 ok(html.indexOf("js/save.js") < html.indexOf("js/main/loop.js"),
@@ -920,11 +926,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226r")&&!html.includes("20261226k"),
-     "版本參數 20261226r");
+  ok(html.includes("20261226s")&&!html.includes("20261226r"),
+     "版本參數 20261226s");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226r"&&html.includes('window.BUILD_VERSION="20261226r"'),
+    ok(verTxt==="20261226s"&&html.includes('window.BUILD_VERSION="20261226s"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1264,5 +1270,30 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
 ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px")&&
      cssSrc.includes("calc(var(--sa-left-x) + 34px)"),
      "首頁確認浮層小尺寸霧感、直握左緣避開狀態列模糊帶");
+  { /* 靜態大檔獨立快取＋回饋診斷＋首頁三選項定位（20261226s） */
+    const coreSrc=readFileSync(join(root,"js/core.js"),"utf8");
+    const setSrc=readFileSync(join(root,"js/ui/settings.js"),"utf8");
+    const vrmSrc=readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8");
+    ok(html.includes('href="css/key-visual.css"')&&!html.includes("key-visual.css?v=")&&
+       html.includes('src="js/vendor/three.min.js"')&&!html.includes("three.min.js?v=")&&
+       html.includes('href="css/style.css?v=20261226s"'),
+       "主視覺與 three.min.js 不綁版號獨立快取，一般樣式仍帶版號");
+    ok(vrmSrc.includes('MODEL_ASSET_VERSION="20261226"')&&
+       !vrmSrc.includes("getElementsByTagName"),
+       "角色模型固定資產版號，改版不重下載");
+    ok(coreSrc.includes("function recordLastError")&&
+       coreSrc.includes('localStorage.setItem("canglan-last-error"')&&
+       coreSrc.includes("window.__lastError=rec"),
+       "最近一次錯誤紀錄（訊息/時間/版本/畫面，獨立 key 不碰存檔）");
+    ok(setSrc.includes('"遊戲版本":f.version')&&setSrc.includes('"最近錯誤":f.lastError')&&
+       setSrc.includes('"裝置":f.device')&&setSrc.includes("window.BUILD_VERSION"),
+       "意見回饋自動附版本/最近錯誤/裝置，表單不新增欄位");
+    ok(cssSrc.includes("#startBtn,#changeCharBtn,#newGameBtn{position:absolute;z-index:2}")&&
+       !cssSrc.includes("#startBtn,#changeCharBtn,#newGameBtn{position:relative")&&
+       cssSrc.includes("#changeCharBtn{bottom:calc(138px")&&
+       cssSrc.includes("#startBtn{bottom:calc(66px")&&
+       cssSrc.includes("#newGameBtn{bottom:calc(28px"),
+       "首頁三選項 absolute 左下整組，不疊標題（桌機破版修）");
+  }
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

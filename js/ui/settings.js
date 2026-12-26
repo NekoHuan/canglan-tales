@@ -50,6 +50,29 @@ function renderSettings(){
 var FB_ENDPOINT="https://sendm8.com/f/7ey8ytkxky";
 var fbDraft={name:"",text:""};
 var fbSending=false,fbBound=false;
+/* 回饋自動附診斷資訊（玩家不用填、表單外觀不變）：
+   遊戲版本、最近一次錯誤、裝置/瀏覽器，讓回報一次到位。 */
+function fbLastError(){
+  var rec=window.__lastError||null;
+  if(!rec){
+    try{rec=JSON.parse(localStorage.getItem("canglan-last-error")||"null");}catch(e){}
+  }
+  if(!rec||!rec.msg)return "（無）";
+  return rec.msg+"｜"+(rec.time||"")+"｜發生於 "+(rec.screen||"")+
+    (rec.version?"｜當時版本 "+rec.version:"");
+}
+function fbDevice(){
+  var ua=navigator.userAgent||"";
+  var os=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":
+    /Android/.test(ua)?"Android":/Windows/.test(ua)?"Windows":
+    /Macintosh|Mac OS/.test(ua)?"Mac":/Linux/.test(ua)?"Linux":"其他裝置";
+  var br=/Edg\//.test(ua)?"Edge":/OPR\/|Opera/.test(ua)?"Opera":
+    /Firefox\//.test(ua)?"Firefox":/CriOS|Chrome\//.test(ua)?"Chrome":
+    /Safari\//.test(ua)?"Safari":"其他瀏覽器";
+  return os+"・"+br+"・"+innerWidth+"x"+innerHeight+
+    ((window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||
+     navigator.standalone?"・主畫面模式":"");
+}
 function fbFields(){
   var w=curWeapon();
   return {
@@ -59,13 +82,17 @@ function fbFields(){
     level:"Lv."+G.level,
     weapon:w?w.name+" Lv."+growOf(w).lv:"（無）",
     diff:diff().name,
-    zone:zoneById(G.zoneId).name
+    zone:zoneById(G.zoneId).name,
+    version:window.BUILD_VERSION||"（未知）",
+    lastError:fbLastError(),
+    device:fbDevice()
   };
 }
 function fbPayload(f){
   return {name:f.name,message:f.message,
     _subject:"《蒼嵐物語》意見回饋",
-    "等級":f.level,"武器":f.weapon,"怪物強度":f.diff,"所在區域":f.zone,"角色":f.character};
+    "等級":f.level,"武器":f.weapon,"怪物強度":f.diff,"所在區域":f.zone,"角色":f.character,
+    "遊戲版本":f.version,"最近錯誤":f.lastError,"裝置":f.device};
 }
 function fbSetStatus(msg,cls){
   var el=$("fbStatus");

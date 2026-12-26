@@ -10,14 +10,10 @@
    classic script：humanoid.js 之後、hero.js 之前；載入期不碰 THREE。 */
 var VRM_MODEL_IDS={lanyin:1,lanya:1};
 var _vrmCache={},_vrmLoading={};
-function vrmAssetVersion(){
-  var ss=document.getElementsByTagName("script");
-  for(var i=0;i<ss.length;i++){
-    var m=/[?&]v=([\w]+)/.exec(ss[i].src||"");
-    if(m)return m[1];
-  }
-  return "1";
-}
+/* 模型資料檔約 1MB/位、內容不常變：用固定資產版號獨立快取，
+   不跟遊戲版號走，改版不用重下載。模型檔本身更換時才改這個字串。 */
+var MODEL_ASSET_VERSION="20261226";
+function vrmAssetVersion(){return MODEL_ASSET_VERSION;}
 /* 按需載入模型資料檔；onProgress(0..1 粗略)、cb(err,data) */
 function loadVrmData(id,onProgress,cb){
   if(window.__MODEL_DATA__&&window.__MODEL_DATA__[id])

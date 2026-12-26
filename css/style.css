@@ -1141,7 +1141,11 @@ body.forced-land #cardInner{padding-left:max(clamp(18px,4cqw,54px),var(--sa-left
 body.forced-land #cardInner{padding-left:max(clamp(36px,6cqw,80px),calc(var(--sa-left-x) + 34px))}
 body.forced-land #startBtn,body.forced-land #changeCharBtn,body.forced-land #newGameBtn{
   left:max(clamp(36px,6cqw,80px),calc(var(--sa-left-x) + 34px))}
-#cardInner .sub,#cardInner h1,#startBtn,#changeCharBtn,#newGameBtn{position:relative;z-index:2}
+/* 文字層級在左側漸層之上；三選項維持 absolute 左下定位，
+   只給 z-index——寫 position:relative 會把按鈕打回文件流疊上標題
+   （20261226r 桌機實機破版，20261226s 修） */
+#cardInner .sub,#cardInner h1{position:relative;z-index:2}
+#startBtn,#changeCharBtn,#newGameBtn{position:absolute;z-index:2}
 #changeCharBtn,#newGameBtn{text-shadow:0 1px 4px rgba(10,16,28,.95),0 0 12px rgba(10,16,28,.6)}
 #newGameConfirm{width:min(262px,64cqw);max-height:132px;
   left:max(clamp(28px,5cqw,72px),calc(var(--sa-left-x) + 18px));
