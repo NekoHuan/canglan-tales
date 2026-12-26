@@ -926,11 +926,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226s")&&!html.includes("20261226r"),
-     "版本參數 20261226s");
+  ok(html.includes("20261226t")&&!html.includes("20261226s"),
+     "版本參數 20261226t");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226s"&&html.includes('window.BUILD_VERSION="20261226s"'),
+    ok(verTxt==="20261226t"&&html.includes('window.BUILD_VERSION="20261226t"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1276,7 +1276,7 @@ ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px"
     const vrmSrc=readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8");
     ok(html.includes('href="css/key-visual.css"')&&!html.includes("key-visual.css?v=")&&
        html.includes('src="js/vendor/three.min.js"')&&!html.includes("three.min.js?v=")&&
-       html.includes('href="css/style.css?v=20261226s"'),
+       html.includes('href="css/style.css?v=20261226t"'),
        "主視覺與 three.min.js 不綁版號獨立快取，一般樣式仍帶版號");
     ok(vrmSrc.includes('MODEL_ASSET_VERSION="20261226"')&&
        !vrmSrc.includes("getElementsByTagName"),
@@ -1288,12 +1288,20 @@ ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px"
     ok(setSrc.includes('"遊戲版本":f.version')&&setSrc.includes('"最近錯誤":f.lastError')&&
        setSrc.includes('"裝置":f.device')&&setSrc.includes("window.BUILD_VERSION"),
        "意見回饋自動附版本/最近錯誤/裝置，表單不新增欄位");
-    ok(cssSrc.includes("#startBtn,#changeCharBtn,#newGameBtn{position:absolute;z-index:2}")&&
-       !cssSrc.includes("#startBtn,#changeCharBtn,#newGameBtn{position:relative")&&
-       cssSrc.includes("#changeCharBtn{bottom:calc(138px")&&
-       cssSrc.includes("#startBtn{bottom:calc(66px")&&
-       cssSrc.includes("#newGameBtn{bottom:calc(28px"),
-       "首頁三選項 absolute 左下整組，不疊標題（桌機破版修）");
+    { /* 比例版面（20261226t：首頁三選項 flex 文件流、無寫死 px 定位 */
+      const prop=cssSrc.slice(cssSrc.indexOf("比例版面（20261226t"));
+      ok(prop.includes("#cardInner h1{margin-bottom:auto}")&&
+         prop.includes("#changeCharBtn{order:1}")&&prop.includes("#startBtn{order:2}")&&
+         prop.includes("#newGameBtn{order:3}")&&
+         prop.includes("position:static;left:auto")&&
+         prop.includes("bottom:calc(27cqh"),
+         "首頁三選項 flex 流式左下整組，確認浮層偏移用 cqh 比例");
+      ok(!/#(startBtn|changeCharBtn|newGameBtn)[^{]*\{[^}]*\b(top|left|bottom):\d+px/.test(prop),
+         "首頁關鍵元件無寫死 px 的 top/left/bottom 定位");
+      ok(prop.includes("#bossBar{top:calc(clamp(")&&
+         prop.includes("#tutorialSnack{bottom:calc(clamp("),
+         "Boss 血條/教學提示縱向偏移改比例 clamp");
+    }
   }
 console.log(`\nsmoke: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -19,7 +19,7 @@
 <script>
 /* 自動更新：固定連結開啟時比對線上版本，有新版自動跳一次（防迴圈），
    之後交付只給固定連結 https://nekohuan.github.io/canglan-tales/ */
-window.BUILD_VERSION="20261226s";
+window.BUILD_VERSION="20261226t";
 (function(){try{
   if(!/^https?:$/.test(location.protocol))return; /* file:// 不檢查 */
   fetch("version.txt",{cache:"no-store"}).then(function(r){
@@ -38,13 +38,13 @@ window.BUILD_VERSION="20261226s";
   }).catch(function(){}); /* 離線/抓不到就照常玩目前版本 */
 }catch(e){}})();
 </script>
-<!-- 資源版本參數：程式與一般樣式統一 ?v=20261226s（每次更新改此字串，
+<!-- 資源版本參數：程式與一般樣式統一 ?v=20261226t（每次更新改此字串，
      朋友不會吃到舊快取）。主視覺 key-visual.css 與 three.min.js 是
      不常變的大檔，不綁版號、獨立快取，改版不用重下載；主視覺圖
      本身更換時再手動給 key-visual.css 加 ?v=。 -->
 <link rel="stylesheet" href="css/key-visual.css">
-<link rel="stylesheet" href="css/style.css?v=20261226s">
-<link rel="stylesheet" href="css/ui.css?v=20261226s">
+<link rel="stylesheet" href="css/style.css?v=20261226t">
+<link rel="stylesheet" href="css/ui.css?v=20261226t">
 </head>
 <body>
 <div id="stage">
@@ -349,55 +349,55 @@ window.BUILD_VERSION="20261226s";
 </div>
 </div>
 <script src="js/vendor/three.min.js"></script>
-<script src="js/config.js?v=20261226s"></script>
-<script src="js/bus.js?v=20261226s"></script>
-<script src="js/data.js?v=20261226s"></script>
-<script src="js/core.js?v=20261226s"></script>
-<script src="js/world/terrain.js?v=20261226s"></script>
-<script src="js/world/decor.js?v=20261226s"></script>
-<script src="js/world/atmosphere.js?v=20261226s"></script>
-<script src="js/world/village.js?v=20261226s"></script>
-<script src="js/characters/humanoid.js?v=20261226s"></script>
-<script src="js/characters/lanyin.js?v=20261226s"></script>
-<script src="js/characters/lanya.js?v=20261226s"></script>
-<script src="js/characters/vrm-loader.js?v=20261226s"></script>
-<script src="js/characters/hero.js?v=20261226s"></script>
-<script src="js/characters/markers.js?v=20261226s"></script>
-<script src="js/characters/monster-detail.js?v=20261226s"></script>
-<script src="js/audio.js?v=20261226s"></script>
-<script src="js/fx/core.js?v=20261226s"></script>
-<script src="js/fx/particles.js?v=20261226s"></script>
-<script src="js/fx/ribbons.js?v=20261226s"></script>
-<script src="js/fx/signatures.js?v=20261226s"></script>
-<script src="js/fx/composite.js?v=20261226s"></script>
-<script src="js/fx/update.js?v=20261226s"></script>
-<script src="js/state.js?v=20261226s"></script>
-<script src="js/ui/core.js?v=20261226s"></script>
-<script src="js/ui/shop.js?v=20261226s"></script>
-<script src="js/ui/forge.js?v=20261226s"></script>
-<script src="js/ui/bag.js?v=20261226s"></script>
-<script src="js/ui/grow.js?v=20261226s"></script>
-<script src="js/ui/settings.js?v=20261226s"></script>
-<script src="js/ui/map.js?v=20261226s"></script>
-<script src="js/ui/hud.js?v=20261226s"></script>
-<script src="js/progression.js?v=20261226s"></script>
-<script src="js/enemies.js?v=20261226s"></script>
-<script src="js/combat/attack.js?v=20261226s"></script>
-<script src="js/combat/charge.js?v=20261226s"></script>
-<script src="js/combat/skill.js?v=20261226s"></script>
-<script src="js/combat/ult.js?v=20261226s"></script>
-<script src="js/combat/ult-weapons.js?v=20261226s"></script>
-<script src="js/input.js?v=20261226s"></script>
-<script src="js/player/move.js?v=20261226s"></script>
-<script src="js/player/animate.js?v=20261226s"></script>
-<script src="js/enemy-behavior.js?v=20261226s"></script>
-<script src="js/enemy-ai.js?v=20261226s"></script>
-<script src="js/boss-arena.js?v=20261226s"></script>
-<script src="js/minimap.js?v=20261226s"></script>
-<script src="js/save.js?v=20261226s"></script>
-<script src="js/main/loop.js?v=20261226s"></script>
-<script src="js/main/charselect.js?v=20261226s"></script>
-<script src="js/main/start.js?v=20261226s"></script>
-<script src="js/main/init.js?v=20261226s"></script>
+<script src="js/config.js?v=20261226t"></script>
+<script src="js/bus.js?v=20261226t"></script>
+<script src="js/data.js?v=20261226t"></script>
+<script src="js/core.js?v=20261226t"></script>
+<script src="js/world/terrain.js?v=20261226t"></script>
+<script src="js/world/decor.js?v=20261226t"></script>
+<script src="js/world/atmosphere.js?v=20261226t"></script>
+<script src="js/world/village.js?v=20261226t"></script>
+<script src="js/characters/humanoid.js?v=20261226t"></script>
+<script src="js/characters/lanyin.js?v=20261226t"></script>
+<script src="js/characters/lanya.js?v=20261226t"></script>
+<script src="js/characters/vrm-loader.js?v=20261226t"></script>
+<script src="js/characters/hero.js?v=20261226t"></script>
+<script src="js/characters/markers.js?v=20261226t"></script>
+<script src="js/characters/monster-detail.js?v=20261226t"></script>
+<script src="js/audio.js?v=20261226t"></script>
+<script src="js/fx/core.js?v=20261226t"></script>
+<script src="js/fx/particles.js?v=20261226t"></script>
+<script src="js/fx/ribbons.js?v=20261226t"></script>
+<script src="js/fx/signatures.js?v=20261226t"></script>
+<script src="js/fx/composite.js?v=20261226t"></script>
+<script src="js/fx/update.js?v=20261226t"></script>
+<script src="js/state.js?v=20261226t"></script>
+<script src="js/ui/core.js?v=20261226t"></script>
+<script src="js/ui/shop.js?v=20261226t"></script>
+<script src="js/ui/forge.js?v=20261226t"></script>
+<script src="js/ui/bag.js?v=20261226t"></script>
+<script src="js/ui/grow.js?v=20261226t"></script>
+<script src="js/ui/settings.js?v=20261226t"></script>
+<script src="js/ui/map.js?v=20261226t"></script>
+<script src="js/ui/hud.js?v=20261226t"></script>
+<script src="js/progression.js?v=20261226t"></script>
+<script src="js/enemies.js?v=20261226t"></script>
+<script src="js/combat/attack.js?v=20261226t"></script>
+<script src="js/combat/charge.js?v=20261226t"></script>
+<script src="js/combat/skill.js?v=20261226t"></script>
+<script src="js/combat/ult.js?v=20261226t"></script>
+<script src="js/combat/ult-weapons.js?v=20261226t"></script>
+<script src="js/input.js?v=20261226t"></script>
+<script src="js/player/move.js?v=20261226t"></script>
+<script src="js/player/animate.js?v=20261226t"></script>
+<script src="js/enemy-behavior.js?v=20261226t"></script>
+<script src="js/enemy-ai.js?v=20261226t"></script>
+<script src="js/boss-arena.js?v=20261226t"></script>
+<script src="js/minimap.js?v=20261226t"></script>
+<script src="js/save.js?v=20261226t"></script>
+<script src="js/main/loop.js?v=20261226t"></script>
+<script src="js/main/charselect.js?v=20261226t"></script>
+<script src="js/main/start.js?v=20261226t"></script>
+<script src="js/main/init.js?v=20261226t"></script>
 </body>
 </html>

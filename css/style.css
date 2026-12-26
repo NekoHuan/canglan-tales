@@ -1160,3 +1160,41 @@ body.forced-land #newGameConfirm{left:max(clamp(36px,6cqw,80px),calc(var(--sa-le
   #newGameConfirm{bottom:calc(158px + var(--sa-bottom));padding:11px 13px 10px}
   .ngcBtns button{min-height:36px}
 }
+
+/* ===== 比例版面（20261226t，使用者定案）=====
+   元件不用寫死 px 絕對座標釘位置：flex/grid 流式排版為主，
+   尺寸間距用 %/cqw/cqh/clamp/安全區變數；absolute 只錨定相對
+   容器且偏移用比例。首頁三選項改回文件流：標題 margin-bottom:auto
+   把選項組推到左下，順序更換角色→繼續冒險→重新開始左緣對齊，
+   換任何螢幕尺寸都不疊標題、不散掉。 */
+#cardInner{gap:clamp(6px,1.6cqh,14px);
+  padding-top:max(clamp(20px,5cqh,44px),var(--sa-top));
+  padding-bottom:max(clamp(20px,5.5cqh,48px),var(--sa-bottom))}
+#cardInner h1{margin-bottom:auto}
+#changeCharBtn{order:1}
+#startBtn{order:2}
+#newGameBtn{order:3}
+#cardInner #warmWrap{order:4}
+#startBtn,#changeCharBtn,#newGameBtn,#cardInner #warmWrap{
+  position:static;left:auto;right:auto;top:auto;bottom:auto;
+  transform:none;align-self:flex-start;text-align:left;margin:0}
+#startBtn{position:relative;width:auto;min-height:0;
+  padding:clamp(10px,2.4cqh,16px) clamp(24px,4cqw,40px) clamp(12px,2.8cqh,18px) 2px;
+  font-size:clamp(18px,3.4cqh,24px)}
+#startBtn:active{transform:scale(.97)}
+#changeCharBtn,#newGameBtn{width:auto;min-height:0;
+  padding:clamp(6px,1.6cqh,10px) clamp(12px,2cqw,18px) clamp(6px,1.6cqh,10px) 2px;
+  font-size:clamp(12px,2.1cqh,15px)}
+#cardInner #warmWrap{width:min(240px,42cqw);margin-top:clamp(4px,1.2cqh,10px)}
+/* 確認浮層：錨定首頁容器，偏移用比例＋安全區，不寫死 px 座標 */
+#newGameConfirm{left:max(clamp(28px,5cqw,72px),calc(var(--sa-left-x) + 18px));
+  bottom:calc(27cqh + var(--sa-bottom))}
+body.forced-land #newGameConfirm{
+  left:max(clamp(36px,6cqw,80px),calc(var(--sa-left-x) + 34px));
+  bottom:calc(30cqh + var(--sa-bottom))}
+/* 高風險寫死座標改比例：Boss 血條/教學提示/連擊 HUD 隨舞台高縮放 */
+#bossBar{top:calc(clamp(44px,9cqh,84px) + var(--sa-top))}
+#bossRespawn{top:calc(clamp(88px,17cqh,140px) + var(--sa-top))}
+#bossSkill{top:calc(clamp(124px,24cqh,190px) + var(--sa-top))}
+#tutorialSnack{bottom:calc(clamp(92px,22cqh,132px) + var(--sa-bottom))}
+#comboHud{bottom:calc(clamp(176px,38cqh,248px) + var(--sa-bottom))}
