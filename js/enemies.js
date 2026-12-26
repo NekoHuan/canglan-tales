@@ -7,7 +7,9 @@ var enemies=[],projectiles=[];
    比舊版波次刷新快約一半，但不會瞬間刷在玩家臉上——玩家太靠近重生點時延後。 */
 var respawnQueue=[];
 /* Boss 重生秒數見 CFG.enemy.bossRespawn（領完星輝之花後） */
-/* 競技場淨空：非 Boss 怪物不生成、不進入 Boss 場地（原神式場內只有 Boss） */
+/* 競技場淨空（原神式）：場地＋緩衝帶內不生成/重生/巡邏小怪與精英，
+   場內只有 Boss 本體；邊界不用空氣牆，靠行為脫戰（enemy-behavior）。 */
+var BOSS_ARENA_CLEAR_PAD=16;   /* 場地半徑外再加的緩衝帶 */
 function bossArenaAt(x,z,pad){
   for(var i=0;i<BOSS_ARENAS.length;i++){var a=BOSS_ARENAS[i];
     if(Math.hypot(x-a.x,z-a.z)<a.r+(pad||0))return a;}
@@ -42,7 +44,7 @@ function spawnEnemy(type,x,z,elite,opts){
       }
     });
   }
-  if(!isBoss){var arenaQ=pushOutOfBossArenas(x,z,2);x=arenaQ.x;z=arenaQ.z;}
+  if(!isBoss){var arenaQ=pushOutOfBossArenas(x,z,BOSS_ARENA_CLEAR_PAD);x=arenaQ.x;z=arenaQ.z;}
   var scale=(isBoss?CFG.enemy.bossScale:(elite?CFG.enemy.eliteScale:1))*rand(0.94,1.08);
   var hpMul=isBoss?(1+(G.wave-1)*CFG.enemy.waveHpBoss):(1+(G.wave-1)*CFG.enemy.waveHp)*(elite?CFG.enemy.eliteHpMul:1);
   var group=def.build();
@@ -112,7 +114,7 @@ function spawnWave(n){
       if(Math.hypot(cand.x-G.px,cand.z-G.pz)<24)continue;
       if(pSafe&&safeSpotAt(cand.x,cand.z,2))continue;
       if(villageSpotAt(cand.x,cand.z,2))continue;   /* 增援不刷進村 */
-      if(bossArenaAt(cand.x,cand.z,2))continue;     /* 增援不刷進 Boss 競技場 */
+      if(bossArenaAt(cand.x,cand.z,BOSS_ARENA_CLEAR_PAD))continue;     /* 增援不刷進 Boss 場地＋緩衝帶 */
       q=cand;break;
     }
     if(!q){
@@ -120,7 +122,7 @@ function spawnWave(n){
       q=clampWorld(G.px+Math.cos(a2)*34,G.pz+Math.sin(a2)*34);
       if(pSafe)q=pushOutOfSafe(q.x,q.z,3);
       q=pushOutOfVillage(q.x,q.z,3);
-      q=pushOutOfBossArenas(q.x,q.z,3);
+      q=pushOutOfBossArenas(q.x,q.z,BOSS_ARENA_CLEAR_PAD);
     }
     spawnEnemy(pool[randi(0,pool.length-1)],q.x,q.z,false);
   }
@@ -134,26 +136,26 @@ function spawnInitial(){
     ["slime",58,36],["slime",-20,14],["slime",6,38],["maskbeast",-34,30],
     ["maskbeast",-38,8],["wolf",30,-14],["wolf",46,6],["shroom",-30,-24],
     /* 翠影森林（圈內：野豬／毒蛛／蕈獸各一） */
-    ["boar",-104,-48],["boar",-128,-112],["boar",-166,-58],["spider",-176,-84],
-    ["spider",-118,-84],["shroom",-158,-92],["maskbeast",-150,-34],
+    ["boar",-104,-48],["boar",-128,-112],["boar",-166,-58],["spider",-150,-52],
+    ["spider",-118,-84],["shroom",-128,-118],["maskbeast",-150,-34],
     /* 星湖湖畔（圈內：巨蟹／浮游魔眼各一） */
-    ["crab",-92,78],["crab",-172,112],["crab",-116,132],["frog",-96,108],
+    ["crab",-92,78],["crab",-172,112],["crab",-126,186],["frog",-88,92],
     ["frog",-158,92],["frog",-110,62],["eye",-132,142],
     /* 霜雪高原（傳送門在南側入口，圈內：冰企鵝／魔狼各一） */
-    ["penguin",6,-176],["penguin",52,-184],["penguin",14,-166],
-    ["snowman",-2,-196],["snowman",58,-168],["wolf",58,-138],
+    ["penguin",-18,-164],["penguin",82,-176],["penguin",-6,-150],
+    ["snowman",-30,-196],["snowman",84,-156],["wolf",58,-138],
     /* 熔火火山（傳送門在西南入口，圈內：熔岩史萊姆／面具獸各一） */
-    ["lavaslime",148,62],["lavaslime",196,86],["lavaslime",158,132],
-    ["imp",150,112],["imp",206,132],["maskbeast",108,98],
+    ["lavaslime",148,62],["lavaslime",220,66],["lavaslime",146,158],
+    ["imp",124,118],["imp",226,78],["maskbeast",108,98],
     /* 古代遺跡（傳送門在西南入口，圈內：骷髏劍士／蕈獸各一） */
-    ["skeleton",116,-96],["skeleton",152,-98],["skeleton",118,-148],
-    ["eye",108,-124],["eye",158,-132],["shroom",122,-62]
+    ["skeleton",78,-118],["skeleton",184,-90],["skeleton",104,-170],
+    ["eye",76,-132],["eye",190,-138],["shroom",122,-62]
   ];
   camps.forEach(function(c){spawnEnemy(c[0],c[1],c[2],false,{camp:true});});
   /* 每區常駐一隻精英怪（皇冠標記、體型大、掉落好），死了 45 秒重生；
      領地都在傳送門安全圈外深處，不會守在傳送點旁 */
   [["wolf",40,-20],["boar",-112,-104],["crab",-128,102],
-   ["snowman",48,-172],["imp",162,84],["skeleton",112,-142]
+   ["snowman",76,-150],["imp",168,58],["skeleton",88,-158]
   ].forEach(function(c){spawnEnemy(c[0],c[1],c[2],true,{camp:true});});
   /* 五隻區域 Boss（風之原野為新手區，無 Boss；領地皆在安全圈外深處，
      離傳送抵達點 61 以上） */
@@ -202,14 +204,14 @@ function updateRespawns(dt){
           var cand=clampWorld(G.px+Math.cos(a)*30,G.pz+Math.sin(a)*30);
           if(Math.hypot(cand.x-G.px,cand.z-G.pz)<28)continue;
           if(safeSpotAt(cand.x,cand.z,6))continue;
-          if(bossArenaAt(cand.x,cand.z,3))continue;
+          if(bossArenaAt(cand.x,cand.z,BOSS_ARENA_CLEAR_PAD))continue;
           q=cand;break;
         }
         if(!q){
           var a2=rand(0,TAU);
           q=pushOutOfSafe(G.px+Math.cos(a2)*34,G.pz+Math.sin(a2)*34,6);
           q=clampWorld(q.x,q.z);
-          q=pushOutOfBossArenas(q.x,q.z,3);
+          q=pushOutOfBossArenas(q.x,q.z,BOSS_ARENA_CLEAR_PAD);
         }
         var we=spawnEnemy(pool[randi(0,pool.length-1)],q.x,q.z,true);
         toast("精英"+we.def.name+"出現！");

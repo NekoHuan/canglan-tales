@@ -483,6 +483,10 @@ function updateEnemies(dt){
          所有怪物都不進風鈴村 */
       if((e.elite&&safeSpotAt(e.x,e.z,7))||villageSpotAt(e.x,e.z,7))
         e.wanderA=Math.atan2(hx,hz);
+      /* 巡邏不進 Boss 場地＋緩衝帶：靠近就轉向回領地（行為轉向，非空氣牆） */
+      if(!e.boss&&typeof bossArenaAt==="function"&&
+         bossArenaAt(e.x,e.z,BOSS_ARENA_CLEAR_PAD+7))
+        e.wanderA=Math.atan2(hx,hz);
       e.face=angLerp(e.face,e.wanderA,dt*2*eSpeedMul);
       e.x+=Math.sin(e.face)*e.def.speed*0.32*eSpeedMul*dt;
       e.z+=Math.cos(e.face)*e.def.speed*0.32*eSpeedMul*dt;
@@ -529,7 +533,8 @@ function updateEnemies(dt){
       var vilQ2=pushOutOfVillage(e.x,e.z,0.8);
       e.x=vilQ2.x;e.z=vilQ2.z;
     }
-    /* 競技場邊界：非 Boss 不進場（場外怪不亂入）；Boss 不出自己的場地 */
+    /* Boss 不出自己的場地；非 Boss 不用空氣牆擋（會卡在邊界），
+       進場/追進場一律由行為層脫戰退回領地（ebThink arenaBlock） */
     if(e.boss){
       var ba=null;
       for(var bai=0;bai<BOSS_ARENAS.length;bai++)
@@ -538,9 +543,6 @@ function updateEnemies(dt){
         var bdx=e.x-ba.x,bdz=e.z-ba.z,bd=Math.hypot(bdx,bdz),bMax=ba.r-1.2;
         if(bd>bMax&&bd>0.01){e.x=ba.x+bdx/bd*bMax;e.z=ba.z+bdz/bd*bMax;}
       }
-    }else if(typeof pushOutOfBossArenas==="function"){
-      var arenaQ2=pushOutOfBossArenas(e.x,e.z,0.5);
-      e.x=arenaQ2.x;e.z=arenaQ2.z;
     }
     /* 位置與動畫 */
     var gy=groundH(e.x,e.z);

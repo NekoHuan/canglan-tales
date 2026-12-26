@@ -926,11 +926,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226u")&&!html.includes("20261226t"),
-     "版本參數 20261226u");
+  ok(html.includes("20261226v")&&!html.includes("20261226u"),
+     "版本參數 20261226v");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226u"&&html.includes('window.BUILD_VERSION="20261226u"'),
+    ok(verTxt==="20261226v"&&html.includes('window.BUILD_VERSION="20261226v"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1232,10 +1232,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
     ok(arenaDefs.length===5&&
        arenaDefs.every(a=>a.r>=36&&a.r<=40&&MONSTER_TYPES[a.type]&&MONSTER_TYPES[a.type].boss),
        "五隻 Boss 各有專屬場地（半徑 36-40 大場繞圈）");
-    ok(enemiesSrc2.includes("pushOutOfBossArenas")&&
-       enemiesSrc2.includes("增援不刷進 Boss 競技場")&&
-       aiSrc2.includes("非 Boss 不進場")&&aiSrc2.includes("Boss 不出自己的場地"),
-       "競技場淨空：小怪不生成不進入、場外怪不亂入、Boss 不出界");
+    ok(enemiesSrc2.includes("BOSS_ARENA_CLEAR_PAD=16")&&
+       enemiesSrc2.includes("增援不刷進 Boss 場地＋緩衝帶")&&
+       aiSrc2.includes("Boss 不出自己的場地")&&
+       !aiSrc2.includes("pushOutOfBossArenas"),
+       "競技場淨空：場地＋緩衝帶不生成小怪精英、無空氣牆、Boss 不出界");
     ok(enemiesSrc2.includes('bossState:isBoss?"sleeping"')&&
        arenaSrc.includes("function wakeBoss")&&arenaSrc.includes("pDist<a.r-2")&&
        behSrc2.includes('e.bossState==="sleeping"'),
@@ -1292,6 +1293,27 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
       ok(switches<=2&&state==="chase",
          `邊界距離停留 5 秒狀態不震盪（切換 ${switches} 次）`);
     }
+    { /* Boss 場地周邊小怪（20261226v）：緩衝帶淨空＋行為脫戰不卡邊界 */
+      const behSrc3=readFileSync(join(root,"js/enemy-behavior.js"),"utf8");
+      const aiSrc3=readFileSync(join(root,"js/enemy-ai.js"),"utf8");
+      const enSrc3=readFileSync(join(root,"js/enemies.js"),"utf8");
+      ok(behSrc3.includes("arenaBlock")&&behSrc3.includes('e.state="return"')&&
+         behSrc3.includes("Boss 場內不打小怪戰")&&
+         aiSrc3.includes("巡邏不進 Boss 場地＋緩衝帶")&&
+         !aiSrc3.includes("pushOutOfBossArenas(e.x"),
+         "追進場/玩家在場內：小怪脫戰退回領地，不用空氣牆卡邊界");
+      const arenas=[...readFileSync(join(root,"js/data.js"),"utf8")
+        .matchAll(/\{type:"(\w+)",\s*x:(-?\d+),\s*z:(-?\d+),\s*r:(\d+),elem:"\w+"\}/g)]
+        .map(m=>({type:m[1],x:+m[2],z:+m[3],r:+m[4]}));
+      const initSec=enSrc3.slice(enSrc3.indexOf("function spawnInitial"),
+        enSrc3.indexOf("function scheduleRespawn"));
+      const camps=[...initSec.matchAll(/\["(\w+)",(-?\d+),(-?\d+)\]/g)]
+        .map(m=>({type:m[1],x:+m[2],z:+m[3]}));
+      ok(arenas.length===5&&camps.length>=40&&
+         camps.every(c=>arenas.every(a=>
+           Math.hypot(c.x-a.x,c.z-a.z)>=a.r+16)),
+         "全部營地與精英領地都在 Boss 場地＋緩衝帶外");
+    }
 ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px")&&
      cssSrc.includes("calc(var(--sa-left-x) + 34px)"),
      "首頁確認浮層小尺寸霧感、直握左緣避開狀態列模糊帶");
@@ -1301,7 +1323,7 @@ ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px"
     const vrmSrc=readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8");
     ok(html.includes('href="css/key-visual.css"')&&!html.includes("key-visual.css?v=")&&
        html.includes('src="js/vendor/three.min.js"')&&!html.includes("three.min.js?v=")&&
-       html.includes('href="css/style.css?v=20261226u"'),
+       html.includes('href="css/style.css?v=20261226v"'),
        "主視覺與 three.min.js 不綁版號獨立快取，一般樣式仍帶版號");
     ok(vrmSrc.includes('MODEL_ASSET_VERSION="20261226"')&&
        !vrmSrc.includes("getElementsByTagName"),

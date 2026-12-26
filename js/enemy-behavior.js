@@ -97,7 +97,20 @@ function ebThink(e,dt,dist,aggro,pSafe,pVillage){
   }
   var homeDist=Math.hypot(e.x-e.homeX,e.z-e.homeZ);
   var safeBlock=pVillage||(e.elite&&pSafe);
-  if(!G.playing||safeBlock){
+  /* Boss 場地淨空（原神式行為脫戰，不用空氣牆）：玩家在任一 Boss 場內，
+     或非 Boss 怪物自己進了場地（被拉/被擊退進來），一律脫戰退回領地，
+     不警戒、不進場圍毆、不貼著看不見的邊界卡住。 */
+  var arenaBlock=!e.boss&&typeof bossArenaAt==="function"&&
+    (bossArenaAt(G.px,G.pz,0)||bossArenaAt(e.x,e.z,0));
+  if(arenaBlock){
+    if(e.state==="chase"||e.state==="alert"||bossArenaAt(e.x,e.z,0)){
+      e.state="return";eb.returning=true;}
+    eb.alert=0;eb.alertMark.visible=false;
+    eb.aggroCd=Math.max(eb.aggroCd||0,2.5);
+    e.windup=0;ebClearSkill(e);
+    if(e.telegraph&&typeof clearTelegraph==="function")clearTelegraph(e);
+  }
+  if(!G.playing||safeBlock||arenaBlock){
     if(e.state==="chase"||e.state==="alert"){e.state="return";eb.returning=true;eb.aggroCd=2.5;}
     eb.alert=0;eb.alertMark.visible=false;
   }else if(e.state==="idle"||e.state==="return"){
@@ -177,6 +190,12 @@ function ebChaseMove(e,dt,dist,want,sp){
    霸體打空才破勢硬直（大窗口）。回傳是否打斷前搖。 */
 function ebOnDamaged(e,dmg,crit,knock,fromAngle){
   var eb=e.eb;if(!eb||e.dead)return false;
+  /* Boss 場內不打小怪戰：被打到也退場回領地，不圍毆不卡邊界 */
+  if(!e.boss&&typeof bossArenaAt==="function"&&
+     (bossArenaAt(G.px,G.pz,0)||bossArenaAt(e.x,e.z,0))){
+    e.state="return";eb.returning=true;eb.alert=0;eb.aggroCd=2.5;
+    eb.alertMark.visible=false;return false;
+  }
   eb.alert=1;eb.returning=false;eb.aggroCd=0;eb.chaseT=0;
   if(e.state==="idle"||e.state==="return"||e.state==="alert"){
     e.state="chase";eb.alertMark.visible=false;
