@@ -231,7 +231,7 @@ function updateRespawns(dt){
 }
 function damageEnemy(e,dmg,crit,knock,fromAngle,wind){
   if(e.dead)return;
-  if(e.boss&&e.bossState==="sleeping"&&typeof wakeBoss==="function")wakeBoss(e,true);
+  if(e.boss&&(e.bossState==="sleeping"||e.bossState==="returning")&&typeof wakeBoss==="function")wakeBoss(e,true); /* 先手攻擊永遠喚醒，不受脫戰冷卻 */
   /* 元素克制結算：克制 ×1.5／被克制 ×0.7，破防中再 ×1.25 */
   var match=weaponMatch(e.elem);
   dmg*=match.mul;

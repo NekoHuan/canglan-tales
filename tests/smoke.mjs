@@ -926,11 +926,11 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
      uiSrc.includes("#settingsMain{min-height:0;overflow-y:auto")&&
      uiSrc.includes("#boardContent{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;\n  margin:10px 18px 14px;background:transparent"),
      "所有介面詳情區無面板框無底色，直接融入場景背景");
-  ok(html.includes("20261226t")&&!html.includes("20261226s"),
-     "版本參數 20261226t");
+  ok(html.includes("20261226u")&&!html.includes("20261226t"),
+     "版本參數 20261226u");
   { /* 自動更新（20261226c）：固定連結開啟自動跳最新版，只跳一次 */
     const verTxt=readFileSync(join(root,"version.txt"),"utf8").trim();
-    ok(verTxt==="20261226t"&&html.includes('window.BUILD_VERSION="20261226t"'),
+    ok(verTxt==="20261226u"&&html.includes('window.BUILD_VERSION="20261226u"'),
        "version.txt 與 index 內嵌 BUILD_VERSION 一致");
     ok(html.includes('fetch("version.txt",{cache:"no-store"})')&&
        html.includes('sessionStorage.getItem("canglan-auto-update")')&&
@@ -1264,9 +1264,34 @@ ok(!html.includes('id="charAffinity"') && !html.includes('id="charSpecies"'),
        hudSrc2.includes("突破完成")&&hudSrc2.includes("精煉完成"),
        "一鍵放入填到上限一次升多級，完成有數值結算");
     const arenaSrc2=readFileSync(join(root,"js/boss-arena.js"),"utf8");
-    ok(arenaSrc2.includes("不畫地面圓圈")&&arenaSrc2.includes("地景標記")&&
-       arenaSrc2.includes("pDist>a.r-9")&&arenaSrc2.includes("等玩家離開場地"),
-       "場地自然界定無地面圓環，邊界微光僅交戰近邊浮現，重生等玩家離場");
+    ok(arenaSrc2.includes("完全不畫圓圈線條")&&arenaSrc2.includes("地景標記")&&
+       !arenaSrc2.includes("edgeMat")&&!arenaSrc2.includes("wantEdge")&&
+       !arenaSrc2.includes("telegraphPolarGeo(a.r-2.2")&&
+       arenaSrc2.includes("等玩家離開場地"),
+       "場地完全無圓圈線條物件（交戰也不浮現），只靠地景標記");
+    { /* 警戒遲滯防震盪（20261226u）：邊界距離站著不動狀態穩定 */
+      const behSrc=readFileSync(join(root,"js/enemy-behavior.js"),"utf8");
+      ok(behSrc.includes("var leash=e.boss?56:62")&&behSrc.includes("eb.aggroCd=3")&&
+         behSrc.includes("eb.chaseT>1.2")&&
+         behSrc.includes('e.boss&&e.bossState==="returning"')&&
+         arenaSrc2.includes("st.wakeCd=3")&&arenaSrc2.includes("pDist<a.r-14"),
+         "警戒/脫戰半徑拉開遲滯＋冷卻＋最短停留，Boss 回位不立刻再警戒");
+      /* 模擬：玩家停在舊震盪距離 dist=40（警戒46/舊牽繩38之間）5 秒，
+         狀態切換次數上限 2（警戒→追擊後穩定，不來回切） */
+      let state="idle",alert=0,chaseT=0,aggroCd=0,switches=0;
+      const dt=1/60,dist=40,aggro=46,leash=56;
+      for(let i=0;i<300;i++){
+        if(state==="idle"||state==="return"){
+          if(dist<aggro&&aggroCd<=0){alert+=dt*(1.6-dist/aggro*0.9);
+            if(alert>=0.55){state="alert";switches++;}}
+        }else if(state==="alert"){state="chase";chaseT=0;switches++;}
+        else if(state==="chase"){chaseT+=dt;
+          if(chaseT>1.2&&dist>leash){state="return";aggroCd=3;switches++;}}
+        aggroCd=Math.max(0,aggroCd-dt);
+      }
+      ok(switches<=2&&state==="chase",
+         `邊界距離停留 5 秒狀態不震盪（切換 ${switches} 次）`);
+    }
 ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px")&&
      cssSrc.includes("calc(var(--sa-left-x) + 34px)"),
      "首頁確認浮層小尺寸霧感、直握左緣避開狀態列模糊帶");
@@ -1276,7 +1301,7 @@ ok(cssSrc.includes("width:min(262px,64cqw)")&&cssSrc.includes("max-height:132px"
     const vrmSrc=readFileSync(join(root,"js/characters/vrm-loader.js"),"utf8");
     ok(html.includes('href="css/key-visual.css"')&&!html.includes("key-visual.css?v=")&&
        html.includes('src="js/vendor/three.min.js"')&&!html.includes("three.min.js?v=")&&
-       html.includes('href="css/style.css?v=20261226t"'),
+       html.includes('href="css/style.css?v=20261226u"'),
        "主視覺與 three.min.js 不綁版號獨立快取，一般樣式仍帶版號");
     ok(vrmSrc.includes('MODEL_ASSET_VERSION="20261226"')&&
        !vrmSrc.includes("getElementsByTagName"),

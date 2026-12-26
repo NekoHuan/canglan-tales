@@ -8,7 +8,7 @@
    updateBossArenas、wakeBoss、spawnBossFlower、claimBossFlowerNear、
    resetBossArenas。classic script，enemy-ai 之後、minimap 之前載入。 */
 
-var bossArenaState={};   /* type -> {flower,respawnT,ringMats,built} */
+var bossArenaState={};   /* type -> {flower,respawnT,built} */
 var bossFlowerNear=null;
 
 function arenaOf(type){
@@ -24,9 +24,9 @@ function bossOfArena(a){
   return null;
 }
 
-/* ===== 場地視覺：自然界定（原神式，不畫地面圓圈） =====
-   地面材質自然過渡（極淡土色羽化）＋邊緣不規則岩石/元素晶簇地景標記；
-   邊界微光只在交戰且玩家靠近邊緣時浮現，平常看不到圈。 */
+/* ===== 場地視覺：自然界定（原神式，完全不畫圓圈線條） =====
+   地面材質極淡過渡＋邊緣不規則岩石/元素晶簇地景標記；
+   交戰時也不浮現任何邊界環，離場靠頂部血條消失/Boss 回位表現。 */
 function buildBossArenas(){
   BOSS_ARENAS.forEach(function(a){
     if(bossArenaState[a.type]&&bossArenaState[a.type].built)return;
@@ -35,14 +35,8 @@ function buildBossArenas(){
     /* 地面自然過渡：草地→踏實土石地的極淡羽化，無紋路無圓環 */
     var disc=new THREE.Mesh(telegraphPolarGeo(0,a.r*0.98),
       fxConformMat(new THREE.MeshBasicMaterial({color:0x8a7a5c,transparent:true,
-        opacity:0.07,side:THREE.DoubleSide,depthWrite:false}),0.08));
+        opacity:0.04,side:THREE.DoubleSide,depthWrite:false}),0.08));
     disc.renderOrder=7;disc.frustumCulled=false;g.add(disc);
-    /* 邊界微光：平常全透明，交戰靠近邊緣才浮現 */
-    var edgeMat=fxConformMat(new THREE.MeshBasicMaterial({color:col,transparent:true,
-      opacity:0,side:THREE.DoubleSide,depthWrite:false,
-      blending:THREE.AdditiveBlending}),0.15);
-    var edge=new THREE.Mesh(telegraphPolarGeo(a.r-2.2,a.r),edgeMat);
-    edge.renderOrder=9;edge.frustumCulled=false;g.add(edge);
     /* 地景標記：不規則岩石＋少量元素晶簇，間距高低不一（非整齊石圈） */
     var stoneGeo=new THREE.DodecahedronGeometry(0.8,0);
     var stoneMat=new THREE.MeshStandardMaterial({color:0x8f887d,roughness:0.95});
@@ -67,8 +61,8 @@ function buildBossArenas(){
     glow.position.y=1.1;g.add(glow);
     g.position.set(a.x,groundH(a.x,a.z),a.z);
     scene.add(g);
-    bossArenaState[a.type]={built:true,group:g,edgeMat:edgeMat,centerGlow:glow,
-      flower:null,respawnT:0,armed:true};
+    bossArenaState[a.type]={built:true,group:g,centerGlow:glow,
+      flower:null,respawnT:0,armed:true,wakeCd:0};
   });
 }
 buildBossArenas();
@@ -111,6 +105,7 @@ function resetBossToSleep(e){
 function disengageBoss(e){
   if(e.bossState!=="awake")return;
   e.bossState="returning";
+  var st=bossArenaState[e.type];if(st)st.wakeCd=3; /* 脫戰冷卻：不立刻重新警戒 */
   e.state="return";
   if(e.eb)e.eb.returning=true;
   e.windup=0;
@@ -205,7 +200,7 @@ function claimBossFlowerNear(){
   return false;
 }
 
-/* ===== 主更新：觸發/脫戰/邊界環/花/重生 ===== */
+/* ===== 主更新：觸發/脫戰/花/重生（無邊界線條） ===== */
 function updateBossArenas(dt){
   bossFlowerNear=null;
   BOSS_ARENAS.forEach(function(a){
@@ -213,10 +208,7 @@ function updateBossArenas(dt){
     if(!st)return;
     var e=bossOfArena(a);
     var pDist=Math.hypot(G.px-a.x,G.pz-a.z);
-    var engaged=!!(e&&e.bossState==="awake");
-    /* 邊界微光：只在交戰且玩家靠近邊緣時浮現，平常看不到圈 */
-    var wantEdge=(engaged&&pDist>a.r-9)?0.34:0;
-    if(st.edgeMat)st.edgeMat.opacity+=(wantEdge-st.edgeMat.opacity)*Math.min(1,dt*3);
+    st.wakeCd=Math.max(0,(st.wakeCd||0)-dt);
     /* 中央微光：等待重生時淡淡脈動 */
     if(st.centerGlow){
       var wantGlow=st.respawnT>0?0.4+Math.sin(performance.now()/420)*0.16:0;
@@ -234,7 +226,7 @@ function updateBossArenas(dt){
         e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.08*dt);
         e.bar.draw(e.hp/e.maxHp);
         if(Math.hypot(e.x-a.x,e.z-a.z)<2.6)resetBossToSleep(e);
-        else if(pDist<a.r-2&&!anyMenuOpen())wakeBoss(e,false);
+        else if(st.wakeCd<=0&&pDist<a.r-14&&!anyMenuOpen())wakeBoss(e,false); /* 回位途中玩家明顯再靠近才再甦醒 */
       }
     }
     if(e&&G.over&&e.bossState==="awake")disengageBoss(e);   /* 玩家死亡重置 */

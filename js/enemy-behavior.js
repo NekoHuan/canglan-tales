@@ -55,7 +55,7 @@ function ebInit(e){
   var b=ebDef(e);
   e.eb={alert:0,alertT:0,recoverT:0,staggerT:0,downT:0,launchY:0,launchVy:0,
     poise:b.poise*(e.boss?1:(e.elite?2.6:1)),poiseMax:b.poise*(e.boss?1:(e.elite?2.6:1)),
-    skillCd:rand(3.5,6),skill:null,strafeDir:Math.random()<0.5?-1:1,
+    skillCd:rand(3.5,6),aggroCd:0,chaseT:0,skill:null,strafeDir:Math.random()<0.5?-1:1,
     strafeT:rand(1.5,3.5),phase:1,slot:rand(0,TAU),returning:false};
   e.eb.alertMark=ebAlertSprite();
   e.eb.alertMark.position.y=e.def.barY+0.62;
@@ -84,6 +84,7 @@ function ebThink(e,dt,dist,aggro,pSafe,pVillage){
   eb.staggerT=Math.max(0,eb.staggerT-dt);
   eb.downT=Math.max(0,eb.downT-dt);
   eb.skillCd=Math.max(0,eb.skillCd-dt);
+  eb.aggroCd=Math.max(0,(eb.aggroCd||0)-dt);
   /* 擊飛物理 */
   if(eb.launchY>0||eb.launchVy>0){
     eb.launchVy-=30*dt;eb.launchY=Math.max(0,eb.launchY+eb.launchVy*dt);
@@ -97,11 +98,14 @@ function ebThink(e,dt,dist,aggro,pSafe,pVillage){
   var homeDist=Math.hypot(e.x-e.homeX,e.z-e.homeZ);
   var safeBlock=pVillage||(e.elite&&pSafe);
   if(!G.playing||safeBlock){
-    if(e.state==="chase"||e.state==="alert"){e.state="return";eb.returning=true;}
+    if(e.state==="chase"||e.state==="alert"){e.state="return";eb.returning=true;eb.aggroCd=2.5;}
     eb.alert=0;eb.alertMark.visible=false;
   }else if(e.state==="idle"||e.state==="return"){
-    /* 警戒值：距離越近累積越快，滿了先驚嘆停頓再追擊（原神式） */
-    if(dist<aggro){
+    /* 警戒值：距離越近累積越快，滿了先驚嘆停頓再追擊（原神式）。
+       遲滯防震盪：脫戰冷卻中、Boss 回位途中都不重新警戒，
+       玩家站原地不動狀態必須穩定，「！」只在進入警戒瞬間出現一次。 */
+    var noAggro=eb.aggroCd>0||(e.boss&&e.bossState==="returning");
+    if(dist<aggro&&!noAggro){
       eb.alert+=dt*(1.6-dist/aggro*0.9);
       if(eb.alert>=0.55){
         e.state="alert";eb.alertT=e.boss?0.25:0.45;eb.returning=false;
@@ -112,11 +116,15 @@ function ebThink(e,dt,dist,aggro,pSafe,pVillage){
   }else if(e.state==="alert"){
     eb.alertT-=dt;
     e.face=angLerp(e.face,Math.atan2(G.px-e.x,G.pz-e.z),dt*8);
-    if(eb.alertT<=0){e.state="chase";eb.alertMark.visible=false;}
+    if(eb.alertT<=0){e.state="chase";eb.chaseT=0;eb.alertMark.visible=false;}
   }else if(e.state==="chase"){
-    /* Boss 牽繩＝競技場：玩家離場太遠就脫戰回中央（boss-arena 同步重置） */
-    var leash=e.boss?38:62,homeLeash=e.boss?30:78;
-    if(dist>leash||homeDist>homeLeash){e.state="return";eb.returning=true;eb.alert=0;
+    /* 遲滯：脫戰半徑明顯大於警戒半徑（Boss 警戒 46/脫戰 56），
+       且追擊至少停留 1.2 秒才判脫戰，邊界距離站著不閃爍。
+       Boss 牽繩＝競技場：玩家明顯離場才脫戰（boss-arena 同步重置） */
+    eb.chaseT=(eb.chaseT||0)+dt;
+    var leash=e.boss?56:62,homeLeash=e.boss?46:78;
+    if(eb.chaseT>1.2&&(dist>leash||homeDist>homeLeash)){
+      e.state="return";eb.returning=true;eb.alert=0;eb.aggroCd=3;
       if(e.boss)e.bossState="returning";}
   }
   if(e.state==="return"){
@@ -169,7 +177,7 @@ function ebChaseMove(e,dt,dist,want,sp){
    霸體打空才破勢硬直（大窗口）。回傳是否打斷前搖。 */
 function ebOnDamaged(e,dmg,crit,knock,fromAngle){
   var eb=e.eb;if(!eb||e.dead)return false;
-  eb.alert=1;eb.returning=false;
+  eb.alert=1;eb.returning=false;eb.aggroCd=0;eb.chaseT=0;
   if(e.state==="idle"||e.state==="return"||e.state==="alert"){
     e.state="chase";eb.alertMark.visible=false;
   }
